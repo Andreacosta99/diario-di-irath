@@ -5,7 +5,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v11";
+const CACHE = "diario-irath-v12";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "assets/icon.svg",
