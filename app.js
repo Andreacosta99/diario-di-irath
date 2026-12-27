@@ -34,13 +34,18 @@ const CONDITION_SUGGESTIONS = [
   "Inabile", "Incapacitato", "Invisibile", "Paralizzato", "Pietrificato", "Prono",
   "Spaventato", "Stordito", "Trattenuto", "Svenuto",
 ];
+/* Le 5 sezioni dell'indice. Copertina e Indice sono pagine di servizio:
+   sessioni/lore/party/note stanno in Diario, progressione e backup in Extra,
+   incantesimi/inventario/famiglio sono schede (tab) della Scheda. */
 const PAGES = [
-  { id: "copertina", title: "Copertina" }, { id: "indice", title: "Indice" },
-  { id: "irath", title: "Scheda" }, { id: "dadi", title: "Dadi digitali" },
-  { id: "manuale", title: "Manuale" }, { id: "sessioni", title: "Sessioni e recap" },
-  { id: "lore", title: "Lore e luoghi" }, { id: "party", title: "Personaggi e party" },
-  { id: "note", title: "Note e schizzi" }, { id: "progressione", title: "Progressione del Paladino" },
+  { id: "diario", title: "Diario" }, { id: "irath", title: "Scheda" },
+  { id: "manuale", title: "Manuale" }, { id: "dadi", title: "Dadi" },
+  { id: "extra", title: "Extra" },
 ];
+const PAGE_TITLES = {
+  copertina: "Copertina", indice: "Indice", diario: "Diario", irath: "Scheda",
+  manuale: "Manuale", dadi: "Dadi digitali", extra: "Extra",
+};
 const THEMES = [
   { id: "pergamena", name: "Classico", swatch: "linear-gradient(135deg,#efe2bf 55%,#7a1f2b 55%)" },
   { id: "cremisi", name: "Cremisi e oro", swatch: "linear-gradient(135deg,#571c26 55%,#c9a24d 55%)" },
@@ -117,6 +122,7 @@ const ICON_PATHS = {
   pen: '<path d="m12 19 7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>',
   eraser: '<path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21M22 21H7"/>',
   rotate: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
 };
 function icon(name, size) {
   const s = size || 16;
@@ -218,6 +224,8 @@ function normalizeState(raw) {
     kind: ["session", "lore", "party", "note"].includes(e.kind) ? e.kind : "note",
     title: String(e.title || ""), dateText: String(e.dateText || ""),
     body: String(e.body || ""), extra: String(e.extra || ""),
+    mapDataUrl: typeof e.mapDataUrl === "string" && e.mapDataUrl.startsWith("data:image/")
+      ? e.mapDataUrl : "",
     createdAt: e.createdAt || "", updatedAt: e.updatedAt || "",
   }));
   return { character, entries, state: resources };
@@ -236,8 +244,10 @@ function persist() {
     ui.saveStatus = "Salvato in questo browser alle " +
       new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + ".";
     scheduleGithubBackup();
+    return true;
   } catch (e) {
     ui.saveStatus = "Salvataggio nel browser non riuscito: esporta un backup JSON.";
+    return false;
   }
 }
 function C() { return state.character; }
@@ -246,6 +256,9 @@ function R() { return state.state; }
 /* ---------- Interfaccia: stato di sessione (non salvato) ---------- */
 const ui = {
   page: "irath", tab: "azioni", notice: "", saveStatus: "Dati salvati in questo browser.",
+  diarioSection: "sessioni", extraSection: "progressione",
+  loreType: "", loreArea: "", loreOnlyMaps: false, mapConfirmRemove: null,
+  mapViewer: null,
   editingManage: false, manageDraft: null, manageHp: null, manageError: "",
   confirmRest: false, roll: null,
   actionFilter: "tutti", managingWeapons: false, channelOpen: true,
@@ -472,51 +485,55 @@ function darkBtn(act, arg, label, inner, plain) {
   return '<button type="button" class="dark-btn' + (plain ? " plain" : "") + '" aria-label="' + esc(label) +
     '" title="' + esc(label) + '" data-act="' + act + '" data-arg="' + esc(arg || "") + '">' + inner + "</button>";
 }
+function avatarButton(extraClass) {
+  const c = C();
+  return '<button type="button" class="avatar-btn' + (extraClass || "") +
+    '" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
+    '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) +
+    ': volto draconide con gemma solare nell\'orbita"></button>';
+}
 function schedaTopbar() {
   const c = C();
   return '<header class="topbar"><div class="topbar-inner">' +
-    '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) +
-    ': volto draconide con gemma solare nell\'orbita">' +
-    '<div class="title-wrap"><p class="title-line"><span class="char-title">' + esc(c.title.full) + "</span>" +
+    avatarButton() +
+    '<div class="title-wrap"><p class="title-line">' +
+    '<button type="button" class="char-title-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
+    '<span class="char-title">' + esc(c.title.full) + "</span></button>" +
     '<button type="button" class="gestisci" aria-expanded="' + ui.editingManage + '" data-act="toggle-manage">Gestisci</button></p>' +
     '<p class="subtitle">' + esc(c.name) + " · " + esc(c.className) + " " + esc(c.species) + " · Livello " + c.level +
     '<span class="wide"> · ' + esc(c.subclass) + " · " + fmt(c.experiencePoints) + " PE</span></p></div>" +
     '<nav class="topnav" aria-label="Riposi e diario">' +
-    darkBtn("go", "indice", "Indice del diario", icon("list", 14) + " Indice", true) +
     darkBtn("go", "manuale", "Manuale consultabile", icon("book", 14) + " Manuale") +
     darkBtn("go", "dadi", "Dadi digitali per la sessione", icon("dices", 14) + " Dadi") +
     darkBtn("short-rest", "", "Riposo breve: recuperi 1 uso di Incanalare Divinità",
       icon("flame", 14) + '<span class="only-narrow">Breve</span><span class="only-wide">Riposo breve</span>') +
     darkBtn("confirm-long-rest", "", "Riposo lungo",
       icon("moon", 14) + '<span class="only-narrow">Lungo</span><span class="only-wide">Riposo lungo</span>') +
+    darkBtn("go", "indice", "Indice del diario", icon("list", 14) + " Indice", true) +
     "</nav></div></header>";
 }
 function pageTopbar() {
   const c = C();
-  const idx = PAGES.findIndex((p) => p.id === ui.page);
-  const current = PAGES[idx] || PAGES[0];
-  const prev = idx > 0 ? PAGES[idx - 1] : null;
-  const next = idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
+  const currentTitle = PAGE_TITLES[ui.page] || "Diario di Irath";
   return '<header class="topbar"><div class="topbar-inner">' +
+    '<button type="button" class="avatar-title-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
     '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) + '">' +
-    '<div class="title-wrap"><p class="title-line"><span class="char-title">' + esc(c.title.full) + "</span></p>" +
-    '<p class="subtitle">' + esc(current.title) + '<span class="wide"> · ' + esc(c.className) + " " +
-    esc(c.species) + " · Livello " + c.level + "</span></p></div>" +
+    '<span class="title-wrap"><span class="title-line"><span class="char-title">' + esc(c.title.full) + "</span></span>" +
+    '<span class="subtitle">' + esc(currentTitle) + '<span class="wide"> · ' + esc(c.className) + " " +
+    esc(c.species) + " · Livello " + c.level + "</span></span></span></button>" +
     '<nav class="topnav pages" aria-label="Pagine del diario">' +
+    '<span class="hide-narrow">' + darkBtn("go", "diario", "Diario: sessioni, lore, party e note", icon("feather", 14) + "Diario") + "</span>" +
     darkBtn("go", "irath", "Scheda del personaggio", icon("shield", 14) + '<span class="hide-narrow">Scheda</span>') +
-    darkBtn("go", "dadi", "Dadi digitali", icon("dices", 14) + " Dadi") +
-    darkBtn("go", "manuale", "Manuale consultabile", icon("book", 14) + '<span class="hide-narrow">Manuale</span>') +
+    '<span class="hide-narrow">' + darkBtn("go", "manuale", "Manuale consultabile", icon("book", 14) + "Manuale") + "</span>" +
+    '<span class="hide-narrow">' + darkBtn("go", "dadi", "Dadi digitali", icon("dices", 14) + "Dadi") + "</span>" +
+    '<span class="hide-narrow">' + darkBtn("go", "extra", "Extra: progressione e backup", icon("trend", 14) + "Extra") + "</span>" +
     darkBtn("go", "indice", "Indice del diario", icon("list", 14) + '<span class="hide-narrow">Indice</span>', true) +
-    (prev ? '<span class="hide-narrow">' + darkBtn("go", prev.id, "Pagina precedente: " + prev.title, icon("chevL", 16), true) + "</span>"
-          : '<span class="hide-narrow"><button type="button" class="dark-btn plain" disabled aria-label="Nessuna pagina precedente">' + icon("chevL", 16) + "</button></span>") +
-    (next ? '<span class="hide-narrow">' + darkBtn("go", next.id, "Pagina successiva: " + next.title, icon("chevR", 16), true) + "</span>"
-          : '<span class="hide-narrow"><button type="button" class="dark-btn plain" disabled aria-label="Nessuna pagina successiva">' + icon("chevR", 16) + "</button></span>") +
     "</nav></div></header>";
 }
 function pageFooter() {
   const idx = PAGES.findIndex((p) => p.id === ui.page);
   const prev = idx > 0 ? PAGES[idx - 1] : null;
-  const next = idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
+  const next = idx >= 0 && idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
   let h = '<footer class="page-footer">';
   h += prev
     ? '<button type="button" class="dark-btn plain" data-act="go" data-arg="' + prev.id + '">' + icon("chevL", 15) + "<span>" + esc(prev.title) + "</span></button>"
@@ -1676,7 +1693,7 @@ function featuresTab() {
       "Aggiungi resistenza", "Nessuna resistenza segnata: aggiungi la prima.") +
     '</div><div class="tab-links">' +
     '<button type="button" class="btn" data-act="tab" data-arg="inventario">Oggetti magici: in Inventario</button>' +
-    '<button type="button" class="btn" data-act="go" data-arg="progressione">Progressione 1–20</button>' +
+    '<button type="button" class="btn" data-act="go-extra-progressione">Progressione 1–20</button>' +
     '<button type="button" class="btn btn-outline-red" data-act="go" data-arg="manuale">' + icon("book", 14) + " Manuale</button>" +
     "</div></div>";
 }
@@ -2284,8 +2301,9 @@ function schedaPage() {
 /* ---------- Pagine del diario: copertina, indice, voci, note e schizzi ---------- */
 function coverPage() {
   const c = C();
-  return '<div class="cover"><img src="' + window.IRATH_ASSETS.ritratto + '" alt="' + esc(c.title.full) +
-    ', draconide in armatura con spada luminosa e gemma solare nell\'orbita">' +
+  return '<div class="cover"><button type="button" class="cover-img-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
+    '<img src="' + window.IRATH_ASSETS.ritratto + '" alt="' + esc(c.title.full) +
+    ', draconide in armatura con spada luminosa e gemma solare nell\'orbita"></button>' +
     "<h1>" + esc(c.title.full) + "</h1><p>" + esc(c.name) + " · " + esc(c.className) + " " + esc(c.species) +
     " di " + c.level + "° livello — diario di campagna di Andrea: cronache, lore e appunti del paladino draconide.</p>" +
     '<button type="button" class="btn btn-red btn-big" style="margin-top:16px" data-act="go" data-arg="indice">' +
@@ -2294,60 +2312,34 @@ function coverPage() {
 function indexPage() {
   const c = C(), r = R();
   const count = (kind) => state.entries.filter((e) => e.kind === kind).length;
-  // Indice ridotto a 8 voci: Diario ed Extra raggruppano le sottovoci toccabili.
+  const maps = state.entries.filter((e) => e.kind === "lore" && e.mapDataUrl).length;
+  // Indice: soltanto le 5 sezioni. Il resto vive dentro Diario, Scheda ed Extra.
   const chapters = [
+    { page: "diario", title: "Diario",
+      detail: "Sessioni e recap (" + count("session") + "), lore e luoghi (" + count("lore") +
+        (maps ? ", " + maps + " con mappa" : "") + "), personaggi e party (" + count("party") +
+        "), note e schizzi (" + count("note") + ")" },
     { page: "irath", title: "Scheda",
-      detail: c.title.full + " · " + c.name + " · " + c.species + " · " + c.className + " di " + c.level + "° livello" },
-    { tab: "incantesimi", title: "Incantesimi",
-      detail: "Tutti gli incantesimi da paladino di 1°–5° livello, preparati e slot" },
-    { tab: "inventario", title: "Inventario",
-      detail: "Oggetti comuni e magici, monete, cariche e sintonia" },
-    { tab: "famiglio", title: "Famiglio",
-      detail: "Fido destriero: scheda della cavalcatura, PF, evocazione e tiri" },
-    { page: "sessioni", title: "Diario",
-      detail: "Cronache, lore, compagni e appunti della campagna",
-      children: [
-        { page: "sessioni", title: "Sessioni e recap",
-          detail: count("session") === 0 ? "nessuna ancora" : count("session") + (count("session") === 1 ? " sessione" : " sessioni") },
-        { page: "lore", title: "Lore e luoghi",
-          detail: count("lore") === 0 ? "nessuna voce" : count("lore") + (count("lore") === 1 ? " voce" : " voci") },
-        { page: "party", title: "Personaggi e party",
-          detail: count("party") === 0 ? "nessuno ancora" : count("party") + (count("party") === 1 ? " personaggio" : " personaggi") },
-        { page: "note", title: "Note e schizzi",
-          detail: count("note") === 0 ? "pagine bianche" : count("note") + (count("note") === 1 ? " nota" : " note") + " + schizzi" },
-      ] },
+      detail: c.title.full + " · " + c.name + " · " + c.species + " · " + c.className +
+        " di " + c.level + "° livello — azioni, incantesimi, inventario, famiglio, tratti, background, note ed extra" },
     { page: "manuale", title: "Manuale",
-      detail: "SRD 5.2.1 in italiano da leggere qui, con segnalibri e indice per capitoli, più regole rapide e Manuale del Giocatore 2024 su Drive" },
-    { page: "dadi", title: "Dadi digitali",
-      detail: "d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
-    { page: "progressione", title: "Extra",
-      detail: "Progressione del paladino, backup e installazione",
-      children: [
-        { page: "progressione", title: "Progressione del Paladino",
-          detail: "privilegi e slot 1–20 · ora livello " + c.level },
-        { tab: "extra", title: "Contenuti extra e backup",
-          detail: "backup JSON, backup automatico su GitHub, installazione della web app" },
-      ] },
+      detail: "SRD 5.2.1 in italiano da leggere qui, con ricerca, segnalibri e indice per capitoli, più regole rapide e Manuale del Giocatore 2024 su Drive" },
+    { page: "dadi", title: "Dadi",
+      detail: "Dadi digitali d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
+    { page: "extra", title: "Extra",
+      detail: "Progressione del paladino 1–20 (ora livello " + c.level + "), contenuti extra, backup JSON e backup GitHub" },
   ];
-  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+  const roman = ["I", "II", "III", "IV", "V"];
   const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5]
     .map((n, i) => (progressionFor(c.level).slots[i] || 0) > 0 ? n + "×" + (i + 1) + "°" : null)
     .filter(Boolean).join(" · ");
-  let h = chapterHeading("Indice", "Le pagine del diario di Irath.") +
-    '<nav aria-label="Capitoli del diario"><ol class="index-list">' +
+  let h = chapterHeading("Indice", "Le cinque sezioni del diario di Irath.") +
+    '<nav aria-label="Sezioni del diario"><ol class="index-list">' +
     chapters.map((chapter, i) =>
-      '<li><button type="button" class="index-btn" data-act="' + (chapter.tab ? "go-tab" : "go") +
-      '" data-arg="' + (chapter.tab || chapter.page) + '">' +
+      '<li><button type="button" class="index-btn" data-act="go" data-arg="' + chapter.page + '">' +
       '<span class="roman">' + roman[i] + '</span><span class="texts"><span class="t">' + esc(chapter.title) +
       '</span><span class="d">' + esc(chapter.detail) + '</span></span><span class="dots" aria-hidden="true"></span>' +
-      icon("chevR", 18) + "</button>" +
-      (chapter.children
-        ? '<div class="index-children">' + chapter.children.map((child) =>
-            '<button type="button" class="index-child" data-act="' + (child.tab ? "go-tab" : "go") +
-            '" data-arg="' + (child.tab || child.page) + '"><strong>' + esc(child.title) +
-            '</strong> <span class="muted">· ' + esc(child.detail) + "</span></button>").join("") + "</div>"
-        : "") +
-      "</li>").join("") + "</ol></nav>" + ornament() +
+      icon("chevR", 18) + "</button></li>").join("") + "</ol></nav>" + ornament() +
     '<div class="index-status"><p class="line">' + icon("heart", 16) + " PF " + r.hpCurrent + "/" + r.hpMax +
     (r.hpTemp > 0 ? " (+" + r.hpTemp + " temp.)" : "") +
     '<span class="red" aria-hidden="true">·</span> Slot ' + esc(slots) + "</p></div>" +
@@ -2362,6 +2354,35 @@ function indexPage() {
     "</div></div>";
   return h;
 }
+function sectionTabs(act, label, value, options) {
+  return '<div class="notes-tabs section-tabs" role="group" aria-label="' + esc(label) + '">' +
+    options.map(([id, text]) =>
+      '<button type="button" class="chip' + (value === id ? " active" : "") +
+      '" aria-pressed="' + (value === id) + '" data-act="' + act + '" data-arg="' + id + '">' +
+      esc(text) + "</button>").join("") + "</div>";
+}
+function diarioPage() {
+  let body = "";
+  if (ui.diarioSection === "lore") body = entrySection("lore", false);
+  else if (ui.diarioSection === "party") body = entrySection("party", false);
+  else if (ui.diarioSection === "note") body = notesSection();
+  else body = entrySection("session", false);
+  return "<div>" + chapterHeading("Diario", "Cronache, lore, compagni e appunti della campagna.") +
+    sectionTabs("diario-section", "Sezioni del diario", ui.diarioSection, [
+      ["sessioni", "Sessioni e recap"], ["lore", "Lore e luoghi"],
+      ["party", "Personaggi e party"], ["note", "Note e schizzi"],
+    ]) + body + "</div>";
+}
+function extraPage() {
+  const body = ui.extraSection === "backup"
+    ? "<div>" + backupPanel() +
+      '<p style="margin-top:12px"><button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></p></div>'
+    : progressionPage();
+  return "<div>" + chapterHeading("Extra", "Progressione del paladino, contenuti extra e backup.") +
+    sectionTabs("extra-section", "Sezioni extra", ui.extraSection, [
+      ["progressione", "Progressione del Paladino"], ["backup", "Contenuti extra e backup"],
+    ]) + body + "</div>";
+}
 const ENTRY_CONFIG = {
   session: { heading: "Sessioni e recap", intro: "La cronaca delle imprese del party, sessione dopo sessione.",
     emptyTitle: "Nessuna sessione ancora raccontata",
@@ -2374,8 +2395,8 @@ const ENTRY_CONFIG = {
     emptyTitle: "Le mappe sono ancora bianche",
     emptyText: "Aggiungi il primo luogo o frammento di lore che il party ha scoperto, così non andrà perduto tra una sessione e l'altra.",
     addLabel: "Aggiungi la prima voce di lore", titleLabel: "Nome del luogo o della voce",
-    titlePlaceholder: "Es. La torre sommersa", extraLabel: "Tipo",
-    extraPlaceholder: "Luogo, fazione, leggenda, oggetto…",
+    titlePlaceholder: "Es. La torre sommersa", extraLabel: "Tipo e area",
+    extraPlaceholder: "Es. Luogo · Deserto di Solis — oppure Fazione, Figura, Evento…",
     bodyLabel: "Descrizione", bodyPlaceholder: "Cosa sapete di questo luogo o di questa storia…" },
   party: { heading: "Personaggi e party", intro: "Compagni di viaggio e volti incontrati: chi sono e perché contano.",
     emptyTitle: "Irath viaggia ancora da solo, su queste pagine",
@@ -2395,6 +2416,38 @@ function formatEntryDate(value) {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
     .toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
 }
+/* Tipo e area di una voce Lore si leggono da «Tipo · Area» nel campo tipo. */
+function loreParts(entry) {
+  const parts = String(entry.extra || "").split(/[·|]/).map((x) => x.trim()).filter(Boolean);
+  return { type: parts[0] || "", area: parts.slice(1).join(" · ") };
+}
+function loreMapHtml(entry) {
+  if (entry.mapDataUrl) {
+    return '<div class="lore-map">' +
+      '<button type="button" class="lore-map-thumb" aria-label="Ingrandisci la mappa di ' + esc(entry.title) +
+      '" data-act="map-open" data-arg="' + entry.id + '">' +
+      '<img src="' + entry.mapDataUrl + '" alt="Mappa di ' + esc(entry.title) + '" loading="lazy"></button>' +
+      '<div class="actions">' +
+      '<button type="button" class="btn btn-red" data-act="map-open" data-arg="' + entry.id + '">' +
+      icon("map", 14) + " Ingrandisci mappa</button>" +
+      '<label class="btn file-btn">Sostituisci mappa' +
+      '<input type="file" accept="image/*" aria-label="Sostituisci la mappa di ' + esc(entry.title) +
+      '" hidden data-map-file="' + entry.id + '"></label>' +
+      (ui.mapConfirmRemove === entry.id
+        ? '<span class="confirm-inline"><span class="q">Rimuovere la mappa di «' + esc(entry.title) + '»?</span>' +
+          '<button type="button" class="btn btn-red" data-act="map-remove-confirm" data-arg="' + entry.id + '">Sì, rimuovi</button>' +
+          '<button type="button" class="btn" data-act="map-remove-cancel">Annulla</button></span>'
+        : '<button type="button" class="btn" data-act="map-remove" data-arg="' + entry.id + '">' +
+          icon("trash", 14) + " Rimuovi mappa</button>") +
+      "</div></div>";
+  }
+  return '<div class="lore-map"><div class="actions">' +
+    '<label class="btn btn-outline-red file-btn">' + icon("map", 15) + " Carica mappa" +
+    '<input type="file" accept="image/*" aria-label="Carica una mappa per ' + esc(entry.title) +
+    '" hidden data-map-file="' + entry.id + '"></label>' +
+    '<span class="small muted">Immagine dal dispositivo: viene ridimensionata, salvata in questo browser e inclusa nel backup JSON/GitHub.</span>' +
+    "</div></div>";
+}
 function entrySection(kind, withHeading) {
   const cfg = ENTRY_CONFIG[kind];
   const entries = state.entries.filter((e) => e.kind === kind);
@@ -2403,6 +2456,17 @@ function entrySection(kind, withHeading) {
   let visible = q
     ? entries.filter((e) => (e.title + " " + e.body + " " + e.extra + " " + e.dateText).toLowerCase().includes(q))
     : entries.slice();
+  const loreTypes = kind === "lore"
+    ? Array.from(new Set(entries.map((e) => loreParts(e).type).filter(Boolean))).sort((a, b) => a.localeCompare(b, "it"))
+    : [];
+  const loreAreas = kind === "lore"
+    ? Array.from(new Set(entries.map((e) => loreParts(e).area).filter(Boolean))).sort((a, b) => a.localeCompare(b, "it"))
+    : [];
+  if (kind === "lore") {
+    if (ui.loreType) visible = visible.filter((e) => loreParts(e).type === ui.loreType);
+    if (ui.loreArea) visible = visible.filter((e) => loreParts(e).area === ui.loreArea);
+    if (ui.loreOnlyMaps) visible = visible.filter((e) => e.mapDataUrl);
+  }
   if (cfg.chronological) {
     visible.sort((a, b) => {
       const ka = /^\d{4}-\d{2}-\d{2}$/.test(a.dateText) ? a.dateText : "";
@@ -2413,15 +2477,37 @@ function entrySection(kind, withHeading) {
   const editing = ui.entryEditing && ui.entryEditing.kind === kind ? ui.entryEditing : null;
   let h = "<div>";
   if (withHeading && cfg.heading) h += chapterHeading(cfg.heading, cfg.intro);
-  if (entries.length > 3 && !editing) {
-    h += '<div class="entry-search"><label class="search-wrap">' + icon("search", 16) +
+  if ((entries.length > 3 || kind === "lore") && !editing) {
+    h += '<div class="entry-search' + (kind === "lore" ? " lore-filters" : "") + '"><label class="search-wrap">' + icon("search", 16) +
       '<input class="search-input" type="search" aria-label="' +
-      (kind === "session" ? "Cerca nei riassunti delle sessioni" : "Cerca in questa sezione") +
-      '" placeholder="' + (kind === "session" ? "Cerca nei riassunti (luogo, nome, evento)…" : "Cerca in questa sezione…") +
-      '" value="' + esc(query) + '" data-search="entryQuery.' + kind + '"></label>' +
-      '<p class="count" role="status">' + visible.length + (visible.length === 1 ? " voce" : " voci") +
+      (kind === "session" ? "Cerca nei riassunti delle sessioni" : kind === "lore" ? "Cerca in lore e luoghi" : "Cerca in questa sezione") +
+      '" placeholder="' + (kind === "session" ? "Cerca nei riassunti (luogo, nome, evento)…" : kind === "lore" ? "Cerca un luogo, una figura, un evento…" : "Cerca in questa sezione…") +
+      '" value="' + esc(query) + '" data-search="entryQuery.' + kind + '"></label>';
+    if (kind === "lore") {
+      h += '<div class="lore-filter-row">' +
+        '<label class="lore-filter">Tipo <select aria-label="Filtra per tipo" data-lore-filter="loreType">' +
+        '<option value="">Tutti i tipi</option>' +
+        loreTypes.map((t) => '<option value="' + esc(t) + '"' + (ui.loreType === t ? " selected" : "") + ">" + esc(t) + "</option>").join("") +
+        "</select></label>" +
+        (loreAreas.length
+          ? '<label class="lore-filter">Area <select aria-label="Filtra per area o regione" data-lore-filter="loreArea">' +
+            '<option value="">Tutte le aree</option>' +
+            loreAreas.map((a) => '<option value="' + esc(a) + '"' + (ui.loreArea === a ? " selected" : "") + ">" + esc(a) + "</option>").join("") +
+            "</select></label>"
+          : "") +
+        '<label class="lore-filter lore-check"><input type="checkbox" data-lore-filter="loreOnlyMaps"' +
+        (ui.loreOnlyMaps ? " checked" : "") + "> Solo con mappa</label>" +
+        ((ui.loreType || ui.loreArea || ui.loreOnlyMaps || query.trim())
+          ? '<button type="button" class="btn" data-act="lore-filters-reset">Azzera filtri</button>'
+          : "") +
+        "</div>";
+    }
+    h += '<p class="count" role="status">' + visible.length + (visible.length === 1 ? " voce" : " voci") +
       (cfg.chronological ? " in ordine cronologico" : "") +
-      (query.trim() ? " per «" + esc(query.trim()) + "»" : "") + "</p></div>";
+      (query.trim() ? " per «" + esc(query.trim()) + "»" : "") +
+      (kind === "lore" && ui.loreType ? " · tipo " + esc(ui.loreType) : "") +
+      (kind === "lore" && ui.loreArea ? " · area " + esc(ui.loreArea) : "") +
+      (kind === "lore" && ui.loreOnlyMaps ? " · solo con mappa" : "") + "</p></div>";
   }
   if (!editing) {
     h += '<div class="add-entry"><button type="button" class="btn btn-red btn-big" data-act="entry-add" data-arg="' +
@@ -2472,7 +2558,7 @@ function entrySection(kind, withHeading) {
     ].filter(Boolean);
     return '<article class="entry"><h2>' +
       (kind === "party" && /^irath/i.test(entry.title)
-        ? '<img src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di Irath">'
+        ? '<button type="button" class="party-avatar-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath"><img src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di Irath"></button>'
         : "") +
       "<span>" + esc(entry.title) + "</span></h2>" +
       (metaParts.length ? '<p class="meta">' + esc(metaParts.join(" · ")) + "</p>" : "") +
@@ -2480,6 +2566,7 @@ function entrySection(kind, withHeading) {
       (entry.extra && cfg.extraAsBlock
         ? '<div class="moments"><h3>Momenti memorabili</h3><p>' + esc(entry.extra) + "</p></div>"
         : "") +
+      (kind === "lore" ? loreMapHtml(entry) : "") +
       '<div class="actions"><button type="button" class="btn" data-act="entry-edit" data-arg="' + entry.id + '">' +
       icon("pencil", 14) + " Modifica</button>" +
       (ui.entryConfirmDelete === entry.id
@@ -2671,7 +2758,7 @@ function manualPage() {
     '<a class="btn" href="' + MANUAL_DRIVE_URL + '" target="_blank" rel="noreferrer">' +
     icon("book", 15) + " Manuale del Giocatore 2024 su Drive</a>" +
     '<button type="button" class="btn" data-act="go" data-arg="irath">Torna alla scheda</button>' +
-    '<button type="button" class="btn" data-act="go" data-arg="progressione">Progressione 1–20</button></div>' +
+    '<button type="button" class="btn" data-act="go-extra-progressione">Progressione 1–20</button></div>' +
     '<div class="manual-search"><label class="search-wrap">' + icon("search", 16) +
     '<input class="search-input" type="search" aria-label="Cerca nel testo SRD, indice, nelle regole rapide e negli incantesimi da paladino" placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…" value="' +
     esc(ui.manualQuery) + '" data-search="manualQuery"></label>' +
@@ -2939,26 +3026,40 @@ function render() {
     let body = "";
     if (ui.page === "copertina") body = coverPage();
     else if (ui.page === "indice") body = indexPage();
-    else if (ui.page === "sessioni") body = entrySection("session", true);
-    else if (ui.page === "lore") body = entrySection("lore", true);
-    else if (ui.page === "party") body = entrySection("party", true);
-    else if (ui.page === "note") body = notesSection();
+    else if (ui.page === "diario") body = diarioPage();
     else if (ui.page === "manuale") body = manualPage();
-    else if (ui.page === "progressione") body = progressionPage();
+    else if (ui.page === "extra") body = extraPage();
     else if (ui.page === "dadi") body = dicePage();
     h = pageTopbar() + '<main class="page-wrap"><div class="panel page-panel">' + noticeHtml() + body +
       "</div>" + pageFooter() + "</main>" + rollToastHtml();
   }
+  /* Preserva la posizione: aprendo un menu espandibile (o salvando) la pagina
+     non deve tornare in cima. goPage() azzera prima lo scroll, quindi il
+     cambio pagina continua a partire dall'alto. */
+  const winScroll = { x: window.scrollX, y: window.scrollY };
   const savedScroll = {};
   app.querySelectorAll("[data-scroll-key]").forEach((el) => {
     savedScroll[el.dataset.scrollKey] = [el.scrollTop, el.scrollLeft];
   });
-  app.innerHTML = h;
+  app.innerHTML = h + mapViewerHtml();
+  /* Prima i wrapper degli slider, poi il ripristino: spostare un box nel
+     wrapper azzera il suo scrollTop, quindi ripristinare prima non serviva. */
+  initScrollBoxes(app);
   app.querySelectorAll("[data-scroll-key]").forEach((el) => {
     const pos = savedScroll[el.dataset.scrollKey];
     if (pos) { el.scrollTop = pos[0]; el.scrollLeft = pos[1]; }
   });
-  initScrollBoxes(app);
+  if (Math.abs(window.scrollY - winScroll.y) > 1 || Math.abs(window.scrollX - winScroll.x) > 1) {
+    window.scrollTo(winScroll.x, winScroll.y);
+  }
+  requestAnimationFrame(() => {
+    if (Math.abs(window.scrollY - winScroll.y) > 1) window.scrollTo(winScroll.x, winScroll.y);
+    app.querySelectorAll("[data-scroll-key]").forEach((el) => {
+      const pos = savedScroll[el.dataset.scrollKey];
+      if (pos && Math.abs(el.scrollTop - pos[0]) > 1) el.scrollTop = pos[0];
+    });
+  });
+  initMapViewer(app);
   initSketchCanvas();
   if (ui.xpEditing) {
     const input = document.getElementById("xp-input");
@@ -2974,10 +3075,138 @@ function render() {
   }
 }
 function goPage(page) {
+  // Vecchi nomi pagina ricondotti alle 5 sezioni.
+  if (page === "sessioni" || page === "lore" || page === "party" || page === "note") {
+    ui.diarioSection = page;
+    page = "diario";
+  } else if (page === "progressione") {
+    ui.extraSection = "progressione";
+    page = "extra";
+  }
   ui.page = page;
   ui.notice = "";
-  if (page === "note") ensureSketchLoaded();
+  if (page === "diario" && ui.diarioSection === "note") ensureSketchLoaded();
   window.scrollTo(0, 0);
+  render();
+}
+
+/* ---------- Visore mappa a tutto schermo (zoom + pan) ---------- */
+function mapViewerHtml() {
+  if (!ui.mapViewer) return "";
+  const entry = state.entries.find((e) => e.id === ui.mapViewer.id);
+  if (!entry || !entry.mapDataUrl) return "";
+  const v = ui.mapViewer;
+  return '<div class="map-viewer" role="dialog" aria-modal="true" aria-label="Mappa di ' + esc(entry.title) + ' a tutto schermo">' +
+    '<div class="map-viewer-bar"><p class="map-viewer-title">Mappa · ' + esc(entry.title) + "</p>" +
+    '<button type="button" class="map-viewer-btn" aria-label="Riduci zoom mappa" data-act="map-zoom-out">' + icon("minus", 18) + "</button>" +
+    '<span class="map-viewer-pct" aria-live="polite">' + Math.round(v.scale * 100) + "%</span>" +
+    '<button type="button" class="map-viewer-btn" aria-label="Aumenta zoom mappa" data-act="map-zoom-in">' + icon("plus", 18) + "</button>" +
+    '<button type="button" class="map-viewer-btn wide" aria-label="Azzera zoom mappa" data-act="map-zoom-reset">Adatta</button>' +
+    '<button type="button" class="map-viewer-btn close" aria-label="Chiudi mappa" data-act="map-close">' + icon("x", 19) + "</button></div>" +
+    '<div class="map-viewer-stage" id="map-viewer-stage">' +
+    '<img src="' + entry.mapDataUrl + '" alt="Mappa di ' + esc(entry.title) + '" draggable="false" ' +
+    'style="transform:translate(' + v.x + "px," + v.y + "px) scale(" + v.scale + ');cursor:' +
+    (v.scale > 1 ? "grab" : "zoom-in") + '"></div>' +
+    '<p class="map-viewer-hint">Pizzica o usa +/− per ingrandire, trascina per spostare la mappa, doppio tocco per zoom rapido.</p></div>';
+}
+function mapZoom(factor) {
+  if (!ui.mapViewer) return;
+  const v = ui.mapViewer;
+  v.scale = Math.min(8, Math.max(1, v.scale * factor));
+  if (v.scale === 1) { v.x = 0; v.y = 0; }
+  render();
+}
+function initMapViewer(root) {
+  const stage = root.querySelector("#map-viewer-stage");
+  if (!stage || !ui.mapViewer) return;
+  const pointers = new Map();
+  let pinchDist = null;
+  stage.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    mapZoom(event.deltaY < 0 ? 1.15 : 1 / 1.15);
+  }, { passive: false });
+  stage.addEventListener("pointerdown", (event) => {
+    stage.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+  });
+  stage.addEventListener("pointermove", (event) => {
+    const prev = pointers.get(event.pointerId);
+    if (!prev || !ui.mapViewer) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist) {
+        const v = ui.mapViewer;
+        v.scale = Math.min(8, Math.max(1, v.scale * (dist / pinchDist)));
+        if (v.scale === 1) { v.x = 0; v.y = 0; }
+        const img = stage.querySelector("img");
+        if (img) img.style.transform = "translate(" + v.x + "px," + v.y + "px) scale(" + v.scale + ")";
+        const pct = root.querySelector(".map-viewer-pct");
+        if (pct) pct.textContent = Math.round(v.scale * 100) + "%";
+      }
+      pinchDist = dist;
+    } else if (ui.mapViewer.scale > 1) {
+      const v = ui.mapViewer;
+      v.x += event.clientX - prev.x;
+      v.y += event.clientY - prev.y;
+      const img = stage.querySelector("img");
+      if (img) img.style.transform = "translate(" + v.x + "px," + v.y + "px) scale(" + v.scale + ")";
+    }
+  });
+  const end = (event) => {
+    pointers.delete(event.pointerId);
+    pinchDist = null;
+  };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+  stage.addEventListener("dblclick", () => {
+    if (ui.mapViewer) mapZoom(ui.mapViewer.scale > 1 ? 1 / ui.mapViewer.scale : 2);
+  });
+}
+
+/* Carica una mappa: ridimensiona (lato lungo max 1600px, JPEG) finché sta
+   comoda nel localStorage e nel backup JSON/GitHub. */
+async function uploadLoreMap(id, file) {
+  const entry = state.entries.find((e) => e.id === id);
+  if (!entry) return;
+  if (!file.type.startsWith("image/")) {
+    ui.notice = "Il file scelto non è un'immagine: mappa non caricata.";
+    render();
+    return;
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    let dataUrl = "";
+    for (const [maxSide, quality] of [[1600, 0.82], [1280, 0.75], [1024, 0.68], [800, 0.6]]) {
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      dataUrl = canvas.toDataURL("image/jpeg", quality);
+      if (dataUrl.length < 900000) break;
+    }
+    bitmap.close();
+    const previous = entry.mapDataUrl;
+    entry.mapDataUrl = dataUrl;
+    entry.updatedAt = new Date().toISOString();
+    if (!persist()) {
+      entry.mapDataUrl = previous;
+      ui.notice = "Mappa troppo grande per lo spazio del browser: prova un'immagine più leggera o rimuovi altre mappe.";
+    } else {
+      ui.notice = "Mappa di «" + entry.title + "» salvata (ridimensionata, inclusa nel backup JSON/GitHub).";
+    }
+  } catch (e) {
+    ui.notice = "Non sono riuscito a leggere l'immagine scelta: mappa non caricata.";
+  }
   render();
 }
 
@@ -3337,6 +3566,38 @@ function handleAction(act, arg, el) {
   else if (act === "clear-roll") { ui.roll = null; render(); }
   else if (act === "go") goPage(arg);
   else if (act === "go-tab") { ui.tab = arg; goPage("irath"); }
+  else if (act === "go-extra-progressione") { ui.extraSection = "progressione"; goPage("extra"); }
+  else if (act === "diario-section") {
+    ui.diarioSection = arg;
+    if (arg === "note") ensureSketchLoaded();
+    render();
+  }
+  else if (act === "extra-section") { ui.extraSection = arg; render(); }
+  else if (act === "lore-filters-reset") {
+    ui.loreType = ""; ui.loreArea = ""; ui.loreOnlyMaps = false; ui.entryQuery.lore = "";
+    render();
+  }
+  else if (act === "map-open") { ui.mapViewer = { id: Number(arg), scale: 1, x: 0, y: 0 }; render(); }
+  else if (act === "map-close") { ui.mapViewer = null; render(); }
+  else if (act === "map-zoom-in") mapZoom(1.4);
+  else if (act === "map-zoom-out") mapZoom(1 / 1.4);
+  else if (act === "map-zoom-reset") {
+    if (ui.mapViewer) { ui.mapViewer.scale = 1; ui.mapViewer.x = 0; ui.mapViewer.y = 0; }
+    render();
+  }
+  else if (act === "map-remove") { ui.mapConfirmRemove = Number(arg); render(); }
+  else if (act === "map-remove-cancel") { ui.mapConfirmRemove = null; render(); }
+  else if (act === "map-remove-confirm") {
+    const entry = state.entries.find((e) => e.id === Number(arg));
+    if (entry) {
+      entry.mapDataUrl = "";
+      entry.updatedAt = new Date().toISOString();
+      persist();
+      ui.notice = "Mappa rimossa.";
+    }
+    ui.mapConfirmRemove = null;
+    render();
+  }
   else if (act === "languages-edit") { ui.languagesEditing = !ui.languagesEditing; render(); }
   else if (act === "toggle-manage") {
     if (ui.editingManage) { ui.editingManage = false; ui.manageDraft = null; ui.manageHp = null; }
@@ -3839,7 +4100,7 @@ function handleForm(form, arg) {
     } else {
       const nextId = state.entries.reduce((max, e) => Math.max(max, e.id), 0) + 1;
       const now = new Date().toISOString();
-      state.entries = [{ id: nextId, createdAt: now, updatedAt: now, ...values }].concat(state.entries);
+      state.entries = [{ id: nextId, createdAt: now, updatedAt: now, mapDataUrl: "", ...values }].concat(state.entries);
     }
     ui.entryEditing = null; ui.entryDraft = null; ui.entryError = "";
     ui.notice = "Voce salvata nel diario.";
@@ -3863,6 +4124,17 @@ document.addEventListener("change", (event) => {
   if (el.id === "import-file" && el.files && el.files[0]) {
     importBackup(el.files[0]);
     el.value = "";
+    return;
+  }
+  if (el.dataset && el.dataset.mapFile && el.files && el.files[0]) {
+    uploadLoreMap(Number(el.dataset.mapFile), el.files[0]);
+    el.value = "";
+    return;
+  }
+  if (el.dataset && el.dataset.loreFilter) {
+    const key = el.dataset.loreFilter;
+    ui[key] = el.type === "checkbox" ? el.checked : el.value;
+    render();
     return;
   }
   if (el.dataset && el.dataset.commit) { handleCommit(el.dataset.commit, el); return; }
@@ -3903,6 +4175,9 @@ document.addEventListener("keydown", (event) => {
   } else if (event.key === "Enter" && el.classList && el.classList.contains("sheet-inline")) {
     event.preventDefault();
     el.blur();
+  } else if (event.key === "Escape" && ui.mapViewer) {
+    ui.mapViewer = null;
+    render();
   } else if (event.key === "Escape" && ui.xpEditing && el.id === "xp-input") {
     ui.xpEditing = false;
     render();
