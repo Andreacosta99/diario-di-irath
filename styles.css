@@ -1432,3 +1432,108 @@ body,.box-scroll,.tablist-scroll{overflow-anchor:none}
 .sync-actions{display:inline-flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .fam-image-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:10px 0}
 .fam-image{max-height:176px;max-width:100%;border:1px solid #d9d9d9;object-fit:contain}
+
+/* ---------- Barra unificata, box trasparenti, Modalità sessione (2026-12-27) ----------
+   Specchio dell'ultimo edit dello Space: barra nera identica in tutte le
+   pagine (Diario, Scheda, Manuale, Dadi, Extra, Indice a destra), box
+   leggermente trasparenti 88-92% con testo leggibile, sessione completa. */
+:root{
+  --box-bg:rgba(255,255,255,.90);
+  --box-bg-panel:rgba(255,255,255,.88);
+  --box-bg-soft:rgba(255,255,255,.92);
+  --soft:rgba(253,249,248,.92);
+}
+.topnav.pages{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;order:3}
+.topnav.pages .dark-btn{flex-direction:column;gap:2px;min-height:48px;padding:6px 2px;font-size:10.5px;letter-spacing:0}
+.topnav.pages .dark-btn span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dark-btn.active{border-color:#e0655a;background:var(--red);color:#fff}
+.dark-btn.active svg{color:#fff}
+@media(min-width:820px){
+  .topnav.pages{display:flex;width:auto;flex:none;order:0;gap:8px}
+  .topnav.pages .dark-btn{flex-direction:row;gap:6px;min-height:40px;padding:6px 14px;font-size:12px;letter-spacing:.05em}
+}
+.scheda-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.scheda-actions .dark-btn{min-height:40px;padding:6px 14px;font-size:12px;letter-spacing:.05em}
+
+/* Box leggermente trasparenti: lo sfondo fantasy si intravede tra un box e
+   l'altro, il testo resta inchiostro scuro su quasi-bianco. Niente blur. */
+.panel::before{background:var(--box-bg-panel)}
+.ability::after,.save-pill::before,.sense-row::before,.hex{background:var(--box-bg)}
+.ability .mod,.ability .big,.ability .speed{background:var(--box-bg-soft)}
+.pbox,.sessione-box,.backup-box,.manual-box,.manual-spells,.manual-footer,
+.inventory,.channel-option,.spell-detail,.fam-sheet,.fam-rules,.resource-row,
+.theme-btn,.chapter-toggle,.chapter-row,.rules-head,.srd-results,
+.dice-page .die-btn,.quick-roll,.dice-result,.entry-form,.entry .moments,
+.inline-form{background:var(--box-bg)}
+.inv-row{background:transparent}
+.btn:not(.btn-red){background:var(--box-bg-soft)}
+.btn-outline-red:hover{background:var(--red)}
+.field,.search-input,.lore-filter select,.lore-check,.fam-slot select,
+.xp-gain input,.pdf-bar input,.inv-filter:not(.active){background:rgba(255,255,255,.95)}
+.bonus-btn,.pill,.bookmark:not(.active),.dice-control .stepper button{background:var(--box-bg-soft)}
+.sessione-bonus{background:var(--soft)}
+.theme-btn.active,.dice-page .die-btn.active{background:rgba(250,240,239,.92)}
+
+/* Modalità sessione: statistiche, incantesimi usabili, avviso di lancio */
+.section-title.left{text-align:left}
+.sessione>.sessione-box{margin-top:12px}
+.sessione-head-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.stat-chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
+.stat-chip{display:inline-flex;min-height:40px;align-items:center;gap:6px;border:1px solid #dedede;
+  border-radius:4px;background:var(--box-bg);padding:6px 12px;font-size:14px;font-weight:600}
+.stat-chip.strong{border-color:var(--rose);background:var(--soft)}
+.stat-btn{display:flex;min-height:44px;width:100%;align-items:center;justify-content:space-between;gap:8px;
+  border:1px solid #dedede;border-radius:4px;background:var(--box-bg);padding:6px 10px;text-align:left;cursor:pointer}
+.stat-btn:hover{border-color:var(--red)}
+.stat-btn.chip-btn{width:auto;min-height:40px}
+.stat-name{display:flex;min-width:0;align-items:center;gap:6px;font-size:14px;font-weight:500}
+.stat-car{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#9a9a9a}
+.stat-bonus{font-size:15px;font-weight:700;color:var(--red-dark);white-space:nowrap}
+.prof-mark{width:10px;height:10px;flex:none;transform:rotate(45deg);border:1px solid #c9a49e;background:var(--box-bg)}
+.prof-mark.on{border-color:var(--red-dark);background:var(--red)}
+.stat-grid{display:grid;gap:6px;margin-top:6px}
+.stat-grid.abilities{grid-template-columns:repeat(3,1fr)}
+@media(min-width:820px){.stat-grid.abilities{grid-template-columns:repeat(6,1fr)}}
+.stat-btn.ability-btn{flex-direction:column;justify-content:center;gap:0;padding:8px 4px;text-align:center}
+.stat-big{font-size:22px;line-height:1.15;font-weight:700}
+.stat-grid.saves{grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.stat-grid.saves{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){.stat-grid.saves{grid-template-columns:repeat(6,1fr)}}
+.stat-grid.skills{grid-template-columns:1fr}
+@media(min-width:560px){.stat-grid.skills{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.stat-grid.skills{grid-template-columns:repeat(3,1fr)}}
+.sessione-attacks.two-col{display:grid;column-gap:24px}
+@media(min-width:820px){.sessione-attacks.two-col{grid-template-columns:1fr 1fr}}
+.spell-level-title{font-family:"Roboto Condensed",sans-serif;margin:14px 0 0;font-size:11.5px;
+  font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--red)}
+.spell-cards{list-style:none;display:grid;gap:8px;margin:6px 0 0;padding:0}
+@media(min-width:820px){.spell-cards{grid-template-columns:1fr 1fr}}
+.spell-card{border:1px solid #e7e7e7;border-radius:4px;background:var(--box-bg);padding:10px 12px}
+.spell-card-head{display:flex;align-items:flex-start;gap:8px}
+.spell-card-head .texts{flex:1;min-width:0}
+.spell-name{margin:0;font-size:15.5px;line-height:1.3;font-weight:600}
+.spell-lvl{margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--red);vertical-align:middle}
+.spell-source{margin:2px 0 0;font-size:12.5px;font-weight:600;letter-spacing:.03em;
+  text-transform:uppercase;color:var(--dim)}
+.spell-summary{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:#444}
+.spell-cast{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.slot-choice{min-height:40px;min-width:52px;border:1px solid #dedede;border-radius:4px;
+  background:var(--box-bg);padding:4px 8px;font-size:13.5px;font-weight:700;cursor:pointer}
+.slot-choice:hover{border-color:var(--red)}
+.slot-choice.active{border-color:var(--red);background:var(--red);color:#fff}
+.slot-choice.empty{color:#b5b5b5;background:rgba(244,244,244,.9)}
+.slot-choice.active.empty{color:#fff;background:var(--red)}
+.spell-detail-list{margin:10px 0 0;border-top:1px solid #f0e2e0;padding-top:10px;
+  display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.5}
+.spell-detail-list dt{font-family:"Roboto Condensed",sans-serif;font-size:10.5px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:#666}
+.spell-detail-list dd{margin:0;color:#333}
+.cast-toast{position:fixed;left:50%;transform:translateX(-50%);z-index:40;
+  bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;
+  width:min(560px,calc(100vw - 24px));border:1px solid var(--red);border-radius:5px;
+  background:rgba(253,243,242,.97);padding:10px 14px;color:var(--red-dark);
+  box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.cast-toast svg{flex:none;color:var(--red)}
+.cast-toast p{flex:1;margin:0;font-size:15px;font-weight:600}
+.cast-toast button{display:flex;width:32px;height:32px;flex:none;align-items:center;justify-content:center}

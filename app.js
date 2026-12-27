@@ -213,6 +213,8 @@ function normalizeState(raw) {
       (character.familiar.image && !character.familiar.image.startsWith("data:image/"))) {
     character.familiar.image = "";
   }
+  if (typeof character.steedFreeUsed !== "boolean") character.steedFreeUsed = false;
+  if (typeof character.smiteFreeUsed !== "boolean") character.smiteFreeUsed = false;
   /* Allineamento una tantum al backup aggiornato da Andrea (2026-12-27) e
      correzioni concordate. Il marcatore backupAlignedAt impedisce di
      riapplicarle: modifiche successive di Andrea non vengono mai annullate. */
@@ -305,6 +307,8 @@ const ui = {
   resetConfirm: false, levelHpRoll: null, installAvailable: false, _focus: null,
   ghTokenDraft: "", ghRestoreInfo: "",
   xpEditing: false, languagesEditing: false, familiarNotice: "", srdSearchState: "idle",
+  sessionRollMode: "normale", sessionSpellOpen: null, sessionSlotChoice: {}, castMsg: "",
+  entryDraftIsNewSession: false,
 };
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -392,9 +396,15 @@ function patchResources(patch) {
   Object.assign(R(), patch);
   persist(); render();
 }
-function doRoll(label, bonus) {
-  const die = 1 + Math.floor(Math.random() * 20);
-  ui.roll = { label, die, bonus, total: die + bonus };
+function doRoll(label, bonus, mode) {
+  const first = 1 + Math.floor(Math.random() * 20);
+  if (mode === "vantaggio" || mode === "svantaggio") {
+    const second = 1 + Math.floor(Math.random() * 20);
+    const die = mode === "vantaggio" ? Math.max(first, second) : Math.min(first, second);
+    ui.roll = { label, die, dice: [first, second], mode, bonus, total: die + bonus };
+  } else {
+    ui.roll = { label, die: first, bonus, total: first + bonus };
+  }
   render();
 }
 function shortRest() {
@@ -418,7 +428,7 @@ function longRest() {
   R().slots1 = row.slots[0]; R().slots2 = row.slots[1]; R().slots3 = row.slots[2];
   R().slots4 = row.slots[3]; R().slots5 = row.slots[4];
   R().layOnHands = 5 * c.level; R().channelDivinity = row.channel;
-  c.breathUses = 2; c.channelActive = ""; c.smiteFreeUsed = false;
+  c.breathUses = 2; c.channelActive = ""; c.smiteFreeUsed = false; c.steedFreeUsed = false;
   c.deathSaves = { successes: 0, failures: 0 };
   c.magicItems = c.magicItems.map((m) => Object.assign({}, m, { chargesUsed: 0 }));
   if (c.familiar) c.familiar.bonusActionUsed = false;
@@ -499,9 +509,12 @@ function noticeHtml() {
 function rollToastHtml() {
   if (!ui.roll) return "";
   const r = ui.roll;
+  const diceText = r.dice
+    ? '2d20 (' + r.dice.join(", ") + ") con " + r.mode + ", tieni " + r.die
+    : "d20 " + r.die;
   return '<div role="status" class="roll-toast">' + icon("dices", 20) + "<p><strong>" + esc(r.label) +
-    '</strong> <span class="dim2">d20</span> <span class="' + (r.die === 20 ? "crit" : r.die === 1 ? "fumble" : "") +
-    '">' + r.die + '</span> <span class="dim2">' + signed(r.bonus) + ' =</span> <span class="total">' + r.total + "</span>" +
+    '</strong> <span class="dim2">' + diceText + '</span> <span class="' + (r.die === 20 ? "crit" : r.die === 1 ? "fumble" : "") +
+    '"></span> <span class="dim2">' + signed(r.bonus) + ' =</span> <span class="total">' + r.total + "</span>" +
     (r.die === 20 ? '<span class="crit"> Critico!</span>' : "") +
     (r.die === 1 ? '<span class="fumble"> 1 naturale</span>' : "") +
     '</p><button type="button" aria-label="Chiudi risultato del tiro" data-act="clear-roll">' + icon("x", 16) + "</button></div>";
@@ -517,46 +530,40 @@ function avatarButton(extraClass) {
     '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) +
     ': volto draconide con gemma solare nell\'orbita"></button>';
 }
-function schedaTopbar() {
-  const c = C();
-  return '<header class="topbar"><div class="topbar-inner">' +
-    avatarButton() +
-    '<div class="title-wrap"><p class="title-line">' +
-    '<button type="button" class="char-title-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
-    '<span class="char-title">' + esc(c.title.full) + "</span></button>" +
-    '<button type="button" class="gestisci" aria-expanded="' + ui.editingManage + '" data-act="toggle-manage">Gestisci</button></p>' +
-    '<p class="subtitle">' + esc(c.name) + " · " + esc(c.className) + " " + esc(c.species) + " · Livello " + c.level +
-    '<span class="wide"> · ' + esc(c.subclass) + " · " + fmt(c.experiencePoints) + " PE</span></p></div>" +
-    '<nav class="topnav" aria-label="Riposi e diario">' +
-    darkBtn("go", "manuale", "Manuale consultabile", icon("book", 14) + " Manuale") +
-    darkBtn("go", "dadi", "Dadi digitali per la sessione", icon("dices", 14) + " Dadi") +
-    darkBtn("short-rest", "", "Riposo breve: recuperi 1 uso di Incanalare Divinità",
-      icon("flame", 14) + '<span class="only-narrow">Breve</span><span class="only-wide">Riposo breve</span>') +
-    darkBtn("confirm-long-rest", "", "Riposo lungo",
-      icon("moon", 14) + '<span class="only-narrow">Lungo</span><span class="only-wide">Riposo lungo</span>') +
-    darkBtn("go", "sessione", "Modalità sessione", icon("swords", 14) + " Sessione") +
-    darkBtn("go", "indice", "Indice del diario", icon("list", 14) + " Indice", true) +
-    "</nav></div></header>";
-}
-function pageTopbar() {
+/* Barra nera identica in tutte le pagine: Diario, Scheda, Manuale, Dadi,
+   Extra e Indice sempre ultimo sulla destra. La Modalità sessione NON è qui:
+   si raggiunge solo dall'Indice. Gestisci e riposi stanno sotto la barra,
+   nella pagina Scheda. */
+const NAV_ITEMS = [
+  { id: "diario", label: "Diario", aria: "Diario: sessioni, lore, party e note", icon: "feather" },
+  { id: "irath", label: "Scheda", aria: "Scheda del personaggio", icon: "shield" },
+  { id: "manuale", label: "Manuale", aria: "Manuale consultabile", icon: "book" },
+  { id: "dadi", label: "Dadi", aria: "Dadi digitali", icon: "dices" },
+  { id: "extra", label: "Extra", aria: "Extra: progressione e backup", icon: "trend" },
+  { id: "indice", label: "Indice", aria: "Indice del diario", icon: "list" },
+];
+function topBar() {
   const c = C();
   const currentTitle = PAGE_TITLES[ui.page] || "Diario di Irath";
   return '<header class="topbar"><div class="topbar-inner">' +
     '<button type="button" class="avatar-title-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
     '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) + '">' +
     '<span class="title-wrap"><span class="title-line"><span class="char-title">' + esc(c.title.full) + "</span></span>" +
-    '<span class="subtitle">' + esc(currentTitle) + '<span class="wide"> · ' + esc(c.className) + " " +
-    esc(c.species) + " · Livello " + c.level + "</span></span></span></button>" +
+    '<span class="subtitle">' + esc(currentTitle) + '<span class="wide"> · ' + esc(c.name) + " · " +
+    esc(c.className) + " " + esc(c.species) + " · Livello " + c.level + "</span></span></span></button>" +
     '<nav class="topnav pages" aria-label="Pagine del diario">' +
-    '<span class="hide-narrow">' + darkBtn("go", "diario", "Diario: sessioni, lore, party e note", icon("feather", 14) + "Diario") + "</span>" +
-    darkBtn("go", "irath", "Scheda del personaggio", icon("shield", 14) + '<span class="hide-narrow">Scheda</span>') +
-    '<span class="hide-narrow">' + darkBtn("go", "manuale", "Manuale consultabile", icon("book", 14) + "Manuale") + "</span>" +
-    '<span class="hide-narrow">' + darkBtn("go", "dadi", "Dadi digitali", icon("dices", 14) + "Dadi") + "</span>" +
-    '<span class="hide-narrow">' + darkBtn("go", "extra", "Extra: progressione e backup", icon("trend", 14) + "Extra") + "</span>" +
-    darkBtn("go", "sessione", "Modalità sessione", icon("swords", 14) + '<span class="hide-narrow">Sessione</span>') +
-    darkBtn("go", "indice", "Indice del diario", icon("list", 14) + '<span class="hide-narrow">Indice</span>', true) +
+    NAV_ITEMS.map((item) => {
+      const active = ui.page === item.id;
+      return '<button type="button" class="dark-btn' + (active ? " active" : "") + '"' +
+        (active ? ' aria-current="page"' : "") +
+        ' aria-label="' + esc(item.aria) + '" title="' + esc(item.aria) +
+        '" data-act="go" data-arg="' + item.id + '">' +
+        icon(item.icon, 14) + "<span>" + item.label + "</span></button>";
+    }).join("") +
     "</nav></div></header>";
 }
+function schedaTopbar() { return topBar(); }
+function pageTopbar() { return topBar(); }
 function pageFooter() {
   const idx = PAGES.findIndex((p) => p.id === ui.page);
   const prev = idx > 0 ? PAGES[idx - 1] : null;
@@ -2359,7 +2366,16 @@ function manageForm() {
 }
 function schedaPage() {
   const c = C();
-  let h = schedaTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + noticeHtml();
+  let h = schedaTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + noticeHtml() +
+    '<div class="scheda-actions" role="group" aria-label="Azioni della scheda">' +
+    '<button type="button" class="dark-btn" aria-expanded="' + ui.editingManage +
+    '" aria-label="' + (ui.editingManage ? "Chiudi il modulo Gestisci scheda" : "Gestisci scheda: modifica i dati del personaggio") +
+    '" data-act="toggle-manage">' + icon("pencil", 14) + "<span>Gestisci</span></button>" +
+    darkBtn("short-rest", "", "Riposo breve: recuperi 1 uso di Incanalare Divinità",
+      icon("flame", 14) + "<span>Riposo breve</span>") +
+    darkBtn("confirm-long-rest", "", "Riposo lungo",
+      icon("moon", 14) + "<span>Riposo lungo</span>") +
+    "</div>";
   if (ui.confirmRest) {
     h += '<div class="panel confirm-rest"><p>Riposo lungo: Punti Ferita al massimo, temporanei a zero, slot del livello ' +
       c.level + ", Imposizione delle Mani, Incanalare Divinità, soffio e Punizione gratuita ripristinati.</p>" +
@@ -2397,39 +2413,146 @@ function schedaPage() {
 }
 
 /* ---------- Pagine del diario: copertina, indice, voci, note e schizzi ---------- */
-/* Nuova sessione rapida: recap con data di oggi e modello da compilare. */
+/* Nuova sessione: apre il recap di oggi già impostato (titolo, data e
+   modello) SENZA salvarlo. La voce nasce nel diario solo quando Andrea
+   scrive qualcosa e preme «Salva nel diario»; annullando o cambiando
+   pagina non resta nessuna sessione vuota. */
+function sessionContentIsEmpty(body, extra) {
+  const stripped = String(body || "")
+    .replace(/^(Luoghi|Eventi|Bottino|PE guadagnati|Domande aperte)\s*:/gim, "")
+    .trim();
+  return stripped === "" && String(extra || "").trim() === "";
+}
 function newSession() {
   const today = new Date();
   const iso = today.toISOString().slice(0, 10);
   const label = today.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
-  const id = state.entries.reduce((max, e) => Math.max(max, e.id || 0), 0) + 1;
-  state.entries.unshift({
-    id, kind: "session", title: "Sessione del " + label, dateText: iso,
+  ui.entryEditing = { kind: "session", id: null };
+  ui.entryDraft = {
+    title: "Sessione del " + label, dateText: iso,
     body: ["Luoghi: ", "", "Eventi: ", "", "Bottino: ", "", "PE guadagnati: ", "",
       "Domande aperte: "].join("\n"),
-    extra: "", mapDataUrl: "",
-    createdAt: today.toISOString(), updatedAt: today.toISOString(),
-  });
-  ui.notice = "Nuova sessione creata con il modello recap: la trovi in Diario → Sessioni e recap, pronta da compilare.";
-  persist();
+    extra: "",
+  };
+  ui.entryError = "";
+  ui.entryDraftIsNewSession = true;
   ui.diarioSection = "sessioni";
   goPage("diario");
 }
 
-/* Modalità sessione: PF, slot, Incanalare, Imposizione, attacchi, preparati,
-   condizioni e dadi rapidi in una schermata, stessi dati salvati della scheda. */
+/* Modalità sessione (raggiungibile solo dall'Indice): PF, slot e risorse,
+   statistiche per i tiri, attacchi, tutti gli incantesimi usabili con
+   lancio che consuma lo slot, condizioni e dadi digitali completi.
+   Stessi dati salvati della scheda. */
+/* Incantesimi effettivamente usabili: preparati scelti, sempre preparati di
+   Giuramento/privilegio (Punizione divina, Fido destriero) e personalizzati. */
+function usableSpells() {
+  const c = C();
+  const prepared = new Set(c.preparedSpells);
+  const list = [];
+  PALADIN_SPELLS.forEach((spell) => {
+    const oath = spell.oathAt !== undefined && c.level >= spell.oathAt;
+    const always = spell.alwaysAt !== undefined && c.level >= spell.alwaysAt;
+    const chosen = prepared.has(spell.name);
+    if (!chosen && !oath && !always) return;
+    const sources = [];
+    if (chosen) sources.push("Preparato");
+    if (oath) sources.push("Giuramento di Devozione");
+    if (always) sources.push(spell.name === "Trova cavalcatura" ? "Fido destriero" : "Punizione del Paladino");
+    list.push({
+      name: spell.name, level: spell.level, school: spell.school,
+      summary: spell.summary, source: sources.join(" · "),
+      concentration: !!spell.concentration, ritual: !!spell.ritual,
+      detail: SPELL_DETAILS[spell.name] || null,
+      freeCast: spell.name === "Punizione divina" ? "smite"
+        : spell.name === "Trova cavalcatura" ? "steed" : "",
+    });
+  });
+  c.customSpells.filter((s) => s.prepared).forEach((spell) => {
+    list.push({
+      name: spell.name, level: spell.level, school: spell.school,
+      summary: spell.notes, source: "Personalizzato",
+      concentration: false, ritual: false, detail: null, freeCast: "",
+    });
+  });
+  return list.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "it"));
+}
+function sessionSlotOptions(spell) {
+  const row = progressionFor(C().level);
+  return [1, 2, 3, 4, 5].filter((lvl) => lvl >= spell.level && (row.slots[lvl - 1] || 0) > 0);
+}
+function sessionSlotFor(spell) {
+  const r = R();
+  const remaining = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5];
+  const options = sessionSlotOptions(spell);
+  const chosen = ui.sessionSlotChoice[spell.name];
+  if (chosen && options.includes(chosen)) return chosen;
+  return options.find((lvl) => (remaining[lvl - 1] || 0) > 0) || options[0] || spell.level;
+}
+function castSessionSpell(name, how) {
+  const c = C(), r = R();
+  const spell = usableSpells().find((s) => s.name === name);
+  if (!spell) return;
+  const notes = [];
+  if (how === "slot") {
+    const lvl = sessionSlotFor(spell);
+    const key = "slots" + lvl;
+    if ((r[key] || 0) <= 0) {
+      ui.castMsg = "Nessuno slot di " + lvl + "° livello rimasto per " + spell.name +
+        ": scegli un altro slot o fai un riposo lungo.";
+      render(); return;
+    }
+    r[key] = r[key] - 1;
+    notes.push("con uno slot di " + lvl + "° livello (ne restano " + r[key] + ")");
+  } else if (how === "free") {
+    if (spell.freeCast === "smite") {
+      if (c.smiteFreeUsed) { ui.castMsg = "Lancio gratuito di Punizione divina già usato: si ripristina con un riposo lungo."; render(); return; }
+      c.smiteFreeUsed = true;
+    } else if (spell.freeCast === "steed") {
+      if (c.steedFreeUsed) { ui.castMsg = "Lancio gratuito di Trova cavalcatura già usato: si ripristina con un riposo lungo."; render(); return; }
+      c.steedFreeUsed = true;
+    } else return;
+    notes.push("con il lancio gratuito (1 per riposo lungo, nessuno slot consumato)");
+  } else if (how === "ritual") {
+    notes.push("come rituale, senza consumare slot");
+  } else {
+    notes.push("come trucchetto, senza slot");
+  }
+  if (spell.concentration) notes.push("Richiede concentrazione.");
+  if (spell.name === "Trova cavalcatura") {
+    const fam = c.familiar || defaultFamiliar();
+    fam.summoned = true;
+    if (!(fam.hpCurrent > 0)) fam.hpCurrent = fam.hpMax;
+    c.familiar = fam;
+    notes.push("Destriero evocato: la sua scheda è nella tab Famiglio.");
+  }
+  ui.castMsg = "Lanciato " + spell.name + " " + notes.join(" ");
+  persist();
+  render();
+}
 function sessionePage() {
   const c = C(), r = R();
   const row = progressionFor(c.level);
   const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5];
   const layMax = 5 * c.level;
   const missing = Math.max(0, row.prepared - c.preparedSpells.length);
+  const aura = c.level >= 6 ? Math.max(1, abilityMod(c.abilities.cha)) : 0;
+  const spells = usableSpells();
+  const spellLevels = Array.from(new Set(spells.map((s) => s.level))).sort((a, b) => a - b);
+  const rollBtn = (label, bonus, inner, cls) =>
+    '<button type="button" class="' + (cls || "stat-btn") + '" aria-label="Tira ' + esc(label) +
+    ": 1d20 " + signed(bonus) + '" data-act="roll" data-arg="' + esc(label) +
+    '" data-bonus="' + bonus + '" data-roll-mode="session">' + inner + "</button>";
+  const profMark = (proficient) =>
+    '<span aria-hidden="true" class="prof-mark' + (proficient ? " on" : "") + '"></span>';
+
   let h = '<div class="sessione">' + chapterHeading("Modalità sessione",
-    "Tutto il necessario per giocare, in una schermata. Ogni modifica si salva da sola.") +
+    "PF, slot, statistiche, attacchi, incantesimi usabili e dadi in una schermata. Ogni modifica si salva da sola.") +
     '<div class="sessione-actions">' +
     '<button type="button" class="btn btn-outline-red" data-act="short-rest">Riposo breve</button>' +
     '<button type="button" class="btn btn-red" data-act="confirm-long-rest">Riposo lungo</button>' +
-    '<button type="button" class="btn" data-act="new-session">' + icon("notebook", 14) + ' Nuova sessione</button></div>';
+    '<button type="button" class="btn" title="Apre il recap di oggi da compilare: si salva solo quando scrivi e salvi" data-act="new-session">' +
+    icon("notebook", 14) + ' Nuova sessione</button></div>';
   if (ui.confirmRest) {
     h += '<div class="panel confirm-rest"><p>Riposo lungo: Punti Ferita al massimo, temporanei a zero, slot, Imposizione delle Mani e Incanalare Divinità ripristinati.</p>' +
       '<button type="button" class="btn btn-red" data-act="long-rest">Conferma riposo</button>' +
@@ -2437,7 +2560,7 @@ function sessionePage() {
   }
   h += '<div class="sessione-grid">';
   /* PF e condizioni */
-  h += '<section class="sessione-box" aria-label="Punti Ferita e difese"><h2 class="section-title">' +
+  h += '<section class="sessione-box" aria-label="Punti Ferita e difese"><h2 class="section-title left">' +
     icon("heart", 13) + ' Punti Ferita</h2>' +
     '<p class="sessione-hp"><strong>' + r.hpCurrent + '</strong><span class="muted"> / ' + r.hpMax + "</span>" +
     (r.hpTemp > 0 ? ' <span class="red-strong">+' + r.hpTemp + " temporanei</span>" : "") +
@@ -2451,7 +2574,7 @@ function sessionePage() {
     '<button type="button" class="btn" data-act="hp-temp-add">+5 PF temp.</button>' +
     (r.hpTemp > 0 ? '<button type="button" class="btn" data-act="hp-temp-clear">Azzera temp.</button>' : "") +
     "</div>" +
-    '<h3 class="section-title" style="margin-top:14px">Condizioni attive</h3>';
+    '<h3 class="section-title left" style="margin-top:14px">Condizioni attive</h3>';
   if (c.conditions.length) {
     h += '<ul class="cond-chips" aria-label="Condizioni attive">' + c.conditions.map((condition) =>
       '<li class="cond-chip">' + esc(condition) +
@@ -2467,7 +2590,7 @@ function sessionePage() {
     CONDITION_SUGGESTIONS.map((x) => '<option value="' + esc(x) + '">').join("") + "</datalist>" +
     '<button type="submit" class="btn btn-red">Aggiungi</button></form></section>';
   /* Slot e risorse */
-  h += '<section class="sessione-box" aria-label="Slot e risorse"><h2 class="section-title">' +
+  h += '<section class="sessione-box" aria-label="Slot e risorse"><h2 class="section-title left">' +
     icon("sparkles", 13) + ' Slot e risorse</h2><ul class="sessione-rows">';
   slots.forEach((remaining, i) => {
     const total = row.slots[i] || 0;
@@ -2486,40 +2609,180 @@ function sessionePage() {
       Math.abs(d) + ' PF di Imposizione delle Mani" data-act="lay" data-arg="' + d + '">' +
       (d > 0 ? "+" + d : "−" + Math.abs(d)) + "</button>").join("") +
     "</span></li></ul>" +
-    '<p class="small muted">Tocca un rombo per usare o ripristinare slot e Incanalare.</p></section>';
+    '<p class="small muted">Tocca un rombo per usare o ripristinare slot e Incanalare. Tutto si salva da solo.</p></section>';
+  h += "</div>";
+
+  /* Statistiche per i tiri */
+  const passive = (skillName, key) => 10 + abilityMod(c.abilities[key]) +
+    (c.skillProficiencies.includes(skillName) ? c.proficiencyBonus : 0);
+  h += '<section class="sessione-box" aria-label="Statistiche per i tiri">' +
+    '<div class="sessione-head-row"><h2 class="section-title left">Statistiche per i tiri — tocca per tirare 1d20</h2>' +
+    '<div class="dice-modes" role="group" aria-label="Vantaggio o svantaggio per i tiri di questa schermata">' +
+    [["normale", "Normale"], ["vantaggio", "Vantaggio"], ["svantaggio", "Svantaggio"]].map(([value, text]) =>
+      '<button type="button" class="chip' + (ui.sessionRollMode === value ? " active" : "") +
+      '" aria-pressed="' + (ui.sessionRollMode === value) + '" data-act="session-roll-mode" data-arg="' +
+      value + '">' + text + "</button>").join("") +
+    "</div></div>" +
+    '<ul class="stat-chips" aria-label="Valori chiave">' +
+    '<li class="stat-chip strong">' + icon("shield", 15) + " CA " + c.armorClass +
+    (c.armorNote ? ' <span class="muted">(' + esc(c.armorNote) + ")</span>" : "") + "</li>" +
+    "<li>" + rollBtn("Iniziativa", c.initiative,
+      '<span>Iniziativa</span><span class="stat-bonus">' + signed(c.initiative) + "</span>", "stat-btn chip-btn") + "</li>" +
+    '<li class="stat-chip">Velocità ' + esc(c.speed) + "</li>" +
+    '<li class="stat-chip">Competenza ' + signed(c.proficiencyBonus) + "</li>" +
+    '<li class="stat-chip">Percezione passiva ' + c.passivePerception + "</li>" +
+    '<li class="stat-chip">Indagine passiva ' + passive("Indagare", "int") +
+    " · Intuizione passiva " + passive("Intuizione", "wis") + "</li>" +
+    '<li class="stat-chip strong">CD incantesimi ' + c.spellSaveDc + "</li>" +
+    "<li>" + rollBtn("Attacco con incantesimo", c.spellAttackBonus,
+      '<span>Attacco incantesimo</span><span class="stat-bonus">' + signed(c.spellAttackBonus) + "</span>",
+      "stat-btn chip-btn") + "</li></ul>" +
+    '<h3 class="section-title left" style="margin-top:14px">Caratteristiche (prove)</h3>' +
+    '<div class="stat-grid abilities">' +
+    ABILITIES.map((a) => {
+      const score = c.abilities[a.key];
+      const mod = abilityMod(score);
+      return rollBtn("Prova di " + a.name, mod,
+        '<span class="label">' + a.name + '</span><span class="stat-big">' + signed(mod) +
+        '</span><span class="small muted">punteggio ' + score + "</span>", "stat-btn ability-btn");
+    }).join("") + "</div>" +
+    '<h3 class="section-title left" style="margin-top:14px">Tiri salvezza' +
+    (aura > 0 ? " (Aura di protezione " + signed(aura) + " inclusa)" : "") + "</h3>" +
+    '<div class="stat-grid saves">' +
+    ABILITIES.map((a) => {
+      const proficient = c.saveProficiencies.includes(a.key);
+      const bonus = abilityMod(c.abilities[a.key]) + (proficient ? c.proficiencyBonus : 0) + aura;
+      return rollBtn("Tiro salvezza di " + a.name, bonus,
+        '<span class="stat-name">' + profMark(proficient) + a.short + '</span>' +
+        '<span class="stat-bonus">' + signed(bonus) + "</span>");
+    }).join("") + "</div>" +
+    '<h3 class="section-title left" style="margin-top:14px">Abilità</h3>' +
+    '<div class="stat-grid skills">' +
+    SKILLS.map((skill) => {
+      const proficient = c.skillProficiencies.includes(skill.name);
+      const bonus = abilityMod(c.abilities[skill.ability]) + (proficient ? c.proficiencyBonus : 0);
+      const short = (ABILITIES.find((a) => a.key === skill.ability) || {}).short || "";
+      return rollBtn("Prova di " + skill.name, bonus,
+        '<span class="stat-name">' + profMark(proficient) + esc(skill.name) +
+        ' <span class="stat-car">' + short + '</span></span>' +
+        '<span class="stat-bonus">' + signed(bonus) + "</span>");
+    }).join("") + "</div>" +
+    '<p class="small muted">Il rombo pieno indica la competenza. Vantaggio e svantaggio qui sopra valgono per caratteristiche, tiri salvezza, abilità e attacchi di questa schermata.</p></section>';
+
   /* Attacchi */
-  h += '<section class="sessione-box" aria-label="Attacchi"><h2 class="section-title">Attacchi — tocca per tirare 1d20</h2><ul class="sessione-attacks">';
+  h += '<section class="sessione-box" aria-label="Attacchi"><h2 class="section-title left">Attacchi — tocca per tirare 1d20</h2>' +
+    '<ul class="sessione-attacks two-col">';
   c.weapons.forEach((w) => {
     const bonus = parseBonus(w.detail);
     h += '<li><button type="button" class="sessione-attack"' +
-      (bonus === null ? " disabled" : ' data-act="roll" data-arg="' + esc(w.name) + '" data-bonus="' + bonus + '"') +
+      (bonus === null ? " disabled" : ' data-act="roll" data-arg="' + esc(w.name) + '" data-bonus="' + bonus + '" data-roll-mode="session"') +
       ' aria-label="' + (bonus === null ? esc(w.name + ": " + w.detail)
         : "Tira per colpire con " + esc(w.name) + ", bonus " + signed(bonus)) + '">' +
       '<span class="texts"><span class="t">' + esc(w.name) + '</span><span class="d">' + esc(w.extra) + "</span></span>" +
       '<span class="sessione-bonus">' + (bonus === null ? esc((w.detail.match(/CD\s*\d+/) || [w.detail])[0]) : signed(bonus)) + "</span></button></li>";
   });
   h += "</ul></section>";
-  /* Preparati e dadi */
-  h += '<section class="sessione-box" aria-label="Incantesimi preparati e dadi rapidi">' +
-    '<h2 class="section-title">Incantesimi preparati (' + c.preparedSpells.length + "/" + row.prepared + ")</h2>";
+
+  /* Tutti gli incantesimi usabili */
+  h += '<section class="sessione-box" aria-label="Incantesimi usabili"><h2 class="section-title left">' +
+    icon("sparkles", 13) + " Incantesimi usabili (" + spells.length + ") — preparati " +
+    c.preparedSpells.length + "/" + row.prepared + " più sempre preparati</h2>" +
+    '<p class="small muted">CD incantesimi ' + c.spellSaveDc + " · attacco incantesimo " +
+    signed(c.spellAttackBonus) + ". «Lancia» consuma lo slot scelto (puoi potenziarlo con uno slot più alto); " +
+    "i lanci gratuiti di Punizione divina e Trova cavalcatura sono segnati a parte.</p>";
   if (missing > 0) {
     h += '<p role="status" class="sessione-warn">Ti ' + (missing === 1 ? "manca" : "mancano") + " " + missing +
       " " + (missing === 1 ? "incantesimo" : "incantesimi") + ' da preparare: ' +
       '<button type="button" class="link-btn" data-act="go-tab" data-arg="incantesimi">scegli nella scheda Incantesimi</button>.</p>';
-  } else {
-    h += '<p class="small muted">Preparati al completo, più i sempre preparati di Giuramento e Fido destriero.</p>';
   }
-  h += '<ul class="cond-chips">' + c.preparedSpells.map((spell) =>
-    '<li class="cond-chip">' + esc(spell) + "</li>").join("") + "</ul>" +
-    '<p class="small muted">CD incantesimi ' + c.spellSaveDc + " · attacco incantesimo " + signed(c.spellAttackBonus) + "</p>" +
-    '<h3 class="section-title" style="margin-top:14px">Dadi rapidi</h3><div class="sessione-btns">' +
-    '<button type="button" class="btn" data-act="roll" data-arg="Iniziativa" data-bonus="' + c.initiative + '">Iniziativa ' + signed(c.initiative) + "</button>" +
-    '<button type="button" class="btn" data-act="roll" data-arg="Attacco incantesimo" data-bonus="' + c.spellAttackBonus + '">Att. incantesimo ' + signed(c.spellAttackBonus) + "</button>" +
-    [20, 12, 10, 8, 6, 4].map((sides) =>
-      '<button type="button" class="lay-btn" aria-label="Tira 1d' + sides + '" data-act="die-roll" data-arg="' + sides + '">d' + sides + "</button>").join("") +
-    '<button type="button" class="btn" data-act="go" data-arg="dadi">' + icon("dices", 14) + " Tutti i dadi</button>" +
-    "</div></section>";
-  return h + "</div></div>";
+  if (spells.length === 0) {
+    h += '<p class="muted">Nessun incantesimo preparato: ' +
+      '<button type="button" class="link-btn" data-act="go-tab" data-arg="incantesimi">preparali nella scheda Incantesimi</button>.</p>';
+  }
+  spellLevels.forEach((level) => {
+    h += '<h3 class="spell-level-title">' +
+      (level === 0 ? "Trucchetti" : "Incantesimi di " + level + "° livello") +
+      (level > 0 && (row.slots[level - 1] || 0) > 0
+        ? " · slot rimasti " + (slots[level - 1] || 0) + "/" + row.slots[level - 1] : "") +
+      '</h3><ul class="spell-cards">';
+    spells.filter((s) => s.level === level).forEach((spell) => {
+      const open = ui.sessionSpellOpen === spell.name;
+      const options = sessionSlotOptions(spell);
+      const selected = sessionSlotFor(spell);
+      const flags = [spell.concentration ? "Concentrazione" : "", spell.ritual ? "Rituale" : ""]
+        .filter(Boolean).join(" · ");
+      const freeAvailable = (spell.freeCast === "smite" && !c.smiteFreeUsed) ||
+        (spell.freeCast === "steed" && !c.steedFreeUsed);
+      h += '<li class="spell-card"><div class="spell-card-head"><div class="texts">' +
+        '<p class="spell-name">' + esc(spell.name) +
+        '<span class="spell-lvl">' + (spell.level === 0 ? "trucchetto" : spell.level + "° liv.") + "</span></p>" +
+        '<p class="spell-source">' + esc(spell.source) +
+        (spell.school ? " · " + esc(spell.school) : "") +
+        (flags ? " · " + flags : "") + "</p></div>" +
+        '<button type="button" class="btn" aria-expanded="' + open + '" aria-label="' +
+        (open ? "Chiudi" : "Apri") + " i dettagli di " + esc(spell.name) +
+        '" data-act="session-spell-open" data-arg="' + esc(spell.name) + '">Dettagli ' +
+        icon("chevron", 13) + "</button></div>" +
+        (spell.summary ? '<p class="spell-summary">' + esc(spell.summary) + "</p>" : "") +
+        '<div class="spell-cast">';
+      if (spell.level === 0) {
+        h += '<button type="button" class="btn btn-red" aria-label="Lancia ' + esc(spell.name) +
+          ' (trucchetto, senza slot)" data-act="session-cast" data-arg="' + esc(spell.name) +
+          '" data-how="cantrip">Lancia</button>';
+      } else {
+        h += '<span class="small muted bold">Slot:</span>' + options.map((lvl) => {
+          const remaining = slots[lvl - 1] || 0;
+          return '<button type="button" class="slot-choice' + (selected === lvl ? " active" : "") +
+            (remaining <= 0 ? " empty" : "") + '" aria-pressed="' + (selected === lvl) +
+            '" aria-label="Usa uno slot di ' + lvl + "° livello per " + esc(spell.name) +
+            " (" + remaining + ' rimasti)" data-act="session-slot" data-arg="' + esc(spell.name) +
+            '" data-lvl="' + lvl + '">' + lvl + "° (" + remaining + ")</button>";
+        }).join("") +
+          '<button type="button" class="btn btn-red" aria-label="Lancia ' + esc(spell.name) +
+          " con uno slot di " + selected + '° livello" data-act="session-cast" data-arg="' +
+          esc(spell.name) + '" data-how="slot">Lancia</button>';
+      }
+      if (spell.freeCast) {
+        h += '<button type="button" class="btn btn-outline-red" ' + (freeAvailable ? "" : "disabled ") +
+          'aria-label="' + (freeAvailable
+            ? "Lancia " + esc(spell.name) + " gratis, senza consumare slot (1 per riposo lungo)"
+            : "Lancio gratuito di " + esc(spell.name) + " già usato: si ripristina con un riposo lungo") +
+          '" data-act="session-cast" data-arg="' + esc(spell.name) + '" data-how="free">' +
+          (freeAvailable ? "Lancia gratis" : "Gratis usato") + "</button>";
+      }
+      if (spell.ritual) {
+        h += '<button type="button" class="btn" aria-label="Lancia ' + esc(spell.name) +
+          ' come rituale, senza consumare slot" data-act="session-cast" data-arg="' +
+          esc(spell.name) + '" data-how="ritual">Rituale</button>';
+      }
+      h += "</div>";
+      if (open && spell.detail) {
+        const d = spell.detail;
+        h += '<dl class="spell-detail-list">' +
+          [["Tempo di lancio", d.castingTime], ["Gittata", d.range],
+           ["Componenti", d.components], ["Durata", d.duration],
+           ["Tiro salvezza / attacco", d.save], ["Effetto", d.effect],
+           ["Con slot superiore", d.upcast]].map(([label, value]) =>
+            "<div><dt>" + label + "</dt><dd>" + esc(value) + "</dd></div>").join("") + "</dl>";
+      } else if (open) {
+        h += '<p class="small muted spell-detail-list">Incantesimo personalizzato: i dettagli sono nelle note qui sopra e nella scheda Incantesimi.</p>';
+      }
+      h += "</li>";
+    });
+    h += "</ul>";
+  });
+  h += "</section>";
+
+  /* Dadi digitali completi, senza uscire dalla modalità sessione */
+  h += '<section class="sessione-box" aria-label="Dadi digitali"><h2 class="section-title left">' +
+    icon("dices", 13) + " Dadi digitali</h2>" + dicePage(true) + "</section>";
+
+  if (ui.castMsg) {
+    h += '<div role="status" class="cast-toast">' + icon("sparkles", 17) +
+      "<p>" + esc(ui.castMsg) + '</p><button type="button" aria-label="Chiudi avviso di lancio" ' +
+      'data-act="clear-cast">' + icon("x", 16) + "</button></div>";
+  }
+  return h + "</div>";
 }
 
 function coverPage() {
@@ -2596,7 +2859,7 @@ function diarioPage() {
   const quick = ui.diarioSection === "sessioni"
     ? '<div class="sessione-actions"><button type="button" class="btn btn-red" data-act="new-session">' +
       icon("notebook", 15) + ' Nuova sessione</button></div>' +
-      '<p class="small muted" style="text-align:center">Crea subito il recap di oggi con il modello: luoghi, eventi, bottino, PE e domande aperte.</p>'
+      '<p class="small muted" style="text-align:center">Apre il recap di oggi con il modello (luoghi, eventi, bottino, PE, domande aperte): si salva nel diario solo quando scrivi e premi «Salva nel diario». Se annulli, nessuna sessione vuota resta nel diario.</p>'
     : "";
   return "<div>" + chapterHeading("Diario", "Cronache, lore, compagni e appunti della campagna.") +
     sectionTabs("diario-section", "Sezioni del diario", ui.diarioSection, [
@@ -2608,7 +2871,6 @@ function extraPage() {
   const body = ui.extraSection === "backup"
     ? "<div>" + backupPanel() +
       '<div class="sessione-actions" style="margin-top:12px">' +
-      '<button type="button" class="btn btn-red" data-act="go" data-arg="sessione">' + icon("swords", 14) + ' Modalità sessione</button>' +
       '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 14) + ' Nuova sessione</button>' +
       '<button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></div></div>'
     : progressionPage();
@@ -2764,7 +3026,10 @@ function entrySection(kind, withHeading) {
   if (editing && ui.entryDraft) {
     const d = ui.entryDraft;
     h += '<form class="entry-form" data-form="entry" data-arg="' + kind + '"><h2>' +
-      esc(editing.id === null ? cfg.addLabel : "Modifica la voce") + '</h2><div class="fields">' +
+      esc(editing.id === null
+        ? (ui.entryDraftIsNewSession && kind === "session"
+          ? "Nuova sessione — recap da compilare" : cfg.addLabel)
+        : "Modifica la voce") + '</h2><div class="fields">' +
       '<div><label class="field-label" for="' + kind + '-title">' + esc(cfg.titleLabel) + "</label>" +
       '<input class="field" id="' + kind + '-title" maxlength="160" placeholder="' + esc(cfg.titlePlaceholder) +
       '" value="' + esc(d.title) + '" data-draft="entryDraft.title"></div>' +
@@ -3128,7 +3393,7 @@ function dieShape(sides, size, filled) {
   else body = '<path d="M32 3 L56 17 V46 L32 61 L8 46 V17 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M32 14 L47 24 L41 44 H23 L17 24 Z" fill="none" stroke="' + inner + '" stroke-width="1"/>';
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' + body + "</svg>";
 }
-function dicePage() {
+function dicePage(embedded) {
   const c = C();
   const result = ui.diceResult;
   const mode = ui.diceSides === 20 ? ui.diceMode : "normale";
@@ -3144,7 +3409,7 @@ function dicePage() {
         (c.saveProficiencies.includes(a.key) ? c.proficiencyBonus : 0) + aura,
     })));
   let h = '<div class="dice-page">' +
-    chapterHeading("Dadi digitali", "Dadi per la sessione: scegli il dado, la quantità e il modificatore, poi tira.") +
+    (embedded ? "" : chapterHeading("Dadi digitali", "Dadi per la sessione: scegli il dado, la quantità e il modificatore, poi tira.")) +
     '<div class="dice-grid" role="group" aria-label="Scegli il dado">' +
     DICE_SIDES.map((sides) =>
       '<button type="button" class="die-btn' + (ui.diceSides === sides ? " active" : "") +
@@ -3334,6 +3599,12 @@ function goPage(page) {
   }
   ui.page = page;
   ui.notice = "";
+  ui.castMsg = "";
+  /* La bozza «Nuova sessione» non sopravvive al cambio pagina: se Andrea
+     lascia il Diario senza salvare, nessuna sessione vuota resta. */
+  if (page !== "diario" && ui.entryDraftIsNewSession) {
+    ui.entryEditing = null; ui.entryDraft = null; ui.entryDraftIsNewSession = false;
+  }
   if (page === "diario" && ui.diarioSection === "note") ensureSketchLoaded();
   window.scrollTo(0, 0);
   render();
@@ -4010,7 +4281,19 @@ function handleAction(act, arg, el) {
     savePatch({ deathSaves: Object.assign({}, c.deathSaves, { [kind]: next }) },
       kind === "successes" ? "Successi contro morte: " + next + "/3." : "Fallimenti contro morte: " + next + "/3.");
   }
-  else if (act === "roll") doRoll(arg, Number(el.dataset.bonus) || 0);
+  else if (act === "roll") {
+    doRoll(arg, Number(el.dataset.bonus) || 0,
+      el.dataset.rollMode === "session" ? ui.sessionRollMode : "normale");
+  }
+  else if (act === "session-roll-mode") { ui.sessionRollMode = arg; render(); }
+  else if (act === "session-spell-open") {
+    ui.sessionSpellOpen = ui.sessionSpellOpen === arg ? null : arg; render();
+  }
+  else if (act === "session-slot") {
+    ui.sessionSlotChoice[arg] = Number(el.dataset.lvl) || 1; render();
+  }
+  else if (act === "session-cast") castSessionSpell(arg, el.dataset.how || "slot");
+  else if (act === "clear-cast") { ui.castMsg = ""; render(); }
   else if (act === "inspiration") {
     savePatch({ inspiration: !c.inspiration },
       c.inspiration ? "Ispirazione spesa." : "Ispirazione segnata: Irath è ispirato.");
@@ -4195,6 +4478,7 @@ function handleAction(act, arg, el) {
     ui.entryEditing = { kind: arg, id: null };
     ui.entryDraft = { title: "", dateText: "", body: "", extra: "" };
     ui.entryError = "";
+    ui.entryDraftIsNewSession = false;
     render();
   }
   else if (act === "entry-edit") {
@@ -4203,9 +4487,12 @@ function handleAction(act, arg, el) {
     ui.entryEditing = { kind: entry.kind, id: entry.id };
     ui.entryDraft = { title: entry.title, dateText: entry.dateText, body: entry.body, extra: entry.extra };
     ui.entryError = "";
+    ui.entryDraftIsNewSession = false;
     render();
   }
-  else if (act === "entry-cancel") { ui.entryEditing = null; ui.entryDraft = null; render(); }
+  else if (act === "entry-cancel") {
+    ui.entryEditing = null; ui.entryDraft = null; ui.entryDraftIsNewSession = false; render();
+  }
   else if (act === "entry-delete") { ui.entryConfirmDelete = Number(arg); render(); }
   else if (act === "entry-delete-cancel") { ui.entryConfirmDelete = null; render(); }
   else if (act === "entry-delete-confirm") {
@@ -4412,6 +4699,10 @@ function handleForm(form, arg) {
   } else if (form === "entry") {
     const d = ui.entryDraft;
     if (!d || !d.title.trim()) { ui.entryError = "Serve un titolo."; render(); return; }
+    if (arg === "session" && sessionContentIsEmpty(d.body, d.extra)) {
+      ui.entryError = "Il recap è ancora vuoto: scrivi almeno qualcosa (luoghi, eventi, bottino…) oppure premi Annulla: nessuna sessione vuota verrà salvata.";
+      render(); return;
+    }
     const values = { kind: arg, title: d.title.trim().slice(0, 160),
       dateText: (d.dateText || "").trim().slice(0, 40),
       body: d.body.slice(0, 20000), extra: d.extra.trim().slice(0, 500) };
@@ -4425,6 +4716,7 @@ function handleForm(form, arg) {
       state.entries = [{ id: nextId, createdAt: now, updatedAt: now, mapDataUrl: "", ...values }].concat(state.entries);
     }
     ui.entryEditing = null; ui.entryDraft = null; ui.entryError = "";
+    ui.entryDraftIsNewSession = false;
     ui.notice = "Voce salvata nel diario.";
     persist();
     render();
