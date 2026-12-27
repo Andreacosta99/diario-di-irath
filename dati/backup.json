@@ -469,7 +469,7 @@
       "full": "Irath, Occhiosole di Lendys",
       "history": [],
       "prefix": "Occhiosole",
-      "prefixEffect": "Bonus permanente: riduzione di 5 al danno radioso subito. La gemma solare nell'orbita assorbe e canalizza parte della luce divina senza lasciarlo accecato.",
+      "prefixEffect": "riduzione di 5 al danno radioso senza lasciarlo accecato.",
       "suffix": "di Lendys",
       "suffixEffect": "Malus permanente: +5 al danno necrotico/oscuro subito. Il legame rigido e luminoso con la bilancia del culto espone le sue difese quando l'oscurità non è giudicata, ma corrompe."
     },
