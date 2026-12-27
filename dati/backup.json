@@ -10,7 +10,7 @@
     },
     "alignment": "Caotico Vanaglorioso",
     "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno.",
-    "armorClass": 19,
+    "armorClass": 21,
     "armorNote": "con scudo",
     "background": "Nobile",
     "breathUses": 2,
@@ -471,7 +471,7 @@
       "prefix": "Occhiosole",
       "prefixEffect": "- 5 al danno radioso senza lasciarlo accecato.",
       "suffix": "di Lendys",
-      "suffixEffect": "+5 al danno necrotico/oscuro subito. Il legame rigido e luminoso con la bilancia del culto espone le sue difese quando l'oscurità non è giudicata, ma corrompe."
+      "suffixEffect": "+5 al danno necrotico/oscuro"
     },
     "trainingProficiencies": [
       "Armature leggere",
