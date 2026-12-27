@@ -1,0 +1,318 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Roboto+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --font-display: "Cinzel", "Palatino Linotype", Georgia, serif;
+  --font-body: "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #b7a37e;
+  --surface: #f3ead2;
+  --surface-alt: #eadfc2;
+  --text: #2b2118;
+  --dim: #6d5a3e;
+  --border: #a98d5f;
+  --accent: #7a1f2b;
+  --on-accent: #f6ead0;
+  --gold: #8a6a2f;
+  --radius: 3px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+[data-theme="cremisi"] {
+  color-scheme: dark;
+  --bg: #33141b;
+  --surface: #4a1a23;
+  --surface-alt: #55222d;
+  --text: #f0e0bc;
+  --dim: #cda87a;
+  --border: #96683a;
+  --accent: #c9a24d;
+  --on-accent: #2a0a10;
+  --gold: #c9a24d;
+}
+
+[data-theme="nero"] {
+  color-scheme: dark;
+  --bg: #141110;
+  --surface: #221c18;
+  --surface-alt: #2b231e;
+  --text: #ecdfc0;
+  --dim: #b09a72;
+  --border: #5c4830;
+  --accent: #b13a48;
+  --on-accent: #f6ead0;
+  --gold: #c9a24d;
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+  body {
+    font-family: var(--font-body);
+  }
+}
+
+/* Pagina del diario: foglio piatto, niente gradienti né bagliori */
+.book-page {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(20, 12, 4, 0.25);
+}
+
+/* ---------- Foglio scheda: sempre chiaro, come la scheda cartacea ---------- */
+.paper {
+  --paper: #f6efdb;
+  --paper-alt: #efe5cb;
+  --ink: #292219;
+  --ink-dim: #71624c;
+  --line: #7d6a4a;
+  --line-soft: #c3b08a;
+  --crimson: #7a1f2b;
+  /* i componenti esistenti leggono questi token: dentro il foglio sono inchiostro su avorio */
+  --surface: #fbf6e8;
+  --surface-alt: #efe5cb;
+  --text: var(--ink);
+  --dim: var(--ink-dim);
+  --border: var(--line-soft);
+  --accent: var(--crimson);
+  --on-accent: #f8f1de;
+  --gold: #8a6a2f;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 2px;
+  padding: 10px;
+}
+@media (min-width: 640px) {
+  .paper { padding: 14px; }
+}
+
+/* Riquadro stampato della scheda: bordo sottile, angoli quasi squadrati */
+.pbox, .sheet-box {
+  border: 1px solid var(--line, var(--border));
+  border-radius: 3px;
+  background: transparent;
+  padding: 6px 8px 8px;
+}
+.sheet-box { border-color: var(--border); }
+
+/* Etichetta stampata: piccola, maiuscola, grigio-marrone */
+.plabel, .sheet-label {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink-dim, var(--dim));
+  line-height: 1.25;
+}
+
+/* Valore compilato a penna */
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  color: var(--ink, var(--text));
+}
+
+/* Campo compilabile inline: invisibile finché non lo tocchi */
+.sheet-inline {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dotted transparent;
+  color: inherit;
+  text-align: center;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  outline: none;
+}
+.sheet-inline:hover, .sheet-inline:focus {
+  border-bottom-color: var(--line, var(--gold));
+  background: rgba(255, 252, 240, 0.55);
+}
+input.sheet-inline::-webkit-outer-spin-button,
+input.sheet-inline::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input.sheet-inline[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Riga di tabella con filetto sottile, come le righe prestampate */
+.prow {
+  border-bottom: 1px solid var(--line-soft, var(--border));
+}
+.prow:last-child { border-bottom: none; }
+
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    color-mix(in srgb, var(--border) 45%, transparent) 27px,
+    color-mix(in srgb, var(--border) 45%, transparent) 28px
+  );
+}
+
+@keyframes pageIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.page-in {
+  animation: pageIn 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in { animation: none; }
+}
+
+/* ---------- Scheda digitale (reference fornita da Andrea) ---------- */
+.ddb-scope {
+  --ddb-red: #b42318;
+  --ddb-red-dark: #8f1d14;
+  --ddb-ink: #242424;
+  --ddb-dim: #6b6b6b;
+  --surface: #ffffff;
+  --surface-alt: #f4f4f4;
+  --text: var(--ddb-ink);
+  --dim: var(--ddb-dim);
+  --border: #d9d9d9;
+  --accent: var(--ddb-red);
+  --on-accent: #ffffff;
+  --gold: #8a6a2f;
+  --ink: var(--ddb-ink);
+  --ink-dim: var(--ddb-dim);
+  --line: var(--ddb-red);
+  --line-soft: #e3e3e3;
+  font-family: "Roboto", system-ui, sans-serif;
+  color: var(--ddb-ink);
+}
+.ddb-cond { font-family: "Roboto Condensed", "Roboto", system-ui, sans-serif; }
+.ddb-scope { overflow-x: clip; }
+.ddb-scope img { max-width: 100%; }
+
+/* Pannello bianco con bordo rosso sottile e angoli quasi squadrati (reference D&D Beyond) */
+.ddb-panel {
+  background: #fff;
+  border: 1px solid var(--ddb-red);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.28);
+}
+.ddb-panel-title {
+  font-family: "Roboto Condensed", "Roboto", sans-serif;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; text-align: center; color: #555;
+}
+.ddb-label {
+  font-family: "Roboto Condensed", "Roboto", sans-serif;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: #666; line-height: 1.2;
+}
+/* Nome oggetto inventario: intero su una riga, mai spezzato parola per parola */
+.inv-item-name {
+  white-space: nowrap;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+}
+@media (min-width: 640px) {
+  .inv-item-name { font-size: 16.5px; }
+}
+
+/* I componenti esistenti (liste, incantesimi, monete) nella pelle della scheda digitale */
+.ddb-scope .paper { background: transparent; border: none; padding: 0; color: var(--ddb-ink); }
+.ddb-scope .pbox {
+  background: #fff; border: 1px solid #dedede; border-radius: 5px;
+  padding: 8px 10px 10px;
+}
+.ddb-scope .plabel {
+  font-family: "Roboto Condensed", "Roboto", sans-serif;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: #555;
+}
+.ddb-scope .hand { font-family: "Roboto", system-ui, sans-serif; font-weight: 500; color: var(--ddb-ink); }
+.ddb-scope li .hand { font-size: 15px; }
+.ddb-scope .prow { border-bottom-color: #e7e7e7; }
+.ddb-scope .sheet-inline:hover, .ddb-scope .sheet-inline:focus {
+  border-bottom-color: var(--ddb-red); background: #faf3f2;
+}
+.ddb-scope .ruled { background-image: none; }
+
+/* Box caratteristica: angoli superiori tagliati come nella reference */
+.ddb-ability {
+  background: #fff; border: 1px solid var(--ddb-red);
+  /* angoli superiori smussati come la reference; niente clip-path: taglierebbe l'ovale punteggio */
+  border-radius: 12px 12px 5px 5px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.28);
+}
+.ddb-hex {
+  background: #fff;
+  clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%);
+}
+.ddb-hex-wrap { background: var(--ddb-red); clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%); padding: 1.5px; }
+.ddb-hex-wrap > .ddb-hex { height: 100%; }
+
+/* Tutto il diario nello stesso stile scheda digitale */
+.ddb-scope {
+  --font-display: "Roboto Condensed", "Roboto", system-ui, sans-serif;
+  --font-body: "Roboto", system-ui, sans-serif;
+  --font-hand: "Roboto", system-ui, sans-serif;
+}
+.ddb-scope .paper {
+  --paper: #ffffff;
+  --paper-alt: #faf0ef;
+  --ink: var(--ddb-ink);
+  --ink-dim: var(--ddb-dim);
+  --line: var(--ddb-red);
+  --line-soft: #e7e7e7;
+}
+.ddb-scope .book-page {
+  background: #fff;
+  border: 1px solid var(--ddb-red);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.28);
+}
+.ddb-scope input:not(.sheet-inline):not([type="checkbox"]):not([type="radio"]),
+.ddb-scope textarea,
+.ddb-scope select {
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 3px;
+  color: var(--ddb-ink);
+  font-family: "Roboto", system-ui, sans-serif;
+}
+.ddb-scope input:not(.sheet-inline):not([type="checkbox"]):not([type="radio"]):focus,
+.ddb-scope textarea:focus,
+.ddb-scope select:focus {
+  border-color: var(--ddb-red);
+  outline: 2px solid rgba(180, 35, 24, .3);
+  outline-offset: 0;
+}
+.ddb-scope ::placeholder { color: #9a9a9a; font-style: normal; }
+.ddb-scope input[type="checkbox"] { accent-color: var(--ddb-red); }

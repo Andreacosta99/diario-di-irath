@@ -1,0 +1,8 @@
+{
+  "description": "Un diario interattivo di campagna Dungeons & Dragons per il personaggio Irath, con scheda del personaggio, recap delle sessioni, lore e note.",
+  "entry": "client/dist/index.html",
+  "name": "Diario interattivo D&D",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "diario-interattivo-d-d"
+}
