@@ -568,7 +568,31 @@
         "id": "w-spezzamontagne",
         "name": "Spezzamontagne di Granito Primordiale"
       }
-    ]
+    ],
+    "familiar": {
+      "name": "",
+      "form": "",
+      "creatureType": "celestiale",
+      "summoned": false,
+      "slotLevel": 2,
+      "armorClass": 12,
+      "hpCurrent": 25,
+      "hpMax": 25,
+      "speed": "18 m",
+      "senses": "Percezione passiva 11 · telepatia 1,5 km (solo con Irath)",
+      "traits": "Legame vitale: quando Irath recupera PF con un incantesimo di 1° livello o superiore, la cavalcatura recupera gli stessi PF se è entro 1,5 m.",
+      "actions": "Schianto ultraterreno: tiro per colpire in mischia pari al bonus di attacco con incantesimo di Irath, portata 1,5 m; colpito: 1d8 + livello dello slot danni radianti (celestiale), psichici (folletto) o necrotici (immondo).",
+      "notes": "",
+      "bonusActionUsed": false,
+      "abilities": {
+        "str": 18,
+        "dex": 12,
+        "con": 14,
+        "int": 6,
+        "wis": 12,
+        "cha": 8
+      }
+    }
   },
   "entries": [
     {
