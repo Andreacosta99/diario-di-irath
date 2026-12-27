@@ -1,12 +1,24 @@
-/* Diario di Irath — service worker: app shell offline per la sessione. */
-const CACHE = "diario-irath-v3";
+/* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v4: nuova formattazione e tutte le funzioni dello Space (scheda D&D Beyond,
+   inventario, incantesimi, diario, manuale, dadi). Network-first per l'app
+   shell: online arriva subito la versione nuova, offline si usa la cache. */
+const CACHE = "diario-irath-v4";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "assets/icon.svg"
 ];
 /* Il manuale SRD è collegato alla copia ufficiale D&D Beyond e richiede rete. */
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => Promise.all(ASSETS.map((asset) =>
+        fetch(asset, { cache: "reload" }).then((response) => {
+          if (response.status === 200) return cache.put(asset, response);
+          return undefined;
+        }).catch(() => undefined)
+      )))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -18,33 +30,17 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return; // es. Manuale del Giocatore su Drive: sempre rete
-  // Manuale SRD: cache-first senza riscaricarlo a ogni apertura.
-  if (url.pathname.endsWith(".pdf")) {
-    event.respondWith(
-      caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((response) => {
-          if (response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        });
-      })
-    );
-    return;
-  }
+  if (url.origin !== self.location.origin) return; // SRD D&D Beyond, Drive, font: sempre rete
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(event.request).then((response) => {
+    fetch(event.request)
+      .then((response) => {
         if (response.status === 200) { // niente risposte parziali (206) in cache
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      }).catch(() => cached);
-      return cached || network;
-    })
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true })
+        .then((cached) => cached || caches.match("index.html")))
   );
 });

@@ -1,417 +1,3149 @@
-document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("avatar-img");if(a&&window.IRATH_ASSETS)a.src=window.IRATH_ASSETS.avatar;});
 "use strict";
-/* Diario di Irath — web app statica (GitHub Pages), dati in localStorage. */
+/* Diario di Irath — web app statica (GitHub Pages).
+   Stessa formattazione e stesse funzionalità dello Space «Diario interattivo D&D»:
+   scheda a tre colonne con pannello a schede, diario, manuale SRD, dadi digitali.
+   Dati salvati nel browser (localStorage), backup JSON esportabile/importabile. */
+
 const KEY = "diario-irath-v1";
-const XP = [0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
-const SLOTS = [[2,0,0,0,0],[2,0,0,0,0],[3,0,0,0,0],[3,0,0,0,0],[4,2,0,0,0],[4,2,0,0,0],[4,3,0,0,0],[4,3,0,0,0],[4,3,2,0,0],[4,3,2,0,0],[4,3,3,0,0],[4,3,3,0,0],[4,3,3,1,0],[4,3,3,1,0],[4,3,3,2,0],[4,3,3,2,0],[4,3,3,3,1],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2]];
-const PREPARED = [2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15];
-const CHANNEL = [0,0,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3];
-const ABILITIES = [["str","Forza"],["dex","Destrezza"],["con","Costituzione"],["int","Intelligenza"],["wis","Saggezza"],["cha","Carisma"]];
-const MANUAL_URL = "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view?usp=drivesdk";
-/* SRD 5.2.1 italiano (CC-BY-4.0): manuale consultabile principale, incluso nel progetto. */
+const MANUAL_DRIVE_URL = "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view?usp=drivesdk";
+/* SRD 5.2.1 italiano (CC-BY-4.0): copia ufficiale D&D Beyond, manuale principale. */
 const SRD_URL = "https://media.dndbeyond.com/compendium-images/srd/5.2/IT_SRD_CC_v5.2.1.pdf";
-const SRD_BOOKMARKS = [["Combattimento",14],["Condizioni",206],["Paladino",70],["Giuramento di Devozione",73],
-  ["Incantesimi",118],["Descrizioni degli incantesimi",121],["Equipaggiamento",101],["Riposi",213],
-  ["Danni, PF e tiri contro morte",18]];
-const SRD_CHAPTERS = [["Informazioni legali e attribuzione",1],["Come si gioca",5],
-  ["Prove con d20, vantaggio/svantaggio, competenza",6],["Azioni, azioni bonus e reazioni",10],
-  ["Esplorazione, visione, pericoli e viaggio",12],["Combattimento",14],
-  ["Danni e guarigione, PF, tiri contro morte",18],["Creazione del personaggio e avanzamento",21],
-  ["Classi",32],["Paladino",70],["Lista degli incantesimi da paladino",73],["Giuramento di Devozione",73],
-  ["Origini dei personaggi (background e specie)",93],["Dragonide",94],["Talenti",98],
-  ["Equipaggiamento: monete, armi, armature",101],["Equipaggiamento d'avventura",107],
-  ["Cavalcature, veicoli, vitto e alloggio",113],["Incantesimi: lanciarli e prepararli",118],
-  ["Descrizioni degli incantesimi A–Z",121],["Glossario delle regole (condizioni, riposi…)",202],
-  ["Strumenti di gioco",220],["Oggetti magici",232],["Oggetti magici A–Z",237],
-  ["Mostri",289],["Mostri A–Z",294],["Animali",385]];
+const SRD_TOTAL_PAGES = 405;
 
-let state = load();
-let tab = "scheda";
-let query = "";
-let diaryKind = "session";
-let srdPage = 14;
-let srdViewerOpen = false;
+const ABILITIES = [
+  { key: "str", name: "Forza", short: "FOR" },
+  { key: "dex", name: "Destrezza", short: "DES" },
+  { key: "con", name: "Costituzione", short: "COS" },
+  { key: "int", name: "Intelligenza", short: "INT" },
+  { key: "wis", name: "Saggezza", short: "SAG" },
+  { key: "cha", name: "Carisma", short: "CAR" },
+];
+const SKILLS = [
+  { name: "Acrobazia", ability: "dex" }, { name: "Addestrare animali", ability: "wis" },
+  { name: "Arcano", ability: "int" }, { name: "Atletica", ability: "str" },
+  { name: "Furtività", ability: "dex" }, { name: "Indagare", ability: "int" },
+  { name: "Inganno", ability: "cha" }, { name: "Intimidire", ability: "cha" },
+  { name: "Intuizione", ability: "wis" }, { name: "Intrattenere", ability: "cha" },
+  { name: "Medicina", ability: "wis" }, { name: "Natura", ability: "int" },
+  { name: "Percezione", ability: "wis" }, { name: "Persuasione", ability: "cha" },
+  { name: "Rapidità di mano", ability: "dex" }, { name: "Religione", ability: "int" },
+  { name: "Sopravvivenza", ability: "wis" }, { name: "Storia", ability: "int" },
+];
+const CONDITION_SUGGESTIONS = [
+  "Accecato", "Affascinato", "Afferrato", "Assordato", "Avvelenato", "Concentrazione",
+  "Inabile", "Incapacitato", "Invisibile", "Paralizzato", "Pietrificato", "Prono",
+  "Spaventato", "Stordito", "Trattenuto", "Svenuto",
+];
+const PAGES = [
+  { id: "copertina", title: "Copertina" }, { id: "indice", title: "Indice" },
+  { id: "irath", title: "Scheda" }, { id: "dadi", title: "Dadi digitali" },
+  { id: "manuale", title: "Manuale" }, { id: "sessioni", title: "Sessioni e recap" },
+  { id: "lore", title: "Lore e luoghi" }, { id: "party", title: "Personaggi e party" },
+  { id: "note", title: "Note e schizzi" }, { id: "progressione", title: "Progressione del Paladino" },
+];
+const THEMES = [
+  { id: "pergamena", name: "Classico", swatch: "linear-gradient(135deg,#efe2bf 55%,#7a1f2b 55%)" },
+  { id: "cremisi", name: "Cremisi e oro", swatch: "linear-gradient(135deg,#571c26 55%,#c9a24d 55%)" },
+  { id: "nero", name: "Nero draconico", swatch: "linear-gradient(135deg,#17120e 55%,#b13a48 55%)" },
+];
+const SCHEDA_TABS = [
+  { id: "azioni", label: "Azioni" }, { id: "incantesimi", label: "Incantesimi" },
+  { id: "inventario", label: "Inventario" },
+  { id: "caratteristiche", label: "Caratteristiche e tratti" },
+  { id: "background", label: "Background" }, { id: "note", label: "Note" },
+  { id: "extra", label: "Contenuti extra" },
+];
+const INVENTORY_CATEGORIES = [
+  "Armi e armature", "Oggetti magici", "Consumabili",
+  "Accampamento e cavalcatura", "Strumenti", "Altro",
+];
 
-function clone(x){ return JSON.parse(JSON.stringify(x)); }
-function load(){
-  try{
+/* Dati di riferimento generati dai sorgenti dello Space (paladin.ts, spell-details.ts, contenuti.tsx, manuale.tsx, actions.ts): stessi contenuti, nessuna copia del manuale. */
+const PALADIN_SPELLS = [{"name":"Benedizione","level":1,"school":"Ammaliamento","concentration":true,"summary":"Fino a tre alleati aggiungono 1d4 a tiri per colpire e tiri salvezza."},{"name":"Comando","level":1,"school":"Ammaliamento","summary":"Un ordine di una parola che una creatura deve eseguire nel suo turno."},{"name":"Duello obbligato","level":1,"school":"Ammaliamento","concentration":true,"summary":"Sfidi una creatura: svantaggio se attacca altri e non può allontanarsi da te."},{"name":"Cura ferite","level":1,"school":"Abiurazione","summary":"Tocca una creatura e le restituisci punti ferita."},{"name":"Individuazione del bene e del male","level":1,"school":"Divinazione","concentration":true,"summary":"Percepisci celestiali, immondi, non morti e luoghi consacrati o profanati vicini."},{"name":"Individuazione del magico","level":1,"school":"Divinazione","concentration":true,"ritual":true,"summary":"Percepisci la presenza e la scuola della magia intorno a te."},{"name":"Individuazione di veleni e malattie","level":1,"school":"Divinazione","concentration":true,"ritual":true,"summary":"Percepisci veleni, creature velenose e malattie nelle vicinanze."},{"name":"Favore divino","level":1,"school":"Trasmutazione","concentration":true,"summary":"I tuoi attacchi con arma infliggono danni radianti extra."},{"name":"Punizione divina","level":1,"school":"Evocazione","summary":"Dopo un colpo in mischia, riversi energia radiante extra sul bersaglio.","alwaysAt":2,"alwaysNote":"1 lancio gratuito per riposo lungo"},{"name":"Eroismo","level":1,"school":"Ammaliamento","concentration":true,"summary":"Un alleato è immune alla paura e guadagna punti ferita temporanei ogni turno."},{"name":"Protezione dal bene e dal male","level":1,"school":"Abiurazione","concentration":true,"summary":"Protezione da celestiali, elementali, fate, immondi, non morti e aberrazioni.","oathAt":3},{"name":"Purificazione di cibo e bevande","level":1,"school":"Trasmutazione","ritual":true,"summary":"Rendi sicuri cibo e bevande, eliminando veleni e malattie."},{"name":"Punizione rovente","level":1,"school":"Evocazione","concentration":true,"summary":"Il prossimo colpo incendia il bersaglio, che continua a bruciare."},{"name":"Scudo della fede","level":1,"school":"Abiurazione","concentration":true,"summary":"Un campo scintillante concede +2 alla Classe Armatura di una creatura.","oathAt":3},{"name":"Punizione tonante","level":1,"school":"Evocazione","concentration":true,"summary":"Il prossimo colpo tuona, spinge via il bersaglio e può farlo cadere."},{"name":"Punizione iraconda","level":1,"school":"Evocazione","concentration":true,"summary":"Il prossimo colpo infligge danni psichici e può spaventare il bersaglio."},{"name":"Aiuto","level":2,"school":"Abiurazione","summary":"Fino a tre alleati aumentano punti ferita attuali e massimi.","oathAt":5},{"name":"Trova cavalcatura","level":2,"school":"Evocazione","summary":"Evochi uno spirito cavalcatura fedele che ti accompagna in battaglia.","alwaysAt":5,"alwaysNote":"1 lancio gratuito per riposo lungo"},{"name":"Riposo inviolato","level":2,"school":"Necromanzia","ritual":true,"summary":"Un cadavere non può diventare non morto e si decompone più lentamente."},{"name":"Ristorare inferiore","level":2,"school":"Abiurazione","summary":"Tocca una creatura e rimuovi una condizione o una malattia."},{"name":"Localizza oggetto","level":2,"school":"Divinazione","concentration":true,"summary":"Percepisci la direzione di un oggetto conosciuto nelle vicinanze."},{"name":"Arma magica","level":2,"school":"Trasmutazione","concentration":true,"summary":"Un'arma non magica diventa magica con bonus a colpire e danni."},{"name":"Preghiera di guarigione","level":2,"school":"Abiurazione","summary":"Guarigione lenta ma per più alleati insieme, fuori dal combattimento."},{"name":"Protezione dal veleno","level":2,"school":"Abiurazione","concentration":true,"summary":"Neutralizza un veleno e concede vantaggio e resistenza ai veleni."},{"name":"Punizione luminosa","level":2,"school":"Evocazione","concentration":true,"summary":"Il prossimo colpo avvolge il bersaglio di luce: niente invisibilità, vantaggio per colpirlo."},{"name":"Vincolo protettivo","level":2,"school":"Abiurazione","summary":"Ti leghi a un alleato: bonus a CA e salvezze, ma condividi i suoi danni."},{"name":"Zona di verità","level":2,"school":"Ammaliamento","summary":"In una sfera nessuno può mentire consapevolmente.","oathAt":5},{"name":"Aura di vitalità","level":3,"school":"Abiurazione","concentration":true,"summary":"Un'aura curativa: ogni turno puoi guarire una creatura al suo interno."},{"name":"Punizione accecante","level":3,"school":"Evocazione","concentration":true,"summary":"Il prossimo colpo esplode di luce e può accecare il bersaglio."},{"name":"Creare cibo e acqua","level":3,"school":"Evocazione","summary":"Crei cibo e acqua sufficienti per un gruppo per un giorno."},{"name":"Manto del crociato","level":3,"school":"Evocazione","concentration":true,"summary":"Tu e gli alleati vicini infliggete danni radianti extra con le armi."},{"name":"Luce diurna","level":3,"school":"Evocazione","summary":"Una sfera di luce intensa come il sole che dissolve l'oscurità magica."},{"name":"Dissolvi magie","level":3,"school":"Abiurazione","summary":"Poni fine a un effetto magico su una creatura, un oggetto o un'area.","oathAt":9},{"name":"Arma elementale","level":3,"school":"Trasmutazione","concentration":true,"summary":"Un'arma diventa magica e infligge danni elementali extra."},{"name":"Cerchio magico","level":3,"school":"Abiurazione","summary":"Un cilindro che tiene fuori (o dentro) creature di tipi scelti."},{"name":"Rimuovi maledizione","level":3,"school":"Abiurazione","summary":"Tocca una creatura o un oggetto e rimuovi tutte le maledizioni."},{"name":"Rianimare","level":3,"school":"Necromanzia","summary":"Riporti in vita una creatura morta da pochissimo tempo."},{"name":"Faro di speranza","level":3,"school":"Abiurazione","concentration":true,"summary":"Gli alleati hanno vantaggio a salvezze di Saggezza e contro la morte, e ricevono cure massime.","oathAt":9},{"name":"Aura di vita","level":4,"school":"Abiurazione","concentration":true,"summary":"Nell'aura: resistenza ai danni necrotici e nessuno può perdere punti ferita massimi."},{"name":"Aura di purezza","level":4,"school":"Abiurazione","concentration":true,"summary":"Nell'aura: niente malattie, resistenza ai veleni e vantaggio contro varie condizioni."},{"name":"Esilio","level":4,"school":"Abiurazione","concentration":true,"summary":"Bandisci una creatura su un altro piano finché mantieni la concentrazione."},{"name":"Protezione dalla morte","level":4,"school":"Necromanzia","summary":"La prima volta che il bersaglio scenderebbe a 0 PF, resta a 1."},{"name":"Localizza creatura","level":4,"school":"Divinazione","concentration":true,"summary":"Percepisci la direzione di una creatura conosciuta nelle vicinanze."},{"name":"Punizione stordente","level":4,"school":"Evocazione","concentration":true,"summary":"Il prossimo colpo può stordire il bersaglio."},{"name":"Libertà di movimento","level":4,"school":"Abiurazione","summary":"Il bersaglio si muove senza impedimenti e sfugge a trattenute e paralisi magiche.","oathAt":13},{"name":"Guardiano della fede","level":4,"school":"Evocazione","summary":"Un guardiano spettrale colpisce i nemici che si avvicinano troppo.","oathAt":13},{"name":"Punizione esiliante","level":5,"school":"Evocazione","concentration":true,"summary":"Il prossimo colpo può bandire il bersaglio su un altro piano."},{"name":"Cerchio di potere","level":5,"school":"Abiurazione","concentration":true,"summary":"Nell'aura, gli alleati hanno vantaggio alle salvezze contro incantesimi e ne dimezzano gli effetti."},{"name":"Onda distruttiva","level":5,"school":"Evocazione","summary":"Un'onda di energia divina travolge e fa cadere i nemici intorno a te."},{"name":"Dissolvi il bene e il male","level":5,"school":"Abiurazione","concentration":true,"summary":"Protezione da celestiali, fate, immondi, non morti e aberrazioni, con potere di bandirli."},{"name":"Costrizione","level":5,"school":"Ammaliamento","concentration":true,"summary":"Imponi un compito o un divieto a una creatura per giorni, con danni se disobbedisce."},{"name":"Ristorare superiore","level":5,"school":"Abiurazione","summary":"Rimuovi affaticamento, una condizione grave, una maledizione o una riduzione di caratteristica."},{"name":"Rianimare i morti","level":5,"school":"Necromanzia","summary":"Riporti in vita una creatura morta da giorni, se l'anima è libera e volenterosa."},{"name":"Evoca celestiale","level":5,"school":"Evocazione","concentration":true,"summary":"Evochi uno spirito celestiale che combatte al tuo fianco."},{"name":"Comunione","level":5,"school":"Divinazione","ritual":true,"summary":"Poni tre domande a cui la tua divinità risponde sì o no.","oathAt":17},{"name":"Colpo infuocato","level":5,"school":"Evocazione","summary":"Una colonna di fuoco divino e radiante piomba sui nemici.","oathAt":17}];
+const PROGRESSION = [{"level":1,"proficiency":2,"prepared":2,"slots":[2,0,0,0,0],"channel":0,"features":["Imposizione delle Mani (riserva di 5 × livello)","Incantesimi (Carisma)","Padronanza d'Arma (2 armi)"]},{"level":2,"proficiency":2,"prepared":3,"slots":[2,0,0,0,0],"channel":0,"features":["Stile di Combattimento","Punizione del Paladino: Punizione divina sempre preparata, 1 lancio gratuito per riposo lungo"]},{"level":3,"proficiency":2,"prepared":4,"slots":[3,0,0,0,0],"channel":2,"features":["Incanalare Divinità (2 usi, 1 recuperato con riposo breve): Percezione del divino","Sottoclasse — Giuramento di Devozione: Arma consacrata","Incantesimi di giuramento: Protezione dal bene e dal male, Scudo della fede"]},{"level":4,"proficiency":2,"prepared":5,"slots":[3,0,0,0,0],"channel":2,"features":["Aumento dei punteggi di caratteristica o talento"]},{"level":5,"proficiency":3,"prepared":6,"slots":[4,2,0,0,0],"channel":2,"features":["Attacco Extra","Cavalcatura fedele: Trova cavalcatura sempre preparato, 1 lancio gratuito per riposo lungo","Incantesimi di giuramento: Aiuto, Zona di verità","Slot di 2° livello"]},{"level":6,"proficiency":3,"prepared":6,"slots":[4,2,0,0,0],"channel":2,"features":["Aura di protezione (3 m): tu e gli alleati nell'aura aggiungete il tuo modificatore di Carisma ai tiri salvezza"]},{"level":7,"proficiency":3,"prepared":7,"slots":[4,3,0,0,0],"channel":2,"features":["Devozione — Aura di devozione: immunità all'affascinato per te e gli alleati nell'aura"]},{"level":8,"proficiency":3,"prepared":7,"slots":[4,3,0,0,0],"channel":2,"features":["Aumento dei punteggi di caratteristica o talento"]},{"level":9,"proficiency":4,"prepared":9,"slots":[4,3,2,0,0],"channel":2,"features":["Scacciare i nemici (Incanalare Divinità): i nemici vicini restano spaventati","Incantesimi di giuramento: Faro di speranza, Dissolvi magie","Slot di 3° livello"]},{"level":10,"proficiency":4,"prepared":9,"slots":[4,3,2,0,0],"channel":2,"features":["Aura di coraggio: immunità allo spaventato per te e gli alleati nell'aura"]},{"level":11,"proficiency":4,"prepared":10,"slots":[4,3,3,0,0],"channel":3,"features":["Colpi radianti: +1d8 danni radianti con le armi in mischia","Incanalare Divinità: 3 usi"]},{"level":12,"proficiency":4,"prepared":10,"slots":[4,3,3,0,0],"channel":3,"features":["Aumento dei punteggi di caratteristica o talento"]},{"level":13,"proficiency":5,"prepared":11,"slots":[4,3,3,1,0],"channel":3,"features":["Slot di 4° livello","Incantesimi di giuramento: Libertà di movimento, Guardiano della fede"]},{"level":14,"proficiency":5,"prepared":11,"slots":[4,3,3,1,0],"channel":3,"features":["Tocco ristoratore: con Imposizione delle Mani rimuovi anche condizioni"]},{"level":15,"proficiency":5,"prepared":12,"slots":[4,3,3,2,0],"channel":3,"features":["Devozione — Punizione protettiva: quando lanci Punizione divina, tu e gli alleati nell'aura avete copertura parziale"]},{"level":16,"proficiency":5,"prepared":12,"slots":[4,3,3,2,0],"channel":3,"features":["Aumento dei punteggi di caratteristica o talento"]},{"level":17,"proficiency":6,"prepared":14,"slots":[4,3,3,3,1],"channel":3,"features":["Slot di 5° livello","Incantesimi di giuramento: Comunione, Colpo infuocato"]},{"level":18,"proficiency":6,"prepared":14,"slots":[4,3,3,3,1],"channel":3,"features":["Espansione dell'aura: le tue aure arrivano a 9 m"]},{"level":19,"proficiency":6,"prepared":15,"slots":[4,3,3,3,2],"channel":3,"features":["Dono epico o talento"]},{"level":20,"proficiency":6,"prepared":15,"slots":[4,3,3,3,2],"channel":3,"features":["Devozione — Nimbo sacro: forma radiosa con volo, luce solare e danni radianti ai nemici vicini"]}];
+const XP_THRESHOLDS = [0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
+const SPELL_DETAILS = {"Benedizione":{"castingTime":"Azione","range":"9 m","components":"V, S, M (acqua santa spruzzata)","duration":"Concentrazione, fino a 1 minuto","save":"—","effect":"Scegli fino a tre creature entro gittata. Finché dura l'incantesimo, ogni bersaglio aggiunge 1d4 al risultato dei suoi tiri per colpire e dei suoi tiri salvezza. Il dado si tira insieme al tiro e si somma: può trasformare un fallimento in successo. Se perdi la concentrazione, il beneficio finisce per tutti.","upcast":"Con uno slot di livello superiore puoi benedire una creatura in più per ogni livello dello slot oltre il 1°."},"Comando":{"castingTime":"Azione","range":"18 m","components":"V","duration":"Istantanea","save":"Saggezza","effect":"Pronunci un ordine di una sola parola a una creatura entro gittata che può sentirti. Se fallisce il tiro salvezza su Saggezza, nel suo turno successivo deve eseguire l'ordine. Gli ordini tipici: «Avvicinati» (si muove verso di te per la via più breve, fermandosi a 1,5 m), «Lascia» (lascia cadere ciò che impugna e termina il turno), «Fuggi» (spende il turno per allontanarsi da te con l'azione Scatto), «Prostrati» (cade prona e termina il turno), «Fermati» (non si muove e non compie azioni). L'incantesimo non ha effetto sui non morti, su chi non capisce la tua lingua, e un ordine direttamente dannoso per la creatura viene ignorato.","upcast":"Con uno slot di livello superiore puoi colpire una creatura in più per ogni livello oltre il 1°; tutti i bersagli devono trovarsi entro 9 m l'uno dall'altro."},"Duello obbligato":{"castingTime":"Azione bonus","range":"9 m","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"Saggezza","effect":"Sfidi a duello una creatura entro gittata: se fallisce il tiro salvezza su Saggezza, per la durata ha svantaggio ai tiri per colpire contro chiunque non sia te e non può allontanarsi volontariamente da te oltre 9 m. L'incantesimo termina se attacchi un'altra creatura, lanci un incantesimo dannoso su un altro bersaglio, un tuo alleato infligge danni alla creatura sfidata o tu ti allontani oltre 9 m da lei.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Cura ferite":{"castingTime":"Azione","range":"Tocco","components":"V, S","duration":"Istantanea","save":"—","effect":"Una creatura che tocchi recupera punti ferita pari a 2d8 + il tuo modificatore di Carisma. È la cura di emergenza classica: immediata e senza tiro salvezza, ma devi arrivare a toccare il bersaglio, quindi in mischia rischi di esporti. Riporta in piedi un alleato a 0 punti ferita.","upcast":"Con uno slot di livello superiore la guarigione aumenta di 2d8 per ogni livello dello slot oltre il 1° (4d8 con slot di 2°, 6d8 con slot di 3°, e così via, sempre più il modificatore di Carisma)."},"Individuazione del bene e del male":{"castingTime":"Azione","range":"Sé","components":"V, S","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Per la durata percepisci la presenza e la posizione di aberrazioni, celestiali, elementali, fate, immondi e non morti entro 9 m da te. Percepisci anche se un luogo o un oggetto entro 9 m è stato consacrato o profanato magicamente. L'incantesimo non penetra la maggior parte delle barriere: è bloccato da 30 cm di pietra, 2,5 cm di metallo comune, una lamina di piombo o 90 cm di legno o terra.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Individuazione del magico":{"castingTime":"Azione (rituale possibile)","range":"Sé","components":"V, S","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Per la durata percepisci la presenza di effetti magici entro 9 m da te. Con un'azione puoi concentrarti su una creatura o un oggetto visibile entro gittata e vederne la debole aura magica, scoprendo anche la scuola di magia dell'effetto, se ne ha una. Come le altre individuazioni, è bloccato da 30 cm di pietra, 2,5 cm di metallo, una lamina di piombo o 90 cm di legno o terra. Come rituale richiede 10 minuti in più ma non consuma lo slot.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Individuazione di veleni e malattie":{"castingTime":"Azione (rituale possibile)","range":"Sé","components":"V, S, M (una foglia di tasso)","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Per la durata percepisci la posizione di veleni, creature velenose e malattie entro 9 m da te, e ne identifichi il tipo. Utile prima di mangiare, bere o aprire contenitori sospetti. È bloccato da 30 cm di pietra, 2,5 cm di metallo, una lamina di piombo o 90 cm di legno o terra. Come rituale richiede 10 minuti in più ma non consuma lo slot.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Favore divino":{"castingTime":"Azione bonus","range":"Sé","components":"V, S","duration":"Concentrazione, fino a 1 minuto","save":"—","effect":"La tua arma si carica di energia divina: finché mantieni la concentrazione, i tuoi attacchi con arma che colpiscono infliggono 1d4 danni radianti extra. Si applica a ogni colpo andato a segno, quindi con Attacco Extra rende il doppio. I danni radianti sono raramente resistiti e particolarmente efficaci contro non morti e immondi.","upcast":"Con uno slot di livello superiore i danni radianti extra aumentano di 1d4 per ogni due livelli dello slot oltre il 1°."},"Punizione divina":{"castingTime":"Azione bonus, subito dopo aver colpito con un attacco in mischia con arma o senz'armi","range":"Sé","components":"V","duration":"Istantanea","save":"— (colpisce automaticamente dopo il colpo)","effect":"Quando il tuo attacco in mischia va a segno, riversi energia radiante nel bersaglio: subisce 2d8 danni radianti extra. Se il bersaglio è un immondo o un non morto, i danni extra salgono a 3d8. Poiché la lanci dopo aver visto il tiro per colpire, è perfetta da spendere su un colpo critico, dove anche i dadi della punizione raddoppiano. Dal livello 2 è sempre preparata e puoi lanciarla una volta per riposo lungo senza consumare uno slot; in ogni turno puoi comunque consumare un solo slot per lanciare incantesimi.","upcast":"Con uno slot di livello superiore i danni radianti aumentano di 1d8 per ogni livello dello slot oltre il 1° (3d8 con slot di 2°, 4d8 con slot di 3°, ecc.), più 1d8 ulteriore contro immondi e non morti."},"Eroismo":{"castingTime":"Azione","range":"Tocco","components":"V, S","duration":"Concentrazione, fino a 1 minuto","save":"—","effect":"Una creatura consenziente che tocchi è pervasa da coraggio: per la durata è immune alla condizione spaventato e all'inizio di ognuno dei suoi turni guadagna punti ferita temporanei pari al tuo modificatore di Carisma. I punti temporanei si rinnovano ogni turno (non si sommano tra loro: tieni il valore più alto), quindi assorbono danni turno dopo turno finché mantieni la concentrazione.","upcast":"Con uno slot di livello superiore puoi colpire una creatura in più per ogni livello dello slot oltre il 1°."},"Protezione dal bene e dal male":{"castingTime":"Azione","range":"Tocco","components":"V, S, M (acqua santa o polvere d'argento e ferro, consumata)","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Una creatura consenziente che tocchi è protetta da aberrazioni, celestiali, elementali, fate, immondi e non morti: queste creature hanno svantaggio ai tiri per colpire contro di lei e non possono affascinarla, spaventarla o possederla. Se il bersaglio è già affascinato, spaventato o posseduto da una di queste creature, ha vantaggio a ogni nuovo tiro salvezza contro l'effetto. Incantesimo di giuramento: sempre preparato dal livello 3.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Purificazione di cibo e bevande":{"castingTime":"Azione (rituale possibile)","range":"1,5 m","components":"V, S","duration":"Istantanea","save":"—","effect":"Tutto il cibo e le bevande non magici entro una sfera di 1,5 m di raggio centrata su un punto entro gittata vengono purificati: veleni e malattie presenti vengono rimossi e resi innocui. Non rende commestibile ciò che è naturalmente disgustoso o marcio, ma elimina le insidie aggiunte. Come rituale richiede 10 minuti in più ma non consuma lo slot.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Punizione rovente":{"castingTime":"Azione bonus","range":"Sé","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"Costituzione (per spegnere le fiamme)","effect":"Il prossimo attacco in mischia con arma che colpisce prima che l'incantesimo finisca infligge 1d6 danni da fuoco extra e dà fuoco al bersaglio. All'inizio di ognuno dei suoi turni, la creatura in fiamme tira un tiro salvezza su Costituzione: se fallisce subisce 1d6 danni da fuoco, se riesce l'incantesimo termina. La creatura in fiamme, o chi le sta accanto, può usare un'azione per spegnere le fiamme e porre fine all'effetto.","upcast":"Con uno slot di livello superiore i danni da fuoco, sia quelli iniziali sia quelli a inizio turno, aumentano di 1d6 per ogni livello dello slot oltre il 1°."},"Scudo della fede":{"castingTime":"Azione bonus","range":"18 m","components":"V, S, M (una piccola pergamena con un testo sacro)","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Un campo scintillante avvolge una creatura a tua scelta entro gittata e le concede +2 alla Classe Armatura per la durata. Puoi lanciarlo su te stesso (con la tua CA salirebbe a 21) o proteggere un alleato esposto. Dura fino a 10 minuti, quindi copre un intero combattimento, ma richiede concentrazione: ogni danno che subisci può farlo cadere.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Punizione tonante":{"castingTime":"Azione bonus","range":"Sé","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"Forza (per non essere spinto e cadere)","effect":"Il prossimo attacco in mischia con arma che colpisce prima che l'incantesimo finisca tuona: infligge 2d6 danni da tuono extra e il bersaglio deve superare un tiro salvezza su Forza, altrimenti viene spinto di 3 m lontano da te e cade prono. Il tuono è udibile fino a 90 m, quindi non è un incantesimo discreto. Ottimo per allontanare un nemico da un alleato fragile o gettarlo giù da un dirupo.","upcast":"Con uno slot di livello superiore i danni da tuono aumentano di 1d6 per ogni livello dello slot oltre il 1°."},"Punizione iraconda":{"castingTime":"Azione bonus","range":"Sé","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"Saggezza (per non essere spaventato)","effect":"Il prossimo attacco in mischia con arma che colpisce prima che l'incantesimo finisca infligge 1d6 danni psichici extra. Se il bersaglio fallisce il tiro salvezza su Saggezza, resta spaventato da te finché dura l'incantesimo: ha svantaggio a prove e attacchi finché ti vede e non può avvicinarsi volontariamente. La creatura spaventata può usare la sua azione per una prova di Saggezza contro la tua CD: se riesce, l'effetto termina.","upcast":"Con uno slot di livello superiore i danni psichici aumentano di 1d6 per ogni livello dello slot oltre il 1°."},"Aiuto":{"castingTime":"Azione","range":"9 m","components":"V, S, M (una striscia di stoffa bianca)","duration":"8 ore","save":"—","effect":"La tua preghiera rafforza fino a tre creature entro gittata: i loro punti ferita massimi e quelli attuali aumentano entrambi di 5 per la durata. Non è una cura temporanea: sono veri punti ferita in più, quindi l'alleato può anche essere guarito fino al nuovo massimo. Dura 8 ore senza concentrazione: ideale da lanciare a inizio giornata. Incantesimo di giuramento: sempre preparato dal livello 5.","upcast":"Con uno slot di livello superiore l'aumento dei punti ferita cresce di 5 per ogni livello dello slot oltre il 2° (10 con slot di 3°, 15 con slot di 4°, ecc.)."},"Trova cavalcatura":{"castingTime":"Azione","range":"9 m","components":"V, S","duration":"Istantanea (la cavalcatura resta finché non scende a 0 PF o la congedi)","save":"—","effect":"Evochi uno spirito che assume la forma di una cavalcatura fedele e intelligente — per esempio un cavallo da guerra o un'altra creatura adatta a essere cavalcata — e che appare in uno spazio libero entro gittata. Scegli se lo spirito è celestiale, fata o immondo. La cavalcatura obbedisce ai tuoi comandi, potete comunicare telepaticamente entro 1,6 km, e combatte al tuo fianco con le sue statistiche (che migliorano con slot più potenti). Quando scende a 0 punti ferita scompare, senza morire davvero; puoi congedarla con un'azione e non puoi averne più di una alla volta. Dal livello 5 è sempre preparato e puoi lanciarlo una volta per riposo lungo senza consumare uno slot.","upcast":"Con uno slot di livello superiore la cavalcatura è più robusta e letale: le sue statistiche (punti ferita, attacchi e difese) crescono in base al livello dello slot usato."},"Riposo inviolato":{"castingTime":"Azione (rituale possibile)","range":"Tocco","components":"V, S, M (un pizzico di sale e una moneta di rame su ciascun occhio del cadavere, consumati)","duration":"10 giorni","save":"—","effect":"Tocchi un cadavere o altri resti mortali: per 10 giorni il corpo è protetto dalla decomposizione e non può diventare un non morto in alcun modo. Inoltre, i giorni trascorsi sotto questo incantesimo non contano nel limite di tempo degli incantesimi che riportano in vita, come Rianimare i morti: puoi conservare un compagno caduto finché non trovi chi può resuscitarlo. Come rituale richiede 10 minuti in più ma non consuma lo slot.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Ristorare inferiore":{"castingTime":"Azione bonus","range":"Tocco","components":"V, S","duration":"Istantanea","save":"—","effect":"Tocchi una creatura e poni fine a una condizione che la affligge, a tua scelta tra accecato, assordato, paralizzato e avvelenato. È lo strumento giusto per liberare un alleato paralizzato da un ghoul o avvelenato, senza spendere la tua azione principale. Non ripristina punti ferita e rimuove una sola condizione per lancio.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Localizza oggetto":{"castingTime":"Azione","range":"Sé","components":"V, S, M (un bastoncino biforcuto)","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Descrivi o nomini un oggetto che ti è familiare: se si trova entro 300 m da te, percepisci la direzione in cui si trova; se l'oggetto è in movimento, percepisci la direzione del movimento. In alternativa puoi cercare il tipo di oggetto più vicino (per esempio una scala, un'arma o un gioiello) entro gittata. L'incantesimo non può localizzare un oggetto se tra te e lui c'è una lastra di piombo, anche sottile.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Arma magica":{"castingTime":"Azione bonus","range":"Tocco","components":"V, S","duration":"Concentrazione, fino a 1 ora","save":"—","effect":"Tocchi un'arma non magica: diventa un'arma magica con bonus +1 ai tiri per colpire e ai danni per la durata. Essendo magica, supera le resistenze e immunità ai danni delle armi non magiche di molte creature. Non funziona su un'arma già magica.","upcast":"Con uno slot di 3° o 4° livello il bonus sale a +2; con uno slot di 5° livello resta +2 per te (il +3 richiede slot di 6°, fuori dalla portata del paladino)."},"Preghiera di guarigione":{"castingTime":"10 minuti","range":"9 m","components":"V","duration":"Istantanea","save":"—","effect":"Dopo una lunga preghiera, fino a cinque creature consenzienti entro gittata recuperano punti ferita pari a 2d8 + il tuo modificatore di Carisma e ottengono anche i benefici di un riposo breve, senza doverlo completare. Una creatura non può beneficiare di nuovo di questo incantesimo finché non completa un riposo lungo. È guarigione di gruppo fuori dal combattimento, non una cura d'emergenza.","upcast":"Con uno slot di livello superiore la guarigione aumenta di 1d8 per ogni livello dello slot oltre il 2°."},"Protezione dal veleno":{"castingTime":"Azione","range":"Tocco","components":"V, S","duration":"Concentrazione, fino a 1 ora","save":"—","effect":"Tocchi una creatura: un veleno che la sta affliggendo viene neutralizzato. Per la durata, inoltre, il bersaglio ha vantaggio ai tiri salvezza per evitare o porre fine alla condizione avvelenato e ha resistenza ai danni da veleno (ne subisce la metà). Utile prima di affrontare creature velenose o trappole note.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Punizione luminosa":{"castingTime":"Azione bonus","range":"Sé","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"—","effect":"Il prossimo attacco in mischia con arma che colpisce prima che l'incantesimo finisca infligge 2d6 danni radianti extra e avvolge il bersaglio in luce scintillante: per la durata emette luce fioca in un raggio di 1,5 m, non può beneficiare dell'invisibilità e i tiri per colpire contro di lui hanno vantaggio. Perfetta contro nemici invisibili o difficili da colpire, perché aiuta tutto il party.","upcast":"Con uno slot di livello superiore i danni radianti aumentano di 1d6 per ogni livello dello slot oltre il 2°."},"Vincolo protettivo":{"castingTime":"Azione","range":"Tocco","components":"V, S, M (una coppia di anelli di platino del valore di almeno 50 mo ciascuno, indossati da te e dal bersaglio per la durata)","duration":"1 ora","save":"—","effect":"Ti leghi magicamente a una creatura consenziente che tocchi: finché siete entro 18 m l'uno dall'altro, il bersaglio ha +1 alla Classe Armatura, +1 ai tiri salvezza e resistenza a tutti i danni. Il prezzo: ogni volta che il bersaglio subisce danni, tu subisci gli stessi danni. L'incantesimo termina se la distanza supera 18 m, se scendi a 0 punti ferita o se lo lanci di nuovo. Non richiede concentrazione.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Zona di verità":{"castingTime":"Azione","range":"18 m","components":"V, S","duration":"Concentrazione, fino a 10 minuti","save":"Carisma","effect":"Crei una sfera magica di 4,5 m di raggio centrata su un punto entro gittata. Una creatura che entra nella zona per la prima volta in un turno o vi inizia il turno deve superare un tiro salvezza su Carisma: se fallisce, finché resta nella zona non può mentire deliberatamente; tu sai se ogni creatura ha superato o fallito il tiro. Le creature colpite sono consapevoli dell'incantesimo e possono tacere o rispondere in modo evasivo, ma non dire il falso. Incantesimo di giuramento: sempre preparato dal livello 5.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Aura di vitalità":{"castingTime":"Azione","range":"Sé (aura di 9 m di raggio)","components":"V, S","duration":"Concentrazione, fino a 1 minuto","save":"—","effect":"Un'aura curativa emana da te in un raggio di 9 m e si muove con te. Finché dura, con un'azione bonus puoi far recuperare 2d6 punti ferita a una creatura nell'aura, incluso te stesso. In un minuto sono fino a dieci cure da 2d6 con un solo slot: è una delle guarigioni più efficienti del paladino, purché tu mantenga la concentrazione restando vicino agli alleati.","upcast":"Con uno slot di livello superiore la guarigione di ogni azione bonus aumenta di 1d6 per ogni livello dello slot oltre il 3°."},"Punizione accecante":{"castingTime":"Azione bonus","range":"Sé","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"Costituzione (per non essere accecato)","effect":"Il prossimo attacco in mischia con arma che colpisce prima che l'incantesimo finisca esplode in luce: infligge 3d8 danni radianti extra e il bersaglio deve superare un tiro salvezza su Costituzione, altrimenti resta accecato finché dura l'incantesimo. Una creatura accecata fallisce automaticamente le prove basate sulla vista, ha svantaggio ai tiri per colpire e gli attacchi contro di lei hanno vantaggio. Alla fine di ognuno dei suoi turni ripete il tiro salvezza: se riesce, la cecità termina.","upcast":"Con uno slot di livello superiore i danni radianti aumentano di 1d8 per ogni livello dello slot oltre il 3°."},"Creare cibo e acqua":{"castingTime":"Azione","range":"9 m","components":"V, S","duration":"Istantanea","save":"—","effect":"Crei circa 45 kg di cibo e 115 litri d'acqua in contenitori o su una superficie libera entro gittata: abbastanza per nutrire quindici umanoidi o cinque cavalli per un giorno. Il cibo è semplice e insipido ma nutriente, e si guasta se non viene mangiato entro 24 ore; l'acqua è pulita e non si guasta.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Manto del crociato":{"castingTime":"Azione","range":"Sé (aura di 9 m di raggio)","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"—","effect":"Potere divino emana da te in un'aura di 9 m di raggio che si muove con te: finché dura, tu e ogni creatura amichevole nell'aura infliggete 1d4 danni radianti extra con gli attacchi con arma che colpiscono. Più alleati in mischia ci sono intorno a te, più questo incantesimo rende.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Luce diurna":{"castingTime":"Azione","range":"18 m","components":"V, S","duration":"1 ora","save":"—","effect":"Una sfera di 18 m di raggio centrata su un punto entro gittata si riempie di luce intensa, con luce fioca per altri 18 m oltre. Se scegli come centro un oggetto che tieni o che non è indossato o trasportato da nessuno, la luce emana dall'oggetto e si muove con lui; coprirlo con qualcosa di opaco blocca la luce. Se la sfera si sovrappone a un'area di oscurità creata da un incantesimo di 3° livello o inferiore, quell'oscurità viene dissolta.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Dissolvi magie":{"castingTime":"Azione","range":"36 m","components":"V, S","duration":"Istantanea","save":"— (prova di caratteristica per effetti più potenti)","effect":"Scegli una creatura, un oggetto o un effetto magico entro gittata: ogni incantesimo di 3° livello o inferiore su quel bersaglio termina. Per ogni incantesimo di livello superiore al 3°, fai una prova di Carisma con CD pari a 10 + il livello dell'incantesimo: se riesci, anche quell'incantesimo termina. È lo strumento per liberare un alleato da un controllo mentale o spegnere le difese magiche di un nemico.","upcast":"Con uno slot di livello superiore termini automaticamente anche gli incantesimi di livello pari o inferiore a quello dello slot usato, senza prova."},"Arma elementale":{"castingTime":"Azione","range":"Tocco","components":"V, S","duration":"Concentrazione, fino a 1 ora","save":"—","effect":"Tocchi un'arma non magica e la infondi di energia elementale: diventa un'arma magica con +1 ai tiri per colpire e ai danni e infligge 1d4 danni extra di un tipo che scegli tra acido, freddo, fuoco, fulmine e tuono. Essendo magica, supera resistenze e immunità ai danni non magici. Non funziona su un'arma già magica.","upcast":"Con uno slot di 5° livello il bonus sale a +2 e i danni elementali extra a 2d4 (con slot di 4° livello resta +1 e 1d4)."},"Cerchio magico":{"castingTime":"1 minuto","range":"3 m","components":"V, S, M (acqua santa o polvere d'argento e ferro del valore di almeno 100 mo, consumata)","duration":"1 ora","save":"—","effect":"Tracci un cilindro magico di 3 m di raggio e 6 m di altezza centrato su un punto del pavimento entro gittata, scegliendo uno o più tipi tra aberrazioni, celestiali, elementali, fate, immondi e non morti. Le creature di quei tipi non possono entrare volontariamente nel cilindro, hanno svantaggio ai tiri per colpire contro chi vi si trova dentro e non possono affascinare, spaventare o possedere chi è all'interno. Puoi invece tracciarlo al contrario, per imprigionare una creatura di quei tipi all'interno con le stesse restrizioni rivolte verso l'esterno.","upcast":"Con uno slot di livello superiore la durata aumenta di 1 ora per ogni livello dello slot oltre il 3°."},"Rimuovi maledizione":{"castingTime":"Azione","range":"Tocco","components":"V, S","duration":"Istantanea","save":"—","effect":"Tocchi una creatura o un oggetto: tutte le maledizioni che lo affliggono terminano. Se l'oggetto è un oggetto magico maledetto, la sua maledizione resta, ma il legame (sintonia) del proprietario si spezza e l'oggetto può essere rimosso o gettato via.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Rianimare":{"castingTime":"Azione","range":"Tocco","components":"V, S, M (diamanti del valore di almeno 300 mo, consumati)","duration":"Istantanea","save":"—","effect":"Tocchi una creatura morta da non più di 1 minuto: ritorna in vita con 1 punto ferita. Non ripristina parti del corpo mancanti e non riporta in vita chi è morto di vecchiaia. Devi agire in fretta: passato il minuto serve un incantesimo più potente, come Rianimare i morti.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Faro di speranza":{"castingTime":"Azione","range":"9 m","components":"V, S","duration":"Concentrazione, fino a 1 minuto","save":"—","effect":"Scegli quante creature vuoi entro gittata: per la durata hanno vantaggio ai tiri salvezza su Saggezza e ai tiri salvezza contro morte, e ogni guarigione che ricevono ripristina il massimo possibile di punti ferita (i dadi di cura contano sempre come il loro valore massimo). Si combina benissimo con Aura di vitalità e con le cure degli alleati. Incantesimo di giuramento: sempre preparato dal livello 9.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Aura di vita":{"castingTime":"Azione","range":"Sé (aura di 9 m di raggio)","components":"V","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Un'aura protettiva emana da te in un raggio di 9 m e si muove con te. Finché dura, le creature non ostili nell'aura hanno resistenza ai danni necrotici e i loro punti ferita massimi non possono essere ridotti. Inoltre, una creatura non ostile a 0 punti ferita nell'aura recupera 1 punto ferita all'inizio del suo turno: in pratica gli alleati caduti vicino a te si rialzano da soli finché mantieni la concentrazione.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Aura di purezza":{"castingTime":"Azione","range":"Sé (aura di 9 m di raggio)","components":"V","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Un'aura purificante emana da te in un raggio di 9 m e si muove con te. Finché dura, le creature non ostili nell'aura non possono contrarre malattie, hanno resistenza ai danni da veleno e vantaggio ai tiri salvezza per evitare o porre fine alle condizioni accecato, affascinato, assordato, spaventato, paralizzato, avvelenato e stordito.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Esilio":{"castingTime":"Azione","range":"18 m","components":"V, S, M (un oggetto sgradito al bersaglio)","duration":"Concentrazione, fino a 1 minuto","save":"Carisma","effect":"Tenti di bandire una creatura entro gittata su un altro piano: se fallisce il tiro salvezza su Carisma, viene bandita. Se è originaria del piano in cui ti trovi, finisce in un semipiano innocuo dove è incapacitata; quando l'incantesimo finisce ricompare nello spazio che occupava (o nel più vicino libero). Se invece è originaria di un altro piano, viene rimandata a casa: se mantieni la concentrazione per l'intero minuto, non ritorna. Se perdi la concentrazione prima, ricompare subito.","upcast":"Con uno slot di livello superiore puoi colpire una creatura in più per ogni livello dello slot oltre il 4°."},"Protezione dalla morte":{"castingTime":"Azione","range":"Tocco","components":"V, S","duration":"8 ore","save":"—","effect":"Tocchi una creatura e la proteggi dalla morte: la prima volta che scenderebbe a 0 punti ferita, resta invece a 1 punto ferita e l'incantesimo termina. Se un effetto la ucciderebbe istantaneamente senza infliggere danni, quell'effetto viene negato e l'incantesimo termina. Dura 8 ore senza concentrazione: da lanciare su te stesso o su un alleato fragile a inizio giornata.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Localizza creatura":{"castingTime":"Azione","range":"Sé","components":"V, S, M (un po' di pelo di segugio)","duration":"Concentrazione, fino a 1 ora","save":"—","effect":"Descrivi o nomini una creatura che ti è familiare: se si trova entro 300 m da te, percepisci la direzione in cui si trova; se è in movimento, percepisci la direzione del movimento. Puoi cercare anche una creatura di un tipo specifico (per esempio un umano o un unicorno) purché ne abbia vista una da vicino, entro l'ultimo anno: in quel caso percepisci la creatura di quel tipo più vicina. L'incantesimo non può localizzare una creatura se acqua corrente larga almeno 3 m separa te da lei.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Punizione stordente":{"castingTime":"Azione bonus","range":"Sé","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"Saggezza (per evitare l'effetto)","effect":"Il prossimo attacco in mischia con arma che colpisce prima che l'incantesimo finisca infligge 4d6 danni psichici extra e stordisce la mente del bersaglio: se fallisce il tiro salvezza su Saggezza, fino alla fine del suo turno successivo ha svantaggio ai tiri per colpire e alle prove di caratteristica e non può usare reazioni. Se supera il tiro, subisce solo i danni.","upcast":"Con uno slot di livello superiore i danni psichici aumentano di 1d6 per ogni livello dello slot oltre il 4°."},"Libertà di movimento":{"castingTime":"Azione","range":"Tocco","components":"V, S, M (una cinghia di cuoio legata al braccio o a un'altra appendice)","duration":"1 ora","save":"—","effect":"Tocchi una creatura consenziente: per la durata il suo movimento non è impedito dal terreno difficile e incantesimi ed effetti magici non possono ridurre la sua velocità né paralizzarla o trattenerla. Può spendere 1,5 m di movimento per sfuggire automaticamente a restrizioni non magiche, come manette o la presa di una creatura. Sott'acqua si muove e attacca senza le consuete penalità. Incantesimo di giuramento: sempre preparato dal livello 13.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Guardiano della fede":{"castingTime":"Azione","range":"9 m","components":"V","duration":"8 ore","save":"Destrezza (per dimezzare i danni)","effect":"Un grande guardiano spettrale appare in uno spazio libero a tua scelta entro gittata e vi resta per la durata, senza bisogno di concentrazione. Ogni creatura ostile che si muove per la prima volta in un turno entro 3 m dal guardiano, o vi termina il turno, deve superare un tiro salvezza su Destrezza: se fallisce subisce 20 danni radianti, se riesce la metà. Dopo aver inflitto complessivamente 60 danni, il guardiano scompare. Ottimo per presidiare una porta o un corridoio. Incantesimo di giuramento: sempre preparato dal livello 13.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Punizione esiliante":{"castingTime":"Azione bonus","range":"Sé","components":"V","duration":"Concentrazione, fino a 1 minuto","save":"— (esilio automatico sotto i 50 PF)","effect":"Il prossimo attacco in mischia con arma che colpisce prima che l'incantesimo finisca infligge 5d10 danni da forza extra. Se il bersaglio ha 50 punti ferita o meno dopo il colpo, viene bandito su un semipiano innocuo finché dura l'incantesimo, senza tiro salvezza; quando l'incantesimo termina ricompare nello spazio che occupava o nel più vicino libero. In pratica rimuove dal combattimento un nemico già ferito.","upcast":"Con uno slot di livello superiore i danni da forza aumentano di 1d10 per ogni livello dello slot oltre il 5° (il paladino arriva al massimo agli slot di 5°, quindi per te resta 5d10)."},"Cerchio di potere":{"castingTime":"Azione","range":"Sé (sfera di 9 m di raggio)","components":"V","duration":"Concentrazione, fino a 10 minuti","save":"—","effect":"Energia divina ti circonda in una sfera di 9 m di raggio che si muove con te. Finché dura, le creature amichevoli nella sfera hanno vantaggio ai tiri salvezza contro incantesimi e altri effetti magici. Inoltre, se un effetto permette un tiro salvezza per subire solo metà danni, chi è nella sfera e supera il tiro non subisce danni, e chi lo fallisce ne subisce solo la metà. È la difesa definitiva del party contro i grandi incantesimi ad area.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Onda distruttiva":{"castingTime":"Azione","range":"Sé (raggio di 9 m)","components":"V","duration":"Istantanea","save":"Costituzione (per dimezzare e non cadere)","effect":"Colpisci il suolo liberando un'onda di energia divina: ogni creatura a tua scelta entro 9 m da te deve superare un tiro salvezza su Costituzione. Chi fallisce subisce 5d6 danni da tuono più 5d6 danni radianti o necrotici (scegli tu il tipo quando lanci) e cade prono; chi riesce subisce la metà dei danni e resta in piedi. Puoi risparmiare gli alleati, quindi è sicura da usare in mezzo alla mischia.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Dissolvi il bene e il male":{"castingTime":"Azione","range":"Sé","components":"V, S, M (acqua santa o polvere d'argento e ferro)","duration":"Concentrazione, fino a 1 minuto","save":"Carisma (per l'esilio); attacco con incantesimo (per spezzare un incantamento)","effect":"Per la durata, aberrazioni, celestiali, elementali, fate, immondi e non morti hanno svantaggio ai tiri per colpire contro di te e non possono affascinarti, spaventarti o possederti. Inoltre puoi porre fine all'incantesimo in uno di due modi: con un'azione, tocchi una creatura affascinata, spaventata o posseduta da una di queste creature con un attacco con incantesimo in mischia per spezzare l'effetto che la controlla; oppure, con un'azione, forzi una creatura di quei tipi originaria di un altro piano entro 1,5 m a un tiro salvezza su Carisma: se fallisce viene bandita sul suo piano d'origine. In entrambi i casi l'incantesimo termina.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Costrizione":{"castingTime":"1 minuto","range":"18 m","components":"V","duration":"30 giorni","save":"Saggezza","effect":"Imponi a una creatura entro gittata un compito da svolgere o un divieto da rispettare, descritto in modo chiaro: se fallisce il tiro salvezza su Saggezza, resta affascinata da te finché dura l'incantesimo e deve obbedire. Ogni volta che agisce in modo contrario al comando subisce 5d10 danni psichici, al massimo una volta al giorno. Un comando evidentemente suicida viene ignorato. L'incantesimo termina se il compito viene completato, e può essere rimosso da Rimuovi maledizione, Ristorare superiore o Desiderio.","upcast":"Con uno slot di livello superiore la durata si allunga enormemente: un anno con slot di 6°, dieci anni con slot di 7°, fino a diventare permanente con slot di 9° (oltre la portata del paladino, che si ferma agli slot di 5°)."},"Ristorare superiore":{"castingTime":"Azione bonus","range":"Tocco","components":"V, S, M (polvere di diamante del valore di almeno 100 mo, consumata)","duration":"Istantanea","save":"—","effect":"Tocchi una creatura e rimuovi uno di questi effetti, a tua scelta: un livello di affaticamento; la condizione affascinato o pietrificato; una maledizione, incluso il legame con un oggetto magico maledetto; una riduzione di un punteggio di caratteristica; una riduzione dei punti ferita massimi. È la versione potente di Ristorare inferiore, per i danni che altrimenti durerebbero giorni.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Rianimare i morti":{"castingTime":"1 ora","range":"Tocco","components":"V, S, M (un diamante del valore di almeno 500 mo, consumato)","duration":"Istantanea","save":"—","effect":"Riporti in vita una creatura morta da non più di 10 giorni, purché la sua anima sia libera e consenziente a tornare. Ritorna con 1 punto ferita; veleni e malattie non magiche vengono neutralizzati e le ferite mortali si chiudono, ma le parti del corpo mancanti non vengono ripristinate, quindi il corpo deve essere sostanzialmente integro. Tornare dalla morte lascia il segno: per alcuni giorni la creatura ha una penalità di −4 a tiri per colpire, tiri salvezza e prove di caratteristica, che diminuisce di 1 dopo ogni riposo lungo. Non funziona sui non morti.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Evoca celestiale":{"castingTime":"Azione","range":"27 m","components":"V, S, M (una reliquia del valore di almeno 500 mo)","duration":"Concentrazione, fino a 1 ora","save":"— (lo spirito usa i tuoi bonus)","effect":"Evochi uno spirito celestiale in uno spazio libero entro gittata, scegliendone la forma: Vendicatore, un guerriero alato che colpisce con armi radianti anche a distanza, o Difensore, più resistente e capace di proteggere e sostenere gli alleati. Lo spirito è amichevole verso te e i tuoi compagni, agisce nel tuo turno subito dopo di te, obbedisce ai tuoi comandi verbali e usa la tua CD e il tuo bonus di attacco con incantesimo per le sue capacità. Scompare quando scende a 0 punti ferita o perdi la concentrazione. Le sue statistiche crescono con il livello dello slot usato.","upcast":"Con uno slot di livello superiore lo spirito celestiale è più potente: punti ferita, danni e difese aumentano in base al livello dello slot (per te, al massimo slot di 5°)."},"Comunione":{"castingTime":"1 minuto (rituale possibile)","range":"Sé","components":"V, S, M (incenso e una fiala di acqua santa o profana)","duration":"Istantanea","save":"—","effect":"Entri in contatto con la tua divinità o un suo messaggero e poni fino a tre domande a cui si può rispondere con un sì o un no. Ricevi risposte corrette, ma gli esseri divini non sono onniscienti: «incerto» è una risposta possibile, e a volte la risposta è una breve frase quando un sì o un no risulterebbe fuorviante. Se lanci di nuovo l'incantesimo prima di un riposo lungo, c'è una probabilità crescente (25% per ogni lancio extra) di non ricevere risposta. Come rituale richiede 10 minuti in più ma non consuma lo slot. Incantesimo di giuramento: sempre preparato dal livello 17.","upcast":"Nessun potenziamento con slot di livello superiore: l'effetto resta lo stesso."},"Colpo infuocato":{"castingTime":"Azione","range":"18 m","components":"V, S, M (un pizzico di zolfo)","duration":"Istantanea","save":"Destrezza (per dimezzare)","effect":"Una colonna di fuoco divino piomba su un punto entro gittata: ogni creatura in un cilindro di 3 m di raggio e 12 m di altezza deve superare un tiro salvezza su Destrezza. Chi fallisce subisce 5d6 danni da fuoco più 5d6 danni radianti; chi riesce subisce la metà. Il fuoco incendia gli oggetti infiammabili nell'area che non vengono indossati o trasportati. Metà dei danni è radiante, quindi colpisce anche creature resistenti al fuoco. Incantesimo di giuramento: sempre preparato dal livello 17.","upcast":"Con uno slot di livello superiore i danni aumentano di 1d6 per ogni livello dello slot oltre il 5°, da assegnare al fuoco o al radiante (il paladino si ferma agli slot di 5°, quindi per te resta 5d6 + 5d6)."}};
+const MAGIC_CATALOG = [{"id":"spezzamontagne","name":"Spezzamontagne di Granito Primordiale","kind":"Oggetto magico","typeLine":"Arma magica · Maglio a due mani (arma da mischia da guerra) · 2d6 danni contundenti · Pesante, Due Mani","rarity":"Raro","attunement":"Richiede sintonizzazione","description":"Imponente maglio cerimoniale forgiato in granito scuro e ossidiana, inciso con rune naniche che pulsano di una fredda luce dorata. Testa pesante e finiture in ferro grezzo: apparteneva al Re di Pietra. È anche nella tabella degli attacchi.","bonuses":["Impatto Sismico: +1 ai tiri per colpire e ai tiri per i danni con quest'arma.","Al colpo critico l'impatto scuote il terreno: il bersaglio e ogni creatura di taglia Media o inferiore entro 1,5 m devono superare un tiro salvezza su Forza CD 14 o cadere Prone.","Stasera della Montagna: impugnato a due mani, la pelle si indurisce come pietra grezza: +1 alla Classe Armatura e Vantaggio ai tiri salvezza contro effetti che spingono o fanno cadere Prono."],"maluses":["Peso dell'Etiandio: velocità ridotta di 1,5 m finché il maglio è impugnato o portato in spalla.","Prove di Destrezza (Acrobazia e Furtività) con Svantaggio mentre l'arma è sintonizzata, per il tintinnio litico e l'ingombro."]},{"id":"sigillo-firmamento","name":"Sigillo del Firmamento Sacro","kind":"Oggetto magico","typeLine":"Anello / gioiello · Sintonizzato con Irath","rarity":"Leggendario","attunement":"Richiede sintonizzazione da parte di un Paladino","defaultAttuned":true,"description":"Anello maestoso in titanio dorato e platino sacro: diamanti e zaffiri ricreano la mappa di una costellazione antica e sul castone risplende un grande diamante stellare a nove sfaccettature, come il cuore di una stella nascente. Emana calore confortante per i puri di cuore e un'aura di maestà cosmica.","bonuses":["Volontà della Stella Guida: +2 al Carisma e +2 alla Forza.","Grazia del Giudizio Celestiale: +2 a tutti i tiri salvezza.","Pilastro della Supernova Divina: Irath leva la mano inanellata e una colonna di luce cosmica larga 12 m piove su di lui e sull'area circostante. Tutte le creature nell'area subiscono 5d8 danni radiosi + 3d8 danni da fuoco; tiro salvezza su Costituzione (CD 8 + competenza + modificatore di Carisma) per dimezzare. In caso di fallimento: accecate per 1 minuto e Prone, e i residui luminosi impediscono di diventare invisibili."],"maluses":[],"charges":{"label":"Pilastro della Supernova Divina (usi al giorno = mod. Carisma)","max":"carisma","recharge":"lungo"}},{"id":"bracciali-duna","name":"Bracciali Protettivi del Guerriero di Duna","kind":"Oggetto magico","typeLine":"Paramani in metallo brunito · Edizione La Compagnia dei Sette","rarity":"Non comune","attunement":"Sintonizzazione non indicata","description":"Robusti paramani in metallo brunito progettati per deviare i colpi di striscio durante i duelli corpo a corpo.","bonuses":["Esplorazione: +1 alle prove di Destrezza (Rapidità di Mano) per manipolare meccanismi o disinnescare trappole semplici.","Combattimento: +1 ai tiri per colpire con attacchi disarmati o armi leggere in mischia."],"maluses":[]},{"id":"pettorale-corteccia","name":"Pettorale di Corteccia Antica","kind":"Oggetto magico","typeLine":"Protezione toracica in legno fossile e metallo brunito · Edizione La Compagnia dei Sette","rarity":"Raro","attunement":"Sintonizzazione non indicata","description":"Robusta protezione toracica modellata su legno fossile e metallo brunito, rigida e resistente agli urti dei predatori silvani.","bonuses":["+1 alla Classe Armatura.","+1 ai tiri salvezza su Costituzione."],"maluses":[]},{"id":"bastione-sacrificio","name":"Bastione del Sacrificio Eterno","kind":"Oggetto magico","typeLine":"Alabarda in basalto con occhio scolpito e incastonato","rarity":"Oggetto unico della campagna","attunement":"Sintonizzazione non indicata","description":"Alabarda intagliata in un pezzo unico di solido basalto, dalla lucentezza scura e compatta. Sulla sommità un occhio scolpito e incastonato guarda costantemente in ogni direzione, infondendo vigile protezione.","bonuses":["Visione Perimetrale: i nemici non possono ottenere Vantaggio ai tiri per colpire contro Irath o gli alleati entro 1,5 m da lui.","Monolite del Custode (azione bonus, 1 carica per riposo lungo): piantando il calcio di basalto nel terreno, l'occhio si chiude e si crea una barriera invisibile di raggio 3 m per 3 round. Gli alleati nella zona riducono di 1d6 i danni da attacchi a distanza e magici. Termina se l'alabarda viene rimossa dal suolo."],"maluses":["-2 permanente a tutti i tiri relativi alla vista.","Durante il Monolite del Custode Irath è immobile: non può attaccare, muoversi o compiere reazioni."],"charges":{"label":"Monolite del Custode","max":1,"recharge":"lungo"}},{"id":"astro-ghiaccio-ardente","name":"L'Astro di Ghiaccio Ardente","kind":"Oggetto magico","typeLine":"Arma magica · Base spada lunga · Fiamme azzurre spettrali che sottraggono calore","rarity":"Oggetto unico della campagna","attunement":"Sintonizzazione non indicata","description":"Le fiamme che emana sono di un azzurro spettrale e, invece di emettere calore, sottraggono energia all'ambiente circostante.","bonuses":["Condanna del Gelo Fatidico: gli attacchi a segno infliggono 1d6 danni extra da freddo. Con Punizione Divina puoi convertire tutto il danno radiante in danno da freddo: la velocità del bersaglio è ridotta di 3 m fino all'inizio del tuo prossimo turno.","Aura della Cripta Solare: luce fioca in un raggio di 6 m; Irath e gli alleati in questa luce hanno Vantaggio ai tiri salvezza contro l'essere spaventati.","Rancore di Shurruth (1 per riposo breve): colpendo una creatura, esplosione di fiamme fredde; il bersaglio deve superare un tiro salvezza su Costituzione o essere Incapacitato fino alla fine del suo turno successivo."],"maluses":["Fame d'Essenza: entrando in combattimento e sguainando l'arma, 1d4 danni necrotici che non possono essere ridotti in alcun modo.","Luminosità Traditrice: Svantaggio alle prove di Furtività basate sulla vista e niente beneficio della copertura dell'oscurità mentre l'arma è impugnata."],"charges":{"label":"Rancore di Shurruth","max":1,"recharge":"breve"}},{"id":"medaglione-drago-spinato","name":"Medaglione del Drago Spinato","kind":"Oggetto magico","typeLine":"Medaglione · Cuore di Cenere","rarity":"Oggetto unico della campagna","attunement":"Sintonizzazione non indicata","description":"Il Cuore di Cenere pulsa di un calore confortante, impermeabile al calore estremo: è l'amuleto della sacra stirpe dei Draghi Spinati, ritrovato nello scrigno di famiglia.","bonuses":["Resistenza ai danni da fuoco.","Risolutezza Ancestrale: ignora completamente gli effetti di paura o charme di origine magica."],"maluses":["Peso della Stirpe: non può ritirarsi o fuggire da un combattimento finché non ha inferto almeno un colpo o subito una ferita significativa.","Presenza Intimidatoria: Svantaggio a Persuasione e Inganno; voce e portamento trasudano una superiorità che irrita o mette in soggezione."]},{"id":"drago-senza-ali","name":"Drago senza Ali","kind":"Tratto speciale","typeLine":"Tratto di lore/carattere","rarity":"Tratto di campagna","attunement":null,"description":"Le ali da drago di Irath sono state recise dal collasso planare del portale di Valerius, lasciando cicatrici fresche marchiate dal fuoco. Un drago senza ali è un simbolo potente.","bonuses":["Vantaggio in tutte le prove di caratteristica in cui conta la sua presenza fisica (es. Carisma / Intimidazione / Persuasione)."],"maluses":[],"defaultNote":"Nota: questo tratto entra in tensione con il Volo Draconico ancora in scheda (10 minuti, 1 uso per riposo lungo). Nulla è stato rimosso: da chiarire col DM quale vale."}];
+const SRD_BOOKMARKS = [{"name":"Combattimento","page":14},{"name":"Condizioni","page":206},{"name":"Paladino","page":70},{"name":"Giuramento di Devozione","page":73},{"name":"Incantesimi","page":118},{"name":"Descrizioni degli incantesimi","page":121},{"name":"Equipaggiamento","page":101},{"name":"Riposi","page":213},{"name":"Danni, PF e tiri contro morte","page":18}];
+const SRD_CHAPTERS = [{"name":"Informazioni legali e attribuzione","page":1},{"name":"Come si gioca","page":5},{"name":"Prove con d20, vantaggio/svantaggio, competenza","page":6},{"name":"Azioni, azioni bonus e reazioni","page":10},{"name":"Esplorazione, visione, pericoli e viaggio","page":12},{"name":"Combattimento","page":14},{"name":"Danni e guarigione, PF, tiri contro morte","page":18},{"name":"Creazione del personaggio e avanzamento","page":21},{"name":"Classi","page":32},{"name":"Paladino","page":70},{"name":"Lista degli incantesimi da paladino","page":73},{"name":"Giuramento di Devozione","page":73},{"name":"Origini dei personaggi (background e specie)","page":93},{"name":"Dragonide","page":94},{"name":"Talenti","page":98},{"name":"Equipaggiamento: monete, armi, armature","page":101},{"name":"Equipaggiamento d'avventura","page":107},{"name":"Cavalcature, veicoli, vitto e alloggio","page":113},{"name":"Incantesimi: lanciarli e prepararli","page":118},{"name":"Descrizioni degli incantesimi A–Z","page":121},{"name":"Glossario delle regole (condizioni, riposi…)","page":202},{"name":"Strumenti di gioco","page":220},{"name":"Oggetti magici","page":232},{"name":"Oggetti magici A–Z","page":237},{"name":"Mostri","page":289},{"name":"Mostri A–Z","page":294},{"name":"Animali","page":385}];
+const MANUAL_SECTIONS = [{"id":"azioni","title":"Azioni in combattimento","intro":"Nel tuo turno hai movimento, un'azione, un'eventuale azione bonus e una reazione per round.","items":[{"name":"Attacco","text":"Attacchi con un'arma o disarmato. Irath, dal livello 5, attacca due volte con questa azione (Attacco Extra). L'arma a soffio può sostituire uno dei due attacchi."},{"name":"Scatto","text":"Guadagni movimento extra pari alla tua velocità per questo turno."},{"name":"Disimpegno","text":"Il tuo movimento non provoca attacchi di opportunità per il resto del turno."},{"name":"Schivata","text":"Fino all'inizio del tuo prossimo turno, gli attacchi contro di te hanno svantaggio (se vedi l'attaccante) e hai vantaggio ai tiri salvezza su Destrezza. Si perde se sei Incapacitato o la velocità diventa 0."},{"name":"Afferrare / Spingere","text":"Prova di Atletica (Forza) o Acrobazia (Destrezza) contro la CD di afferrare/spingere del bersaglio: 8 + modificatore di Forza + bonus di competenza. Afferrare rende il bersaglio Afferrato; spingere lo fa cadere Prono o lo allontana di 1,5 m."},{"name":"Aiutare","text":"Un alleato ha vantaggio alla prossima prova di caratteristica o al prossimo attacco contro una creatura entro 1,5 m da te, prima del tuo prossimo turno."},{"name":"Nascondersi","text":"Prova di Furtività (Destrezza) CD 15: se riesci sei Invisibile finché non vieni scoperto, fai rumore, attacchi o lanci un incantesimo con componente verbale."},{"name":"Influenzare","text":"Prova di Carisma (o Saggezza con Addestrare animali) per convincere una creatura a fare qualcosa, in base al suo atteggiamento."},{"name":"Magia","text":"Lanci un incantesimo con tempo di lancio di un'azione, o usi un privilegio che richiede l'azione di Magia (es. Rimprovero dell'empio)."},{"name":"Prepararsi","text":"Scegli una circostanza e l'azione (o il movimento) da compiere con la reazione quando si verifica."},{"name":"Cercare / Studiare","text":"Cercare: prova di Saggezza (Percezione, Intuizione, Medicina o Sopravvivenza). Studiare: prova di Intelligenza (Arcano, Storia, Indagare, Natura o Religione) per ricordare o dedurre informazioni."},{"name":"Utilizzare un oggetto","text":"Usi un oggetto che richiede un'azione, come bere una pozione o attivare un oggetto magico che lo richiede."},{"name":"Attacco di opportunità (reazione)","text":"Quando una creatura che vedi esce dalla tua portata, puoi usare la reazione per un attacco in mischia contro di lei."},{"name":"Copertura","text":"Mezza copertura: +2 a CA e tiri salvezza su Destrezza. Tre quarti: +5. Copertura totale: non puoi essere bersagliato direttamente."}]},{"id":"condizioni","title":"Condizioni","intro":"Gli effetti principali, in breve. Le condizioni attive di Irath si segnano in scheda, in Difese e condizioni.","items":[{"name":"Accecato","text":"Non vedi: fallisci le prove basate sulla vista, attacchi contro di te con vantaggio, i tuoi attacchi con svantaggio."},{"name":"Affascinato","text":"Non puoi attaccare chi ti ha affascinato né bersagliarlo con effetti dannosi; quella creatura ha vantaggio alle prove sociali con te."},{"name":"Afferrato","text":"Velocità 0; svantaggio agli attacchi contro chiunque tranne chi ti afferra. Finisce se chi afferra è Incapacitato o vieni spostato fuori portata."},{"name":"Assordato","text":"Non senti e fallisci le prove basate sull'udito."},{"name":"Avvelenato","text":"Svantaggio ai tiri per colpire e alle prove di caratteristica."},{"name":"Inabile","text":"Non puoi compiere azioni, azioni bonus o reazioni."},{"name":"Incapacitato","text":"Non puoi compiere azioni, azioni bonus o reazioni; concentrazione interrotta; non puoi parlare; svantaggio all'iniziativa."},{"name":"Invisibile","text":"Non puoi essere visto senza magia o sensi speciali: attacchi contro di te con svantaggio, i tuoi con vantaggio, e sei considerato in copertura totale per essere bersagliato."},{"name":"Paralizzato","text":"Incapacitato, velocità 0, fallisci i tiri salvezza su Forza e Destrezza; attacchi contro di te con vantaggio e, da entro 1,5 m, sono critici automatici."},{"name":"Pietrificato","text":"Trasformato in sostanza inanimata: Incapacitato, velocità 0, resistenza a tutti i danni, immunità a veleno e malattie, non invecchia."},{"name":"Prono","text":"Movimento solo strisciando (o rialzandosi con metà movimento); svantaggio ai tuoi attacchi; attacchi contro di te con vantaggio da entro 1,5 m, con svantaggio da più lontano."},{"name":"Spaventato","text":"Svantaggio a prove e attacchi mentre vedi la fonte della paura; non puoi avvicinarti volontariamente a essa."},{"name":"Stordito","text":"Incapacitato, velocità 0, fallisci i tiri salvezza su Forza e Destrezza; attacchi contro di te con vantaggio."},{"name":"Trattenuto","text":"Velocità 0; attacchi contro di te con vantaggio, i tuoi con svantaggio; svantaggio ai tiri salvezza su Destrezza."},{"name":"Svenuto","text":"Incapacitato e Prono, lasci cadere ciò che impugni; attacchi contro di te con vantaggio e, da entro 1,5 m, critici automatici. A 0 PF inizi i tiri contro morte."},{"name":"Affaticamento","text":"Livelli da 1 a 6: ogni livello dà −2 a prove, attacchi e CD degli incantesimi e −1,5 m di velocità; al livello 6 muori. Un riposo lungo ne rimuove 1."},{"name":"Concentrazione","text":"Se subisci danni mentre mantieni un incantesimo a concentrazione: tiro salvezza su Costituzione, CD 10 o metà dei danni subiti (il maggiore). Solo un incantesimo a concentrazione alla volta."}]},{"id":"riposi","title":"Riposi, PF e tiri contro morte","intro":"Cosa si recupera e quando, per Irath.","items":[{"name":"Riposo breve (1 ora)","text":"Puoi spendere Dadi Vita (1d10 + modificatore di Costituzione ciascuno) per recuperare PF. Irath recupera anche 1 uso di Incanalare Divinità e le cariche da riposo breve (Rancore di Shurruth)."},{"name":"Riposo lungo (8 ore)","text":"PF al massimo, PF temporanei a zero, tutti gli slot incantesimo, Imposizione delle Mani, Incanalare Divinità, soffio, Punizione gratuita e cariche degli oggetti magici ripristinati; recuperi i Dadi Vita spesi. In scheda usa il pulsante Riposo lungo."},{"name":"PF temporanei","text":"Assorbono i danni prima dei PF veri; non si sommano tra loro (tieni il valore più alto) e non guariscono."},{"name":"A 0 PF: tiri contro morte","text":"All'inizio di ogni tuo turno tira 1d20 senza bonus: 10+ è un successo, sotto 10 un fallimento. 3 successi: stabile. 3 fallimenti: morto. 20 naturale: torni a 1 PF. 1 naturale: due fallimenti. Subire danni a 0 PF è un fallimento (due se critico). I pallini Successi/Fallimenti sono nel box Punti Ferita della scheda."},{"name":"Danni massicci","text":"Se un colpo ti porta a 0 PF e i danni restanti eguagliano o superano i tuoi PF massimi, muori sul colpo."},{"name":"Guarigione a 0 PF","text":"Qualsiasi guarigione ti riporta cosciente e azzera successi e fallimenti. Imposizione delle Mani può spendere anche solo 1 punto per stabilizzare."}]},{"id":"incanalare","title":"Incanalare Divinità (paladino)","intro":"La riserva di energia divina: 2 usi dal livello 3, 3 dal livello 11. Riposo breve +1 uso, riposo lungo tutti.","items":[{"name":"Percezione del divino (liv. 3)","text":"Azione bonus: per 10 minuti sai dove sono celestiali, immondi e non morti entro 18 m e percepisci luoghi/oggetti consacrati o profanati."},{"name":"Arma sacra (Devozione, liv. 3)","text":"Quando compi l'azione di Attacco, consacri un'arma da mischia per 10 minuti: +modificatore di Carisma ai tiri per colpire, luce intensa 6 m e fioca altri 6 m, danni radianti a scelta."},{"name":"Rimprovero dell'empio (Devozione, liv. 3)","text":"Azione di Magia: immondi e non morti entro 9 m, tiro salvezza su Saggezza contro la tua CD o Spaventati per 1 minuto e costretti ad allontanarsi."},{"name":"Scacciare i nemici (liv. 9)","text":"Azione di Magia: creature scelte entro 18 m, tiro salvezza su Saggezza o Spaventate per 1 minuto con velocità 0."},{"name":"In scheda","text":"Nella scheda Azioni, la sezione Incanalare Divinità spiega ogni opzione e il pulsante Usa consuma un uso e lascia il promemoria dell'effetto attivo."}]},{"id":"paladino","title":"Paladino: promemoria rapidi","intro":"I privilegi che usi più spesso in sessione.","items":[{"name":"Imposizione delle Mani","text":"Riserva di 5 × livello punti: azione bonus, tocchi una creatura e ripristini PF dalla riserva. Spendendo 5 punti rimuovi anche la condizione Avvelenato. Dal livello 14 (Tocco ristoratore) rimuovi anche altre condizioni."},{"name":"Punizione divina","text":"Sempre preparata dal livello 2, con 1 lancio gratuito per riposo lungo: subito dopo un colpo in mischia, azione bonus, 2d8 danni radianti extra (+1d8 per ogni slot sopra il 1°; +1d8 contro immondi e non morti)."},{"name":"Aura di protezione (liv. 6)","text":"Tu e gli alleati entro 3 m (9 m dal livello 18) aggiungete il tuo modificatore di Carisma (minimo +1) ai tiri salvezza, finché sei cosciente."},{"name":"Preparare incantesimi","text":"Dopo un riposo lungo puoi cambiare gli incantesimi preparati. Il numero dipende dal livello (vedi Progressione); quelli del Giuramento e dei privilegi sono sempre preparati e non contano nel numero."},{"name":"Cavalcatura fedele (liv. 5)","text":"Trova cavalcatura sempre preparato, con 1 lancio gratuito per riposo lungo."}]}];
+const FEATURES_BY_LEVEL = {"2":["Stile di Combattimento: Difesa","Punizione del Paladino"],"3":["Incanalare Divinità","Giuramento di Devozione"],"4":["Aumento dei punteggi di caratteristica o talento (liv. 4)"],"5":["Attacco Extra","Cavalcatura fedele"],"6":["Aura di protezione"],"7":["Aura di devozione"],"8":["Aumento dei punteggi di caratteristica o talento (liv. 8)"],"9":["Scacciare i nemici"],"10":["Aura di coraggio"],"11":["Colpi radianti"],"12":["Aumento dei punteggi di caratteristica o talento (liv. 12)"],"13":["Incantesimi di 4° livello"],"14":["Tocco ristoratore"],"15":["Punizione protettiva"],"16":["Aumento dei punteggi di caratteristica o talento (liv. 16)"],"17":["Incantesimi di 5° livello"],"18":["Espansione dell'aura"],"19":["Dono epico o talento (liv. 19)"],"20":["Nimbo sacro"]};
+
+
+/* ---------- Icone (SVG in linea, tratto sottile come nello Space) ---------- */
+const ICON_PATHS = {
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  dices: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="8.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="8.5" cy="15.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="15.5" r=".6" fill="currentColor"/>',
+  flame: '<path d="M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 4.8-5 8-1-.7-1.7-1.7-2-3-1.2 1.5-2 3.4-2 5.5C4 17.5 7.5 22 12 22z"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  shield: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/>',
+  star: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/>',
+  pencil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  chevL: '<path d="m15 18-6-6 6-6"/>',
+  chevR: '<path d="m9 18 6-6-6-6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6"/>',
+  sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+  heart: '<path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/>',
+  feather: '<path d="M20 4c-6 0-12 4-13.5 11.5L4 20l4.5-2.5C16 16 20 10 20 4z"/><path d="M4 20 16 8"/>',
+  external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>',
+  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  swords: '<path d="M4 4l11 11M15 4l5 5-9.5 9.5a2.1 2.1 0 0 1-3-3zM4 15l5 5M14 4l6 6M20 14l-6 6"/>',
+  trend: '<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
+  notebook: '<path d="M5 3h14v18H5zM9 3v18M13 8h4M13 12h4"/>',
+  pen: '<path d="m12 19 7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>',
+  eraser: '<path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21M22 21H7"/>',
+  rotate: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+};
+function icon(name, size) {
+  const s = size || 16;
+  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || "") + "</svg>";
+}
+
+/* ---------- Utilità ---------- */
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function abilityMod(score) { return Math.floor((score - 10) / 2); }
+function signed(n) { return n >= 0 ? "+" + n : "−" + Math.abs(n); }
+function fmt(n) { return String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function clampInt(v, min, max, fallback) {
+  const n = Number.parseInt(v, 10);
+  if (Number.isNaN(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+function newId(prefix) {
+  return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+}
+function normalizeKey(value) {
+  return String(value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+function progressionFor(level) {
+  return PROGRESSION[Math.min(20, Math.max(1, level)) - 1] || PROGRESSION[4];
+}
+function xpForLevel(level) { return XP_THRESHOLDS[Math.min(20, Math.max(1, level)) - 1] || 0; }
+function unlockAt(spellLevel) { return [1, 1, 5, 9, 13, 17][spellLevel] || 1; }
+function isAlwaysPrepared(spell, level) {
+  return (spell.oathAt !== undefined && level >= spell.oathAt) ||
+    (spell.alwaysAt !== undefined && level >= spell.alwaysAt);
+}
+function parseBonus(detail) {
+  const m = /([+-]\d+)/.exec(detail || "");
+  return m ? Number.parseInt(m[1], 10) : null;
+}
+
+/* ---------- Stato: seed, salvataggio locale, compatibilità backup ---------- */
+const RESOURCE_KEYS = ["theme", "hpCurrent", "hpMax", "hpTemp", "slots1", "slots2", "slots3",
+  "slots4", "slots5", "layOnHands", "channelDivinity", "sketchJson"];
+
+function normalizeState(raw) {
+  const seed = clone(window.IRATH_SEED);
+  const base = { character: seed.character, entries: seed.entries, state: seed.state };
+  if (!raw || typeof raw !== "object" || !raw.character || !Array.isArray(raw.entries)) return base;
+  const character = Object.assign({}, seed.character, raw.character);
+  character.abilities = Object.assign({}, seed.character.abilities, raw.character.abilities || {});
+  character.coins = Object.assign({}, seed.character.coins, raw.character.coins || {});
+  character.deathSaves = Object.assign({ successes: 0, failures: 0 }, raw.character.deathSaves || {});
+  character.title = Object.assign({}, seed.character.title, raw.character.title || {});
+  if (!Array.isArray(character.title.history)) character.title.history = [];
+  ["weapons", "equipment", "features", "traits", "feats", "resistances", "customSpells",
+   "preparedSpells", "saveProficiencies", "skillProficiencies", "trainingProficiencies",
+   "conditions", "inventory", "magicItems"].forEach((k) => {
+    if (!Array.isArray(character[k])) character[k] = clone(seed.character[k] || []);
+  });
+  const resources = Object.assign({}, seed.state, raw.state || {});
+  /* La prima versione web salvava alcune risorse anche al livello superiore:
+     se sono numeri validi sono le più recenti e vincono. */
+  RESOURCE_KEYS.forEach((k) => {
+    if (k === "theme" || k === "sketchJson") {
+      if (typeof raw[k] === "string" && raw[k]) resources[k] = raw[k];
+    } else if (typeof raw[k] === "number" && Number.isFinite(raw[k])) {
+      resources[k] = raw[k];
+    }
+  });
+  const entries = raw.entries.map((e, i) => ({
+    id: typeof e.id === "number" ? e.id : i + 1,
+    kind: ["session", "lore", "party", "note"].includes(e.kind) ? e.kind : "note",
+    title: String(e.title || ""), dateText: String(e.dateText || ""),
+    body: String(e.body || ""), extra: String(e.extra || ""),
+    createdAt: e.createdAt || "", updatedAt: e.updatedAt || "",
+  }));
+  return { character, entries, state: resources };
+}
+function loadState() {
+  try {
     const raw = localStorage.getItem(KEY);
-    if(raw){ const parsed = JSON.parse(raw); if(parsed && parsed.character && parsed.entries) return parsed; }
-  }catch(e){/* seed */}
-  return clone(window.IRATH_SEED);
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch (e) { /* si riparte dai dati iniziali */ }
+  return normalizeState(null);
 }
-function save(){
-  localStorage.setItem(KEY, JSON.stringify(state));
-  document.getElementById("save-status").textContent =
-    "Salvato in questo browser alle " + new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}) + ".";
+let state = loadState();
+function persist() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    ui.saveStatus = "Salvato in questo browser alle " +
+      new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + ".";
+  } catch (e) {
+    ui.saveStatus = "Salvataggio nel browser non riuscito: esporta un backup JSON.";
+  }
 }
-function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function mod(score){ return Math.floor((score-10)/2); }
-function signed(n){ return (n>=0?"+":"−") + Math.abs(n); }
-function fmt(n){ return String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
-function toast(msg){
-  const el = document.getElementById("toast");
-  el.textContent = msg; el.hidden = false;
-  clearTimeout(toast._t); toast._t = setTimeout(()=>{ el.hidden = true; }, 4200);
+function C() { return state.character; }
+function R() { return state.state; }
+
+/* ---------- Interfaccia: stato di sessione (non salvato) ---------- */
+const ui = {
+  page: "irath", tab: "azioni", notice: "", saveStatus: "Dati salvati in questo browser.",
+  editingManage: false, manageDraft: null, manageHp: null, manageError: "",
+  confirmRest: false, roll: null,
+  actionFilter: "tutti", managingWeapons: false, channelOpen: true,
+  healText: "", damageText: "", xpGain: "", conditionDraft: "",
+  spellQuery: "", spellFilter: "tutti", openSpell: null,
+  customEditing: null, customDraft: null, customError: "", customConfirmDelete: null,
+  invFilter: "Tutti", invQuery: "", invOpen: null, invAdding: false,
+  invDraft: { name: "", category: "Altro", quantity: "1", gold: "", silver: "", note: "" },
+  invError: "", invConfirmDelete: null,
+  listEditing: null, listDraft: null, listError: "",
+  listConfirmDelete: null, titleConfirmDelete: null,
+  entryQuery: { session: "", lore: "", party: "", note: "" }, entryEditing: null, entryDraft: null, entryError: "", entryConfirmDelete: null,
+  notesTab: "note", sketchTool: "pen", sketchColor: "#2b2016", sketchWidth: 4,
+  sketchStrokes: null, sketchStatus: "", sketchConfirmClear: false,
+  manualQuery: "", manualPage: 14, manualPageDraft: "14",
+  manualChaptersOpen: false, manualOpenSections: {},
+  diceSides: 20, diceQty: 1, diceMod: 0, diceMode: "normale",
+  diceResult: null, diceHistory: [], diceRolling: false, diceFace: 20,
+  resetConfirm: false, levelHpRoll: null, installAvailable: false, _focus: null,
+  xpEditing: false,
+};
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault(); deferredInstall = e; render();
+});
+
+/* ---------- Salvataggi con le stesse regole dello Space ---------- */
+function dedupeByName(list) {
+  const seen = new Set();
+  return list.filter((item) => {
+    const key = normalizeKey(item.name || "");
+    if (!key || seen.has(key)) return false;
+    seen.add(key); return true;
+  });
 }
-function roll(label, bonus){
-  const die = 1 + Math.floor(Math.random()*20);
-  toast(label + ": d20 " + die + " " + signed(bonus) + " = " + (die+bonus) + (die===20?" · Critico!":die===1?" · 1 naturale":""));
+function dedupeCharacter(character) {
+  character.weapons = dedupeByName(character.weapons);
+  character.equipment = dedupeByName(character.equipment);
+  character.features = dedupeByName(character.features);
+  character.traits = dedupeByName(character.traits);
+  character.feats = dedupeByName(character.feats);
+  character.resistances = dedupeByName(character.resistances);
+  character.preparedSpells = Array.from(new Set(character.preparedSpells));
+  character.conditions = Array.from(new Set(character.conditions));
+  character.skillProficiencies = Array.from(new Set(character.skillProficiencies));
+  character.trainingProficiencies = Array.from(new Set(character.trainingProficiencies));
+  return character;
+}
+function saveCharacter(next, opts) {
+  opts = opts || {};
+  const previous = C();
+  next = dedupeCharacter(clone(next));
+  if (next.level > previous.level) {
+    for (let lvl = previous.level + 1; lvl <= next.level; lvl++) {
+      (FEATURES_BY_LEVEL[lvl] || []).forEach((featureName) => {
+        const key = normalizeKey(featureName.split("(")[0]);
+        const present = next.features.some((f) => {
+          const existing = normalizeKey(f.name);
+          return existing === key || existing.startsWith(key) || key.startsWith(existing);
+        });
+        if (!present) {
+          next.features.push({
+            id: "f-liv" + lvl + "-" + normalizeKey(featureName).replace(/ /g, "-").slice(0, 40),
+            name: featureName, detail: "dal livello " + lvl, extra: "", equipped: false,
+          });
+        }
+      });
+    }
+    next.levelNews = { fromLevel: previous.level, toLevel: next.level, dismissed: false, hpApplied: false };
+    ui.levelNewsRolled = null; ui.levelNewsDice = [];
+  }
+  if (next.level !== previous.level) {
+    const oldRow = progressionFor(previous.level);
+    const newRow = progressionFor(next.level);
+    const profDelta = newRow.proficiency - oldRow.proficiency;
+    next.proficiencyBonus = newRow.proficiency;
+    next.spellSaveDc = Math.min(99, Math.max(0, next.spellSaveDc + profDelta));
+    next.spellAttackBonus = Math.min(30, Math.max(-20, next.spellAttackBonus + profDelta));
+    if (/^\d+d10$/i.test(String(next.hitDice).trim())) next.hitDice = next.level + "d10";
+    const r = R();
+    const remaining = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5];
+    const adjusted = remaining.map((value, i) => {
+      const delta = (newRow.slots[i] || 0) - (oldRow.slots[i] || 0);
+      return Math.min(newRow.slots[i] || 0, Math.max(0, value + Math.max(0, delta)));
+    });
+    r.slots1 = adjusted[0]; r.slots2 = adjusted[1]; r.slots3 = adjusted[2];
+    r.slots4 = adjusted[3]; r.slots5 = adjusted[4];
+    const layDelta = 5 * next.level - 5 * previous.level;
+    r.layOnHands = Math.min(5 * next.level, Math.max(0, r.layOnHands + Math.max(0, layDelta)));
+    const channelDelta = newRow.channel - oldRow.channel;
+    r.channelDivinity = Math.min(newRow.channel, Math.max(0, r.channelDivinity + Math.max(0, channelDelta)));
+  }
+  state.character = next;
+  if (opts.hp) {
+    R().hpMax = opts.hp.hpMax;
+    R().hpCurrent = Math.min(opts.hp.hpCurrent, opts.hp.hpMax);
+    R().hpTemp = opts.hp.hpTemp;
+  }
+  persist();
+  if (opts.notice !== null) ui.notice = opts.notice || "Scheda salvata nel diario.";
+  render();
+}
+function savePatch(patch, opts) { saveCharacter(Object.assign({}, C(), patch), opts); }
+function patchResources(patch) {
+  Object.assign(R(), patch);
+  persist(); render();
+}
+function doRoll(label, bonus) {
+  const die = 1 + Math.floor(Math.random() * 20);
+  ui.roll = { label, die, bonus, total: die + bonus };
+  render();
+}
+function shortRest() {
+  const c = C();
+  const max = progressionFor(c.level).channel;
+  if (max === 0) { ui.notice = "Incanalare Divinità si sblocca al livello 3."; render(); return; }
+  const recovered = R().channelDivinity < max;
+  R().channelDivinity = Math.min(max, R().channelDivinity + 1);
+  c.magicItems = c.magicItems.map((m) =>
+    m.id === "astro-ghiaccio-ardente" ? Object.assign({}, m, { chargesUsed: 0 }) : m);
+  persist();
+  ui.notice = recovered
+    ? "Riposo breve completato: recuperato 1 uso di Incanalare Divinità e ricaricate le cariche da riposo breve."
+    : "Riposo breve completato: cariche da riposo breve ricaricate (Incanalare Divinità già al massimo).";
+  render();
+}
+function longRest() {
+  const c = C();
+  const row = progressionFor(c.level);
+  R().hpCurrent = R().hpMax; R().hpTemp = 0;
+  R().slots1 = row.slots[0]; R().slots2 = row.slots[1]; R().slots3 = row.slots[2];
+  R().slots4 = row.slots[3]; R().slots5 = row.slots[4];
+  R().layOnHands = 5 * c.level; R().channelDivinity = row.channel;
+  c.breathUses = 2; c.channelActive = ""; c.smiteFreeUsed = false;
+  c.deathSaves = { successes: 0, failures: 0 };
+  c.magicItems = c.magicItems.map((m) => Object.assign({}, m, { chargesUsed: 0 }));
+  ui.confirmRest = false;
+  persist();
+  ui.notice = "Riposo lungo completato: risorse ripristinate.";
+  render();
+}
+function levelChanges(fromLevel, toLevel) {
+  const from = progressionFor(fromLevel), to = progressionFor(toLevel);
+  const gained = [];
+  for (let l = fromLevel + 1; l <= toLevel; l++) gained.push(l);
+  const features = [];
+  gained.forEach((level) => progressionFor(level).features.forEach((text) => features.push({ level, text })));
+  const choices = [];
+  gained.forEach((level) => {
+    if (level === 2) choices.push("Scegli lo Stile di Combattimento (se non lo hai già segnato tra i privilegi).");
+    if (level === 3) choices.push("Conferma il Giuramento di Devozione e segna le opzioni di Incanalare Divinità del giuramento.");
+    if ([4, 8, 12, 16].includes(level)) choices.push("Livello " + level + ": scegli tra aumento dei punteggi di caratteristica (+2 a una, o +1 a due) oppure un talento, e segna la scelta in scheda.");
+    if (level === 19) choices.push("Livello 19: scegli un Dono epico (o un altro talento) e segnalo in scheda.");
+  });
+  if (to.prepared > from.prepared) {
+    choices.push("Ora prepari " + to.prepared + " incantesimi invece di " + from.prepared +
+      ": scegli " + (to.prepared - from.prepared === 1 ? "il nuovo incantesimo" : "i " + (to.prepared - from.prepared) + " nuovi incantesimi") +
+      " da preparare nella scheda Incantesimi.");
+  }
+  return {
+    features, choices,
+    newSpellLevels: [1, 2, 3, 4, 5].filter((sl) => gained.includes(unlockAt(sl))),
+    newAlwaysPrepared: PALADIN_SPELLS.filter((s) =>
+      (s.oathAt !== undefined && gained.includes(s.oathAt)) ||
+      (s.alwaysAt !== undefined && gained.includes(s.alwaysAt)))
+      .map((s) => ({ name: s.name, level: s.level,
+        source: s.oathAt !== undefined && gained.includes(s.oathAt) ? "Giuramento di Devozione" : "privilegio di classe" })),
+    proficiency: { from: from.proficiency, to: to.proficiency },
+    prepared: { from: from.prepared, to: to.prepared },
+    slots: [1, 2, 3, 4, 5].map((sl) => ({ spellLevel: sl, from: from.slots[sl - 1] || 0, to: to.slots[sl - 1] || 0 })),
+    channel: { from: from.channel, to: to.channel },
+    layOnHands: { from: 5 * fromLevel, to: 5 * toLevel },
+  };
 }
 
-function channelOptions(c){
-  const cha = signed(mod(c.abilities.cha));
+/* ---------- Componenti condivisi ---------- */
+function diamond(filled, label, act, arg, size, disabled) {
+  const s = size || 15;
+  return '<button type="button" class="diamond-btn" aria-pressed="' + filled + '" aria-label="' + esc(label) +
+    '" data-act="' + act + '" data-arg="' + esc(arg) + '"' + (disabled ? " disabled" : "") +
+    '><span class="diamond' + (filled ? " filled" : "") + '" style="width:' + s + "px;height:" + s + 'px"></span></button>';
+}
+function pips(label, total, remaining, act) {
+  let h = '<span class="pips" role="group" aria-label="' + esc(label + ": " + remaining + " su " + total + " rimasti") + '">';
+  for (let i = 0; i < total; i++) {
+    const filled = i < remaining;
+    h += diamond(filled, label + ": imposta a " + (filled ? i : i + 1) + " rimasti", act, String(filled ? i : i + 1), 13, false);
+  }
+  return h + '<span class="count">' + remaining + "/" + total + "</span></span>";
+}
+function profDot(filled, label, act, arg) {
+  return '<button type="button" class="prof-dot" aria-pressed="' + filled + '" aria-label="' + esc(label) +
+    '" data-act="' + act + '" data-arg="' + esc(arg) + '"><span></span></button>';
+}
+function inlineNumber(label, value, min, max, commit, cls) {
+  return '<input class="inline ' + (cls || "") + '" aria-label="' + esc(label) + '" title="' + esc(label) +
+    ' — tocca per modificare" type="number" inputmode="numeric" min="' + min + '" max="' + max +
+    '" value="' + value + '" data-commit="' + esc(commit) + '">';
+}
+function inlineText(label, value, maxLength, commit, cls, left) {
+  return '<input class="inline' + (left ? " left" : "") + " " + (cls || "") + '" aria-label="' + esc(label) +
+    '" title="' + esc(label) + ' — tocca per modificare" type="text" maxlength="' + maxLength +
+    '" value="' + esc(value) + '" data-commit="' + esc(commit) + '">';
+}
+function noticeHtml() {
+  if (!ui.notice) return "";
+  return '<div role="status" class="panel notice"><span>' + esc(ui.notice) +
+    '</span><button type="button" class="icon-btn" aria-label="Chiudi avviso" data-act="clear-notice">' +
+    icon("x", 16) + "</button></div>";
+}
+function rollToastHtml() {
+  if (!ui.roll) return "";
+  const r = ui.roll;
+  return '<div role="status" class="roll-toast">' + icon("dices", 20) + "<p><strong>" + esc(r.label) +
+    '</strong> <span class="dim2">d20</span> <span class="' + (r.die === 20 ? "crit" : r.die === 1 ? "fumble" : "") +
+    '">' + r.die + '</span> <span class="dim2">' + signed(r.bonus) + ' =</span> <span class="total">' + r.total + "</span>" +
+    (r.die === 20 ? '<span class="crit"> Critico!</span>' : "") +
+    (r.die === 1 ? '<span class="fumble"> 1 naturale</span>' : "") +
+    '</p><button type="button" aria-label="Chiudi risultato del tiro" data-act="clear-roll">' + icon("x", 16) + "</button></div>";
+}
+function darkBtn(act, arg, label, inner, plain) {
+  return '<button type="button" class="dark-btn' + (plain ? " plain" : "") + '" aria-label="' + esc(label) +
+    '" title="' + esc(label) + '" data-act="' + act + '" data-arg="' + esc(arg || "") + '">' + inner + "</button>";
+}
+function schedaTopbar() {
+  const c = C();
+  return '<header class="topbar"><div class="topbar-inner">' +
+    '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) +
+    ': volto draconide con gemma solare nell\'orbita">' +
+    '<div class="title-wrap"><p class="title-line"><span class="char-title">' + esc(c.title.full) + "</span>" +
+    '<button type="button" class="gestisci" aria-expanded="' + ui.editingManage + '" data-act="toggle-manage">Gestisci</button></p>' +
+    '<p class="subtitle">' + esc(c.name) + " · " + esc(c.className) + " " + esc(c.species) + " · Livello " + c.level +
+    '<span class="wide"> · ' + esc(c.subclass) + " · " + fmt(c.experiencePoints) + " PE</span></p></div>" +
+    '<nav class="topnav" aria-label="Riposi e diario">' +
+    darkBtn("go", "indice", "Indice del diario", icon("list", 14) + " Indice", true) +
+    darkBtn("go", "manuale", "Manuale consultabile", icon("book", 14) + " Manuale") +
+    darkBtn("go", "dadi", "Dadi digitali per la sessione", icon("dices", 14) + " Dadi") +
+    darkBtn("short-rest", "", "Riposo breve: recuperi 1 uso di Incanalare Divinità",
+      icon("flame", 14) + '<span class="only-narrow">Breve</span><span class="only-wide">Riposo breve</span>') +
+    darkBtn("confirm-long-rest", "", "Riposo lungo",
+      icon("moon", 14) + '<span class="only-narrow">Lungo</span><span class="only-wide">Riposo lungo</span>') +
+    "</nav></div></header>";
+}
+function pageTopbar() {
+  const c = C();
+  const idx = PAGES.findIndex((p) => p.id === ui.page);
+  const current = PAGES[idx] || PAGES[0];
+  const prev = idx > 0 ? PAGES[idx - 1] : null;
+  const next = idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
+  return '<header class="topbar"><div class="topbar-inner">' +
+    '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) + '">' +
+    '<div class="title-wrap"><p class="title-line"><span class="char-title">' + esc(c.title.full) + "</span></p>" +
+    '<p class="subtitle">' + esc(current.title) + '<span class="wide"> · ' + esc(c.className) + " " +
+    esc(c.species) + " · Livello " + c.level + "</span></p></div>" +
+    '<nav class="topnav pages" aria-label="Pagine del diario">' +
+    darkBtn("go", "irath", "Scheda del personaggio", icon("shield", 14) + '<span class="hide-narrow">Scheda</span>') +
+    darkBtn("go", "dadi", "Dadi digitali", icon("dices", 14) + " Dadi") +
+    darkBtn("go", "manuale", "Manuale consultabile", icon("book", 14) + '<span class="hide-narrow">Manuale</span>') +
+    darkBtn("go", "indice", "Indice del diario", icon("list", 14) + '<span class="hide-narrow">Indice</span>', true) +
+    (prev ? '<span class="hide-narrow">' + darkBtn("go", prev.id, "Pagina precedente: " + prev.title, icon("chevL", 16), true) + "</span>"
+          : '<span class="hide-narrow"><button type="button" class="dark-btn plain" disabled aria-label="Nessuna pagina precedente">' + icon("chevL", 16) + "</button></span>") +
+    (next ? '<span class="hide-narrow">' + darkBtn("go", next.id, "Pagina successiva: " + next.title, icon("chevR", 16), true) + "</span>"
+          : '<span class="hide-narrow"><button type="button" class="dark-btn plain" disabled aria-label="Nessuna pagina successiva">' + icon("chevR", 16) + "</button></span>") +
+    "</nav></div></header>";
+}
+function pageFooter() {
+  const idx = PAGES.findIndex((p) => p.id === ui.page);
+  const prev = idx > 0 ? PAGES[idx - 1] : null;
+  const next = idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
+  let h = '<footer class="page-footer">';
+  h += prev
+    ? '<button type="button" class="dark-btn plain" data-act="go" data-arg="' + prev.id + '">' + icon("chevL", 15) + "<span>" + esc(prev.title) + "</span></button>"
+    : '<button type="button" class="dark-btn plain" disabled>' + icon("chevL", 15) + "<span>Inizio</span></button>";
+  if (ui.page !== "indice" && ui.page !== "copertina") {
+    h += '<button type="button" class="dark-btn plain" data-act="go" data-arg="indice">Torna all\'indice</button>';
+  }
+  h += next
+    ? '<button type="button" class="dark-btn plain" data-act="go" data-arg="' + next.id + '"><span>' + esc(next.title) + "</span>" + icon("chevR", 15) + "</button>"
+    : '<button type="button" class="dark-btn plain" disabled><span>Fine</span>' + icon("chevR", 15) + "</button>";
+  return h + "</footer>";
+}
+function backupPanel() {
+  return '<section class="backup-box" aria-label="Web app, backup e installazione">' +
+    '<h2 class="section-title">Web app e backup</h2>' +
+    '<p role="status">' + esc(ui.saveStatus) + " Le modifiche si salvano da sole in questo browser; " +
+    "esporta un backup JSON per spostarle tra telefono e computer o conservarne una copia.</p>" +
+    '<div class="backup-actions">' +
+    (deferredInstall ? '<button type="button" class="btn btn-red" data-act="install">Installa app</button>' : "") +
+    '<button type="button" class="btn" data-act="export">Esporta backup JSON</button>' +
+    '<label class="btn file-btn">Importa backup JSON<input type="file" id="import-file" accept="application/json,.json" hidden data-import></label>' +
+    (ui.resetConfirm
+      ? '<span class="confirm-inline"><span class="q">Ripristinare i dati iniziali? Le modifiche in questo browser andranno perse.</span>' +
+        '<button type="button" class="btn btn-red" data-act="reset-confirm">Sì, ripristina</button>' +
+        '<button type="button" class="btn" data-act="reset-cancel">Annulla</button></span>'
+      : '<button type="button" class="btn" data-act="reset">Ripristina dati iniziali</button>') +
+    "</div>" +
+    "<p><strong>Aggiungi alla schermata Home:</strong> su Android/Chrome tocca «Installa app» " +
+    "(o menu ⋮ → Installa app). Su iPhone/Safari: Condividi → «Aggiungi alla schermata Home». " +
+    "Dopo la prima apertura funziona anche offline in sessione; il manuale SRD collegato richiede rete.</p>" +
+    "</section>";
+}
+function ornament() {
+  return '<div class="ornament" aria-hidden="true"><span class="line"></span><span class="diamond-mark">◆</span><span class="line"></span></div>';
+}
+function chapterHeading(title, intro) {
+  return '<div class="chapter-head"><h1>' + esc(title) + "</h1>" +
+    (intro ? "<p>" + esc(intro) + "</p>" : "") + ornament() + "</div>";
+}
+
+/* ---------- Scheda: livello/PE e novità di livello ---------- */
+function xpPanel() {
+  const c = C();
+  const level = c.level, xp = c.experiencePoints;
+  const current = xpForLevel(level);
+  const next = level >= 20 ? null : xpForLevel(level + 1);
+  const ready = next !== null && xp >= next;
+  const progress = next === null ? 100 : Math.min(100, Math.max(0, (xp - current) / (next - current) * 100));
+  const missing = next === null ? 0 : Math.max(0, next - xp);
+  let preview = "";
+  if (level < 20) {
+    const changes = levelChanges(level, level + 1);
+    const parts = [];
+    const headline = changes.features.find((f) =>
+      !f.text.startsWith("Slot di") && !f.text.startsWith("Incantesimi di giuramento"));
+    if (headline) parts.push(headline.text.split(":")[0]);
+    if (changes.proficiency.to !== changes.proficiency.from) parts.push("competenza " + signed(changes.proficiency.to));
+    if (changes.newSpellLevels.length) parts.push("incantesimi di " + changes.newSpellLevels.join("° e ") + "° livello");
+    if (changes.prepared.to !== changes.prepared.from) parts.push(changes.prepared.to + " preparati");
+    parts.push("Imposizione delle Mani " + changes.layOnHands.to);
+    if (changes.channel.to !== changes.channel.from) parts.push("Incanalare Divinità " + changes.channel.to + " usi");
+    preview = parts.join(" · ");
+  }
+  const dismissed = c.levelNews && c.levelNews.dismissed && c.levelNews.toLevel === level ? c.levelNews : null;
+  let h = '<section class="panel xp-panel" aria-label="Livello e punti esperienza"><div class="xp-flex">' +
+    '<div class="xp-level"><div class="lvl"><p class="label">Livello</p>' +
+    inlineNumber("Livello del personaggio", level, 1, 20, "level") + "</div>" +
+    '<div><p class="label">Punti esperienza</p><p style="margin:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px">' +
+    (ui.xpEditing
+      ? '<input class="xp-input" aria-label="Punti esperienza attuali" type="number" inputmode="numeric" min="0" max="9999999" value="' + xp + '" data-commit="xp" data-autofocus>'
+      : '<button type="button" class="xp-value" aria-label="Punti esperienza attuali: ' + fmt(xp) +
+        '. Tocca per modificarli" title="Tocca per modificare i punti esperienza" data-act="xp-edit">' + fmt(xp) + "</button>") +
+    '<span class="small muted nowrap">' + (next === null ? "PE · livello massimo"
+      : "PE / " + fmt(next) + " per il livello " + (level + 1)) + "</span></p></div></div>" +
+    '<div class="xp-progress"><div class="progress" role="progressbar" aria-label="' +
+    esc(next === null ? "Punti esperienza: livello massimo raggiunto"
+      : "Avanzamento verso il livello " + (level + 1) + ": " + fmt(xp) + " PE su " + fmt(next)) +
+    '" aria-valuemin="' + current + '" aria-valuemax="' + (next === null ? xp : next) +
+    '" aria-valuenow="' + Math.min(xp, next === null ? xp : next) + '"><div style="width:' + progress + '%"></div></div>' +
+    '<p class="xp-note" role="status">' + (next === null ? "Hai raggiunto il livello 20, il massimo."
+      : ready ? "Pronto per il livello " + (level + 1) + "!"
+      : "Mancano " + fmt(missing) + " PE al livello " + (level + 1) + " · soglia del livello " + level + ": " + fmt(current) + " PE") +
+    "</p></div>" +
+    '<form class="xp-gain" data-form="xp-gain"><div><label class="label" for="xp-gain">+ PE di sessione</label>' +
+    '<input id="xp-gain" aria-label="Punti esperienza da aggiungere" type="number" inputmode="numeric" ' +
+    'placeholder="Es. 450" value="' + esc(ui.xpGain) + '" data-draft="xpGain"></div>' +
+    '<button type="submit" class="btn btn-outline-red">Aggiungi PE</button></form></div>';
+  if (ready) {
+    h += '<div class="xp-ready" role="status"><p>' + icon("trend", 18) + " Pronto per il livello " + (level + 1) +
+      ": hai " + fmt(xp) + " PE, la soglia è " + fmt(next) + ".</p>" +
+      '<button type="button" class="btn btn-red btn-big" data-act="level-up">Sali di livello</button></div>';
+  }
+  if (level < 20 || dismissed) {
+    h += '<div class="xp-next">';
+    if (level < 20) {
+      h += '<p><span class="cond bold" style="letter-spacing:.04em;color:var(--red-dark);text-transform:uppercase">' +
+        "Al prossimo livello (" + (level + 1) + "):</span> " + esc(preview) + "</p>";
+    }
+    if (dismissed) {
+      h += '<button type="button" class="btn btn-outline-red" data-act="level-news-reopen">Novità del livello ' +
+        dismissed.toLevel + "</button>";
+    }
+    h += "</div>";
+  }
+  return h + "</section>";
+}
+function levelNewsPanel() {
+  const c = C();
+  const news = c.levelNews;
+  if (!news || news.dismissed || news.toLevel !== c.level) return "";
+  const changes = levelChanges(news.fromLevel, news.toLevel);
+  const gained = news.toLevel - news.fromLevel;
+  const conMod = abilityMod(c.abilities.con);
+  const averageGain = Math.max(gained, (6 + conMod) * gained);
+  const chosenGain = ui.levelNewsRolled === null ? averageGain : ui.levelNewsRolled;
+  const featureLines = changes.features.filter((f) =>
+    !f.text.startsWith("Slot di") && !f.text.startsWith("Incantesimi di giuramento"));
+  const slotLines = changes.slots.filter((s) => s.to !== s.from);
+  const diff = (label, from, to) =>
+    '<div class="diff-box"><p class="label">' + esc(label) + '</p><p class="vals" style="margin:0">' +
+    '<span style="color:#9a9a9a">' + esc(from) + '</span><span aria-hidden="true" style="margin:0 4px;color:var(--red)">→</span>' +
+    "<strong>" + esc(to) + "</strong></p></div>";
+  let h = '<section class="panel level-news" aria-label="Novità del livello ' + news.toLevel + '">' +
+    '<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0">' +
+    "<h2>" + icon("trend", 20) + " Novità del livello " + news.toLevel + "</h2>" +
+    '<p class="small" style="margin:2px 0 0;color:#555">' + esc(c.name) + " passa dal livello " + news.fromLevel +
+    " al livello " + news.toLevel + ": ecco cosa cambia. La sezione resta qui finché non la chiudi.</p></div>" +
+    '<button type="button" class="icon-btn" style="border:1px solid #ccc;width:36px;height:36px" aria-label="Chiudi le novità del livello ' +
+    news.toLevel + '" data-act="level-news-close">' + icon("x", 17) + "</button></div>";
+  if (featureLines.length) {
+    h += '<div style="margin-top:12px"><h3 class="label" style="font-size:11.5px">Nuovi privilegi</h3>' +
+      '<ul style="list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px">' +
+      featureLines.map((f) => '<li style="display:flex;gap:8px;font-size:14.5px;line-height:1.4">' +
+        '<span aria-hidden="true" style="color:var(--red)">◆</span><span>' +
+        (gained > 1 ? '<span class="cond bold" style="margin-right:6px;font-size:11px;letter-spacing:.04em;color:var(--red-dark);text-transform:uppercase">Liv. ' + f.level + "</span>" : "") +
+        esc(f.text) + "</span></li>").join("") + "</ul></div>";
+  }
+  h += '<div class="diff-grid">';
+  if (changes.proficiency.to !== changes.proficiency.from)
+    h += diff("Bonus di competenza", signed(changes.proficiency.from), signed(changes.proficiency.to));
+  h += diff("Incantesimi preparabili", String(changes.prepared.from), String(changes.prepared.to));
+  slotLines.forEach((s) => { h += diff("Slot di " + s.spellLevel + "° livello", String(s.from), String(s.to)); });
+  if (changes.channel.to !== changes.channel.from)
+    h += diff("Incanalare Divinità", changes.channel.from + " usi", changes.channel.to + " usi");
+  h += diff("Imposizione delle Mani", changes.layOnHands.from + " punti", changes.layOnHands.to + " punti");
+  h += diff("Dadi Vita", news.fromLevel + "d10", news.toLevel + "d10");
+  h += "</div>";
+  if (changes.newSpellLevels.length || changes.newAlwaysPrepared.length) {
+    h += '<div style="margin-top:12px;font-size:14.5px">';
+    changes.newSpellLevels.forEach((sl) => {
+      h += '<p style="margin:4px 0"><strong class="darkred">Nuovo livello di incantesimi:</strong> ora puoi preparare e lanciare incantesimi di ' + sl + "° livello.</p>";
+    });
+    if (changes.newAlwaysPrepared.length) {
+      h += '<p style="margin:4px 0"><strong class="darkred">Sempre preparati da ora:</strong> ' +
+        changes.newAlwaysPrepared.map((s) => esc(s.name) + " (" + s.level + "°, " + esc(s.source) + ")").join(" · ") + ".</p>";
+    }
+    h += "</div>";
+  }
+  if (changes.choices.length) {
+    h += '<div class="choices-box"><h3 class="label" style="font-size:11.5px;color:var(--red-dark)">Scelte da fare</h3>' +
+      '<ul style="margin:4px 0 0;padding-left:20px;font-size:14.5px;line-height:1.45">' +
+      changes.choices.map((choice) => "<li>" + esc(choice) + "</li>").join("") + "</ul></div>";
+  }
+  h += '<div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:8px;border-top:1px solid #f0d9d5;padding-top:12px">' +
+    '<div style="flex:1;min-width:224px"><h3 class="label" style="font-size:11.5px">Punti Ferita del nuovo livello</h3>' +
+    '<p style="margin:2px 0 0;font-size:14.5px;line-height:1.45">' +
+    (news.hpApplied
+      ? "Aumento già applicato ai Punti Ferita massimi (ora " + R().hpMax + ")."
+      : "Media consigliata: <strong>+" + averageGain + " PF</strong> (6 " + signed(conMod) + " di Costituzione" +
+        (gained > 1 ? ", per " + gained + " livelli" : "") + "), oppure tira " +
+        (gained > 1 ? gained + "d10" : "1d10") + " " + signed(conMod * gained) + "." +
+        (ui.levelNewsRolled !== null
+          ? " Tiro: " + ui.levelNewsDice.join(" + ") + " " + signed(conMod * gained) + " = <strong>+" + ui.levelNewsRolled + " PF</strong>."
+          : "")) +
+    "</p></div>";
+  if (!news.hpApplied) {
+    h += '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+      '<button type="button" class="btn btn-outline-red btn-big" data-act="level-news-roll">' + icon("dices", 15) + " Tira i PF</button>" +
+      '<button type="button" class="btn btn-red btn-big" data-act="level-news-apply-hp" data-arg="' + chosenGain + '">Applica +' + chosenGain + " PF</button></div>";
+  }
+  h += "</div>";
+  h += '<div class="tab-links">' +
+    '<button type="button" class="btn" data-act="tab" data-arg="caratteristiche">Caratteristiche e tratti</button>' +
+    '<button type="button" class="btn" data-act="tab" data-arg="incantesimi">Incantesimi</button>' +
+    '<button type="button" class="btn btn-outline-red" data-act="level-news-close">Ho capito, chiudi</button></div>';
+  return h + "</section>";
+}
+
+/* ---------- Scheda: prima riga e tre colonne ---------- */
+function hitPointsPanel() {
+  const c = C(), r = R();
+  const deathCol = (kind, label, cls) => {
+    const count = c.deathSaves[kind];
+    let pipsHtml = "";
+    for (let i = 0; i < 3; i++) {
+      const filled = i < count;
+      pipsHtml += diamond(filled,
+        label + " contro morte: " + count + " su 3, imposta a " + (filled && i === count - 1 ? i : i + 1),
+        "death-save", kind + ":" + i, 16, false);
+    }
+    return '<div class="death-col" title="Tiri contro morte: ' + label.toLowerCase() + " " + count + ' su 3">' +
+      '<span class="lab ' + cls + '">' + label + " <span>" + count + "/3</span></span>" +
+      '<span class="pips">' + pipsHtml + "</span></div>";
+  };
+  return '<section class="panel hp-panel" aria-label="Punti Ferita"><div class="hp-main">' +
+    '<div class="hp-controls">' +
+    '<div class="row"><input aria-label="Quantità di guarigione" type="number" inputmode="numeric" min="0" value="' +
+    esc(ui.healText) + '" data-draft="healText" data-enter="heal">' +
+    '<button type="button" class="heal" data-act="heal">Guarigione</button></div>' +
+    '<div class="row"><input aria-label="Quantità di danni" type="number" inputmode="numeric" min="0" value="' +
+    esc(ui.damageText) + '" data-draft="damageText" data-enter="damage">' +
+    '<button type="button" class="dmg" data-act="damage">Danni</button></div></div>' +
+    '<div class="hp-numbers"><div class="hp-grid">' +
+    '<div><p class="label">Attuali</p>' + inlineNumber("Punti Ferita attuali", r.hpCurrent, 0, 999, "hp-current") + "</div>" +
+    '<span class="slash" aria-hidden="true">/</span>' +
+    '<div><p class="label">Max</p>' + inlineNumber("Punti Ferita massimi", r.hpMax, 1, 999, "hp-max") + "</div>" +
+    '<div class="temp"><p class="label">Temp.</p>' + inlineNumber("Punti Ferita temporanei", r.hpTemp, 0, 999, "hp-temp") + "</div></div>" +
+    '<p class="hp-caption">Punti Ferita <span class="dice">Dadi Vita ' +
+    inlineText("Dadi Vita", c.hitDice, 60, "hit-dice") + "</span></p></div></div>" +
+    '<div class="death-grid" aria-label="Tiri contro morte">' +
+    deathCol("successes", "Successi", "green") + deathCol("failures", "Fallimenti", "red") +
+    "</div></section>";
+}
+function abilitiesRow() {
+  const c = C();
+  let h = '<section class="abilities" aria-label="Caratteristiche e Punti Ferita">';
+  ABILITIES.forEach((a) => {
+    const score = c.abilities[a.key];
+    const mod = abilityMod(score);
+    h += '<div class="ability"><p class="label">' + a.name + "</p>" +
+      '<button type="button" class="mod" aria-label="Tira una prova di ' + a.name + ": 1d20 " + signed(mod) +
+      '" title="Prova di ' + a.name + ": tira 1d20 " + signed(mod) + '" data-act="roll" data-arg="' +
+      esc("Prova di " + a.name) + '" data-bonus="' + mod + '">' + signed(mod) + "</button>" +
+      '<span class="score">' + inlineNumber("Punteggio di " + a.name, score, 1, 40, "ability:" + a.key) + "</span></div>";
+  });
+  h += '<div class="ability flat"><p class="label">Competenza</p>' +
+    '<span class="big"><span aria-hidden="true" style="font-size:22px">+</span>' +
+    inlineNumber("Bonus di competenza", c.proficiencyBonus, 0, 20, "proficiency") + "</span>" +
+    '<p class="label" style="font-size:10px">Bonus</p></div>';
+  h += '<div class="ability flat"><p class="label" style="font-size:10px">Camminare</p>' +
+    '<span class="speed">' + inlineText("Velocità", c.speed, 60, "speed") + "</span>" +
+    '<p class="label" style="font-size:10px">Velocità</p></div>';
+  h += '<div class="ability flat">' +
+    '<button type="button" class="star' + (c.inspiration ? " on" : "") + '" aria-pressed="' + c.inspiration +
+    '" aria-label="' + (c.inspiration ? "Ispirazione eroica presente: tocca per spenderla" : "Ispirazione eroica assente: tocca per segnarla") +
+    '" data-act="inspiration">' + icon("star", 26) + "</button>" +
+    '<p class="label" style="font-size:9.5px;line-height:1.3">Ispirazione<br>eroica</p></div>';
+  h += hitPointsPanel();
+  return h + "</section>";
+}
+function auraBonus() { return C().level >= 6 ? Math.max(1, abilityMod(C().abilities.cha)) : 0; }
+function saveBonus(key) {
+  const c = C();
+  return abilityMod(c.abilities[key]) +
+    (c.saveProficiencies.includes(key) ? c.proficiencyBonus : 0) + auraBonus();
+}
+function skillBonus(skill) {
+  const c = C();
+  return abilityMod(c.abilities[skill.ability]) +
+    (c.skillProficiencies.includes(skill.name) ? c.proficiencyBonus : 0);
+}
+function passive(skillName, key) {
+  const c = C();
+  return 10 + abilityMod(c.abilities[key]) +
+    (c.skillProficiencies.includes(skillName) ? c.proficiencyBonus : 0);
+}
+function leftColumn() {
+  const c = C();
+  const aura = auraBonus();
+  let h = '<div class="col-left">';
+  h += '<section class="panel side-panel" aria-label="Tiri salvezza"><div class="saves-grid">';
+  ABILITIES.forEach((a) => {
+    const prof = c.saveProficiencies.includes(a.key);
+    const bonus = saveBonus(a.key);
+    h += '<div class="save-pill">' +
+      profDot(prof, "Competenza nel tiro salvezza di " + a.name + ": " + (prof ? "sì" : "no"), "save-prof", a.key) +
+      '<span class="short">' + a.short + "</span>" +
+      '<button type="button" class="bonus-btn" aria-label="Tira il tiro salvezza di ' + a.name + ": 1d20 " + signed(bonus) +
+      '" title="Tiro salvezza di ' + a.name + ": tira 1d20 " + signed(bonus) + '" data-act="roll" data-arg="' +
+      esc("Tiro salvezza di " + a.name) + '" data-bonus="' + bonus + '">' + signed(bonus) + "</button></div>";
+  });
+  h += '</div><p class="side-note">Modificatori dei tiri salvezza' +
+    (aura > 0 ? " · Aura di protezione " + signed(aura) + " inclusa" : "") +
+    '</p><h2 class="panel-title">Tiri salvezza</h2></section>';
+  const senseRow = (label, inner) =>
+    '<div class="sense-row"><span class="num">' + inner + '</span><span class="name">' + label + "</span></div>";
+  h += '<section class="panel side-panel" aria-label="Sensi">' +
+    senseRow("Percezione passiva", inlineNumber("Percezione passiva", c.passivePerception, 0, 99, "passive-perception")) +
+    senseRow("Indagine passiva", String(passive("Indagare", "int"))) +
+    senseRow("Intuizione passiva", String(passive("Intuizione", "wis"))) +
+    '<p class="side-note" style="font-size:12.5px;color:#444">' +
+    (c.traits.some((t) => /scurovisione/i.test(t.name)) ? "Scurovisione." : "Nessun senso speciale segnato.") +
+    '</p><h2 class="panel-title">Sensi</h2></section>';
+  const trainingGroup = (title, items) =>
+    '<div class="training"><h3 class="label" style="font-size:11px">' + title + "</h3><ul>" +
+    items.map((item) => {
+      const trained = c.trainingProficiencies.includes(item);
+      return '<li class="' + (trained ? "" : "off") + '">' +
+        profDot(trained, "Addestramento: " + item + ", " + (trained ? "sì" : "no"), "training", item) +
+        "<span>" + esc(item) + "</span></li>";
+    }).join("") + "</ul></div>";
+  h += '<section class="panel side-panel wide-panel" aria-label="Competenze e formazione">' +
+    trainingGroup("Armature", ["Armature leggere", "Armature medie", "Armature pesanti", "Scudi"]) +
+    trainingGroup("Armi", ["Armi semplici", "Armi da guerra"]) +
+    trainingGroup("Strumenti", ["Strumenti"]) +
+    '<div class="lang-box"><h3 class="label" style="font-size:11px">Lingue</h3>' +
+    inlineText("Lingue", c.languages, 400, "languages", "", true) + "</div>" +
+    '<h2 class="panel-title">Competenze e formazione</h2></section>';
+  return h + "</div>";
+}
+function skillsColumn() {
+  const c = C();
+  const row = progressionFor(c.level);
+  let h = '<section class="panel col-skills" aria-label="Competenze">' +
+    '<div class="skills-head" aria-hidden="true"><span class="label">Prof.</span><span class="label">Car.</span>' +
+    '<span class="label">Abilità</span><span class="label right">Bonus</span></div><ul>';
+  SKILLS.forEach((skill) => {
+    const prof = c.skillProficiencies.includes(skill.name);
+    const bonus = skillBonus(skill);
+    const short = (ABILITIES.find((a) => a.key === skill.ability) || {}).short || "";
+    h += '<li class="skill-row">' +
+      profDot(prof, "Competenza in " + skill.name + ": " + (prof ? "sì" : "no"), "skill-prof", skill.name) +
+      '<span class="car">' + short + '</span><span class="name">' + esc(skill.name) + "</span>" +
+      '<button type="button" class="bonus-btn" aria-label="Tira una prova di ' + esc(skill.name) + ": 1d20 " + signed(bonus) +
+      '" title="' + esc(skill.name) + ": tira 1d20 " + signed(bonus) + '" data-act="roll" data-arg="' +
+      esc(skill.name) + '" data-bonus="' + bonus + '">' + signed(bonus) + "</button></li>";
+  });
+  h += '</ul><p class="side-note">Competenze aggiuntive · bonus di competenza ' + signed(c.proficiencyBonus) +
+    " (suggerito " + signed(row.proficiency) + " al liv. " + c.level + ")</p>" +
+    '<h2 class="panel-title">Competenze</h2></section>';
+  return h;
+}
+function defensesPanel() {
+  const c = C();
+  let h = '<section class="panel defenses" aria-label="Difese e condizioni"><div class="half">' +
+    '<h2>Difese <button type="button" class="icon-btn" style="width:28px;height:28px;color:#9a9a9a" ' +
+    'aria-label="Modifica difese e resistenze" title="Modifica difese e resistenze" data-act="tab" data-arg="caratteristiche">' +
+    icon("pencil", 13) + "</button></h2><ul>";
+  if (c.title.prefixEffect) {
+    h += '<li><span style="color:var(--green)">' + icon("shield", 13) + "</span><span>" + esc(c.title.prefixEffect) +
+      (c.title.prefix ? ' <span class="muted">(titolo: ' + esc(c.title.prefix) + ")</span>" : "") + "</span></li>";
+  }
+  if (c.title.suffixEffect) {
+    h += '<li><span class="red">' + icon("shield", 13) + "</span><span>" + esc(c.title.suffixEffect) +
+      (c.title.suffix ? ' <span class="muted">(titolo: ' + esc(c.title.suffix) + ")</span>" : "") + "</span></li>";
+  }
+  h += "</ul>";
+  if (c.resistances.length === 0) {
+    h += '<p class="small muted" style="margin:4px 0 0">Nessuna altra difesa segnata.</p>';
+  } else {
+    h += "<ul>" + c.resistances.map((r) =>
+      '<li><span style="color:var(--green)">' + icon("shield", 13) + "</span><span>" + esc(r.name) +
+      (r.detail ? ' <span class="muted">(' + esc(r.detail) + ")</span>" : "") + "</span></li>").join("") + "</ul>";
+  }
+  h += '</div><div class="half"><h2>Condizioni</h2>';
+  if (c.conditions.length === 0) {
+    h += '<p class="small muted" style="margin:4px 0 0">Aggiungi condizioni attive</p>';
+  } else {
+    h += '<ul class="cond-chips" aria-label="Condizioni attive">' + c.conditions.map((condition) =>
+      '<li class="cond-chip">' + esc(condition) +
+      '<button type="button" aria-label="Rimuovi la condizione ' + esc(condition) +
+      '" data-act="condition-remove" data-arg="' + esc(condition) + '">' + icon("x", 13) + "</button></li>").join("") + "</ul>";
+  }
+  h += '<form class="cond-form" data-form="condition">' +
+    '<input aria-label="Nuova condizione attiva" list="condizioni-suggerite" maxlength="60" placeholder="Condizione" value="' +
+    esc(ui.conditionDraft) + '" data-draft="conditionDraft">' +
+    '<datalist id="condizioni-suggerite">' +
+    CONDITION_SUGGESTIONS.map((s) => '<option value="' + esc(s) + '"></option>').join("") + "</datalist>" +
+    '<button type="submit" class="btn btn-outline-red" aria-label="Aggiungi condizione">' + icon("plus", 14) + "</button></form>";
+  return h + "</div></section>";
+}
+function initiativeArmor() {
+  const c = C();
+  return '<div class="hex-col"><p class="label dark-label">Iniziativa</p>' +
+    '<div class="hex-wrap"><div class="hex">' +
+    '<button type="button" aria-label="Tira iniziativa: 1d20 ' + signed(c.initiative) +
+    '" title="Iniziativa: tira 1d20 ' + signed(c.initiative) + '" data-act="roll" data-arg="Iniziativa" data-bonus="' +
+    c.initiative + '">' + signed(c.initiative) + "</button></div></div></div>" +
+    '<div class="shield-col"><p class="label dark-label">Armatura</p>' +
+    '<div class="shield"><svg aria-hidden="true" viewBox="0 0 78 86"><path d="M39 2 L74 10 V42 C74 63 59 77 39 84 C19 77 4 63 4 42 V10 Z" fill="#fff" stroke="#b42318" stroke-width="2"/></svg>' +
+    '<div class="inner">' + inlineNumber("Classe Armatura", c.armorClass, 0, 99, "armor-class") +
+    '<p class="label">Classe</p></div></div>' +
+    '<span class="armor-note">' + inlineText("Nota sulla Classe Armatura", c.armorNote, 160, "armor-note") + "</span></div>";
+}
+
+/* ---------- Scheda: tab Azioni e Incanalare Divinità ---------- */
+function preparedSpellLabels() {
+  const c = C();
+  const labels = PALADIN_SPELLS.filter((spell) =>
+    c.level >= unlockAt(spell.level) &&
+    (isAlwaysPrepared(spell, c.level) || c.preparedSpells.includes(spell.name)))
+    .map((spell) => ({ key: spell.name, label: spell.level + "° " + spell.name + (isAlwaysPrepared(spell, c.level) ? " (SP)" : "") }));
+  c.customSpells.filter((s) => s.prepared).forEach((s) =>
+    labels.push({ key: s.id, label: (s.level === 0 ? "Truc." : s.level + "°") + " " + s.name }));
+  return labels;
+}
+function channelOptions() {
+  const c = C();
+  const chaMod = abilityMod(c.abilities.cha);
   return [
-    {id:"percezione", name:"Percezione del divino", lvl:3, action:"Azione bonus", target:"Entro 18 m", dur:"10 minuti",
-     text:"Sai dove sono celestiali, immondi e non morti entro 18 m e percepisci luoghi/oggetti consacrati o profanati.",
-     reminder:"Percezione del divino attiva (10 minuti, 18 m)."},
-    {id:"arma-sacra", name:"Arma sacra (Giuramento di Devozione)", lvl:3, action:"Con l'azione di Attacco", target:"Un'arma da mischia impugnata", dur:"10 minuti",
-     text:"Aggiungi il modificatore di Carisma ("+cha+") ai tiri per colpire con quell'arma; luce intensa 6 m e fioca altri 6 m; danni radianti a scelta.",
-     reminder:"Arma sacra attiva: "+cha+" a colpire, luce 6+6 m (10 minuti)."},
-    {id:"rimprovero", name:"Rimprovero dell'empio (Giuramento di Devozione)", lvl:3, action:"Azione di Magia", target:"Immondi e non morti entro 9 m", dur:"1 minuto",
-     text:"Tiro salvezza su Saggezza CD "+c.spellSaveDc+" o Spaventati per 1 minuto e costretti ad allontanarsi.",
-     reminder:"Rimprovero dell'empio attivo (CD "+c.spellSaveDc+", 1 minuto)."},
-    {id:"scacciare", name:"Scacciare i nemici", lvl:9, action:"Azione di Magia", target:"Creature scelte entro 18 m", dur:"1 minuto",
-     text:"Tiro salvezza su Saggezza CD "+c.spellSaveDc+" o Spaventate per 1 minuto con velocità 0.",
-     reminder:"Scacciare i nemici attivo (CD "+c.spellSaveDc+", 1 minuto)."},
+    { id: "percezione-divino", name: "Percezione del divino", unlockLevel: 3,
+      action: "Azione bonus", target: "Intorno a te, entro 18 m",
+      duration: "10 minuti (o finché sei Incapacitato)",
+      effect: "Apri la tua consapevolezza al divino: sai dove si trovano celestiali, immondi e non morti entro 18 m e di che tipo sono. Percepisci anche luoghi o oggetti consacrati o profanati magicamente nella stessa area. Utile prima di entrare in una stanza sospetta.",
+      reminder: "Percezione del divino attiva: celestiali, immondi e non morti entro 18 m (10 minuti)." },
+    { id: "arma-sacra", name: "Arma sacra (Giuramento di Devozione)", unlockLevel: 3,
+      action: "Quando compi l'azione di Attacco", target: "Un'arma da mischia che impugni",
+      duration: "10 minuti (termina se l'arma lascia la tua mano o sei Incapacitato)",
+      effect: "Consacri l'arma: aggiungi il modificatore di Carisma (" + signed(chaMod) + ") ai tiri per colpire con quell'arma, che emette luce intensa per 6 m e luce fioca per altri 6 m. I danni dell'arma possono essere radianti invece del tipo normale, a tua scelta a ogni colpo.",
+      reminder: "Arma sacra attiva: " + signed(chaMod) + " ai tiri per colpire, luce 6 m + 6 m, danni radianti a scelta (10 minuti)." },
+    { id: "rimprovero-empio", name: "Rimprovero dell'empio (Giuramento di Devozione)", unlockLevel: 3,
+      action: "Azione di Magia (presenti il simbolo sacro)", target: "Immondi e non morti entro 9 m",
+      duration: "1 minuto (o finché subiscono danni)",
+      effect: "Ogni immondo o non morto entro 9 m deve superare un tiro salvezza su Saggezza (CD " + c.spellSaveDc + ") o resta Spaventato per 1 minuto: deve allontanarsi da te il più possibile e, finché ti vede, non può avvicinarsi volontariamente. Se non ha dove fuggire, si difende schivando.",
+      reminder: "Rimprovero dell'empio attivo: immondi/non morti spaventati entro 9 m (CD " + c.spellSaveDc + ", 1 minuto)." },
+    { id: "scacciare-nemici", name: "Scacciare i nemici", unlockLevel: 9,
+      action: "Azione di Magia", target: "Creature a tua scelta entro 18 m",
+      duration: "1 minuto (o finché subiscono danni)",
+      effect: "Pronunci parole di rimprovero divino: ogni creatura scelta entro 18 m deve superare un tiro salvezza su Saggezza (CD " + c.spellSaveDc + ") o resta Spaventata per 1 minuto. Finché è spaventata in questo modo la sua velocità è 0 e non può beneficiare di bonus alla velocità.",
+      reminder: "Scacciare i nemici attivo: nemici spaventati e velocità 0 (CD " + c.spellSaveDc + ", 1 minuto)." },
   ];
 }
-
-function pips(kind, count, total){
-  let html = '<span class="pips" role="group" aria-label="'+kind+' '+count+' su '+total+'">';
-  for(let i=0;i<total;i++){
-    html += '<button type="button" class="pip'+(i<count?" filled":"")+'" data-death="'+kind+':'+i+'" aria-label="'+kind+': imposta a '+(i<count && i===count-1 ? i : i+1)+'"><span></span></button>';
+function channelSection() {
+  const c = C(), r = R();
+  const row = progressionFor(c.level);
+  const total = row.channel;
+  const remaining = Math.min(r.channelDivinity, total);
+  const prepared = preparedSpellLabels();
+  let h = '<section class="channel" aria-label="Incanalare Divinità"><div class="channel-head">' +
+    '<button type="button" class="channel-toggle" aria-expanded="' + ui.channelOpen +
+    '" aria-label="' + (ui.channelOpen ? "Chiudi" : "Apri") + ' la sezione Incanalare Divinità" data-act="channel-toggle">' +
+    icon("flame", 18) + '<span style="min-width:0"><span class="name">Incanalare Divinità</span>' +
+    '<span class="sub">' + (total === 0 ? "Si sblocca al livello 3"
+      : remaining + " usi su " + total + " · CD incantesimi " + c.spellSaveDc + " · riposo breve +1 uso, riposo lungo tutti") +
+    '</span></span><span class="chev' + (ui.channelOpen ? " open" : "") + '">' + icon("chevron", 18) + "</span></button>";
+  if (total > 0) h += pips("Incanalare Divinità", total, remaining, "channel-set");
+  h += "</div>";
+  if (c.channelActive) {
+    h += '<div class="active-effect" role="status"><p><strong class="darkred">Effetto attivo:</strong> ' +
+      esc(c.channelActive) + '</p><button type="button" class="btn btn-outline-red" data-act="channel-end">Termina effetto</button></div>';
   }
-  return html + "</span>";
+  if (ui.channelOpen) {
+    h += '<div class="channel-body"><p>È la riserva di energia divina di Irath: ogni opzione qui sotto consuma ' +
+      "<strong>1 uso</strong>. Tocca <strong>Usa</strong> quando la attivi in gioco: l'uso viene scalato e resta " +
+      "un promemoria dell'effetto attivo. I rombi qui sopra servono per correggere gli usi a mano.</p>";
+    channelOptions().forEach((option) => {
+      const locked = c.level < option.unlockLevel;
+      h += '<article class="channel-option' + (locked ? " locked" : "") + '"><div class="head"><h4>' +
+        esc(option.name) + (locked ? '<span class="lock">— dal livello ' + option.unlockLevel + "</span>" : "") + "</h4>" +
+        '<button type="button" class="btn ' + (locked ? "" : "btn-red") + '" aria-label="Usa ' + esc(option.name) +
+        ': consuma 1 uso di Incanalare Divinità" data-act="channel-use" data-arg="' + option.id + '"' +
+        (locked || remaining <= 0 ? " disabled" : "") + ">" + (locked ? "Dal liv. " + option.unlockLevel : "Usa") + "</button></div>" +
+        '<dl class="channel-meta">' +
+        "<div><dt>Azione richiesta</dt><dd>" + esc(option.action) + "</dd></div>" +
+        "<div><dt>Bersaglio / area</dt><dd>" + esc(option.target) + "</dd></div>" +
+        "<div><dt>Durata</dt><dd>" + esc(option.duration) + "</dd></div></dl>" +
+        '<p class="effect">' + esc(option.effect) + "</p></article>";
+    });
+    if (total > 0 && remaining <= 0) {
+      h += '<p role="status" class="bold darkred" style="margin:0;font-size:14px">Nessun uso rimasto: un riposo breve ne recupera 1, un riposo lungo li ripristina tutti.</p>';
+    }
+    h += '<div class="prepared-box"><h4 class="label" style="font-size:11.5px">Incantesimi preparati ora (' + prepared.length + ")</h4>";
+    if (prepared.length === 0) {
+      h += '<p style="margin:4px 0 0;font-size:14px;color:#444">Nessun incantesimo preparato: segnali nella scheda Incantesimi.</p>';
+    } else {
+      h += "<ul>" + prepared.map((s) => '<li class="pill">' + esc(s.label) + "</li>").join("") + "</ul>";
+    }
+    h += '<p class="small" style="margin:6px 0 0;color:#555">SP = sempre preparato (Giuramento o privilegio). Al livello ' +
+      c.level + " prepari " + row.prepared + " incantesimi più gli SP; gli slot si segnano nella scheda Incantesimi.</p></div>";
+    h += "</div>";
+  }
+  return h + "</section>";
+}
+function resourceRow(name, desc, controls) {
+  return '<div class="resource-row"><div class="info"><p class="name">' + esc(name) +
+    '</p><p class="desc">' + esc(desc) + '</p></div><div class="controls">' + controls + "</div></div>";
+}
+function actionsTab() {
+  const c = C(), r = R();
+  const filter = ui.actionFilter;
+  const layMax = 5 * c.level;
+  const breathDc = 8 + c.proficiencyBonus + abilityMod(c.abilities.con);
+  const showWeapons = filter === "tutti" || filter === "attacco" || filter === "azione";
+  const showStandard = filter === "tutti" || filter === "azione" || filter === "altro" || filter === "reazione";
+  const resourceVisible = (kind) => filter === "tutti" || filter === "uso limitato" || filter === kind;
+  const filters = [["tutti", "Tutti"], ["attacco", "Attacco"], ["azione", "Azione"],
+    ["azione bonus", "Azione bonus"], ["reazione", "Reazione"], ["altro", "Altro"],
+    ["uso limitato", "Uso limitato"]];
+  let h = '<div><div class="chip-row" role="group" aria-label="Filtra le azioni">' +
+    filters.map(([id, label]) => '<button type="button" class="chip' + (filter === id ? " active" : "") +
+      '" aria-pressed="' + (filter === id) + '" data-act="action-filter" data-arg="' + id + '">' + label + "</button>").join("") +
+    "</div>" +
+    '<div class="actions-head"><h3><span class="kind">Azioni</span><span style="color:#444"> • Attacchi per azione: ' +
+    (c.level >= 5 ? 2 : 1) + '</span></h3><button type="button" class="manage-link" aria-expanded="' +
+    ui.managingWeapons + '" data-act="manage-weapons">Gestisci personalizzato</button></div>';
+  if (ui.managingWeapons) {
+    h += '<div style="margin-top:8px">' + listEditor("weapons", "Armi e attacchi", c.weapons,
+      "Nome dell'arma o attacco", "Bonus di attacco o CD", "Danno & tipo / note",
+      "Aggiungi arma", "Nessuna arma segnata: aggiungi la prima.",
+      ["Nome", "Bonus att. o CD", "Danno & tipo / note"]) + "</div>";
+  }
+  if (showWeapons) {
+    h += '<div class="weapons-head" aria-hidden="true"><span class="label">Attacco</span>' +
+      '<span class="label">Gittata / CD</span><span class="label">Bonus</span>' +
+      '<span class="label">Danni</span><span class="label">Note</span></div>';
+    if (c.weapons.length === 0) {
+      h += '<p class="small muted" style="padding:8px 0">Nessun attacco segnato: usa «Gestisci personalizzato» per aggiungerne uno.</p>';
+    }
+    h += '<ul class="weapon-list">' + c.weapons.map((weapon) => {
+      const bonus = parseBonus(weapon.detail);
+      const isBreath = /soffio/i.test(weapon.name);
+      const damage = (weapon.extra.replace(/^danno\s*/i, "").split("·")[0] || "").trim() || "—";
+      const note = weapon.extra.split("·").slice(1).join("·").trim();
+      const subtitle = isBreath ? "Arma a soffio" : bonus === null ? weapon.detail : "Attacco con arma";
+      const rollBtn = bonus !== null
+        ? '<button type="button" class="bonus-btn" aria-label="Tira per colpire con ' + esc(weapon.name) + ": 1d20 " + signed(bonus) +
+          '" title="Colpire con ' + esc(weapon.name) + ": tira 1d20 " + signed(bonus) + '" data-act="roll" data-arg="' +
+          esc("Attacco: " + weapon.name) + '" data-bonus="' + bonus + '">' + signed(bonus) + "</button>"
+        : '<span style="color:#9a9a9a">—</span>';
+      return '<li class="weapon-row"><div style="min-width:0">' +
+        '<p class="weapon-name">' + icon("swords", 14) + "<span>" + esc(weapon.name) + "</span></p>" +
+        '<p class="weapon-sub">' + esc(subtitle) + '<span class="mobile-extra"> · ' +
+        (isBreath ? "CD " + breathDc + " Des." : bonus !== null ? "Bonus " + signed(bonus) : "") +
+        " · Danni " + esc(damage) + (note ? " · " + esc(note) : "") + "</span></p></div>" +
+        '<span class="weapon-cell">' + (isBreath ? "CD " + breathDc + '<span class="sub">Destrezza</span>' : "—") + "</span>" +
+        '<span class="weapon-cell">' + rollBtn + "</span>" +
+        '<span class="weapon-cell"><span class="damage-box">' + esc(damage) + "</span></span>" +
+        '<span class="weapon-note">' + esc(note || "—") + "</span>" +
+        (bonus !== null ? '<span class="weapon-roll-mobile">' + rollBtn + "</span>" : "") +
+        "</li>";
+    }).join("") + "</ul>";
+  }
+  if (filter === "reazione") {
+    h += '<p style="margin-top:8px;font-size:14px;color:#444"><strong>Attacco di opportunità:</strong> quando una creatura lascia la tua portata, puoi usare la reazione per un attacco in mischia.</p>';
+  }
+  if (showStandard && filter !== "reazione") {
+    h += '<div class="standard-actions"><h3>Azioni in combattimento</h3>' +
+      "<p>Attacco, Scatto, Disimpegno, Schivata, Afferrare, Aiutare, Nascondersi, Improvvisare, " +
+      "Influenzare, Magia, Prepararsi, Cercare, Spingere, Studiare, Utilizzare un oggetto.</p></div>";
+  }
+  h += '<div style="margin-top:12px">';
+  if (resourceVisible("azione bonus")) {
+    h += resourceRow("Imposizione delle Mani",
+      "Riserva di guarigione: tocca una creatura e ripristina Punti Ferita dalla riserva (" + layMax + " punti al livello " + c.level + ").",
+      '<span style="font-size:18px;font-weight:500">' + r.layOnHands +
+      '<span class="small muted"> / ' + layMax + '</span></span><span style="display:flex;gap:4px">' +
+      [-5, -1, 1, 5].map((delta) =>
+        '<button type="button" class="lay-btn" aria-label="' + (delta < 0 ? "Usa" : "Ripristina") + " " +
+        Math.abs(delta) + ' punti di Imposizione delle Mani" data-act="lay" data-arg="' + delta + '">' +
+        (delta > 0 ? "+" + delta : "−" + Math.abs(delta)) + "</button>").join("") + "</span>");
+  }
+  if (filter === "tutti" || filter === "uso limitato" || filter === "azione" || filter === "azione bonus") {
+    h += channelSection();
+  }
+  if (resourceVisible("azione")) {
+    h += resourceRow("Soffio d'Acido",
+      "Sostituisce un attacco: linea di acido, tiro salvezza Destrezza CD " + breathDc + ". Usi per riposo lungo.",
+      pips("Usi del Soffio d'Acido", 2, Math.min(c.breathUses, 2), "breath-set"));
+  }
+  if (resourceVisible("azione bonus")) {
+    h += resourceRow("Punizione divina",
+      "Sempre preparata: 1 lancio gratuito per riposo lungo, poi consuma uno slot.",
+      diamond(!c.smiteFreeUsed, c.smiteFreeUsed
+        ? "Lancio gratuito di Punizione divina usato: tocca per ripristinarlo"
+        : "Lancio gratuito di Punizione divina disponibile: tocca per segnarlo usato",
+        "smite-free", "", 14, false) +
+      '<span class="small" style="color:#555">' + (c.smiteFreeUsed ? "usato" : "disponibile") + "</span>");
+  }
+  return h + "</div></div>";
 }
 
-function viewScheda(){
-  const c = state.character, s = state;
-  const lvl = c.level, nextXp = lvl>=20 ? null : XP[lvl];
-  const prog = nextXp===null ? 100 : Math.min(100, Math.max(0,(c.experiencePoints-XP[lvl-1])/(nextXp-XP[lvl-1])*100));
-  const chanTotal = CHANNEL[lvl-1] || 0;
-  const prepared = window.IRATH_SPELLS.filter(sp => c.preparedSpells.includes(sp.name));
-  let h = "";
-  h += '<section class="panel"><h2>Livello e punti esperienza</h2><div class="row wrap-row">'
-    + '<label>Livello <input type="number" id="f-level" min="1" max="20" value="'+lvl+'" style="width:76px"></label>'
-    + '<label>PE <input type="number" id="f-xp" min="0" value="'+c.experiencePoints+'" style="width:120px"></label>'
-    + '<span class="small">'+(nextXp===null ? "Livello massimo." : fmt(c.experiencePoints)+" / "+fmt(nextXp)+" PE per il livello "+(lvl+1)+" · mancano "+fmt(Math.max(0,nextXp-c.experiencePoints))+" PE")+'</span></div>'
-    + '<div class="progress" style="margin-top:10px"><div style="width:'+prog+'%"></div></div>'
-    + (nextXp!==null && c.experiencePoints>=nextXp ? '<p><strong>Pronto per il livello '+(lvl+1)+'!</strong> <button class="btn btn-red" id="level-up" type="button">Sali di livello</button></p>' : "")
-    + '<p class="small">Slot incantesimo al livello '+lvl+': '+(SLOTS[lvl-1].filter(x=>x>0).join(" / ")||"—")
-    + ' · preparabili '+(PREPARED[lvl-1])+' · Incanalare Divinità '+chanTotal+' usi · Imposizione delle Mani '+(5*lvl)+' punti.</p></section>';
-
-  h += '<section class="panel"><h2>Caratteristiche</h2><div class="grid abilities">'
-    + ABILITIES.map(([k,name]) =>
-        '<div class="ability"><div class="name">'+name+'</div>'
-        + '<button type="button" class="mod" data-roll="'+name+':'+mod(c.abilities[k])+'" aria-label="Tira prova di '+name+'">'+signed(mod(c.abilities[k]))+'</button>'
-        + '<div><span class="score">'+c.abilities[k]+'</span></div></div>').join("")
-    + '</div><div class="grid stats" style="margin-top:10px">'
-    + stat("CA", c.armorClass+" "+esc(c.armorNote)) + stat("Iniziativa", signed(c.initiative))
-    + stat("Velocità", esc(c.speed)) + stat("Competenza", signed(c.proficiencyBonus))
-    + stat("CD incantesimi", c.spellSaveDc) + stat("Attacco incantesimo", signed(c.spellAttackBonus))
-    + stat("Percezione passiva", c.passivePerception) + stat("Dadi Vita", esc(c.hitDice))
-    + '</div></section>';
-
-  h += '<section class="panel"><h2>Punti Ferita</h2><div class="row wrap-row">'
-    + '<span class="hp-num">'+s.hpCurrent+' / '+s.hpMax+'</span><span class="small">temporanei '+s.hpTemp+'</span>'
-    + '<input type="number" id="hp-amt" min="0" placeholder="Quantità" style="width:110px" aria-label="Quantità di guarigione o danni">'
-    + '<button class="btn" id="hp-heal" type="button">Guarigione</button>'
-    + '<button class="btn" id="hp-dmg" type="button">Danni</button>'
-    + '<button class="btn" id="short-rest" type="button">Riposo breve</button>'
-    + '<button class="btn btn-red" id="long-rest" type="button">Riposo lungo</button></div>'
-    + '<h3>Tiri contro morte</h3><div class="death">'
-    + '<div><div class="lab ok">Successi '+c.deathSaves.successes+'/3</div>'+pips("successes",c.deathSaves.successes,3)+'</div>'
-    + '<div><div class="lab bad">Fallimenti '+c.deathSaves.failures+'/3</div>'+pips("failures",c.deathSaves.failures,3)+'</div>'
-    + '</div></section>';
-
-  h += '<section class="panel"><h2>Attacchi</h2><table><thead><tr><th>Attacco</th><th>Bonus / CD</th><th class="hide-m">Danno e note</th></tr></thead><tbody>'
-    + c.weapons.map(w => '<tr><td class="item-name">'+esc(w.name)+'<div class="cat">'+esc(w.extra)+'</div></td><td>'+esc(w.detail)+'</td><td class="hide-m">'+esc(w.extra)+'</td></tr>').join("")
-    + '</tbody></table></section>';
-
-  h += '<section class="panel"><h2>Incanalare Divinità</h2>'
-    + '<p><strong>'+Math.min(s.channelDivinity,chanTotal)+' usi su '+chanTotal+'</strong> · CD incantesimi '+c.spellSaveDc
-    + ' · riposo breve +1 uso, riposo lungo tutti. Ogni opzione consuma 1 uso.</p>'
-    + (c.channelActive ? '<p><strong>Effetto attivo:</strong> '+esc(c.channelActive)+' <button class="btn" id="channel-end" type="button">Termina effetto</button></p>' : "")
-    + channelOptions(c).map(o => {
-        const locked = lvl < o.lvl;
-        return '<details'+(locked?"":' open')+'><summary>'+esc(o.name)+(locked?' <span class="bad">dal livello '+o.lvl+'</span>':"")+'</summary><div class="body">'
-          + '<p class="small"><strong>Azione:</strong> '+esc(o.action)+' · <strong>Bersaglio/area:</strong> '+esc(o.target)+' · <strong>Durata:</strong> '+esc(o.dur)+'</p>'
-          + '<p>'+esc(o.text)+'</p>'
-          + '<button class="btn '+(locked?"":"btn-red")+'" type="button" data-channel="'+o.id+'" '+(locked||s.channelDivinity<=0?"disabled":"")+'>'+(locked?"Dal liv. "+o.lvl:"Usa (1 uso)")+'</button>'
-          + '</div></details>';
-      }).join("")
-    + '<h3>Incantesimi preparati ora</h3><p>'
-    + (prepared.length ? prepared.map(sp=>'<span class="chip">'+sp.level+'° '+esc(sp.name)+'</span>').join("") : "Nessuno segnato.")
-    + '</p><p class="small">Gli sempre preparati del Giuramento e dei privilegi si aggiungono in gioco; l\'elenco completo è in Incantesimi.</p></section>';
-
-  h += '<section class="panel"><h2>Privilegi, tratti e talenti</h2>'
-    + listBlock("Privilegi di classe", c.features) + listBlock("Tratti della specie", c.traits)
-    + listBlock("Talenti", c.feats) + listBlock("Resistenze e immunità", c.resistances)
-    + '<p class="small">'+esc(c.appearance)+'</p><p class="small">Lingue: '+esc(c.languages)+' · '+esc(c.alignment)+' · '+esc(c.background)+'</p></section>';
-  return h;
+/* ---------- Scheda: tab Incantesimi ---------- */
+function slotRows() {
+  const c = C(), r = R();
+  const row = progressionFor(c.level);
+  const values = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5];
+  const futureTotals = [2, 2, 2, 1, 1];
+  let h = '<div class="slot-grid">';
+  values.forEach((remaining, i) => {
+    const spellLevel = i + 1;
+    const total = row.slots[i] || 0;
+    const locked = total === 0;
+    h += '<div class="slot-row' + (locked ? " locked" : "") + '"><p>Slot di ' + spellLevel + "° livello" +
+      (locked ? '<span class="unlock">si sbloccano al liv. ' + unlockAt(spellLevel) + "</span>" : "") + "</p>";
+    if (locked) {
+      h += '<span class="pips" aria-label="Slot di ' + spellLevel + "° livello: si sbloccano al livello " + unlockAt(spellLevel) + '">';
+      for (let j = 0; j < (futureTotals[i] || 1); j++) {
+        h += diamond(false, "Slot di " + spellLevel + "° livello: si sbloccano al livello " + unlockAt(spellLevel),
+          "noop", "", 13, true);
+      }
+      h += '<span class="count">—</span></span>';
+    } else {
+      h += pips("Slot incantesimo di " + spellLevel + "° livello", total, Math.min(remaining, total), "slot-set:" + spellLevel);
+    }
+    h += "</div>";
+  });
+  return h + "</div>";
 }
-function stat(l,v){ return '<div class="stat"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'; }
-function listBlock(title, items){
-  if(!items || !items.length) return "";
-  return "<h3>"+title+"</h3><ul>"+items.map(i=>"<li><strong>"+esc(i.name)+"</strong>"+(i.detail?" · "+esc(i.detail):"")+(i.extra?"<div class='small'>"+esc(i.extra)+"</div>":"")+"</li>").join("")+"</ul>";
+function spellRow(spell) {
+  const c = C();
+  const locked = c.level < unlockAt(spell.level);
+  const always = isAlwaysPrepared(spell, c.level);
+  const prepared = c.preparedSpells.includes(spell.name);
+  const isPrepared = always || prepared;
+  const open = ui.openSpell === spell.name;
+  const detail = SPELL_DETAILS[spell.name];
+  const flags = [spell.concentration ? "C" : "", spell.ritual ? "R" : ""].filter(Boolean).join(" · ");
+  const tags = [];
+  if (spell.oathAt !== undefined) tags.push("Giuramento di Devozione, sempre preparato dal liv. " + spell.oathAt);
+  if (spell.alwaysAt !== undefined) tags.push("Sempre preparato dal liv. " + spell.alwaysAt +
+    (spell.alwaysNote ? " (" + spell.alwaysNote + ")" : ""));
+  if (locked) tags.push("Si sblocca al livello " + unlockAt(spell.level) + " da paladino");
+  let h = '<li class="spell-row' + (locked ? " locked" : "") + '"><div class="grid">' +
+    diamond(isPrepared && !locked,
+      always ? spell.name + ": sempre preparato"
+        : locked ? spell.name + ": si sblocca al livello " + unlockAt(spell.level) + " da paladino"
+        : prepared ? "Togli " + spell.name + " dai preparati" : "Prepara " + spell.name,
+      "spell-prep", spell.name, 13, locked || always) +
+    '<div style="min-width:0"><button type="button" class="spell-name-btn" aria-expanded="' + open +
+    '" aria-label="' + (open ? "Chiudi" : "Apri") + " la scheda completa di " + esc(spell.name) +
+    '" data-act="spell-open" data-arg="' + esc(spell.name) + '">' +
+    '<span class="name' + (isPrepared && !locked ? " prep" : "") + '">' + esc(spell.name) +
+    (always ? '<span class="sp">sempre preparato</span>' : "") + "</span>" +
+    '<span class="' + (open ? "open" : "") + '" style="display:inline-flex;transition:transform .15s;' +
+    (open ? "transform:rotate(180deg)" : "") + '">' + icon("chevron", 16) + "</span></button>" +
+    '<p class="spell-mobile">' + esc(spell.school) +
+    (flags ? " · " + (flags === "C" ? "Concentrazione" : flags === "R" ? "Rituale" : "Concentrazione · Rituale") : "") +
+    " — " + esc(spell.summary) +
+    (tags.length ? '<span class="tags">' + esc(tags.join(" · ")) + "</span>" : "") + "</p></div>" +
+    '<span class="spell-school">' + esc(spell.school) + "</span>" +
+    '<span class="spell-cr">' + esc(flags || "—") + "</span>" +
+    '<span class="spell-notes">' + esc(spell.summary) +
+    (tags.length ? '<span class="tags">' + esc(tags.join(" · ")) + "</span>" : "") + "</span></div>";
+  if (open && detail) {
+    const meta = [
+      ["Livello e scuola", spell.level + "° livello · " + spell.school],
+      ["Tempo di lancio", detail.castingTime], ["Gittata", detail.range],
+      ["Componenti", detail.components], ["Durata", detail.duration],
+      ["Tiro salvezza / attacco", detail.save],
+    ];
+    h += '<div class="spell-detail"><p class="head">' + esc(spell.name) +
+      '<span class="meta">' + spell.level + "° livello · " + esc(spell.school) +
+      (spell.concentration ? " · Concentrazione" : "") + (spell.ritual ? " · Rituale" : "") + "</span></p><dl>" +
+      meta.map(([label, value]) => "<div><dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd></div>").join("") +
+      '</dl><p class="effect">' + esc(detail.effect) + '</p>' +
+      '<p class="upcast"><strong>Con uno slot superiore: </strong>' + esc(detail.upcast) + "</p>" +
+      (tags.length ? '<p class="tags">' + esc(tags.join(" · ")) + "</p>" : "") + "</div>";
+  }
+  return h + "</li>";
+}
+function customSpellsSection() {
+  const c = C();
+  const spells = c.customSpells;
+  let h = '<div style="margin-top:24px"><h3 class="label" style="font-size:12px;border-bottom:1px solid var(--red);padding-bottom:2px">' +
+    "Incantesimi personalizzati</h3>" +
+    '<p class="small" style="margin:4px 0 0;font-style:italic;color:#555">Incantesimi homebrew o concessi dal DM: segna il rombo per prepararli.</p>';
+  if (ui.customEditing !== null && ui.customDraft) {
+    const d = ui.customDraft;
+    h += '<form class="inline-form" data-form="custom-spell"><div class="form-grid two">' +
+      '<div><label class="field-label" for="custom-spell-name">Nome</label>' +
+      '<input class="field" id="custom-spell-name" aria-label="Nome dell\'incantesimo personalizzato" maxlength="160" value="' +
+      esc(d.name) + '" data-draft="customDraft.name"></div>' +
+      '<div><label class="field-label" for="custom-spell-level">Livello (0 = trucchetto)</label>' +
+      '<input class="field" id="custom-spell-level" aria-label="Livello dell\'incantesimo personalizzato" type="number" inputmode="numeric" min="0" max="9" value="' +
+      esc(d.level) + '" data-draft="customDraft.level"></div>' +
+      '<div><label class="field-label" for="custom-spell-school">Scuola</label>' +
+      '<input class="field" id="custom-spell-school" aria-label="Scuola dell\'incantesimo personalizzato" maxlength="80" value="' +
+      esc(d.school) + '" data-draft="customDraft.school"></div>' +
+      '<div><label class="field-label" for="custom-spell-notes">Effetto / note</label>' +
+      '<input class="field" id="custom-spell-notes" aria-label="Effetto e note dell\'incantesimo personalizzato" maxlength="600" value="' +
+      esc(d.notes) + '" data-draft="customDraft.notes"></div></div>' +
+      '<label style="margin-top:12px;display:flex;min-height:40px;align-items:center;gap:10px;font-size:16px;font-weight:600">' +
+      '<input type="checkbox" style="width:20px;height:20px;accent-color:var(--red)" ' + (d.prepared ? "checked" : "") +
+      ' data-draft-check="customDraft.prepared"> Preparato</label>' +
+      (ui.customError ? '<p class="form-error" role="alert">' + esc(ui.customError) + "</p>" : "") +
+      '<div class="save-bar"><button type="submit" class="btn btn-red">' + icon("check", 15) + " Salva</button>" +
+      '<button type="button" class="btn" data-act="custom-cancel">' + icon("x", 14) + " Annulla</button></div></form>";
+  }
+  if (spells.length === 0 && ui.customEditing === null) {
+    h += '<p class="small" style="margin:4px 0 0;font-style:italic;color:#555">Nessun incantesimo personalizzato ancora.</p>';
+  }
+  h += '<ul class="spell-list">' + spells.map((spell) =>
+    '<li class="spell-row"><div style="display:flex;align-items:center;gap:4px">' +
+    diamond(spell.prepared, spell.prepared ? "Togli " + spell.name + " dai preparati" : "Prepara " + spell.name,
+      "custom-prep", spell.id, 13, false) +
+    '<p style="flex:1;min-width:0;margin:0;line-height:1.4">' +
+    '<span style="font-size:15px;font-weight:600' + (spell.prepared ? ";color:var(--red)" : "") + '">' + esc(spell.name) + "</span>" +
+    '<span class="small muted"> · ' + (spell.level === 0 ? "trucchetto" : spell.level + "° livello") +
+    (spell.school ? " · " + esc(spell.school) : "") + " · personalizzato</span>" +
+    (spell.notes ? '<span class="small muted" style="display:block">' + esc(spell.notes) + "</span>" : "") + "</p>" +
+    '<button type="button" class="ghost-btn" aria-label="Modifica ' + esc(spell.name) + '" title="Modifica ' + esc(spell.name) +
+    '" data-act="custom-edit" data-arg="' + esc(spell.id) + '">' + icon("pencil", 14) + "</button>" +
+    '<button type="button" class="ghost-btn" aria-label="Elimina ' + esc(spell.name) + '" title="Elimina ' + esc(spell.name) +
+    '" data-act="custom-delete" data-arg="' + esc(spell.id) + '">' + icon("trash", 14) + "</button></div>" +
+    (ui.customConfirmDelete === spell.id
+      ? '<div class="confirm-inline" style="padding-left:32px"><span class="q">Eliminare «' + esc(spell.name) + '»?</span>' +
+        '<button type="button" class="btn btn-red" data-act="custom-delete-confirm" data-arg="' + esc(spell.id) + '">Sì, elimina</button>' +
+        '<button type="button" class="btn" data-act="custom-delete-cancel">Annulla</button></div>'
+      : "") + "</li>").join("") + "</ul>";
+  if (ui.customEditing === null) {
+    h += '<button type="button" class="add-row" data-act="custom-add">' + icon("plus", 14) + " Aggiungi incantesimo</button>";
+  }
+  return h + "</div>";
+}
+function spellsSection() {
+  const c = C();
+  const row = progressionFor(c.level);
+  const preparedSet = new Set(c.preparedSpells);
+  const manualPrepared = PALADIN_SPELLS.filter((s) =>
+    preparedSet.has(s.name) && !isAlwaysPrepared(s, c.level) && c.level >= unlockAt(s.level)).length;
+  const customPrepared = c.customSpells.filter((s) => s.prepared).length;
+  const alwaysCount = PALADIN_SPELLS.filter((s) => isAlwaysPrepared(s, c.level)).length;
+  const matches = (spell) => {
+    const locked = c.level < unlockAt(spell.level);
+    const always = isAlwaysPrepared(spell, c.level);
+    if (ui.spellQuery.trim()) {
+      const q = ui.spellQuery.trim().toLowerCase();
+      const detail = SPELL_DETAILS[spell.name];
+      const haystack = (spell.name + " " + spell.school + " " + spell.summary + " " +
+        (detail ? detail.effect : "")).toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    if (ui.spellFilter === "preparati") return always || preparedSet.has(spell.name);
+    if (ui.spellFilter === "sbloccati") return !locked;
+    if (ui.spellFilter === "bloccati") return locked;
+    if (ui.spellFilter === "giuramento") return spell.oathAt !== undefined;
+    return true;
+  };
+  const filters = [["tutti", "Tutti"], ["preparati", "Preparati"], ["sbloccati", "Sbloccati"],
+    ["bloccati", "Da sbloccare"], ["giuramento", "Giuramento"]];
+  let h = '<section class="pbox" aria-label="Incantesimi del paladino" style="margin-top:10px">' +
+    '<h2 class="plabel" style="font-size:12px">Tutti gli incantesimi del paladino</h2>' +
+    '<p class="spells-intro">Sempre tutti visibili: quelli da sbloccare sono in grigio, con il livello a cui si aprono. ' +
+    "Al livello " + c.level + " prepari " + row.prepared + " incantesimi (più gli sempre preparati), slot " +
+    (row.slots.filter((s) => s > 0).join(" / ") || "—") +
+    ". Segna il rombo per preparare e tocca il nome di un incantesimo per aprirne la scheda completa: tempo, gittata, componenti, durata, effetto nel dettaglio e potenziamento con slot superiori.</p>" +
+    '<p class="spells-count" role="status">Preparati da te: ' + (manualPrepared + customPrepared) + " / " + row.prepared +
+    '<span class="muted" style="font-weight:400"> · Sempre preparati: ' + alwaysCount + "</span>" +
+    (manualPrepared + customPrepared > row.prepared
+      ? '<span style="display:block;font-size:14px;font-weight:400;font-style:italic;color:var(--red)">Oltre il numero per il livello ' +
+        c.level + ": in gioco il limite è " + row.prepared + ".</span>"
+      : "") + "</p>" +
+    '<div class="spell-toolbar"><label class="search-wrap">' + icon("search", 15) +
+    '<input class="spell-search" type="search" aria-label="Cerca un incantesimo" placeholder="Cerca un incantesimo…" value="' +
+    esc(ui.spellQuery) + '" data-search="spellQuery"></label>' +
+    '<div class="spell-filters" role="group" aria-label="Filtra gli incantesimi">' +
+    filters.map(([id, label]) => '<button type="button" class="spell-filter' + (ui.spellFilter === id ? " active" : "") +
+      '" aria-pressed="' + (ui.spellFilter === id) + '" data-act="spell-filter" data-arg="' + id + '">' + label + "</button>").join("") +
+    "</div></div>";
+  let anyVisible = false;
+  [1, 2, 3, 4, 5].forEach((spellLevel) => {
+    const spells = PALADIN_SPELLS.filter((s) => s.level === spellLevel && matches(s));
+    if (!spells.length) return;
+    anyVisible = true;
+    const lockedGroup = c.level < unlockAt(spellLevel);
+    h += '<div class="spell-group"><h3><span class="t">Incantesimi di ' + spellLevel + '° livello</span>' +
+      '<span class="note' + (lockedGroup ? " locked" : "") + '">' +
+      (lockedGroup ? "si sbloccano al livello " + unlockAt(spellLevel) + " da paladino"
+        : "sbloccati dal livello " + unlockAt(spellLevel)) + "</span></h3>" +
+      '<div class="spell-head" aria-hidden="true"><span class="label c" title="Preparato">Prep.</span>' +
+      '<span class="label">Nome</span><span class="label">Scuola</span><span class="label c">C / R</span>' +
+      '<span class="label">Note</span></div><ul class="spell-list">' +
+      spells.map(spellRow).join("") + "</ul></div>";
+  });
+  if (!anyVisible) {
+    h += '<p class="center muted" style="margin-top:16px;font-size:15px;font-style:italic">Nessun incantesimo corrisponde alla ricerca.</p>';
+  }
+  h += customSpellsSection();
+  return h + "</section>";
+}
+function spellsTab() {
+  const c = C();
+  const chaMod = abilityMod(c.abilities.cha);
+  return '<div><div class="spell-stats">' +
+    '<div class="stat-box">' + inlineText("Caratteristica da incantatore", c.spellAbility, 80, "spell-ability") +
+    '<p class="label">Caratteristica da incantatore</p></div>' +
+    '<div class="stat-box"><p class="val" style="margin:0">' + signed(chaMod) + '</p><p class="label">Modificatore</p></div>' +
+    '<div class="stat-box">' + inlineNumber("CD tiro salvezza dell'incantesimo", c.spellSaveDc, 0, 99, "spell-dc", "num") +
+    '<p class="label">CD tiro salvezza</p></div>' +
+    '<div class="stat-box"><button type="button" class="val" aria-label="Tira attacco con incantesimo: 1d20 ' +
+    signed(c.spellAttackBonus) + '" title="Attacco con incantesimo: tira 1d20 ' + signed(c.spellAttackBonus) +
+    '" data-act="roll" data-arg="Attacco con incantesimo" data-bonus="' + c.spellAttackBonus + '">' +
+    signed(c.spellAttackBonus) + '</button><p class="label">Bonus di attacco</p></div></div>' +
+    '<section class="slots-box" aria-label="Slot incantesimo"><h3 class="label">Slot incantesimo</h3>' +
+    slotRows() + "</section>" + spellsSection() + "</div>";
 }
 
-function inventoryRows(){
-  const c = state.character;
-  const magicNames = ["spezzamontagne","sigillo del firmamento","bracciali protettivi","pettorale di corteccia","bastione del sacrificio","astro di ghiaccio","medaglione del drago"];
-  const invNames = new Set(c.inventory.map(i=>i.name.toLowerCase()));
-  const rows = [];
-  c.inventory.forEach((item,idx)=>rows.push({kind:"inv",idx,name:item.name,cat:item.category,qty:item.quantity,
-    value:(item.unitGold?item.unitGold+" mo":"")+(item.unitSilver?" "+item.unitSilver+" ma":"")||"—",
-    state:item.equipped?"Indossato":"", note:item.note||""}));
-  c.equipment.filter(e=>!invNames.has(e.name.toLowerCase()) && !magicNames.some(m=>e.name.toLowerCase().includes(m)))
-    .forEach((item,idx)=>rows.push({kind:"eq",idx,name:item.name,cat:"Equipaggiamento",qty:parseInt((item.detail.match(/\d+/)||[1])[0],10),
-      value:"—",state:item.equipped?"Indossato":"",note:item.extra||""}));
-  return rows.sort((a,b)=>a.cat.localeCompare(b.cat,"it")||a.name.localeCompare(b.name,"it"));
+/* ---------- Liste modificabili (privilegi, tratti, talenti, resistenze, armi) ---------- */
+function listEditor(listKey, title, items, nameLabel, detailLabel, extraLabel, addLabel, emptyText, columns) {
+  const editing = ui.listEditing && ui.listEditing.listKey === listKey ? ui.listEditing : null;
+  let h = '<section class="pbox list-box" aria-label="' + esc(title) + '"><h3 class="plabel">' + esc(title) + "</h3>";
+  if (columns && items.length) {
+    h += '<div aria-hidden="true" style="margin-top:6px;display:none" class="list-cols-head"></div>';
+  }
+  if (editing !== null) {
+    const d = ui.listDraft;
+    h += '<form class="inline-form" data-form="list" data-arg="' + listKey + '"><div style="display:flex;flex-direction:column;gap:10px">' +
+      '<div><label class="field-label" for="' + listKey + '-name">' + esc(nameLabel) + "</label>" +
+      '<input class="field" id="' + listKey + '-name" aria-label="' + esc(nameLabel) + '" maxlength="160" value="' +
+      esc(d.name) + '" data-draft="listDraft.name"></div>' +
+      (detailLabel ? '<div><label class="field-label" for="' + listKey + '-detail">' + esc(detailLabel) + "</label>" +
+        '<input class="field" id="' + listKey + '-detail" aria-label="' + esc(detailLabel) + '" maxlength="300" value="' +
+        esc(d.detail) + '" data-draft="listDraft.detail"></div>' : "") +
+      (extraLabel ? '<div><label class="field-label" for="' + listKey + '-extra">' + esc(extraLabel) + "</label>" +
+        '<input class="field" id="' + listKey + '-extra" aria-label="' + esc(extraLabel) + '" maxlength="600" value="' +
+        esc(d.extra) + '" data-draft="listDraft.extra"></div>' : "") +
+      "</div>" +
+      (ui.listError ? '<p class="form-error" role="alert">' + esc(ui.listError) + "</p>" : "") +
+      '<div class="save-bar"><button type="submit" class="btn btn-red">' + icon("check", 15) + " Salva</button>" +
+      '<button type="button" class="btn" data-act="list-cancel" data-arg="' + listKey + '">' + icon("x", 14) + " Annulla</button></div></form>";
+  }
+  if (items.length === 0 && editing === null) {
+    h += '<p class="small muted" style="margin:4px 0 0;font-style:italic">' + esc(emptyText) + "</p>";
+  }
+  h += "<ul>" + items.map((item) =>
+    '<li class="list-row"><div class="main"><p class="text"><span class="name">' + esc(item.name) + "</span>" +
+    (item.detail ? '<span class="detail"> · ' + esc(item.detail) + "</span>" : "") +
+    (item.extra ? '<span class="extra">' + esc(item.extra) + "</span>" : "") + "</p>" +
+    '<button type="button" class="ghost-btn" aria-label="Modifica ' + esc(item.name) + '" title="Modifica ' + esc(item.name) +
+    '" data-act="list-edit" data-arg="' + listKey + ":" + esc(item.id) + '">' + icon("pencil", 14) + "</button>" +
+    '<button type="button" class="ghost-btn" aria-label="Elimina ' + esc(item.name) + '" title="Elimina ' + esc(item.name) +
+    '" data-act="list-delete" data-arg="' + listKey + ":" + esc(item.id) + '">' + icon("trash", 14) + "</button></div>" +
+    (ui.listConfirmDelete === listKey + ":" + item.id
+      ? '<div class="confirm-inline"><span class="q">Eliminare «' + esc(item.name) + '»?</span>' +
+        '<button type="button" class="btn btn-red" data-act="list-delete-confirm" data-arg="' + listKey + ":" + esc(item.id) + '">Sì, elimina</button>' +
+        '<button type="button" class="btn" data-act="list-delete-cancel">Annulla</button></div>'
+      : "") + "</li>").join("") + "</ul>";
+  if (editing === null) {
+    h += '<button type="button" class="add-row" data-act="list-add" data-arg="' + listKey + '">' +
+      icon("plus", 14) + " " + esc(addLabel) + "</button>";
+  }
+  return h + "</section>";
 }
-function viewInventario(){
-  const c = state.character;
-  const q = query.trim().toLowerCase();
-  const rows = inventoryRows().filter(r=>!q || (r.name+" "+r.cat).toLowerCase().includes(q));
-  let h = '<section class="panel"><h2>Inventario</h2>'
-    + '<p style="font-size:20px"><strong class="bad">'+fmt(c.coins.gold)+' monete d\'oro</strong>'
-    + ' <span class="small">· platino '+c.coins.platinum+' · electrum '+c.coins.electrum+' · argento '+c.coins.silver+' · rame '+c.coins.copper+'</span></p>'
-    + '<input type="search" class="search" id="q" placeholder="Cerca un oggetto…" value="'+esc(query)+'" aria-label="Cerca un oggetto">'
-    + '<p class="small" role="status">'+rows.length+' oggetti</p>'
-    + '<table><thead><tr><th>Oggetto</th><th style="width:112px">Quantità</th><th class="hide-m" style="width:128px">Valore unitario</th><th class="hide-m" style="width:150px">Stato / note</th></tr></thead><tbody>';
-  h += rows.map(r =>
-    '<tr><td><span class="item-name">'+esc(r.name)+'</span><div class="cat">'+esc(r.cat)+(r.state?" · "+esc(r.state):"")+(r.note?" · "+esc(r.note):"")+'</div></td>'
-    + '<td><span class="qty"><button type="button" data-qty="'+r.kind+':'+r.idx+':-1" aria-label="Diminuisci quantità di '+esc(r.name)+'">−</button><b>'+r.qty+'</b>'
-    + '<button type="button" data-qty="'+r.kind+':'+r.idx+':1" aria-label="Aumenta quantità di '+esc(r.name)+'">+</button></span></td>'
-    + '<td class="hide-m">'+esc(r.value)+'</td><td class="hide-m">'+esc(r.state||r.note||"—")+'</td></tr>').join("");
-  h += '</tbody></table></section>';
-  return h;
+function featuresTab() {
+  const c = C();
+  return '<div><div class="features-grid">' +
+    listEditor("features", "Privilegi di classe", c.features, "Nome del privilegio", "Dettagli / note", null,
+      "Aggiungi privilegio", "Nessun privilegio segnato: aggiungi il primo.") +
+    listEditor("traits", "Tratti della specie", c.traits, "Nome del tratto", "Dettagli / usi", null,
+      "Aggiungi tratto", "Nessun tratto segnato: aggiungi il primo.") +
+    listEditor("feats", "Talenti", c.feats, "Nome del talento", "Dettagli / note", null,
+      "Aggiungi talento", "Nessun talento segnato: aggiungi il primo.") +
+    listEditor("resistances", "Resistenze e immunità", c.resistances, "Resistenza o immunità", "Fonte / note", null,
+      "Aggiungi resistenza", "Nessuna resistenza segnata: aggiungi la prima.") +
+    '</div><div class="tab-links">' +
+    '<button type="button" class="btn" data-act="tab" data-arg="inventario">Oggetti magici: in Inventario</button>' +
+    '<button type="button" class="btn" data-act="go" data-arg="progressione">Progressione 1–20</button>' +
+    '<button type="button" class="btn btn-outline-red" data-act="go" data-arg="manuale">' + icon("book", 14) + " Manuale</button>" +
+    "</div></div>";
 }
 
-function viewIncantesimi(){
-  const c = state.character;
-  const q = query.trim().toLowerCase();
-  const unlock = [0,1,5,9,13,17];
-  let h = '<section class="panel"><h2>Incantesimi da paladino</h2>'
-    + '<p>CD '+c.spellSaveDc+' · attacco '+signed(c.spellAttackBonus)+' · preparabili '+(PREPARED[c.level-1])
-    + ' · slot '+(SLOTS[c.level-1].filter(x=>x>0).join(" / ")||"—")+'. Tocca il rombo per preparare.</p>'
-    + '<input type="search" class="search" id="q" placeholder="Cerca un incantesimo…" value="'+esc(query)+'" aria-label="Cerca un incantesimo">';
-  for(let lvl=1;lvl<=5;lvl++){
-    const spells = window.IRATH_SPELLS.filter(sp=>sp.level===lvl && (!q || (sp.name+" "+sp.school+" "+sp.summary).toLowerCase().includes(q)));
-    if(!spells.length) continue;
-    const locked = c.level < unlock[lvl];
-    h += '<h3>'+lvl+'° livello '+(locked?'<span class="bad">si sbloccano al livello '+unlock[lvl]+'</span>':"")+'</h3><table><tbody>'
-      + spells.map(sp=>{
-          const prep = c.preparedSpells.includes(sp.name);
-          return '<tr class="'+(locked?"locked":"")+'"><td style="width:52px"><button type="button" class="pip'+(prep&&!locked?" filled":"")+'" data-prep="'+esc(sp.name)+'" '+(locked?"disabled":"")+' aria-label="'+(prep?"Togli dai preparati ":"Prepara ")+esc(sp.name)+'"><span></span></button></td>'
-            + '<td><span class="item-name">'+esc(sp.name)+'</span><div class="cat">'+esc(sp.school)+(sp.concentration?" · concentrazione":"")+(sp.ritual?" · rituale":"")+'</div><div>'+esc(sp.summary)+'</div></td></tr>';
-        }).join("")
-      + '</tbody></table>';
+/* ---------- Scheda: tab Inventario (unico, con oggetti magici) ---------- */
+function canonicalCategory(item) {
+  const c = item.category;
+  if (INVENTORY_CATEGORIES.includes(c)) return c;
+  if (c === "Cavalcatura e accampamento") return "Accampamento e cavalcatura";
+  if (c === "Strumenti ed esplorazione") return "Strumenti";
+  if (/acqua santa|razioni/i.test(item.name)) return "Consumabili";
+  if (c === "Generali") return /tenda/i.test(item.name) ? "Accampamento e cavalcatura" : "Strumenti";
+  return "Altro";
+}
+function equipmentCategory(item) {
+  if (/scudo|cotta|armatura|piastre|elmo/i.test(item.name)) return "Armi e armature";
+  if (/pozione|gallette|razioni|acqua santa/i.test(item.name)) return "Consumabili";
+  if (/corda|rampino|martello/i.test(item.name)) return "Strumenti";
+  return "Altro";
+}
+function magicStateFor(item) {
+  return C().magicItems.find((m) => m.id === item.id) || {
+    id: item.id, attuned: item.defaultAttuned || false, bonusIncluded: true,
+    chargesUsed: 0, note: item.defaultNote || "",
+  };
+}
+function updateMagic(item, patch) {
+  const next = Object.assign({}, magicStateFor(item), patch);
+  const exists = C().magicItems.some((m) => m.id === item.id);
+  savePatch({ magicItems: exists
+    ? C().magicItems.map((m) => (m.id === item.id ? next : m))
+    : C().magicItems.concat([next]) });
+}
+function inventoryRows() {
+  const c = C();
+  const magicItems = MAGIC_CATALOG.filter((i) => i.kind === "Oggetto magico");
+  const magicNames = magicItems.map((i) => normalizeKey(i.name));
+  const inventoryNames = new Set(c.inventory.map((i) => normalizeKey(i.name)));
+  const isMagicDuplicate = (name) => {
+    const n = normalizeKey(name);
+    return magicNames.some((m) => n === m || n.startsWith(m) || m.startsWith(n));
+  };
+  const rows = []
+    .concat(c.inventory.map((item) => ({ key: "inv-" + item.id, source: "inventory", item, category: canonicalCategory(item) })))
+    .concat(c.equipment
+      .filter((item) => !isMagicDuplicate(item.name) && !inventoryNames.has(normalizeKey(item.name)))
+      .map((item) => ({ key: "eq-" + item.id, source: "equipment", item, category: equipmentCategory(item) })))
+    .concat(magicItems.map((item) => ({ key: "magic-" + item.id, source: "magic", item, category: "Oggetti magici" })));
+  const order = new Map(INVENTORY_CATEGORIES.map((cat, i) => [cat, i]));
+  return rows.sort((a, b) =>
+    (order.get(a.category) - order.get(b.category)) ||
+    a.item.name.localeCompare(b.item.name, "it"));
+}
+function rowQuantity(row) {
+  if (row.source === "inventory") return row.item.quantity;
+  if (row.source === "equipment") {
+    const m = row.item.detail.match(/(\d+)/);
+    return m ? Number.parseInt(m[1], 10) : 1;
+  }
+  return 1;
+}
+function fmtMoney(value) {
+  const rounded = Math.round(value * 100) / 100;
+  return Number.isInteger(rounded) ? String(rounded)
+    : rounded.toFixed(2).replace(/0$/, "").replace(".", ",");
+}
+function switchToggle(label, pressed, act, arg) {
+  return '<button type="button" class="switch" aria-pressed="' + pressed + '" data-act="' + act +
+    '" data-arg="' + esc(arg) + '"><span class="track"><span class="knob"></span></span>' +
+    esc(label) + ': <span class="yn">' + (pressed ? "sì" : "no") + "</span></button>";
+}
+function magicDetail(item) {
+  const c = C();
+  const st = magicStateFor(item);
+  const chaMod = abilityMod(c.abilities.cha);
+  const maxCharges = item.charges
+    ? (item.charges.max === "carisma" ? Math.max(1, chaMod) : item.charges.max) : 0;
+  const remaining = Math.max(0, maxCharges - st.chargesUsed);
+  let h = '<div class="magic-detail"><p class="type">' + esc(item.typeLine) + "</p>" +
+    '<p class="rarity">Rarità: ' + esc(item.rarity) + (item.attunement ? " · " + esc(item.attunement) : "") + "</p>" +
+    '<p class="desc">' + esc(item.description) + "</p>";
+  if (item.bonuses.length) {
+    h += '<h4 class="bonus">Bonus ed effetti</h4><ul>' +
+      item.bonuses.map((b) => "<li>" + esc(b) + "</li>").join("") + "</ul>";
+  }
+  if (item.maluses.length) {
+    h += '<h4 class="malus">Malus</h4><ul>' +
+      item.maluses.map((m) => "<li>" + esc(m) + "</li>").join("") + "</ul>";
+  }
+  if (item.charges) {
+    let pipsHtml = '<span class="pips" role="group" aria-label="' + esc(item.charges.label) + ": " +
+      remaining + " su " + maxCharges + ' rimaste">';
+    for (let i = 0; i < maxCharges; i++) {
+      const filled = i < remaining;
+      pipsHtml += diamond(filled,
+        item.charges.label + ": imposta a " + (filled ? i : i + 1) + " rimaste",
+        "magic-charges", item.id + ":" + (maxCharges - (filled ? i : i + 1)), 14, false);
+    }
+    pipsHtml += '<span class="count" style="font-weight:600">' + remaining + "/" + maxCharges + "</span></span>";
+    h += '<div class="charges-row"><p class="info"><strong>' + esc(item.charges.label) + "</strong>" +
+      '<span class="sub">Si ricarica con un riposo ' + item.charges.recharge +
+      (item.charges.max === "carisma" ? " · modificatore di Carisma " + signed(chaMod) : "") + ".</span></p>" +
+      pipsHtml + "</div>";
+  }
+  h += '<div class="toggle-row">' +
+    (item.attunement ? switchToggle("Sintonizzato", st.attuned, "magic-attuned", item.id) : "") +
+    switchToggle("Bonus già incluso nella scheda", st.bonusIncluded, "magic-bonus", item.id) + "</div>";
+  h += '<div style="margin-top:6px"><label class="field-label" for="magic-note-' + item.id + '">Nota</label>' +
+    '<textarea class="field" id="magic-note-' + item.id + '" aria-label="Nota su ' + esc(item.name) +
+    '" title="Nota — tocca per modificare" maxlength="1000" rows="' + (st.note.length > 90 ? 3 : 2) +
+    '" placeholder="Appunti su questo oggetto…" data-commit="magic-note:' + item.id + '">' +
+    esc(st.note) + "</textarea></div>";
+  return h + "</div>";
+}
+function inventoryTab() {
+  const c = C();
+  const coins = c.coins;
+  const chaMod = abilityMod(c.abilities.cha);
+  const rows = inventoryRows();
+  const q = ui.invQuery.trim().toLowerCase();
+  const visible = rows.filter((row) =>
+    (ui.invFilter === "Tutti" || row.category === ui.invFilter) &&
+    (!q || (row.item.name + " " + row.category).toLowerCase().includes(q)));
+  const countFor = (cat) => cat === "Tutti" ? rows.length : rows.filter((r) => r.category === cat).length;
+  const coin = (key, abbr, label, prominent) =>
+    '<label class="coin' + (prominent ? " prominent" : "") + '"><span class="abbr">' + abbr + "</span>" +
+    '<input aria-label="' + esc(label) + '" title="' + esc(label) + ' — tocca per modificare" type="text" inputmode="numeric" value="' +
+    fmt(coins[key]) + '" data-commit="coin:' + key + '"></label>';
+  let h = '<section class="inventory" aria-label="Inventario"><div class="coins">' +
+    coin("gold", "MO", "Monete d'oro", true) +
+    '<span class="gold-label">monete d\'oro</span><span class="others">' +
+    coin("platinum", "MP", "Monete di platino") + coin("electrum", "ME", "Monete di electrum") +
+    coin("silver", "MA", "Monete d'argento") + coin("copper", "MR", "Monete di rame") +
+    "</span></div>" +
+    '<div class="inv-toolbar"><label class="search-wrap">' + icon("search", 17) +
+    '<input class="search-input" type="search" aria-label="Cerca un oggetto nell\'inventario" placeholder="Cerca un oggetto…" value="' +
+    esc(ui.invQuery) + '" data-search="invQuery"></label>' +
+    '<span class="inv-count" role="status">' + visible.length + " di " + rows.length + " oggetti</span></div>" +
+    '<div class="inv-filters" role="group" aria-label="Filtra l\'inventario per categoria">' +
+    ["Tutti"].concat(INVENTORY_CATEGORIES).map((cat) =>
+      '<button type="button" class="inv-filter' + (ui.invFilter === cat ? " active" : "") +
+      '" aria-pressed="' + (ui.invFilter === cat) + '" data-act="inv-filter" data-arg="' + esc(cat) + '">' +
+      esc(cat) + ' <span class="n">(' + countFor(cat) + ")</span></button>").join("") + "</div>" +
+    '<div class="inv-head" aria-hidden="true"><span class="label">Oggetto</span><span class="label state">Stato</span></div>';
+  if (visible.length === 0) {
+    h += '<p class="center muted" style="padding:16px 0;font-size:14.5px">Nessun oggetto' +
+      (ui.invFilter !== "Tutti" ? " in «" + esc(ui.invFilter) + "»" : "") +
+      (q ? " per «" + esc(ui.invQuery.trim()) + "»" : "") + ".</p>";
+  }
+  h += '<ul class="inv-list">' + visible.map((row, rowIndex) => {
+    const name = row.item.name;
+    const quantity = rowQuantity(row);
+    const isPlate = /armatura a piastre/i.test(name);
+    const expandable = row.source === "magic" || isPlate;
+    const open = ui.invOpen === row.key;
+    const magicState = row.source === "magic" ? magicStateFor(row.item) : null;
+    const maxCharges = row.source === "magic" && row.item.charges
+      ? (row.item.charges.max === "carisma" ? Math.max(1, chaMod) : row.item.charges.max) : 0;
+    const noteValue = row.source === "inventory" ? row.item.note
+      : row.source === "equipment" ? row.item.extra : (magicState ? magicState.note : "");
+    let rowHtml = '<li class="inv-row' + (rowIndex % 2 === 1 ? " alt" : "") + '"><div class="inv-flex">';
+    rowHtml += '<div class="inv-name-wrap">' +
+      (row.source === "magic" ? '<span class="gem">' + icon("gem", 15) + "</span>" : "") +
+      '<div class="inv-name-col">';
+    if (row.source === "magic") {
+      rowHtml += '<button type="button" class="inv-name-btn" aria-expanded="' + open +
+        '" aria-label="' + (open ? "Chiudi" : "Apri") + " la scheda di " + esc(name) +
+        '" data-act="inv-open" data-arg="' + row.key + '"><span class="inv-item-name">' + esc(name) + "</span>" +
+        '<span style="display:inline-flex;transition:transform .15s;' + (open ? "transform:rotate(180deg)" : "") + '">' +
+        icon("chevron", 16) + "</span></button>";
+    } else {
+      rowHtml += '<span class="inv-name-edit">' +
+        inlineText("Nome dell'oggetto " + name, name, 160,
+          "inv-name:" + row.source + ":" + row.item.id, "inv-item-name", true) +
+        (isPlate
+          ? '<button type="button" class="icon-btn" aria-expanded="' + open +
+            '" aria-label="' + (open ? "Chiudi" : "Apri") + ' il dettaglio dell\'Armatura a piastre" data-act="inv-open" data-arg="' +
+            row.key + '"><span style="display:inline-flex;transition:transform .15s;' +
+            (open ? "transform:rotate(180deg)" : "") + '">' + icon("chevron", 16) + "</span></button>"
+          : "") + "</span>";
+    }
+    rowHtml += '<span class="inv-cat">' + esc(row.category) +
+      (row.source === "magic" ? " · " + esc(row.item.rarity) : "") +
+      (row.source === "magic" && row.item.charges && magicState
+        ? " · cariche " + Math.max(0, maxCharges - magicState.chargesUsed) + "/" + maxCharges : "") +
+      (isPlate ? " · CA base 18 · pesante · Forza 15" : "") + "</span></div></div>";
+    rowHtml += '<div class="inv-qty"><span class="label">Quantità</span>' +
+      (row.source === "magic"
+        ? '<span style="font-size:16px;font-weight:700;color:#1a1a1a">×1</span>'
+        : '<span class="qty-box">' +
+          '<button type="button" aria-label="Diminuisci la quantità di ' + esc(name) + '" data-act="inv-qty" data-arg="' +
+          row.source + ":" + row.item.id + ':-1"' + (quantity <= 0 ? " disabled" : "") + ">" + icon("minus", 14) + "</button>" +
+          inlineNumber("Quantità di " + name, quantity, 0, 99999, "inv-qty-value:" + row.source + ":" + row.item.id) +
+          '<button type="button" aria-label="Aumenta la quantità di ' + esc(name) + '" data-act="inv-qty" data-arg="' +
+          row.source + ":" + row.item.id + ':1">' + icon("plus", 14) + "</button></span>") + "</div>";
+    rowHtml += '<div class="inv-value"><span class="label">Valore</span>' +
+      (row.source === "inventory"
+        ? '<span style="display:inline-flex;align-items:center">' +
+          '<span class="decimal"><input aria-label="Valore unitario in monete d\'oro di ' + esc(name) +
+          '" title="Valore unitario in monete d\'oro di ' + esc(name) + ' — tocca per modificare" type="text" inputmode="decimal" value="' +
+          fmtMoney(row.item.unitGold) + '" data-commit="inv-gold:' + row.item.id + '"><span class="suffix">mo</span></span>' +
+          '<span class="decimal"><input aria-label="Valore unitario in monete d\'argento di ' + esc(name) +
+          '" title="Valore unitario in monete d\'argento di ' + esc(name) + ' — tocca per modificare" type="text" inputmode="decimal" value="' +
+          fmtMoney(row.item.unitSilver) + '" data-commit="inv-silver:' + row.item.id + '"><span class="suffix">ma</span></span></span>'
+        : '<span style="font-size:15px;font-weight:600;color:#555">—</span>') + "</div>";
+    rowHtml += '<div class="inv-state">';
+    if (row.source === "magic") {
+      rowHtml += row.item.attunement && magicState
+        ? '<button type="button" class="state-toggle' + (magicState.attuned ? " on" : "") +
+          '" aria-pressed="' + magicState.attuned + '" aria-label="Sintonizzato" data-act="magic-attuned" data-arg="' +
+          row.item.id + '">' + (magicState.attuned ? icon("check", 12) : "") + "Sintonizzato</button>"
+        : '<span style="font-size:15px;font-weight:600;color:#555">—</span>';
+    } else {
+      rowHtml += '<button type="button" class="state-toggle' + (row.item.equipped ? " on" : "") +
+        '" aria-pressed="' + row.item.equipped + '" aria-label="' + (isPlate ? "Indossata" : "Indossato") +
+        '" data-act="inv-equipped" data-arg="' + row.source + ":" + row.item.id + '">' +
+        (row.item.equipped ? icon("check", 12) : "") + (isPlate ? "Indossata" : "Indossato") + "</button>";
+    }
+    rowHtml += "</div>";
+    rowHtml += '<div class="inv-note">' +
+      (row.source === "magic"
+        ? '<span class="magic-note" title="' + esc(noteValue) + '">' + esc(noteValue || "Scheda completa: tocca il nome") + "</span>"
+        : '<input aria-label="Note su ' + esc(name) + '" title="Note — tocca per modificare" maxlength="600" placeholder="Note…" value="' +
+          esc(noteValue) + '" data-commit="inv-note:' + row.source + ":" + row.item.id + '">') + "</div>";
+    rowHtml += '<div class="inv-delete">' +
+      (row.source !== "magic"
+        ? '<button type="button" aria-label="Elimina ' + esc(name) + ' dall\'inventario" title="Elimina ' + esc(name) +
+          '" data-act="inv-delete" data-arg="' + row.key + '">' + icon("trash", 17) + "</button>"
+        : "") + "</div></div>";
+    if (ui.invConfirmDelete === row.key && row.source !== "magic") {
+      rowHtml += '<div class="confirm-inline"><span class="q">Eliminare «' + esc(name) + '»?</span>' +
+        '<button type="button" class="btn btn-red" data-act="inv-delete-confirm" data-arg="' +
+        row.source + ":" + row.item.id + '">Sì, elimina</button>' +
+        '<button type="button" class="btn" data-act="inv-delete-cancel">Annulla</button></div>';
+    }
+    if (open && expandable && row.source === "magic") rowHtml += magicDetail(row.item);
+    if (open && isPlate) {
+      rowHtml += '<div class="magic-detail"><p class="desc" style="margin-top:0"><strong>Armatura a piastre</strong> — armatura pesante, CA base <strong>18</strong>, richiede Forza 15, svantaggio alle prove di Furtività.</p>' +
+        '<p class="desc">Calcolo potenziale indossandola: 18 (piastre) + 2 (scudo) + 1 (stile di combattimento Difesa) + 1 (Pettorale di Corteccia Antica) = <strong>CA 22</strong>.</p>' +
+        '<p class="small muted">La CA in scheda resta ' + c.armorClass +
+        (c.armorNote ? " (" + esc(c.armorNote) + ")" : "") + ": segnare «Indossata» non la cambia automaticamente.</p></div>";
+    }
+    return rowHtml + "</li>";
+  }).join("") + "</ul>";
+  if (ui.invAdding) {
+    const d = ui.invDraft;
+    h += '<form class="inline-form" data-form="inventory-add" style="margin-top:12px"><div class="form-grid two">' +
+      '<div><label class="field-label" for="inv-new-name">Nome dell\'oggetto</label>' +
+      '<input class="field" id="inv-new-name" aria-label="Nome del nuovo oggetto" maxlength="160" value="' +
+      esc(d.name) + '" data-draft="invDraft.name"></div>' +
+      '<div><label class="field-label" for="inv-new-category">Categoria</label>' +
+      '<select class="field" id="inv-new-category" aria-label="Categoria del nuovo oggetto" data-draft="invDraft.category">' +
+      INVENTORY_CATEGORIES.map((cat) => '<option value="' + esc(cat) + '"' +
+        (d.category === cat ? " selected" : "") + ">" + esc(cat) + "</option>").join("") + "</select></div>" +
+      '<div><label class="field-label" for="inv-new-qty">Quantità</label>' +
+      '<input class="field" id="inv-new-qty" aria-label="Quantità del nuovo oggetto" type="number" inputmode="numeric" min="0" max="99999" value="' +
+      esc(d.quantity) + '" data-draft="invDraft.quantity"></div>' +
+      '<div class="form-grid two" style="gap:8px">' +
+      '<div><label class="field-label" for="inv-new-gold">Valore unitario (mo)</label>' +
+      '<input class="field" id="inv-new-gold" aria-label="Valore unitario in monete d\'oro" type="text" inputmode="decimal" placeholder="0" value="' +
+      esc(d.gold) + '" data-draft="invDraft.gold"></div>' +
+      '<div><label class="field-label" for="inv-new-silver">Valore unitario (ma)</label>' +
+      '<input class="field" id="inv-new-silver" aria-label="Valore unitario in monete d\'argento" type="text" inputmode="decimal" placeholder="0" value="' +
+      esc(d.silver) + '" data-draft="invDraft.silver"></div></div>' +
+      '<div style="grid-column:1/-1"><label class="field-label" for="inv-new-note">Note</label>' +
+      '<input class="field" id="inv-new-note" aria-label="Note sul nuovo oggetto" maxlength="600" value="' +
+      esc(d.note) + '" data-draft="invDraft.note"></div></div>' +
+      (ui.invError ? '<p class="form-error" role="alert">' + esc(ui.invError) + "</p>" : "") +
+      '<div class="save-bar"><button type="submit" class="btn btn-red">' + icon("check", 14) + " Aggiungi all'inventario</button>" +
+      '<button type="button" class="btn" data-act="inv-add-cancel">' + icon("x", 14) + " Annulla</button></div></form>";
+  } else {
+    h += '<button type="button" class="add-object" data-act="inv-add">' + icon("plus", 14) + " Aggiungi oggetto</button>";
   }
   return h + "</section>";
 }
 
-function viewDiario(){
-  const kinds = [["session","Sessioni"],["lore","Lore e luoghi"],["party","Party"],["note","Note"]];
+/* ---------- Scheda: tab Background e titolo ---------- */
+function titleField(label, value, commit, rows, placeholder) {
+  const cls = "field";
+  return '<div><span class="field-label">' + esc(label) + "</span>" +
+    (rows
+      ? '<textarea class="' + cls + '" aria-label="' + esc(label) + '" title="' + esc(label) +
+        ' — tocca per modificare" rows="' + rows + '" placeholder="' + esc(placeholder || "") +
+        '" data-commit="' + esc(commit) + '">' + esc(value) + "</textarea>"
+      : '<input class="' + cls + '" aria-label="' + esc(label) + '" title="' + esc(label) +
+        ' — tocca per modificare" placeholder="' + esc(placeholder || "") + '" value="' + esc(value) +
+        '" data-commit="' + esc(commit) + '">') + "</div>";
+}
+function titleSection() {
+  const title = C().title;
+  let h = '<section class="title-section" aria-label="Titolo di Irath"><h3>Titolo</h3>' +
+    inlineText("Titolo completo", title.full, 160, "title:full", "title-full", true) +
+    '<div class="title-grid">' +
+    titleField("Affisso (prefisso)", title.prefix, "title:prefix") +
+    titleField("Suffisso", title.suffix, "title:suffix") +
+    titleField("Bonus" + (title.prefix ? " (" + title.prefix + ")" : ""), title.prefixEffect, "title:prefixEffect", 3) +
+    titleField("Malus" + (title.suffix ? " (" + title.suffix + ")" : ""), title.suffixEffect, "title:suffixEffect", 3) +
+    "</div>" +
+    '<div style="margin-top:10px">' +
+    titleField("Descrizione del titolo", title.description, "title:description", 2, "Origine e significato del titolo…") +
+    "</div>" +
+    '<div class="title-history"><div class="head"><h4 class="label" style="font-size:11px">Storico dei titoli' +
+    (title.history.length ? " (" + title.history.length + ")" : "") + "</h4>" +
+    '<button type="button" class="btn" data-act="title-archive">' + icon("plus", 13) + " Archivia il titolo attuale</button></div>";
+  if (title.history.length === 0) {
+    h += '<p class="small muted" style="margin:4px 0 0">Nessun titolo precedente: quando il titolo cambia, archivia qui quello attuale.</p>';
+  } else {
+    h += "<ul>" + title.history.map((entry) =>
+      "<li><div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:8px\">" +
+      '<span style="flex:1;min-width:0;font-size:15px;font-weight:600">' + esc(entry.full || "Titolo senza nome") + "</span>" +
+      '<button type="button" class="btn btn-outline-red" data-act="title-use" data-arg="' + esc(entry.id) + '">Usa questo titolo</button>' +
+      '<button type="button" class="ghost-btn" aria-label="Elimina dallo storico il titolo ' + esc(entry.full || "senza nome") +
+      '" title="Elimina dallo storico" data-act="title-delete" data-arg="' + esc(entry.id) + '">' + icon("trash", 14) + "</button></div>" +
+      (ui.titleConfirmDelete === entry.id
+        ? '<div class="confirm-inline"><span class="q">Eliminare «' + esc(entry.full || "questo titolo") + '» dallo storico?</span>' +
+          '<button type="button" class="btn btn-red" data-act="title-delete-confirm" data-arg="' + esc(entry.id) + '">Sì, elimina</button>' +
+          '<button type="button" class="btn" data-act="title-delete-cancel">Annulla</button></div>'
+        : "") +
+      '<div class="title-grid" style="margin-top:6px">' +
+      titleField("Titolo completo (storico)", entry.full, "title-history:" + entry.id + ":full") +
+      titleField("Nota (storico)", entry.note, "title-history:" + entry.id + ":note", 0, "Quando e perché è cambiato…") +
+      titleField("Affisso (storico)", entry.prefix, "title-history:" + entry.id + ":prefix") +
+      titleField("Suffisso (storico)", entry.suffix, "title-history:" + entry.id + ":suffix") +
+      titleField("Bonus (storico)", entry.bonus, "title-history:" + entry.id + ":bonus", 2) +
+      titleField("Malus (storico)", entry.malus, "title-history:" + entry.id + ":malus", 2) +
+      "</div>" +
+      '<div style="margin-top:8px">' +
+      titleField("Descrizione (storico)", entry.description, "title-history:" + entry.id + ":description", 2) +
+      "</div></li>").join("") + "</ul>";
+  }
+  return h + "</div></section>";
+}
+function backgroundTab() {
+  const c = C();
+  const field = (label, commit, value, maxLength) =>
+    '<div class="bg-field"><p class="label">' + esc(label) + "</p>" +
+    inlineText(label, value, maxLength, commit, "", true) + "</div>";
+  return '<div class="background-grid">' +
+    '<img class="portrait" src="' + window.IRATH_ASSETS.ritratto + '" alt="' + esc(c.title.full) +
+    ' in armatura, spada luminosa levata e gemma solare nell\'orbita">' +
+    '<div style="min-width:0">' + titleSection() +
+    '<div class="bg-fields" style="margin-top:8px">' +
+    field("Nome del personaggio", "bg:name", c.name, 120) +
+    field("Specie", "bg:species", c.species, 120) +
+    field("Background", "bg:background", c.background, 120) +
+    field("Classe", "bg:className", c.className, 120) +
+    field("Sottoclasse", "bg:subclass", c.subclass, 160) +
+    field("Allineamento", "bg:alignment", c.alignment, 120) +
+    field("Taglia", "bg:size", c.size, 60) +
+    "</div>" +
+    '<div style="margin-top:12px"><p class="label">Aspetto</p>' +
+    '<textarea class="field" aria-label="Aspetto e descrizione" title="Aspetto e descrizione — tocca per modificare" rows="5" maxlength="4000" data-commit="appearance">' +
+    esc(c.appearance) + "</textarea></div>" +
+    '<button type="button" class="btn btn-outline-red" style="margin-top:12px" data-act="open-manage">' +
+    icon("pencil", 13) + " Gestisci tutta la scheda</button>" +
+    "</div></div>";
+}
+function extraTab() {
+  return '<div><div class="tab-links" style="margin-top:0">' +
+    '<button type="button" class="btn btn-outline-red" data-act="go" data-arg="manuale">' + icon("book", 14) + " Manuale</button>" +
+    '<button type="button" class="btn" data-act="go" data-arg="progressione">Progressione 1–20</button>' +
+    '<button type="button" class="btn" data-act="go" data-arg="copertina">Copertina del diario</button>' +
+    '<button type="button" class="btn" data-act="go" data-arg="indice">Indice del diario</button>' +
+    '<button type="button" class="btn btn-outline-red" data-act="go" data-arg="dadi">' + icon("dices", 14) + " Dadi digitali</button>" +
+    "</div>" + backupPanel() + "</div>";
+}
+
+/* ---------- Modulo «Gestisci»: scheda completa modificabile ---------- */
+function manageForm() {
+  const d = ui.manageDraft, hp = ui.manageHp;
+  if (!d || !hp) return "";
+  const suggested = progressionFor(clampInt(d.level, 1, 20, C().level));
+  const chaMod = abilityMod(clampInt(d.abilities.cha, 1, 40, 10));
+  const text = (label, key) =>
+    '<div><label class="field-label" for="char-' + key + '">' + esc(label) + "</label>" +
+    '<input class="field" id="char-' + key + '" aria-label="' + esc(label) + '" value="' + esc(d[key]) +
+    '" data-draft="manageDraft.' + key + '"></div>';
+  const number = (label, path, value, min, max, hint) =>
+    '<div><label class="field-label">' + esc(label) + "</label>" +
+    '<input class="field" aria-label="' + esc(label) + '" type="number" inputmode="numeric" min="' + min +
+    '" max="' + max + '" value="' + esc(value) + '" data-draft="' + path + '">' +
+    (hint ? '<p class="hint">' + esc(hint) + "</p>" : "") + "</div>";
+  let h = '<form class="pbox manage-form" data-form="manage"><h2>Modifica la scheda</h2>' +
+    '<p class="small muted" style="margin:4px 0 0;font-style:italic">Ogni campo è modificabile. Cambiando il livello si aggiornano da soli incantesimi sbloccati, slot, preparati suggeriti e risorse, senza cancellare ciò che hai già segnato.</p>' +
+    '<div class="form-grid two" style="margin-top:20px">' +
+    text("Nome", "name") +
+    number("Livello da paladino", "manageDraft.level", d.level, 1, 20,
+      "Al livello " + suggested.level + ": competenza " + signed(suggested.proficiency) + ", " +
+      suggested.prepared + " incantesimi preparati, slot " +
+      (suggested.slots.filter((s) => s > 0).join("/") || "—") + ".") +
+    number("Punti esperienza (PE)", "manageDraft.experiencePoints", d.experiencePoints, 0, 9999999,
+      suggested.level >= 20 ? "Livello massimo raggiunto."
+        : "Per il livello " + (suggested.level + 1) + " servono " + fmt(xpForLevel(suggested.level + 1)) + " PE.") +
+    text("Specie", "species") + text("Background", "background") + text("Classe", "className") +
+    text("Sottoclasse / Giuramento", "subclass") + text("Allineamento", "alignment") + text("Taglia", "size") +
+    "</div><h3>Caratteristiche</h3>" +
+    '<p class="small muted" style="margin:0;font-style:italic">Il modificatore si ricalcola da solo dal punteggio.</p>' +
+    '<div class="form-grid abilities-form" style="margin-top:12px">' +
+    ABILITIES.map((a) => number(a.name + " (" + a.short + ")", "manageDraft.abilities." + a.key,
+      d.abilities[a.key], 1, 40,
+      "Modificatore " + signed(abilityMod(clampInt(d.abilities[a.key], 1, 40, 10))))).join("") +
+    "</div><h3>Combattimento e incantesimi</h3>" +
+    '<div class="form-grid two" style="margin-top:12px">' +
+    number("Classe Armatura (CA)", "manageDraft.armorClass", d.armorClass, 0, 99) +
+    text("Nota sulla CA", "armorNote") +
+    number("Iniziativa", "manageDraft.initiative", d.initiative, -20, 20) +
+    text("Velocità", "speed") +
+    number("Percezione passiva", "manageDraft.passivePerception", d.passivePerception, 0, 99) +
+    number("Bonus di competenza", "manageDraft.proficiencyBonus", d.proficiencyBonus, 0, 20,
+      "Suggerito al livello " + suggested.level + ": " + signed(suggested.proficiency)) +
+    text("Dadi Vita", "hitDice") + text("Caratteristica da incantatore", "spellAbility") +
+    number("CD tiro salvezza incantesimi", "manageDraft.spellSaveDc", d.spellSaveDc, 0, 99,
+      "Formula: 8 + competenza + Carisma = " + (8 + clampInt(d.proficiencyBonus, 0, 20, 0) + chaMod)) +
+    number("Bonus attacco incantesimi", "manageDraft.spellAttackBonus", d.spellAttackBonus, -20, 30,
+      "Formula: competenza + Carisma = " + signed(clampInt(d.proficiencyBonus, 0, 20, 0) + chaMod)) +
+    "</div><h3>Punti Ferita</h3>" +
+    '<div class="form-grid hp-form" style="margin-top:12px">' +
+    number("PF attuali", "manageHp.hpCurrent", hp.hpCurrent, 0, 999) +
+    number("PF massimi", "manageHp.hpMax", hp.hpMax, 1, 999) +
+    number("PF temporanei", "manageHp.hpTemp", hp.hpTemp, 0, 999) +
+    '</div><div style="margin-top:24px;display:flex;flex-direction:column;gap:16px">' +
+    '<div><label class="field-label" for="char-appearance">Aspetto e descrizione</label>' +
+    '<textarea class="field" id="char-appearance" aria-label="Aspetto e descrizione" rows="4" maxlength="4000" data-draft="manageDraft.appearance">' +
+    esc(d.appearance) + "</textarea></div>" +
+    text("Lingue", "languages") + "</div>" +
+    (ui.manageError ? '<p class="form-error" role="alert">' + esc(ui.manageError) + "</p>" : "") +
+    '<div class="save-bar"><button type="submit" class="btn btn-red">' + icon("check", 15) + " Salva la scheda</button>" +
+    '<button type="button" class="btn" data-act="toggle-manage">' + icon("x", 14) + " Annulla</button></div></form>";
+  return h;
+}
+function schedaPage() {
+  const c = C();
+  let h = schedaTopbar() + '<main class="page-wrap">' + noticeHtml();
+  if (ui.confirmRest) {
+    h += '<div class="panel confirm-rest"><p>Riposo lungo: Punti Ferita al massimo, temporanei a zero, slot del livello ' +
+      c.level + ", Imposizione delle Mani, Incanalare Divinità, soffio e Punizione gratuita ripristinati.</p>" +
+      '<button type="button" class="btn btn-red" data-act="long-rest">Conferma riposo</button>' +
+      '<button type="button" class="btn" data-act="confirm-long-rest-cancel">Annulla</button></div>';
+  }
+  if (ui.editingManage) h += '<div class="panel manage-panel">' + manageForm() + "</div>";
+  h += xpPanel() + levelNewsPanel() + abilitiesRow();
+  h += '<section class="panel mobile-strip" aria-label="Classe Armatura e iniziativa">' +
+    '<div><p class="label">Iniziativa</p><button type="button" class="val" aria-label="Tira iniziativa: 1d20 ' +
+    signed(c.initiative) + '" data-act="roll" data-arg="Iniziativa" data-bonus="' + c.initiative + '">' +
+    signed(c.initiative) + "</button></div>" +
+    '<div><p class="label">Classe Armatura</p>' + inlineNumber("Classe Armatura", c.armorClass, 0, 99, "armor-class") + "</div>" +
+    '<div><p class="label">Dadi Vita</p>' + inlineText("Dadi Vita", c.hitDice, 60, "hit-dice", "hd") + "</div></section>";
+  let tabBody = "";
+  if (ui.tab === "azioni") tabBody = actionsTab();
+  else if (ui.tab === "incantesimi") tabBody = spellsTab();
+  else if (ui.tab === "inventario") tabBody = inventoryTab();
+  else if (ui.tab === "caratteristiche") tabBody = featuresTab();
+  else if (ui.tab === "background") tabBody = backgroundTab();
+  else if (ui.tab === "note") tabBody = notesSection();
+  else if (ui.tab === "extra") tabBody = extraTab();
+  h += '<div class="columns">' + leftColumn() + skillsColumn() +
+    '<div class="col-right">' +
+    '<div class="init-ca">' + initiativeArmor() + defensesPanel() + "</div>" +
+    '<div class="init-ca-mobile">' + defensesPanel() + "</div>" +
+    '<section class="panel tabs-panel" aria-label="Dettagli del personaggio">' +
+    '<div class="tablist-wrap"><div class="tablist" role="tablist" aria-label="Sezioni della scheda">' +
+    SCHEDA_TABS.map((t) => '<button type="button" class="tab' + (t.id === "caratteristiche" ? " wide" : "") +
+      (ui.tab === t.id ? " active" : "") + '" role="tab" aria-selected="' + (ui.tab === t.id) +
+      '" data-act="tab" data-arg="' + t.id + '">' + esc(t.label) + "</button>").join("") +
+    '</div></div><div class="tab-body">' + tabBody + "</div></section></div></div>";
+  return h + "</main>" + rollToastHtml();
+}
+
+/* ---------- Pagine del diario: copertina, indice, voci, note e schizzi ---------- */
+function coverPage() {
+  const c = C();
+  return '<div class="cover"><img src="' + window.IRATH_ASSETS.ritratto + '" alt="' + esc(c.title.full) +
+    ', draconide in armatura con spada luminosa e gemma solare nell\'orbita">' +
+    "<h1>" + esc(c.title.full) + "</h1><p>" + esc(c.name) + " · " + esc(c.className) + " " + esc(c.species) +
+    " di " + c.level + "° livello — diario di campagna di Andrea: cronache, lore e appunti del paladino draconide.</p>" +
+    '<button type="button" class="btn btn-red btn-big" style="margin-top:16px" data-act="go" data-arg="indice">' +
+    icon("book", 19) + " Apri il diario</button></div>";
+}
+function indexPage() {
+  const c = C(), r = R();
+  const count = (kind) => state.entries.filter((e) => e.kind === kind).length;
+  const chapters = [
+    { page: "irath", title: c.title.full,
+      detail: c.name + " · " + c.species + " · " + c.className + " di " + c.level + "° livello · scheda del personaggio" },
+    { page: "dadi", title: "Dadi digitali",
+      detail: "d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
+    { page: "manuale", title: "Manuale",
+      detail: "SRD 5.2.1 in italiano da leggere qui, con segnalibri e indice per capitoli, più regole rapide e Manuale del Giocatore 2024 su Drive" },
+    { page: "sessioni", title: "Sessioni e recap",
+      detail: count("session") === 0 ? "Nessuna sessione ancora" : count("session") + (count("session") === 1 ? " sessione raccontata" : " sessioni raccontate") },
+    { page: "lore", title: "Lore e luoghi",
+      detail: count("lore") === 0 ? "Nessuna voce ancora" : count("lore") + (count("lore") === 1 ? " voce" : " voci") },
+    { page: "party", title: "Personaggi e party",
+      detail: count("party") === 0 ? "Nessun personaggio ancora" : count("party") + (count("party") === 1 ? " personaggio" : " personaggi") },
+    { page: "note", title: "Note e schizzi",
+      detail: count("note") === 0 ? "Pagine bianche da riempire" : count("note") + (count("note") === 1 ? " nota" : " note") + " e la pagina schizzi" },
+    { page: "progressione", title: "Progressione del Paladino",
+      detail: "Privilegi e slot dal livello 1 al 20 · ora livello " + c.level },
+  ];
+  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+  const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5]
+    .map((n, i) => (progressionFor(c.level).slots[i] || 0) > 0 ? n + "×" + (i + 1) + "°" : null)
+    .filter(Boolean).join(" · ");
+  let h = chapterHeading("Indice", "Le pagine del diario di Irath.") +
+    '<nav aria-label="Capitoli del diario"><ol class="index-list">' +
+    chapters.map((chapter, i) =>
+      '<li><button type="button" class="index-btn" data-act="go" data-arg="' + chapter.page + '">' +
+      '<span class="roman">' + roman[i] + '</span><span class="texts"><span class="t">' + esc(chapter.title) +
+      '</span><span class="d">' + esc(chapter.detail) + '</span></span><span class="dots" aria-hidden="true"></span>' +
+      icon("chevR", 18) + "</button></li>").join("") + "</ol></nav>" + ornament() +
+    '<div class="index-status"><p class="line">' + icon("heart", 16) + " PF " + r.hpCurrent + "/" + r.hpMax +
+    (r.hpTemp > 0 ? " (+" + r.hpTemp + " temp.)" : "") +
+    '<span class="red" aria-hidden="true">·</span> Slot ' + esc(slots) + "</p>" +
+    '<button type="button" class="link-btn" data-act="go" data-arg="irath">Apri la scheda del personaggio</button></div>' +
+    ornament() +
+    '<div><h2 class="section-title">Sfondo del diario</h2><div class="theme-grid" role="group" aria-label="Tema del diario">' +
+    THEMES.map((t) =>
+      '<button type="button" class="theme-btn' + (r.theme === t.id ? " active" : "") + '" aria-pressed="' +
+      (r.theme === t.id) + '" data-act="theme" data-arg="' + t.id + '">' +
+      '<span class="swatch" aria-hidden="true" style="background:' + t.swatch + '"></span>' +
+      '<span class="name">' + esc(t.name) + "</span>" +
+      (r.theme === t.id ? '<span class="inuse">' + icon("check", 13) + " in uso</span>" : "") + "</button>").join("") +
+    "</div></div>" + ornament() + backupPanel();
+  return h;
+}
+const ENTRY_CONFIG = {
+  session: { heading: "Sessioni e recap", intro: "La cronaca delle imprese del party, sessione dopo sessione.",
+    emptyTitle: "Nessuna sessione ancora raccontata",
+    emptyText: "Quando la prossima sessione finisce, scrivi qui il recap: cosa è successo, chi avete incontrato e il momento che non vuoi dimenticare.",
+    addLabel: "Scrivi la prima sessione", titleLabel: "Titolo della sessione",
+    titlePlaceholder: "Es. La discesa nella cripta", extraLabel: "Momenti memorabili",
+    extraPlaceholder: "La frase, il tiro di dado o la scena da ricordare…", extraAsBlock: true,
+    bodyLabel: "Recap", bodyPlaceholder: "Racconta la sessione…", showDate: true, chronological: true },
+  lore: { heading: "Lore e luoghi", intro: "Luoghi, fazioni, leggende e segreti scoperti lungo il cammino.",
+    emptyTitle: "Le mappe sono ancora bianche",
+    emptyText: "Aggiungi il primo luogo o frammento di lore che il party ha scoperto, così non andrà perduto tra una sessione e l'altra.",
+    addLabel: "Aggiungi la prima voce di lore", titleLabel: "Nome del luogo o della voce",
+    titlePlaceholder: "Es. La torre sommersa", extraLabel: "Tipo",
+    extraPlaceholder: "Luogo, fazione, leggenda, oggetto…",
+    bodyLabel: "Descrizione", bodyPlaceholder: "Cosa sapete di questo luogo o di questa storia…" },
+  party: { heading: "Personaggi e party", intro: "Compagni di viaggio e volti incontrati: chi sono e perché contano.",
+    emptyTitle: "Irath viaggia ancora da solo, su queste pagine",
+    emptyText: "Aggiungi i compagni del party e i personaggi importanti incontrati in campagna.",
+    addLabel: "Aggiungi il primo personaggio", titleLabel: "Nome del personaggio",
+    titlePlaceholder: "Es. Nome del compagno", extraLabel: "Ruolo o classe",
+    extraPlaceholder: "Es. Chierica del party, locandiere, rivale…",
+    bodyLabel: "Note", bodyPlaceholder: "Aspetto, carattere, legami con Irath, promesse fatte…" },
+  note: { emptyTitle: "Nessuna nota ancora",
+    emptyText: "Scrivi qui idee, indizi, nomi da ricordare e tutto ciò che non deve andare perduto tra una sessione e l'altra.",
+    addLabel: "Scrivi la prima nota", titleLabel: "Titolo della nota",
+    titlePlaceholder: "Es. Indizi sulla cripta", bodyLabel: "Nota", bodyPlaceholder: "Scrivi liberamente…" },
+};
+function formatEntryDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+  if (!m) return value || "";
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+    .toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+}
+function entrySection(kind, withHeading) {
+  const cfg = ENTRY_CONFIG[kind];
+  const entries = state.entries.filter((e) => e.kind === kind);
+  const query = ui.entryQuery[kind] || "";
   const q = query.trim().toLowerCase();
-  const entries = state.entries.filter(e=>e.kind===diaryKind && (!q || (e.title+" "+e.body+" "+e.extra).toLowerCase().includes(q)))
-    .sort((a,b)=> diaryKind==="session" ? String(a.dateText||"").localeCompare(String(b.dateText||"")) || a.id-b.id : b.id-a.id);
-  let h = '<section class="panel"><h2>Diario</h2><div class="row wrap-row">'
-    + kinds.map(([k,label])=>'<button type="button" class="btn'+(diaryKind===k?" btn-red":"")+'" data-kind="'+k+'">'+label+'</button>').join("")
-    + '</div><p><input type="search" class="search" id="q" placeholder="Cerca nel diario…" value="'+esc(query)+'" aria-label="Cerca nel diario"></p>'
-    + '<p class="small" role="status">'+entries.length+' voci</p>';
-  h += entries.map(e=>'<article class="entry"><h3>'+esc(e.title)+'</h3>'
-    + ((e.dateText||e.extra)?'<div class="meta">'+esc([e.dateText,e.extra].filter(Boolean).join(" · "))+'</div>':"")
-    + '<p>'+esc(e.body)+'</p></article>').join("") || '<p>Nessuna voce.</p>';
-  h += '<h3>Aggiungi una nota</h3><div class="grid">'
-    + '<input type="text" id="note-title" placeholder="Titolo della nota" aria-label="Titolo della nota">'
-    + '<textarea id="note-body" rows="4" placeholder="Scrivi la nota…" aria-label="Testo della nota"></textarea>'
-    + '<div><button class="btn btn-red" id="note-add" type="button">Salva nota</button></div></div></section>';
+  let visible = q
+    ? entries.filter((e) => (e.title + " " + e.body + " " + e.extra + " " + e.dateText).toLowerCase().includes(q))
+    : entries.slice();
+  if (cfg.chronological) {
+    visible.sort((a, b) => {
+      const ka = /^\d{4}-\d{2}-\d{2}$/.test(a.dateText) ? a.dateText : "";
+      const kb = /^\d{4}-\d{2}-\d{2}$/.test(b.dateText) ? b.dateText : "";
+      return ka.localeCompare(kb) || a.id - b.id;
+    });
+  }
+  const editing = ui.entryEditing && ui.entryEditing.kind === kind ? ui.entryEditing : null;
+  let h = "<div>";
+  if (withHeading && cfg.heading) h += chapterHeading(cfg.heading, cfg.intro);
+  if (entries.length > 3 && !editing) {
+    h += '<div class="entry-search"><label class="search-wrap">' + icon("search", 16) +
+      '<input class="search-input" type="search" aria-label="' +
+      (kind === "session" ? "Cerca nei riassunti delle sessioni" : "Cerca in questa sezione") +
+      '" placeholder="' + (kind === "session" ? "Cerca nei riassunti (luogo, nome, evento)…" : "Cerca in questa sezione…") +
+      '" value="' + esc(query) + '" data-search="entryQuery.' + kind + '"></label>' +
+      '<p class="count" role="status">' + visible.length + (visible.length === 1 ? " voce" : " voci") +
+      (cfg.chronological ? " in ordine cronologico" : "") +
+      (query.trim() ? " per «" + esc(query.trim()) + "»" : "") + "</p></div>";
+  }
+  if (!editing) {
+    h += '<div class="add-entry"><button type="button" class="btn btn-red btn-big" data-act="entry-add" data-arg="' +
+      kind + '">' + icon("plus", 18) + " " + esc(entries.length === 0 ? cfg.addLabel : "Aggiungi una voce") + "</button></div>";
+  }
+  if (editing && ui.entryDraft) {
+    const d = ui.entryDraft;
+    h += '<form class="entry-form" data-form="entry" data-arg="' + kind + '"><h2>' +
+      esc(editing.id === null ? cfg.addLabel : "Modifica la voce") + '</h2><div class="fields">' +
+      '<div><label class="field-label" for="' + kind + '-title">' + esc(cfg.titleLabel) + "</label>" +
+      '<input class="field" id="' + kind + '-title" maxlength="160" placeholder="' + esc(cfg.titlePlaceholder) +
+      '" value="' + esc(d.title) + '" data-draft="entryDraft.title"></div>' +
+      (cfg.showDate
+        ? '<div><label class="field-label" for="' + kind + '-date">Data della sessione</label>' +
+          '<input class="field" id="' + kind + '-date" type="date" style="max-width:224px" value="' +
+          esc(d.dateText) + '" data-draft="entryDraft.dateText"></div>'
+        : "") +
+      (cfg.extraLabel && !cfg.extraAsBlock
+        ? '<div><label class="field-label" for="' + kind + '-extra">' + esc(cfg.extraLabel) + "</label>" +
+          '<input class="field" id="' + kind + '-extra" maxlength="500" placeholder="' + esc(cfg.extraPlaceholder) +
+          '" value="' + esc(d.extra) + '" data-draft="entryDraft.extra"></div>'
+        : "") +
+      '<div><label class="field-label" for="' + kind + '-body">' + esc(cfg.bodyLabel) + "</label>" +
+      '<textarea class="field" id="' + kind + '-body" maxlength="20000" rows="7" placeholder="' +
+      esc(cfg.bodyPlaceholder) + '" data-draft="entryDraft.body">' + esc(d.body) + "</textarea></div>" +
+      (cfg.extraLabel && cfg.extraAsBlock
+        ? '<div><label class="field-label" for="' + kind + '-extra">' + esc(cfg.extraLabel) + "</label>" +
+          '<textarea class="field" id="' + kind + '-extra" maxlength="500" rows="3" placeholder="' +
+          esc(cfg.extraPlaceholder) + '" data-draft="entryDraft.extra">' + esc(d.extra) + "</textarea></div>"
+        : "") +
+      "</div>" +
+      (ui.entryError ? '<p class="form-error" role="alert">' + esc(ui.entryError) + "</p>" : "") +
+      '<div class="save-bar"><button type="submit" class="btn btn-red btn-big">' + icon("check", 16) + " Salva nel diario</button>" +
+      '<button type="button" class="btn btn-big" data-act="entry-cancel">Annulla</button></div></form>';
+  }
+  if (entries.length === 0 && !editing) {
+    h += '<div class="empty-state">' + icon("feather", 28) + "<h2>" + esc(cfg.emptyTitle) + "</h2><p>" +
+      esc(cfg.emptyText) + "</p></div>";
+  }
+  if (entries.length > 0 && visible.length === 0 && !editing) {
+    h += '<p class="center muted" style="padding:24px 0;font-size:15px">Nessuna voce corrisponde alla ricerca «' +
+      esc(query.trim()) + "».</p>";
+  }
+  h += '<div class="entries">' + visible.map((entry) => {
+    const metaParts = [
+      entry.dateText ? formatEntryDate(entry.dateText) : cfg.chronological ? "Prima del 25 marzo 2026" : "",
+      entry.extra && !cfg.extraAsBlock ? entry.extra : "",
+    ].filter(Boolean);
+    return '<article class="entry"><h2>' +
+      (kind === "party" && /^irath/i.test(entry.title)
+        ? '<img src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di Irath">'
+        : "") +
+      "<span>" + esc(entry.title) + "</span></h2>" +
+      (metaParts.length ? '<p class="meta">' + esc(metaParts.join(" · ")) + "</p>" : "") +
+      (entry.body ? '<p class="body">' + esc(entry.body) + "</p>" : "") +
+      (entry.extra && cfg.extraAsBlock
+        ? '<div class="moments"><h3>Momenti memorabili</h3><p>' + esc(entry.extra) + "</p></div>"
+        : "") +
+      '<div class="actions"><button type="button" class="btn" data-act="entry-edit" data-arg="' + entry.id + '">' +
+      icon("pencil", 14) + " Modifica</button>" +
+      (ui.entryConfirmDelete === entry.id
+        ? '<span class="confirm-inline"><span class="q">Eliminare davvero «' + esc(entry.title) + '»?</span>' +
+          '<button type="button" class="btn btn-red" data-act="entry-delete-confirm" data-arg="' + entry.id + '">Sì, elimina</button>' +
+          '<button type="button" class="btn" data-act="entry-delete-cancel">Annulla</button></span>'
+        : '<button type="button" class="btn" data-act="entry-delete" data-arg="' + entry.id + '">' +
+          icon("trash", 14) + " Elimina</button>") +
+      "</div></article>";
+  }).join("") + "</div></div>";
+  return h;
+}
+function sketchSection() {
+  const colors = [["Inchiostro", "#2b2016"], ["Cremisi", "#8e2434"], ["Oro", "#96702c"], ["Grigio", "#6b6b6b"]];
+  const widths = [["Sottile", 2], ["Media", 4], ["Spessa", 8]];
+  const strokes = ui.sketchStrokes || [];
+  return '<div><div class="sketch-tools">' +
+    '<button type="button" class="chip' + (ui.sketchTool === "pen" ? " active" : "") +
+    '" aria-pressed="' + (ui.sketchTool === "pen") + '" data-act="sketch-tool" data-arg="pen">' +
+    icon("pen", 15) + " Penna</button>" +
+    '<button type="button" class="chip' + (ui.sketchTool === "eraser" ? " active" : "") +
+    '" aria-pressed="' + (ui.sketchTool === "eraser") + '" data-act="sketch-tool" data-arg="eraser">' +
+    icon("eraser", 15) + " Gomma</button>" +
+    '<div class="sketch-colors" role="group" aria-label="Colore dell\'inchiostro">' +
+    colors.map(([name, value]) =>
+      '<button type="button" class="' + (ui.sketchColor === value ? "active" : "") +
+      '" aria-label="Inchiostro ' + name + '" aria-pressed="' + (ui.sketchColor === value) +
+      '" style="background:' + value + '" data-act="sketch-color" data-arg="' + value + '"></button>').join("") +
+    '</div><div style="display:flex;gap:6px" role="group" aria-label="Spessore del tratto">' +
+    widths.map(([name, value]) =>
+      '<button type="button" class="chip' + (ui.sketchWidth === value ? " active" : "") +
+      '" aria-label="Penna ' + name.toLowerCase() + '" aria-pressed="' + (ui.sketchWidth === value) +
+      '" data-act="sketch-width" data-arg="' + value + '">' + name + "</button>").join("") +
+    '</div></div><div class="sketch-wrap"><canvas id="sketch-canvas" role="img" ' +
+    'aria-label="Pagina schizzi: disegna con il dito o con il mouse"></canvas></div>' +
+    '<div class="sketch-actions">' +
+    '<button type="button" class="btn btn-red" data-act="sketch-save">' + icon("check", 15) + " Salva schizzo</button>" +
+    '<button type="button" class="btn" data-act="sketch-undo"' + (strokes.length === 0 ? " disabled" : "") + ">" +
+    icon("rotate", 15) + " Annulla ultimo tratto</button>" +
+    (ui.sketchConfirmClear
+      ? '<span class="confirm-inline"><span class="q">Cancellare tutto lo schizzo?</span>' +
+        '<button type="button" class="btn btn-red" data-act="sketch-clear-confirm">Sì, cancella</button>' +
+        '<button type="button" class="btn" data-act="sketch-clear-cancel">Annulla</button></span>'
+      : '<button type="button" class="btn" data-act="sketch-clear"' + (strokes.length === 0 ? " disabled" : "") + ">" +
+        icon("trash", 15) + " Cancella tutto</button>") +
+    (ui.sketchStatus ? '<span role="status" class="small muted">' + esc(ui.sketchStatus) + "</span>" : "") +
+    '</div><p class="small muted" style="margin-top:10px">Disegna con il dito o con il mouse: lo schizzo si salva da solo quando sollevi la penna.</p></div>';
+}
+function notesSection() {
+  return "<div>" + chapterHeading("Note e schizzi", "Appunti liberi e disegni a mano: mappe, simboli, idee.") +
+    '<div class="notes-tabs" role="group" aria-label="Note scritte o schizzi">' +
+    '<button type="button" class="chip' + (ui.notesTab === "note" ? " active" : "") +
+    '" aria-pressed="' + (ui.notesTab === "note") + '" data-act="notes-tab" data-arg="note">' +
+    icon("notebook", 16) + " Note scritte</button>" +
+    '<button type="button" class="chip' + (ui.notesTab === "schizzi" ? " active" : "") +
+    '" aria-pressed="' + (ui.notesTab === "schizzi") + '" data-act="notes-tab" data-arg="schizzi">' +
+    icon("pen", 16) + " Pagina schizzi</button></div>" +
+    (ui.notesTab === "note" ? entrySection("note", false) : sketchSection()) + "</div>";
+}
+
+/* ---------- Pagina Manuale (SRD 5.2.1 italiano) ---------- */
+function manualPage() {
+  const c = C();
+  const prog = progressionFor(c.level);
+  const prepared = preparedSpellLabels();
+  const q = ui.manualQuery.trim().toLowerCase();
+  const viewerSrc = SRD_URL + "#page=" + ui.manualPage +
+    (q ? "&search=" + encodeURIComponent(ui.manualQuery.trim()) : "");
+  const matchingChapters = q
+    ? SRD_CHAPTERS.filter((ch) => ch.name.toLowerCase().includes(q))
+    : SRD_CHAPTERS;
+  const matchingSections = MANUAL_SECTIONS.map((section) => ({
+    section,
+    entries: q ? section.items.filter((e) =>
+      (e.name + " " + e.text + " " + section.title).toLowerCase().includes(q)) : section.items,
+  })).filter(({ entries }) => entries.length > 0);
+  const matchingSpells = q
+    ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
+  let h = '<div class="manual">' +
+    chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
+    '<p class="manual-intro">Fonte principale: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    "il file che hai caricato tu. Qui sotto trovi il visore completo, i segnalibri rapidi, l'indice per capitoli, " +
+    "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
+    "<strong>Manuale del Giocatore 2024</strong> nel tuo Google Drive.</p>" +
+    '<div class="manual-stats">' +
+    '<span>Irath: paladino di <strong>' + c.level + "° livello</strong></span>" +
+    '<span>CD incantesimi <strong>' + c.spellSaveDc + "</strong></span>" +
+    '<span>Attacco incantesimi <strong>' + signed(c.spellAttackBonus) + "</strong></span>" +
+    '<span>Preparati: <strong>' + prepared.length + " su " + prog.prepared + "</strong></span>" +
+    '<span>Slot del livello: <strong>' +
+    esc(prog.slots.map((n, i) => (n > 0 ? n + "×" + (i + 1) + "°" : null)).filter(Boolean).join(" · ") || "nessuno") +
+    "</strong></span></div>" +
+    '<div class="manual-actions">' +
+    '<a class="btn btn-red" href="' + SRD_URL + "#page=" + ui.manualPage + '" target="_blank" rel="noreferrer">' +
+    icon("book", 15) + " Apri l'SRD a tutto schermo</a>" +
+    '<a class="btn" href="' + MANUAL_DRIVE_URL + '" target="_blank" rel="noreferrer">' +
+    icon("book", 15) + " Manuale del Giocatore 2024 su Drive</a>" +
+    '<button type="button" class="btn" data-act="go" data-arg="irath">Torna alla scheda</button>' +
+    '<button type="button" class="btn" data-act="go" data-arg="progressione">Progressione 1–20</button></div>' +
+    '<div class="manual-search"><label class="search-wrap">' + icon("search", 16) +
+    '<input class="search-input" type="search" aria-label="Cerca nel manuale: capitoli, regole e incantesimi" placeholder="Cerca: capitolo, regola o incantesimo…" value="' +
+    esc(ui.manualQuery) + '" data-search="manualQuery"></label>' +
+    (q ? '<p class="count" role="status">' + matchingChapters.length + " capitoli, " +
+      matchingSections.reduce((n, s) => n + s.entries.length, 0) + " regole, " + matchingSpells.length +
+      " incantesimi per «" + esc(ui.manualQuery.trim()) + "». Il visore cerca anche dentro il PDF.</p>" : "") +
+    "</div>" +
+    '<section aria-label="Segnalibri rapidi dell\'SRD"><h2 class="section-title">Segnalibri rapidi</h2>' +
+    '<div class="bookmarks">' +
+    SRD_BOOKMARKS.map((b) =>
+      '<button type="button" class="bookmark' + (ui.manualPage === b.page ? " active" : "") +
+      '" aria-pressed="' + (ui.manualPage === b.page) + '" data-act="manual-page" data-arg="' + b.page + '">' +
+      esc(b.name) + '<span class="p">pag. ' + b.page + "</span></button>").join("") +
+    "</div></section>" +
+    '<section aria-label="Visore del manuale SRD"><div class="viewer-head">' +
+    '<h2 class="section-title">SRD 5.2.1 — pagina ' + ui.manualPage + "</h2>" +
+    '<form class="page-form" data-form="manual-page">' +
+    '<input aria-label="Numero di pagina del manuale" type="number" inputmode="numeric" min="1" max="500" value="' +
+    esc(ui.manualPageDraft) + '" data-draft="manualPageDraft">' +
+    '<button type="submit" class="btn">Vai</button></form></div>' +
+    '<iframe class="srd-frame" title="Manuale SRD 5.2.1 in italiano" src="' + esc(viewerSrc) + '"></iframe>' +
+    '<p class="viewer-note">Se il visore non si carica (per esempio senza rete), apri l\'SRD a tutto schermo: ' +
+    "nella web app il manuale si legge dalla copia ufficiale D&amp;D Beyond e richiede la connessione.</p></section>" +
+    '<section aria-label="Indice per capitoli"><h2 class="section-title">Indice per capitoli</h2>' +
+    (matchingChapters.length === 0
+      ? '<p class="small muted">Nessun capitolo corrisponde a «' + esc(ui.manualQuery.trim()) + "».</p>"
+      : '<button type="button" class="chapter-toggle" aria-expanded="' + (ui.manualChaptersOpen || !!q) +
+        '" data-act="manual-chapters">' +
+        (ui.manualChaptersOpen || q ? "Chiudi l'indice dei capitoli" : "Mostra i " + SRD_CHAPTERS.length + " capitoli") +
+        '<span style="display:inline-flex;transition:transform .15s;' +
+        ((ui.manualChaptersOpen || q) ? "transform:rotate(180deg)" : "") + '">' + icon("chevron", 16) + "</span></button>" +
+        (ui.manualChaptersOpen || q
+          ? '<ol class="chapter-list">' + matchingChapters.map((ch) =>
+              '<li><button type="button" class="chapter-row' + (ui.manualPage === ch.page ? " active" : "") +
+              '" data-act="manual-page" data-arg="' + ch.page + '"><span class="t">' + esc(ch.name) +
+              '</span><span class="p">pag. ' + ch.page + "</span></button></li>").join("") + "</ol>"
+          : "")) +
+    "</section>" +
+    '<section aria-label="Regole rapide per Irath"><h2 class="section-title">Regole rapide per Irath</h2>' +
+    (matchingSections.length === 0
+      ? '<p class="small muted">Nessuna regola rapida corrisponde a «' + esc(ui.manualQuery.trim()) + "».</p>"
+      : matchingSections.map(({ section, entries }) => {
+          const open = !!q || !!ui.manualOpenSections[section.id];
+          return '<div class="rules-group"><button type="button" class="rules-head" aria-expanded="' + open +
+            '" data-act="manual-section" data-arg="' + section.id + '"><span><span class="t">' + esc(section.title) +
+            '</span><span class="d">' + esc(section.intro) + '</span></span><span style="display:inline-flex;flex:none;transition:transform .15s;' +
+            (open ? "transform:rotate(180deg)" : "") + '">' + icon("chevron", 16) + "</span></button>" +
+            (open ? '<div class="rules-body">' + entries.map((e) =>
+              "<div><h3>" + esc(e.name) + "</h3><p>" + esc(e.text) + "</p></div>").join("") + "</div>" : "") +
+            "</div>";
+        }).join("")) +
+    "</section>" +
+    '<section aria-label="Incantesimi da paladino nel manuale"><h2 class="section-title">Incantesimi da paladino (1°–5° livello)</h2>' +
+    '<p class="small muted" style="margin:4px 0 8px">Quelli futuri sono in grigio, come nella scheda. Il dettaglio completo e il rombo «Preparato» sono nella tab Incantesimi della scheda.</p>' +
+    [1, 2, 3, 4, 5].map((lvl) => {
+      const spells = PALADIN_SPELLS.filter((s) => s.level === lvl && (!q || s.name.toLowerCase().includes(q)));
+      if (spells.length === 0) return "";
+      return '<h3 class="label" style="text-align:left;font-size:12px;margin:14px 0 4px">Incantesimi di ' + lvl + "° livello</h3>" +
+        '<ul class="manual-spells">' + spells.map((s) => {
+          const locked = c.level < unlockAt(s.level);
+          const always = isAlwaysPrepared(s, c.level);
+          return '<li class="' + (locked ? "locked" : "") + '"><span class="name">' + esc(s.name) + "</span>" +
+            '<span class="meta">' + esc(s.school) +
+            (always ? ' · <span style="color:#b42318;font-weight:600">sempre preparato</span>' : "") +
+            (locked ? " · dal livello " + unlockAt(s.level) : "") + "</span></li>";
+        }).join("") + "</ul>";
+    }).join("") +
+    (q && matchingSpells.length === 0
+      ? '<p class="small muted">Nessun incantesimo corrisponde a «' + esc(ui.manualQuery.trim()) + "».</p>" : "") +
+    "</section>" +
+    '<footer class="attribution">Questo lavoro include materiale tratto dal System Reference Document 5.2.1 ' +
+    "(\"SRD 5.2.1\") di Wizards of the Coast LLC, disponibile all'indirizzo " +
+    '<a href="https://www.dndbeyond.com/srd" target="_blank" rel="noreferrer">https://www.dndbeyond.com/srd</a>. ' +
+    'L\'SRD 5.2.1 è concesso in licenza con Creative Commons Attribution 4.0 International ' +
+    '(<a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noreferrer">CC-BY-4.0</a>). ' +
+    'I testi delle regole rapide sono riassunti originali scritti per questo diario.</footer></div>';
   return h;
 }
 
-function viewManuale(){
-  const rules = [
-    ["Azioni in combattimento","Attacco (Irath attacca due volte dal livello 5), Scatto, Disimpegno, Schivata, Afferrare/Spingere, Aiutare, Nascondersi (Furtività CD 15), Influenzare, Magia, Prepararsi, Cercare/Studiare, Utilizzare un oggetto. Reazione: attacco di opportunità quando una creatura esce dalla tua portata. Copertura: mezza +2 CA/TS Des, tre quarti +5, totale non bersagliabile."],
-    ["Condizioni","Prono: svantaggio ai tuoi attacchi, vantaggio a chi ti attacca da entro 1,5 m. Spaventato: svantaggio se vedi la fonte, non puoi avvicinarti. Avvelenato: svantaggio ad attacchi e prove. Afferrato/Trattenuto: velocità 0. Incapacitato: niente azioni/reazioni, concentrazione interrotta. Paralizzato/Stordito: fallisci TS For/Des, attacchi contro di te con vantaggio. Concentrazione: TS Costituzione CD 10 o metà danni."],
-    ["Riposi e tiri contro morte","Riposo breve (1 ora): spendi Dadi Vita per guarire, +1 uso di Incanalare Divinità. Riposo lungo (8 ore): PF, slot e risorse ripristinati. A 0 PF: tiri contro morte 1d20 (10+ successo); 3 successi stabile, 3 fallimenti morto; 20 naturale torni a 1 PF, 1 naturale vale due fallimenti."],
-    ["Incanalare Divinità","2 usi dal livello 3 (3 dal livello 11): Percezione del divino, Arma sacra e Rimprovero dell'empio (Devozione), Scacciare i nemici dal livello 9. Dettagli e pulsante Usa nella Scheda."],
-    ["Paladino: promemoria","Imposizione delle Mani: riserva 5 × livello, azione bonus. Punizione divina sempre preparata con 1 lancio gratuito per riposo lungo. Aura di protezione dal livello 6: +Carisma ai tiri salvezza tuoi e degli alleati vicini."],
-  ];
-  const chapters = SRD_CHAPTERS.filter(([name])=>!query || name.toLowerCase().includes(query.toLowerCase()));
-  return '<section class="panel"><h2>Manuale — SRD 5.2.1 italiano</h2>'
-    + '<p>Manuale consultabile principale: il <strong>System Reference Document 5.2.1 in italiano</strong> (405 pagine), incluso in questa web app. Leggilo qui dentro, aprilo a tutto schermo o salta subito alla pagina giusta con segnalibri e indice.</p>'
-    + '<div class="row wrap-row">'
-    + '<button type="button" class="btn btn-red" id="srd-toggle" aria-expanded="'+srdViewerOpen+'">'+(srdViewerOpen?"Nascondi il visore SRD":"Leggi l'SRD qui dentro")+'</button>'
-    + '<a class="btn" href="'+SRD_URL+'#page='+srdPage+'" target="_blank" rel="noreferrer">Apri l\'SRD a tutto schermo (pag. '+srdPage+')</a>'
-    + '<a class="btn" href="'+MANUAL_URL+'" target="_blank" rel="noreferrer">Manuale del Giocatore 2024 su Drive</a>'
-    + '</div>'
-    + '<div class="row wrap-row" style="margin-top:10px" aria-label="Segnalibri rapidi dell\'SRD">'
-    + SRD_BOOKMARKS.map(([name,page])=>'<button type="button" class="btn'+(srdViewerOpen&&srdPage===page?" btn-red":"")+'" data-srd-page="'+page+'" aria-label="Vai a '+esc(name)+', pagina '+page+' dell\'SRD">'+esc(name)+' · pag. '+page+'</button>').join("")
-    + '</div>'
-    + (srdViewerOpen
-      ? '<div class="row wrap-row" style="margin-top:12px"><label>Pagina <input type="number" id="srd-page-input" min="1" max="405" value="'+srdPage+'" style="width:84px" aria-label="Numero di pagina dell\'SRD"></label> di 405'
-        + '<button type="button" class="btn" id="srd-go">Vai alla pagina</button>'
-        + (query.trim() ? '<a class="btn" href="'+SRD_URL+'#search='+encodeURIComponent(query.trim())+'" target="_blank" rel="noreferrer">Cerca «'+esc(query.trim())+'» nel PDF</a>' : '')
-        + '</div>'
-        + '<iframe class="pdf-frame" title="Visore del System Reference Document 5.2.1 in italiano" src="'+SRD_URL+'#page='+srdPage+'"></iframe>'
-        + '<p class="small">Se il visore incorporato non salta alla pagina (può succedere su iPhone), usa «Apri l\'SRD a tutto schermo»: il PDF si apre già alla pagina scelta e lì puoi cercare parole in tutto il testo.</p>'
-      : '')
-    + '<p style="margin-top:14px"><input type="search" class="search" id="q" placeholder="Cerca un capitolo dell\'indice (es. paladino, riposi, incantesimi)…" value="'+esc(query)+'" aria-label="Cerca nell\'indice dell\'SRD"></p>'
-    + '<details'+(query?" open":"")+'><summary>Indice dell\'SRD per capitoli</summary><div class="body">'
-    + (chapters.map(([name,page])=>'<p class="index-row"><button type="button" class="index-link" data-srd-page="'+page+'" aria-label="Apri '+esc(name)+' a pagina '+page+' dell\'SRD"><span>'+esc(name)+'</span><strong>pag. '+page+'</strong></button></p>').join("") || '<p>Nessun capitolo corrisponde alla ricerca.</p>')
-    + '</div></details>'
-    + '<h3>Regole rapide per la sessione</h3>'
-    + rules.map(([t,text])=>'<details><summary>'+esc(t)+'</summary><div class="body"><p>'+esc(text)+'</p></div></details>').join("")
-    + '<p class="small">Riassunti originali per consultazione rapida: per il testo completo fa fede l\'SRD qui sopra. Il Manuale del Giocatore 2024 su Drive resta un riferimento secondario personale.</p>'
-    + '<p class="small">Quest\'opera include materiale tratto dal System Reference Document 5.2.1 ("SRD 5.2.1") di Wizards of the Coast LLC, disponibile all\'indirizzo <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noreferrer">https://www.dndbeyond.com/srd</a>. Il SRD 5.2.1 è concesso in licenza ai sensi della licenza di attribuzione 4.0 Internazionale di Creative Commons, disponibile all\'indirizzo <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noreferrer">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>'
-    + '</section>';
+/* ---------- Pagina Progressione del Paladino ---------- */
+function progressionPage() {
+  const c = C();
+  return "<div>" +
+    chapterHeading("Progressione del Paladino",
+      "Privilegi, slot e incantesimi dal livello 1 al 20. La riga evidenziata è il livello attuale di Irath (" +
+      c.level + "); quelle future sono più scure.") +
+    '<div class="table-scroll"><table class="progression-table"><caption class="sr-only">Progressione del paladino dal livello 1 al 20</caption>' +
+    "<thead><tr>" +
+    ["Liv.", "PE", "Compet.", "Preparati", "Slot 1°", "Slot 2°", "Slot 3°", "Slot 4°", "Slot 5°",
+     "Incanalare", "Privilegi", "Imposizione"].map((h) => "<th>" + esc(h) + "</th>").join("") +
+    "</tr></thead><tbody>" +
+    PROGRESSION.map((row) => {
+      const current = row.level === c.level, future = row.level > c.level;
+      return '<tr class="' + (current ? "current" : future ? "future" : "") + '">' +
+        '<td class="lvl">' + row.level + (current ? '<span class="tag">Irath</span>' : "") + "</td>" +
+        "<td>" + fmt(row.xp) + "</td><td>" + signed(row.proficiency) + "</td><td>" + row.prepared + "</td>" +
+        row.slots.map((s) => "<td>" + (s || "—") + "</td>").join("") +
+        "<td>" + (row.channelDivinity || "—") + "</td>" +
+        '<td class="feats">' + esc(row.features.join(" · ") || "—") + "</td>" +
+        "<td>" + 5 * row.level + " PF</td></tr>";
+    }).join("") + "</tbody></table></div>" +
+    '<p class="small muted" style="margin-top:12px">Alzando il livello dalla scheda (campo Livello nella sezione Punti Esperienza, o da Gestisci) si aggiornano da soli competenza, slot, risorse e incantesimi sbloccati, e compare la sezione «Novità del livello» con le scelte da fare.</p></div>';
 }
 
-function viewDadi(){
-  const dice = [4,6,8,10,12,20,100];
-  return '<section class="panel"><h2>Dadi digitali</h2>'
-    + '<div class="row wrap-row"><label>Quantità <input type="number" id="dice-qty" min="1" max="20" value="1" style="width:76px"></label>'
-    + '<label>Modificatore <input type="number" id="dice-mod" value="0" style="width:86px"></label></div>'
-    + '<div class="dice-grid" style="margin-top:12px">'
-    + dice.map(d=>'<button type="button" class="btn die" data-die="'+d+'">d'+d+'</button>').join("")
-    + '</div><div id="dice-result" style="margin-top:14px"></div></section>';
+/* ---------- Pagina Dadi digitali ---------- */
+const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100];
+function dieShape(sides, size, filled) {
+  size = size || 54;
+  const stroke = filled ? "currentColor" : "#b42318";
+  const sw = filled ? 1.2 : 1.8;
+  const fill = filled ? "currentColor" : "#fff";
+  const inner = filled ? "rgba(255,255,255,.25)" : "none";
+  let body = "";
+  if (sides === 4) body = '<path d="M32 6 L56 50 H8 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M32 6 L32 50 M32 50 L8 50 M32 50 L56 50" fill="none" stroke="' + inner + '" stroke-width="1"/>';
+  else if (sides === 6) body = '<rect x="10" y="10" width="44" height="44" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+  else if (sides === 8) body = '<path d="M32 4 L56 32 L32 60 L8 32 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M8 32 H56" fill="none" stroke="' + inner + '" stroke-width="1"/>';
+  else if (sides === 10 || sides === 100) body = '<path d="M32 4 L54 24 L32 60 L10 24 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M10 24 H54 M32 4 L24 24 M32 4 L40 24" fill="none" stroke="' + inner + '" stroke-width="1"/>';
+  else if (sides === 12) body = '<path d="M32 4 L55 20 L46 54 H18 L9 20 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+  else body = '<path d="M32 3 L56 17 V46 L32 61 L8 46 V17 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M32 14 L47 24 L41 44 H23 L17 24 Z" fill="none" stroke="' + inner + '" stroke-width="1"/>';
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' + body + "</svg>";
+}
+function dicePage() {
+  const c = C();
+  const result = ui.diceResult;
+  const mode = ui.diceSides === 20 ? ui.diceMode : "normale";
+  const aura = c.level >= 6 ? Math.max(1, abilityMod(c.abilities.cha)) : 0;
+  const quick = [{ label: "Iniziativa", bonus: c.initiative }]
+    .concat(c.weapons.slice(0, 4).map((w) => ({
+      label: w.name.split(" (")[0], bonus: parseBonus(w.detail) ?? 0,
+    })))
+    .concat([{ label: "Attacco incantesimi", bonus: c.spellAttackBonus }])
+    .concat(ABILITIES.map((a) => ({
+      label: "TS " + a.name,
+      bonus: abilityMod(c.abilities[a.key]) +
+        (c.saveProficiencies.includes(a.key) ? c.proficiencyBonus : 0) + aura,
+    })));
+  let h = '<div class="dice-page">' +
+    chapterHeading("Dadi digitali", "Dadi per la sessione: scegli il dado, la quantità e il modificatore, poi tira.") +
+    '<div class="dice-grid" role="group" aria-label="Scegli il dado">' +
+    DICE_SIDES.map((sides) =>
+      '<button type="button" class="die-btn' + (ui.diceSides === sides ? " active" : "") +
+      '" aria-pressed="' + (ui.diceSides === sides) + '" aria-label="Dado a ' + sides + ' facce" data-act="dice-sides" data-arg="' + sides + '">' +
+      dieShape(sides, 54, ui.diceSides === sides) + '<span class="name">d' + sides + "</span></button>").join("") +
+    "</div>" +
+    '<div class="dice-controls"><div class="dice-control"><span class="label">Quantità</span><span class="stepper">' +
+    '<button type="button" aria-label="Diminuisci la quantità di dadi" data-act="dice-qty" data-arg="-1"' +
+    (ui.diceQty <= 1 ? " disabled" : "") + ">" + icon("minus", 15) + "</button>" +
+    '<span class="value">' + ui.diceQty + "</span>" +
+    '<button type="button" aria-label="Aumenta la quantità di dadi" data-act="dice-qty" data-arg="1"' +
+    (ui.diceQty >= 20 ? " disabled" : "") + ">" + icon("plus", 15) + "</button></span></div>" +
+    '<div class="dice-control"><span class="label">Modificatore</span><span class="stepper">' +
+    '<button type="button" aria-label="Diminuisci il modificatore" data-act="dice-mod" data-arg="-1">' + icon("minus", 15) + "</button>" +
+    '<span class="value">' + signed(ui.diceMod) + "</span>" +
+    '<button type="button" aria-label="Aumenta il modificatore" data-act="dice-mod" data-arg="1">' + icon("plus", 15) + "</button></span></div>" +
+    '<div class="dice-control"><span class="label">Modo (solo d20)</span><div class="dice-modes" role="group" aria-label="Vantaggio o svantaggio">' +
+    [["normale", "Normale"], ["vantaggio", "Vantaggio"], ["svantaggio", "Svantaggio"]].map(([value, label]) =>
+      '<button type="button" class="chip' + (mode === value ? " active" : "") + '" aria-pressed="' +
+      (mode === value) + '"' + (ui.diceSides !== 20 ? " disabled" : "") +
+      ' data-act="dice-mode" data-arg="' + value + '">' + label + "</button>").join("") +
+    "</div></div></div>" +
+    '<div class="dice-roll"><button type="button" class="btn btn-red btn-big" data-act="dice-roll"' +
+    (ui.diceRolling ? " disabled" : "") + ">" + icon("dices", 20) + " Tira " + ui.diceQty + "d" + ui.diceSides +
+    (ui.diceMod ? " " + signed(ui.diceMod) : "") +
+    (mode === "vantaggio" ? " con vantaggio" : mode === "svantaggio" ? " con svantaggio" : "") +
+    "</button></div>";
+  if (ui.diceRolling || result) {
+    h += '<div class="dice-result" role="status" aria-label="Risultato del tiro">';
+    if (ui.diceRolling) {
+      h += '<div class="dice-shapes">' +
+        Array.from({ length: Math.min(ui.diceQty, 8) }, () =>
+          '<span class="die-shape rolling">' + dieShape(ui.diceSides, 44, false) +
+          '<span class="num">' + ui.diceFace + "</span></span>").join("") +
+        '</div><p class="detail">I dadi stanno rotolando…</p>';
+    } else if (result) {
+      h += '<div class="dice-shapes">' +
+        result.rolls.map((roll, i) =>
+          '<span class="die-shape' + (result.keptIndex === i ? " kept" : "") +
+          (result.discarded.includes(i) ? " discarded" : "") + '">' +
+          dieShape(result.sides, 44, false) + '<span class="num">' + roll + "</span></span>").join("") +
+        "</div>" +
+        '<p class="total' + (result.sides === 20 && result.kept === 20 ? " crit" : "") +
+        (result.sides === 20 && result.kept === 1 ? " fumble" : "") + '">' + result.total + "</p>" +
+        '<p class="detail">' + esc(result.label) + " — dadi: " + result.rolls.join(", ") +
+        (result.mod ? " " + signed(result.mod) : "") + "</p>" +
+        (result.sides === 20 && result.kept === 20
+          ? '<p class="crit-note">20 naturale: colpo critico!</p>' : "") +
+        (result.sides === 20 && result.kept === 1
+          ? '<p class="fumble-note">1 naturale.</p>' : "");
+    }
+    h += "</div>";
+  }
+  h += '<section aria-label="Tiri rapidi della scheda"><h2 class="section-title">Tiri rapidi di Irath</h2>' +
+    '<p class="small muted" style="margin:4px 0 0">Un tocco tira 1d20 con il bonus della scheda' +
+    (ui.diceSides === 20 && mode !== "normale" ? " (con " + mode + ")" : "") + ".</p>" +
+    '<div class="quick-rolls">' +
+    quick.map((q, i) =>
+      '<button type="button" class="quick-roll" aria-label="Tira ' + esc(q.label) + ": 1d20 " + signed(q.bonus) +
+      '" data-act="dice-quick" data-arg="' + i + '" data-label="' + esc(q.label) + '" data-bonus="' + q.bonus + '">' +
+      '<span class="name">' + esc(q.label) + '</span><span class="bonus">' + signed(q.bonus) + "</span></button>").join("") +
+    "</div></section>" +
+    '<section aria-label="Cronologia dei tiri"><div class="history-head"><h2 class="section-title">Cronologia</h2>' +
+    (ui.diceHistory.length
+      ? '<button type="button" class="btn" data-act="dice-clear">' + icon("trash", 14) + " Svuota</button>" : "") +
+    "</div>" +
+    (ui.diceHistory.length === 0
+      ? '<p class="small muted" style="margin:6px 0 0">Nessun tiro ancora in questa sessione.</p>'
+      : '<ul class="dice-history">' + ui.diceHistory.map((entry) =>
+          "<li><span>" + esc(entry.label) + "</span>" +
+          '<span class="rolls">dadi: ' + entry.rolls.join(", ") +
+          (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
+          '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
+    "</section></div>";
+  return h;
+}
+function throwDice(sides, qty, mod, mode, label) {
+  const rolls = [];
+  if (sides === 20 && mode !== "normale") {
+    rolls.push(1 + Math.floor(Math.random() * 20), 1 + Math.floor(Math.random() * 20));
+  } else {
+    for (let i = 0; i < qty; i++) rolls.push(1 + Math.floor(Math.random() * sides));
+  }
+  let kept = rolls.reduce((a, b) => a + b, 0), keptIndex = -1, discarded = [];
+  if (sides === 20 && mode !== "normale") {
+    keptIndex = mode === "vantaggio"
+      ? (rolls[0] >= rolls[1] ? 0 : 1) : (rolls[0] <= rolls[1] ? 0 : 1);
+    kept = rolls[keptIndex];
+    discarded = [keptIndex === 0 ? 1 : 0];
+  }
+  const entry = {
+    label: label || (qty + "d" + sides + (mod ? " " + signed(mod) : "") +
+      (mode === "vantaggio" ? " con vantaggio" : mode === "svantaggio" ? " con svantaggio" : "")),
+    sides, rolls, mod, kept, keptIndex, discarded, total: kept + mod,
+  };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finish = () => {
+    ui.diceRolling = false;
+    ui.diceResult = entry;
+    ui.diceHistory = [entry].concat(ui.diceHistory).slice(0, 60);
+    render();
+  };
+  if (reduced) { finish(); return; }
+  ui.diceRolling = true;
+  ui.diceResult = null;
+  ui.diceFace = 1 + Math.floor(Math.random() * sides);
+  render();
+  let ticks = 0;
+  const timer = window.setInterval(() => {
+    ticks += 1;
+    ui.diceFace = 1 + Math.floor(Math.random() * sides);
+    if (ticks >= 6) { window.clearInterval(timer); finish(); }
+    else render();
+  }, 75);
 }
 
-function render(){
-  const c = state.character;
-  document.getElementById("char-title").textContent = c.title.full;
-  document.getElementById("char-subtitle").textContent =
-    c.name + " · " + c.className + " " + c.species + " · Livello " + c.level + " · " + fmt(c.experiencePoints) + " PE";
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
-  const views = {scheda:viewScheda, inventario:viewInventario, incantesimi:viewIncantesimi, diario:viewDiario, manuale:viewManuale, dadi:viewDadi};
-  document.getElementById("app").innerHTML = views[tab]();
-  bind();
+/* ---------- Render principale ---------- */
+function render() {
+  document.body.dataset.theme = R().theme;
+  const backdrop = document.getElementById("backdrop-img");
+  if (backdrop && !backdrop.src) backdrop.src = window.IRATH_ASSETS.bg;
+  const app = document.getElementById("app");
+  let h;
+  if (ui.page === "irath") {
+    h = schedaPage();
+  } else {
+    let body = "";
+    if (ui.page === "copertina") body = coverPage();
+    else if (ui.page === "indice") body = indexPage();
+    else if (ui.page === "sessioni") body = entrySection("session", true);
+    else if (ui.page === "lore") body = entrySection("lore", true);
+    else if (ui.page === "party") body = entrySection("party", true);
+    else if (ui.page === "note") body = notesSection();
+    else if (ui.page === "manuale") body = manualPage();
+    else if (ui.page === "progressione") body = progressionPage();
+    else if (ui.page === "dadi") body = dicePage();
+    h = pageTopbar() + '<main class="page-wrap"><div class="panel page-panel">' + noticeHtml() + body +
+      "</div>" + pageFooter() + "</main>" + rollToastHtml();
+  }
+  app.innerHTML = h;
+  initSketchCanvas();
+  if (ui.xpEditing) {
+    const input = document.getElementById("xp-input");
+    if (input) { input.focus(); input.select(); }
+  }
+  if (ui._focus) {
+    const el = app.querySelector('[data-search="' + ui._focus.path + '"]');
+    if (el) {
+      el.focus();
+      try { el.setSelectionRange(ui._focus.start, ui._focus.end); } catch (e) { /* ricerca */ }
+    }
+    ui._focus = null;
+  }
 }
-function bind(){
-  const c = state.character;
-  document.querySelectorAll("[data-roll]").forEach(b=>b.addEventListener("click",()=>{
-    const [label,bonus] = b.dataset.roll.split(":"); roll("Prova di "+label, Number(bonus));
-  }));
-  const q = document.getElementById("q");
-  if(q) q.addEventListener("input",()=>{ query = q.value; const pos = q.selectionStart; render();
-    const nq = document.getElementById("q"); nq.focus(); nq.setSelectionRange(pos,pos); });
-  const lvl = document.getElementById("f-level");
-  if(lvl) lvl.addEventListener("change",()=>{ c.level = Math.min(20,Math.max(1,Number(lvl.value)||1)); c.hitDice = c.level+"d10"; save(); render(); });
-  const xp = document.getElementById("f-xp");
-  if(xp) xp.addEventListener("change",()=>{ c.experiencePoints = Math.max(0,Number(xp.value)||0); save(); render(); });
-  const up = document.getElementById("level-up");
-  if(up) up.addEventListener("click",()=>{ c.level = Math.min(20,c.level+1); c.hitDice = c.level+"d10";
-    state.channelDivinity = CHANNEL[c.level-1]||0; state.layOnHands = 5*c.level;
-    const sl = SLOTS[c.level-1]; state.slots1=sl[0];state.slots2=sl[1];state.slots3=sl[2];state.slots4=sl[3];state.slots5=sl[4];
-    save(); render(); toast("Livello "+c.level+" raggiunto! Controlla slot, preparati e privilegi."); });
-  const amt = ()=> Math.max(0, Number((document.getElementById("hp-amt")||{}).value)||0);
-  const heal = document.getElementById("hp-heal");
-  if(heal) heal.addEventListener("click",()=>{ state.hpCurrent = Math.min(state.hpMax, state.hpCurrent+amt()); save(); render(); });
-  const dmg = document.getElementById("hp-dmg");
-  if(dmg) dmg.addEventListener("click",()=>{ let n=amt(); const fromTemp=Math.min(state.hpTemp,n); state.hpTemp-=fromTemp; n-=fromTemp;
-    state.hpCurrent=Math.max(0,state.hpCurrent-n); save(); render(); });
-  const sr = document.getElementById("short-rest");
-  if(sr) sr.addEventListener("click",()=>{ const total=CHANNEL[c.level-1]||0;
-    state.channelDivinity=Math.min(total,state.channelDivinity+1); save(); render(); toast("Riposo breve: +1 uso di Incanalare Divinità."); });
-  const lr = document.getElementById("long-rest");
-  if(lr) lr.addEventListener("click",()=>{ state.hpCurrent=state.hpMax; state.hpTemp=0;
-    const sl=SLOTS[c.level-1]; state.slots1=sl[0];state.slots2=sl[1];state.slots3=sl[2];state.slots4=sl[3];state.slots5=sl[4];
-    state.channelDivinity=CHANNEL[c.level-1]||0; state.layOnHands=5*c.level; c.channelActive=""; c.breathUses=2; c.smiteFreeUsed=false;
-    c.deathSaves={successes:0,failures:0}; save(); render(); toast("Riposo lungo completato: risorse ripristinate."); });
-  document.querySelectorAll("[data-death]").forEach(b=>b.addEventListener("click",()=>{
-    const [kind,i] = b.dataset.death.split(":"); const count = c.deathSaves[kind]; const idx = Number(i);
-    c.deathSaves[kind] = (idx<count && idx===count-1) ? idx : idx+1; save(); render();
-  }));
-  document.querySelectorAll("[data-channel]").forEach(b=>b.addEventListener("click",()=>{
-    const opt = channelOptions(c).find(o=>o.id===b.dataset.channel);
-    if(!opt || state.channelDivinity<=0) return;
-    state.channelDivinity -= 1; c.channelActive = opt.reminder; save(); render(); toast(opt.reminder);
-  }));
-  const cEnd = document.getElementById("channel-end");
-  if(cEnd) cEnd.addEventListener("click",()=>{ c.channelActive=""; save(); render(); });
-  document.querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>{
-    const [kind,idx,delta] = b.dataset.qty.split(":");
-    if(kind==="inv"){ const item=c.inventory[Number(idx)]; item.quantity=Math.max(0,item.quantity+Number(delta)); }
-    else { const rows=inventoryRows(); const row=rows.find(r=>r.kind==="eq"&&r.idx===Number(idx));
-      const item=c.equipment[Number(idx)]; const cur=row?row.qty:1; item.detail="×"+Math.max(0,cur+Number(delta)); }
-    save(); render();
-  }));
-  document.querySelectorAll("[data-prep]").forEach(b=>b.addEventListener("click",()=>{
-    const name=b.dataset.prep;
-    c.preparedSpells = c.preparedSpells.includes(name) ? c.preparedSpells.filter(n=>n!==name) : [...c.preparedSpells,name];
-    save(); render();
-  }));
-  document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{ diaryKind=b.dataset.kind; render(); }));
-  const noteAdd = document.getElementById("note-add");
-  if(noteAdd) noteAdd.addEventListener("click",()=>{
-    const title=document.getElementById("note-title").value.trim();
-    const body=document.getElementById("note-body").value;
-    if(!title){ toast("Serve un titolo per la nota."); return; }
-    const id = Math.max(0,...state.entries.map(e=>e.id))+1;
-    state.entries.push({id,kind:"note",title,dateText:"",body,extra:"",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
-    diaryKind="note"; save(); render(); toast("Nota salvata.");
+function goPage(page) {
+  ui.page = page;
+  ui.notice = "";
+  if (page === "note") ensureSketchLoaded();
+  window.scrollTo(0, 0);
+  render();
+}
+
+/* ---------- Schizzi a mano libera ---------- */
+function ensureSketchLoaded() {
+  if (ui.sketchStrokes !== null) return;
+  try {
+    const parsed = JSON.parse(R().sketchJson || "[]");
+    ui.sketchStrokes = Array.isArray(parsed) ? parsed : [];
+  } catch (e) { ui.sketchStrokes = []; }
+}
+function persistSketch(status) {
+  R().sketchJson = JSON.stringify(ui.sketchStrokes || []);
+  persist();
+  ui.sketchStatus = status || "Schizzo salvato nel diario.";
+}
+function drawSketch(canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const stroke of ui.sketchStrokes || []) {
+    if (!stroke.points || stroke.points.length === 0) continue;
+    ctx.save();
+    ctx.globalCompositeOperation = stroke.tool === "eraser" ? "destination-out" : "source-over";
+    ctx.strokeStyle = stroke.color;
+    ctx.fillStyle = stroke.color;
+    ctx.lineWidth = stroke.width;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const pts = stroke.points.map(([x, y]) => [x * canvas.width, y * canvas.height]);
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0][0], pts[0][1], stroke.width / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function initSketchCanvas() {
+  const canvas = document.getElementById("sketch-canvas");
+  if (!canvas) return;
+  ensureSketchLoaded();
+  const fit = () => {
+    const w = canvas.clientWidth || canvas.parentElement.clientWidth || 600;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== 440) canvas.height = 440;
+    drawSketch(canvas);
+  };
+  fit();
+  let current = null;
+  const point = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    return [
+      Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+      Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
+    ];
+  };
+  canvas.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    current = { tool: ui.sketchTool, color: ui.sketchColor, width: ui.sketchWidth, points: [point(event)] };
+    ui.sketchStrokes.push(current);
+    drawSketch(canvas);
   });
-  const srdToggle = document.getElementById("srd-toggle");
-  if(srdToggle) srdToggle.addEventListener("click",()=>{ srdViewerOpen=!srdViewerOpen; render(); });
-  document.querySelectorAll("[data-srd-page]").forEach(b=>b.addEventListener("click",()=>{
-    srdPage=Math.min(405,Math.max(1,Number(b.dataset.srdPage)||1)); srdViewerOpen=true; render();
-  }));
-  const srdGo = document.getElementById("srd-go");
-  if(srdGo) srdGo.addEventListener("click",()=>{
-    srdPage=Math.min(405,Math.max(1,Number(document.getElementById("srd-page-input").value)||1)); render();
+  canvas.addEventListener("pointermove", (event) => {
+    if (!current) return;
+    current.points.push(point(event));
+    drawSketch(canvas);
   });
-  document.querySelectorAll("[data-die]").forEach(b=>b.addEventListener("click",()=>{
-    const sides=Number(b.dataset.die);
-    const qty=Math.min(20,Math.max(1,Number(document.getElementById("dice-qty").value)||1));
-    const modv=Number(document.getElementById("dice-mod").value)||0;
-    const rolls=Array.from({length:qty},()=>1+Math.floor(Math.random()*sides));
-    const total=rolls.reduce((a,x)=>a+x,0)+modv;
-    document.getElementById("dice-result").innerHTML =
-      '<div class="roll-total">'+total+'</div><p style="text-align:center">'+qty+'d'+sides+" "+signed(modv)+" · dadi: "+rolls.join(", ")+'</p>';
-  }));
+  const finish = () => {
+    if (!current) return;
+    current = null;
+    persistSketch();
+    render();
+  };
+  canvas.addEventListener("pointerup", finish);
+  canvas.addEventListener("pointercancel", finish);
 }
 
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; query=""; render(); window.scrollTo(0,0); }));
-
-document.getElementById("export-btn").addEventListener("click",()=>{
-  const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+/* ---------- Backup, importazione, installazione ---------- */
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = "diario-irath-backup.json";
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(a.href);
-  toast("Backup JSON esportato.");
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  ui.notice = "Backup esportato: diario-irath-backup.json.";
+  render();
+}
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (!parsed || typeof parsed !== "object" || !parsed.character) throw new Error("formato");
+      state = normalizeState(parsed);
+      ui.sketchStrokes = null;
+      ui.notice = "Backup importato: scheda e diario ripristinati.";
+      persist();
+    } catch (e) {
+      ui.notice = "Il file scelto non è un backup valido del diario: niente è stato cambiato.";
+    }
+    render();
+  };
+  reader.onerror = () => {
+    ui.notice = "Non sono riuscito a leggere il file scelto.";
+    render();
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- Commit dei campi inline (data-commit) ---------- */
+function parseItInt(text) {
+  const cleaned = String(text).replace(/[.\s]/g, "").replace(",", ".");
+  const value = Number.parseFloat(cleaned);
+  return Number.isFinite(value) ? Math.round(value) : NaN;
+}
+function parseDecimal(text) {
+  const value = Number.parseFloat(String(text).replace(/\s/g, "").replace(",", "."));
+  return Number.isFinite(value) ? Math.round(value * 100) / 100 : NaN;
+}
+function updateListItem(listKey, id, patch) {
+  savePatch({ [listKey]: C()[listKey].map((i) => (i.id === id ? Object.assign({}, i, patch) : i)) });
+}
+function handleCommit(commit, el) {
+  const c = C(), r = R();
+  const value = el.value;
+  const parts = commit.split(":");
+  const head = parts[0];
+  if (head === "level") {
+    const level = clampInt(parseItInt(value), 1, 20, c.level);
+    if (level !== c.level) saveCharacter(Object.assign({}, c, { level }));
+    else render();
+  } else if (head === "xp") {
+    ui.xpEditing = false;
+    const xp = clampInt(parseItInt(value), 0, 9999999, c.experiencePoints);
+    if (xp !== c.experiencePoints) savePatch({ experiencePoints: xp });
+    else render();
+  } else if (head === "hp-current" || head === "hp-max" || head === "hp-temp") {
+    const hpMax = head === "hp-max" ? clampInt(parseItInt(value), 1, 999, r.hpMax) : r.hpMax;
+    const hpCurrent = head === "hp-current"
+      ? Math.min(clampInt(parseItInt(value), 0, 999, r.hpCurrent), hpMax)
+      : Math.min(r.hpCurrent, hpMax);
+    const hpTemp = head === "hp-temp" ? clampInt(parseItInt(value), 0, 999, r.hpTemp) : r.hpTemp;
+    patchResources({ hpCurrent, hpMax, hpTemp }, "Punti Ferita salvati nel diario.");
+  } else if (head === "hit-dice") {
+    if (value.trim()) savePatch({ hitDice: value.trim().slice(0, 60) }); else render();
+  } else if (head === "ability") {
+    const key = parts[1];
+    savePatch({ abilities: Object.assign({}, c.abilities, {
+      [key]: clampInt(parseItInt(value), 1, 40, c.abilities[key]) }) });
+  } else if (head === "proficiency") {
+    savePatch({ proficiencyBonus: clampInt(parseItInt(value), 0, 20, c.proficiencyBonus) });
+  } else if (head === "speed") {
+    if (value.trim()) savePatch({ speed: value.trim().slice(0, 60) }); else render();
+  } else if (head === "passive-perception") {
+    savePatch({ passivePerception: clampInt(parseItInt(value), 0, 99, c.passivePerception) });
+  } else if (head === "languages") {
+    savePatch({ languages: value.trim().slice(0, 400) });
+  } else if (head === "armor-class") {
+    savePatch({ armorClass: clampInt(parseItInt(value), 0, 99, c.armorClass) });
+  } else if (head === "armor-note") {
+    savePatch({ armorNote: value.trim().slice(0, 160) });
+  } else if (head === "spell-ability") {
+    if (value.trim()) savePatch({ spellAbility: value.trim().slice(0, 80) }); else render();
+  } else if (head === "spell-dc") {
+    savePatch({ spellSaveDc: clampInt(parseItInt(value), 0, 99, c.spellSaveDc) });
+  } else if (head === "weapon-name" || head === "weapon-detail" || head === "weapon-extra") {
+    const field = head === "weapon-name" ? "name" : head === "weapon-detail" ? "detail" : "extra";
+    const text = value.trim().slice(0, field === "extra" ? 600 : field === "name" ? 160 : 300);
+    if (field === "name" && !text) { render(); return; }
+    updateListItem("weapons", parts[1], { [field]: text });
+  } else if (head === "coin") {
+    savePatch({ coins: Object.assign({}, c.coins, {
+      [parts[1]]: clampInt(parseItInt(value), 0, 99999999, c.coins[parts[1]]) }) });
+  } else if (head === "inv-name") {
+    const listKey = parts[1] === "inventory" ? "inventory" : "equipment";
+    const text = value.trim().slice(0, 160);
+    if (!text) { render(); return; }
+    updateListItem(listKey, parts[2], { name: text });
+  } else if (head === "inv-qty-value") {
+    setRowQuantity(parts[1], parts[2], clampInt(parseItInt(value), 0, 99999, 0));
+  } else if (head === "inv-gold" || head === "inv-silver") {
+    const field = head === "inv-gold" ? "unitGold" : "unitSilver";
+    const item = c.inventory.find((i) => i.id === parts[1]);
+    const parsed = parseDecimal(value);
+    updateListItem("inventory", parts[1],
+      { [field]: Number.isFinite(parsed) ? Math.min(999999, Math.max(0, parsed)) : (item ? item[field] : 0) });
+  } else if (head === "inv-note") {
+    if (parts[1] === "inventory") updateListItem("inventory", parts[2], { note: value.slice(0, 600) });
+    else updateListItem("equipment", parts[2], { extra: value.trim().slice(0, 600) });
+  } else if (head === "magic-note") {
+    const item = MAGIC_CATALOG.find((i) => i.id === parts[1]);
+    if (item) updateMagic(item, { note: value.slice(0, 1000) });
+  } else if (head === "title") {
+    const field = parts[1];
+    const text = field === "description" ? value.slice(0, 1000) : value.trim();
+    if (field === "full" && !text) { render(); return; }
+    savePatch({ title: Object.assign({}, c.title, { [field]: text }) });
+  } else if (head === "title-history") {
+    const field = parts[2];
+    const text = field === "description" ? value.slice(0, 1000)
+      : field === "note" || field === "bonus" || field === "malus" ? value.slice(0, 600)
+      : value.trim();
+    savePatch({ title: Object.assign({}, c.title, {
+      history: c.title.history.map((entry) =>
+        entry.id === parts[1] ? Object.assign({}, entry, { [field]: text }) : entry) }) });
+  } else if (head === "bg") {
+    const field = parts[1];
+    const text = value.trim();
+    if (field === "name" && !text) { render(); return; }
+    savePatch({ [field]: text });
+  } else if (head === "appearance") {
+    savePatch({ appearance: value.slice(0, 4000) });
+  }
+}
+function setRowQuantity(source, id, quantity) {
+  const qty = clampInt(quantity, 0, 99999, 0);
+  if (source === "inventory") updateListItem("inventory", id, { quantity: qty });
+  else {
+    const item = C().equipment.find((i) => i.id === id);
+    if (!item) return;
+    const detail = /\d+/.test(item.detail)
+      ? item.detail.replace(/\d+/, String(qty)) : "×" + qty;
+    updateListItem("equipment", id, { detail });
+  }
+}
+function setDraft(path, value) {
+  const parts = path.split(".");
+  let target = ui;
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (!target[parts[i]]) target[parts[i]] = {};
+    target = target[parts[i]];
+  }
+  target[parts[parts.length - 1]] = value;
+}
+
+/* ---------- Azioni (data-act) ---------- */
+function healOrDamage(kind) {
+  const r = R();
+  const amount = clampInt(parseItInt(kind === "heal" ? ui.healText : ui.damageText), 0, 999, 0);
+  if (amount <= 0) { render(); return; }
+  if (kind === "heal") {
+    ui.healText = "";
+    patchResources({ hpCurrent: Math.min(r.hpMax, r.hpCurrent + amount) },
+      "Guarigione di " + amount + " PF applicata.");
+  } else {
+    ui.damageText = "";
+    const absorbed = Math.min(r.hpTemp, amount);
+    patchResources({
+      hpTemp: r.hpTemp - absorbed,
+      hpCurrent: Math.max(0, r.hpCurrent - (amount - absorbed)),
+    }, amount + " danni applicati" + (absorbed ? " (" + absorbed + " assorbiti dai PF temporanei)" : "") + ".");
+  }
+}
+function openManage() {
+  ui.manageDraft = clone(C());
+  const r = R();
+  ui.manageHp = { hpCurrent: r.hpCurrent, hpMax: r.hpMax, hpTemp: r.hpTemp };
+  ui.manageError = "";
+  ui.editingManage = true;
+}
+function handleAction(act, arg, el) {
+  const c = C(), r = R();
+  if (act === "noop") return;
+  if (act === "clear-notice") { ui.notice = ""; render(); }
+  else if (act === "clear-roll") { ui.roll = null; render(); }
+  else if (act === "go") goPage(arg);
+  else if (act === "toggle-manage") {
+    if (ui.editingManage) { ui.editingManage = false; ui.manageDraft = null; ui.manageHp = null; }
+    else openManage();
+    render();
+  }
+  else if (act === "open-manage") { openManage(); window.scrollTo(0, 0); render(); }
+  else if (act === "short-rest") shortRest();
+  else if (act === "confirm-long-rest") { ui.confirmRest = true; render(); }
+  else if (act === "confirm-long-rest-cancel") { ui.confirmRest = false; render(); }
+  else if (act === "long-rest") { ui.confirmRest = false; longRest(); }
+  else if (act === "theme") patchResources({ theme: arg }, "Sfondo del diario aggiornato.");
+  else if (act === "install") {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(() => { deferredInstall = null; ui.installAvailable = false; render(); });
+    }
+  }
+  else if (act === "export") exportBackup();
+  else if (act === "import") {
+    const input = document.getElementById("import-file");
+    if (input) input.click();
+  }
+  else if (act === "reset") { ui.resetConfirm = true; render(); }
+  else if (act === "reset-cancel") { ui.resetConfirm = false; render(); }
+  else if (act === "reset-confirm") {
+    state = normalizeState(clone(window.IRATH_SEED));
+    ui.resetConfirm = false;
+    ui.sketchStrokes = null;
+    ui.notice = "Diario riportato ai dati iniziali di Irath.";
+    persist();
+    render();
+  }
+  else if (act === "xp-edit") { ui.xpEditing = true; render(); }
+  else if (act === "level-up") {
+    if (c.level < 20) saveCharacter(Object.assign({}, c, { level: c.level + 1 }));
+  }
+  else if (act === "level-news-reopen") {
+    if (c.levelNews) savePatch({ levelNews: Object.assign({}, c.levelNews, { dismissed: false }) });
+  }
+  else if (act === "level-news-close") {
+    if (c.levelNews) savePatch({ levelNews: Object.assign({}, c.levelNews, { dismissed: true }) });
+  }
+  else if (act === "level-news-roll") {
+    ui.levelHpRoll = 1 + Math.floor(Math.random() * 10);
+    render();
+  }
+  else if (act === "level-news-apply-hp") {
+    if (!c.levelNews || c.levelNews.hpApplied) return;
+    const gain = arg === "media" ? 6 + abilityMod(c.abilities.con)
+      : (ui.levelHpRoll || 0) + abilityMod(c.abilities.con);
+    if (gain <= 0) return;
+    ui.levelHpRoll = null;
+    const next = Object.assign({}, c, {
+      levelNews: Object.assign({}, c.levelNews, { hpApplied: true }),
+    });
+    saveCharacter(next, {
+      hp: { hpCurrent: r.hpCurrent + gain, hpMax: r.hpMax + gain, hpTemp: r.hpTemp },
+      notice: "PF massimi aumentati di " + gain + ": ora " + (r.hpMax + gain) + ".",
+    });
+  }
+  else if (act === "heal") healOrDamage("heal");
+  else if (act === "damage") healOrDamage("damage");
+  else if (act === "death-save") {
+    const [kind, indexText] = arg.split(":");
+    const index = Number(indexText);
+    const current = c.deathSaves[kind];
+    const next = current === index + 1 ? index : index + 1;
+    savePatch({ deathSaves: Object.assign({}, c.deathSaves, { [kind]: next }) },
+      kind === "successes" ? "Successi contro morte: " + next + "/3." : "Fallimenti contro morte: " + next + "/3.");
+  }
+  else if (act === "roll") doRoll(arg, Number(el.dataset.bonus) || 0);
+  else if (act === "inspiration") {
+    savePatch({ inspiration: !c.inspiration },
+      c.inspiration ? "Ispirazione spesa." : "Ispirazione segnata: Irath è ispirato.");
+  }
+  else if (act === "save-prof") {
+    const has = c.saveProficiencies.includes(arg);
+    savePatch({ saveProficiencies: has
+      ? c.saveProficiencies.filter((k) => k !== arg) : c.saveProficiencies.concat([arg]) });
+  }
+  else if (act === "skill-prof") {
+    const has = c.skillProficiencies.includes(arg);
+    savePatch({ skillProficiencies: has
+      ? c.skillProficiencies.filter((n) => n !== arg) : c.skillProficiencies.concat([arg]) });
+  }
+  else if (act === "training") {
+    const has = c.trainingProficiencies.includes(arg);
+    savePatch({ trainingProficiencies: has
+      ? c.trainingProficiencies.filter((n) => n !== arg) : c.trainingProficiencies.concat([arg]) });
+  }
+  else if (act === "tab") { ui.tab = arg; if (arg === "note") ensureSketchLoaded(); render(); }
+  else if (act === "condition-remove") {
+    savePatch({ conditions: c.conditions.filter((x) => x !== arg) }, "Condizione rimossa: " + arg + ".");
+  }
+  else if (act === "action-filter") { ui.actionFilter = arg; render(); }
+  else if (act === "manage-weapons") { ui.managingWeapons = !ui.managingWeapons; render(); }
+  else if (act === "lay") {
+    const max = 5 * c.level;
+    const next = clampInt(r.layOnHands + Number(arg), 0, max, r.layOnHands);
+    if (next !== r.layOnHands) {
+      patchResources({ layOnHands: next }, "Imposizione delle Mani: " + next + "/" + max + " PF.");
+    }
+  }
+  else if (act === "channel-toggle") { ui.channelOpen = !ui.channelOpen; render(); }
+  else if (act === "channel-use") {
+    const option = channelOptions().find((o) => o.id === arg);
+    if (!option || r.channelDivinity <= 0) return;
+    const next = Object.assign({}, c, { channelActive: option.activeEffect });
+    state.character = next;
+    R().channelDivinity = Math.max(0, r.channelDivinity - 1);
+    ui.notice = "Incanalare Divinità usato: " + option.name + ". Usi rimasti: " + R().channelDivinity + ".";
+    persist();
+    render();
+  }
+  else if (act === "channel-end") {
+    savePatch({ channelActive: "" }, "Effetto di Incanalare Divinità terminato.");
+  }
+  else if (act === "breath-set") {
+    savePatch({ breathUses: clampInt(Number(arg), 0, 9, c.breathUses) },
+      "Soffio d'Acido: " + arg + "/2 usi rimasti.");
+  }
+  else if (act === "smite-free") {
+    savePatch({ smiteFreeUsed: !c.smiteFreeUsed },
+      c.smiteFreeUsed ? "Punizione gratuita di nuovo disponibile." : "Punizione gratuita usata per oggi.");
+  }
+  else if (act.startsWith("slot-set:")) {
+    const lvl = Number(act.split(":")[1]);
+    patchResources({ ["slots" + lvl]: clampInt(Number(arg), 0, 9, 0) },
+      "Slot di " + lvl + "° livello: " + arg + " rimasti.");
+  }
+  else if (act === "spell-prep") {
+    const spell = PALADIN_SPELLS.find((s) => s.name === arg);
+    if (!spell || c.level < unlockAt(spell.level) || isAlwaysPrepared(spell, c.level)) return;
+    const has = c.preparedSpells.includes(arg);
+    savePatch({ preparedSpells: has
+      ? c.preparedSpells.filter((n) => n !== arg) : c.preparedSpells.concat([arg]) },
+      has ? arg + " non più preparato." : arg + " preparato.");
+  }
+  else if (act === "spell-open") { ui.openSpell = ui.openSpell === arg ? null : arg; render(); }
+  else if (act === "spell-filter") { ui.spellFilter = arg; render(); }
+  else if (act === "custom-prep") {
+    savePatch({ customSpells: c.customSpells.map((s) =>
+      s.id === arg ? Object.assign({}, s, { prepared: !s.prepared }) : s) });
+  }
+  else if (act === "custom-add") {
+    ui.customEditing = { id: null };
+    ui.customDraft = { name: "", level: "1", school: "", notes: "", prepared: true };
+    ui.customError = "";
+    render();
+  }
+  else if (act === "custom-edit") {
+    const spell = c.customSpells.find((s) => s.id === arg);
+    if (!spell) return;
+    ui.customEditing = { id: arg };
+    ui.customDraft = { name: spell.name, level: String(spell.level), school: spell.school,
+      notes: spell.notes, prepared: spell.prepared };
+    ui.customError = "";
+    render();
+  }
+  else if (act === "custom-cancel") { ui.customEditing = null; ui.customDraft = null; render(); }
+  else if (act === "custom-delete") { ui.customConfirmDelete = arg; render(); }
+  else if (act === "custom-delete-cancel") { ui.customConfirmDelete = null; render(); }
+  else if (act === "custom-delete-confirm") {
+    ui.customConfirmDelete = null;
+    savePatch({ customSpells: c.customSpells.filter((s) => s.id !== arg) }, "Incantesimo personalizzato eliminato.");
+  }
+  else if (act === "list-add") {
+    ui.listEditing = { listKey: arg, id: null };
+    ui.listDraft = { name: "", detail: "", extra: "" };
+    ui.listError = "";
+    render();
+  }
+  else if (act === "list-edit") {
+    const [listKey, id] = arg.split(":");
+    const item = c[listKey].find((i) => i.id === id);
+    if (!item) return;
+    ui.listEditing = { listKey, id };
+    ui.listDraft = { name: item.name, detail: item.detail, extra: item.extra };
+    ui.listError = "";
+    render();
+  }
+  else if (act === "list-cancel") { ui.listEditing = null; ui.listDraft = null; render(); }
+  else if (act === "list-delete") { ui.listConfirmDelete = arg; render(); }
+  else if (act === "list-delete-cancel") { ui.listConfirmDelete = null; render(); }
+  else if (act === "list-delete-confirm") {
+    const [listKey, id] = arg.split(":");
+    ui.listConfirmDelete = null;
+    savePatch({ [listKey]: c[listKey].filter((i) => i.id !== id) }, "Voce eliminata dalla scheda.");
+  }
+  else if (act === "inv-filter") { ui.invFilter = arg; render(); }
+  else if (act === "inv-open") { ui.invOpen = ui.invOpen === arg ? null : arg; render(); }
+  else if (act === "inv-delete") { ui.invConfirmDelete = arg; render(); }
+  else if (act === "inv-delete-cancel") { ui.invConfirmDelete = null; render(); }
+  else if (act === "inv-delete-confirm") {
+    const [source, id] = arg.split(":");
+    const listKey = source === "inventory" ? "inventory" : "equipment";
+    ui.invConfirmDelete = null;
+    savePatch({ [listKey]: c[listKey].filter((i) => i.id !== id) }, "Oggetto eliminato dall'inventario.");
+  }
+  else if (act === "inv-add") {
+    ui.invAdding = true;
+    ui.invDraft = { name: "", category: "Altro", quantity: "1", gold: "", silver: "", note: "" };
+    ui.invError = "";
+    render();
+  }
+  else if (act === "inv-add-cancel") { ui.invAdding = false; render(); }
+  else if (act === "inv-qty") {
+    const [source, id, delta] = arg.split(":");
+    const row = inventoryRows().find((x) => x.source === source && x.item.id === id);
+    if (row) setRowQuantity(source, id, rowQuantity(row) + Number(delta));
+  }
+  else if (act === "inv-equipped") {
+    const [source, id] = arg.split(":");
+    const listKey = source === "inventory" ? "inventory" : "equipment";
+    const item = c[listKey].find((i) => i.id === id);
+    if (item) updateListItem(listKey, id, { equipped: !item.equipped });
+  }
+  else if (act === "magic-attuned" || act === "magic-bonus") {
+    const item = MAGIC_CATALOG.find((i) => i.id === arg);
+    if (!item) return;
+    const st = magicStateFor(item);
+    updateMagic(item, act === "magic-attuned"
+      ? { attuned: !st.attuned } : { bonusIncluded: !st.bonusIncluded });
+  }
+  else if (act === "magic-charges") {
+    const [id, used] = arg.split(":");
+    const item = MAGIC_CATALOG.find((i) => i.id === id);
+    if (item) updateMagic(item, { chargesUsed: clampInt(Number(used), 0, 99, 0) });
+  }
+  else if (act === "title-archive") {
+    const t = c.title;
+    const entry = { id: newId("titolo"), full: t.full, prefix: t.prefix, suffix: t.suffix,
+      bonus: t.prefixEffect, malus: t.suffixEffect, description: t.description, note: "" };
+    savePatch({ title: Object.assign({}, t, { history: [entry].concat(t.history) }) },
+      "Titolo attuale archiviato nello storico.");
+  }
+  else if (act === "title-use") {
+    const entry = c.title.history.find((e) => e.id === arg);
+    if (!entry) return;
+    savePatch({ title: Object.assign({}, c.title, {
+      full: entry.full || c.title.full, prefix: entry.prefix, suffix: entry.suffix,
+      prefixEffect: entry.bonus, suffixEffect: entry.malus, description: entry.description,
+    }) }, "Titolo ripristinato dallo storico: " + (entry.full || c.title.full) + ".");
+  }
+  else if (act === "title-delete") { ui.titleConfirmDelete = arg; render(); }
+  else if (act === "title-delete-cancel") { ui.titleConfirmDelete = null; render(); }
+  else if (act === "title-delete-confirm") {
+    ui.titleConfirmDelete = null;
+    savePatch({ title: Object.assign({}, c.title, {
+      history: c.title.history.filter((e) => e.id !== arg) }) }, "Titolo eliminato dallo storico.");
+  }
+  else if (act === "entry-add") {
+    ui.entryEditing = { kind: arg, id: null };
+    ui.entryDraft = { title: "", dateText: "", body: "", extra: "" };
+    ui.entryError = "";
+    render();
+  }
+  else if (act === "entry-edit") {
+    const entry = state.entries.find((e) => e.id === Number(arg));
+    if (!entry) return;
+    ui.entryEditing = { kind: entry.kind, id: entry.id };
+    ui.entryDraft = { title: entry.title, dateText: entry.dateText, body: entry.body, extra: entry.extra };
+    ui.entryError = "";
+    render();
+  }
+  else if (act === "entry-cancel") { ui.entryEditing = null; ui.entryDraft = null; render(); }
+  else if (act === "entry-delete") { ui.entryConfirmDelete = Number(arg); render(); }
+  else if (act === "entry-delete-cancel") { ui.entryConfirmDelete = null; render(); }
+  else if (act === "entry-delete-confirm") {
+    state.entries = state.entries.filter((e) => e.id !== Number(arg));
+    ui.entryConfirmDelete = null;
+    ui.notice = "Voce eliminata dal diario.";
+    persist();
+    render();
+  }
+  else if (act === "notes-tab") {
+    ui.notesTab = arg;
+    if (arg === "schizzi") ensureSketchLoaded();
+    render();
+  }
+  else if (act === "sketch-tool") { ui.sketchTool = arg; render(); }
+  else if (act === "sketch-color") { ui.sketchColor = arg; ui.sketchTool = "pen"; render(); }
+  else if (act === "sketch-width") { ui.sketchWidth = Number(arg); render(); }
+  else if (act === "sketch-save") { persistSketch(); render(); }
+  else if (act === "sketch-undo") {
+    ensureSketchLoaded();
+    ui.sketchStrokes.pop();
+    persistSketch("Ultimo tratto annullato.");
+    render();
+  }
+  else if (act === "sketch-clear") { ui.sketchConfirmClear = true; render(); }
+  else if (act === "sketch-clear-cancel") { ui.sketchConfirmClear = false; render(); }
+  else if (act === "sketch-clear-confirm") {
+    ui.sketchStrokes = [];
+    ui.sketchConfirmClear = false;
+    persistSketch("Pagina schizzi cancellata.");
+    render();
+  }
+  else if (act === "manual-page") {
+    ui.manualPage = clampInt(Number(arg), 1, 500, 1);
+    ui.manualPageDraft = String(ui.manualPage);
+    render();
+    const frame = document.querySelector(".srd-frame");
+    if (frame) frame.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  else if (act === "manual-chapters") { ui.manualChaptersOpen = !ui.manualChaptersOpen; render(); }
+  else if (act === "manual-section") {
+    ui.manualOpenSections[arg] = !ui.manualOpenSections[arg];
+    render();
+  }
+  else if (act === "dice-sides") { ui.diceSides = Number(arg); render(); }
+  else if (act === "dice-qty") { ui.diceQty = clampInt(ui.diceQty + Number(arg), 1, 20, 1); render(); }
+  else if (act === "dice-mod") { ui.diceMod = clampInt(ui.diceMod + Number(arg), -99, 99, 0); render(); }
+  else if (act === "dice-mode") { ui.diceMode = arg; render(); }
+  else if (act === "dice-roll") {
+    throwDice(ui.diceSides, ui.diceQty, ui.diceMod,
+      ui.diceSides === 20 ? ui.diceMode : "normale");
+  }
+  else if (act === "dice-quick") {
+    throwDice(20, 1, Number(el.dataset.bonus) || 0, ui.diceMode,
+      el.dataset.label + " — 1d20 " + signed(Number(el.dataset.bonus) || 0) +
+      (ui.diceMode === "vantaggio" ? " con vantaggio" : ui.diceMode === "svantaggio" ? " con svantaggio" : ""));
+  }
+  else if (act === "dice-clear") { ui.diceHistory = []; ui.diceResult = null; render(); }
+}
+
+/* ---------- Form (data-form) ---------- */
+function handleForm(form, arg) {
+  const c = C(), r = R();
+  if (form === "xp-gain") {
+    const gain = clampInt(parseItInt(ui.xpGain), 0, 9999999, 0);
+    if (gain <= 0) { render(); return; }
+    ui.xpGain = "";
+    const total = c.experiencePoints + gain;
+    const nextLevel = c.level < 20 ? xpForLevel(c.level + 1) : null;
+    savePatch({ experiencePoints: total },
+      "+" + fmt(gain) + " PE aggiunti: ora " + fmt(total) + " PE" +
+      (nextLevel && total >= nextLevel ? " — puoi salire al livello " + (c.level + 1) + "!" : "."));
+  } else if (form === "condition") {
+    const name = ui.conditionDraft.trim().slice(0, 60);
+    if (!name) { render(); return; }
+    ui.conditionDraft = "";
+    if (c.conditions.some((x) => x.toLowerCase() === name.toLowerCase())) { render(); return; }
+    savePatch({ conditions: c.conditions.concat([name]) }, "Condizione segnata: " + name + ".");
+  } else if (form === "custom-spell") {
+    const d = ui.customDraft;
+    if (!d || !d.name.trim()) { ui.customError = "Serve il nome dell'incantesimo."; render(); return; }
+    const spell = { id: ui.customEditing && ui.customEditing.id ? ui.customEditing.id : newId("custom"),
+      name: d.name.trim().slice(0, 160), level: clampInt(parseItInt(d.level), 0, 9, 1),
+      school: d.school.trim().slice(0, 80), notes: d.notes.trim().slice(0, 600),
+      prepared: !!d.prepared };
+    const exists = c.customSpells.some((s) => s.id === spell.id);
+    ui.customEditing = null; ui.customDraft = null; ui.customError = "";
+    savePatch({ customSpells: exists
+      ? c.customSpells.map((s) => (s.id === spell.id ? spell : s))
+      : c.customSpells.concat([spell]) }, "Incantesimo personalizzato salvato: " + spell.name + ".");
+  } else if (form === "list") {
+    const listKey = arg, d = ui.listDraft;
+    if (!d || !d.name.trim()) { ui.listError = "Serve un nome."; render(); return; }
+    const editingId = ui.listEditing && ui.listEditing.id;
+    const existing = editingId ? c[listKey].find((i) => i.id === editingId) : null;
+    const item = { id: editingId || newId(listKey), name: d.name.trim().slice(0, 160),
+      detail: d.detail.trim().slice(0, 300), extra: d.extra.trim().slice(0, 600),
+      equipped: existing ? !!existing.equipped : false };
+    ui.listEditing = null; ui.listDraft = null; ui.listError = "";
+    savePatch({ [listKey]: existing
+      ? c[listKey].map((i) => (i.id === item.id ? item : i))
+      : c[listKey].concat([item]) }, "Scheda salvata nel diario.");
+  } else if (form === "inventory-add") {
+    const d = ui.invDraft;
+    if (!d.name.trim()) { ui.invError = "Serve il nome dell'oggetto."; render(); return; }
+    const item = { id: newId("inv"), name: d.name.trim().slice(0, 160),
+      category: INVENTORY_CATEGORIES.includes(d.category) ? d.category : "Altro",
+      quantity: clampInt(parseItInt(d.quantity), 0, 99999, 1),
+      unitGold: Math.min(999999, Math.max(0, parseDecimal(d.gold) || 0)),
+      unitSilver: Math.min(999999, Math.max(0, parseDecimal(d.silver) || 0)),
+      note: d.note.slice(0, 600), equipped: false };
+    ui.invAdding = false; ui.invError = "";
+    ui.invFilter = "Tutti"; ui.invQuery = "";
+    savePatch({ inventory: c.inventory.concat([item]) }, "Oggetto aggiunto all'inventario: " + item.name + ".");
+  } else if (form === "manage") {
+    const d = ui.manageDraft, hp = ui.manageHp;
+    if (!d || !String(d.name).trim()) {
+      ui.manageError = "Serve il nome del personaggio."; render(); return;
+    }
+    const num = (value, min, max, fallback) => clampInt(parseItInt(value), min, max, fallback);
+    const next = Object.assign({}, d, {
+      name: String(d.name).trim().slice(0, 120),
+      species: String(d.species).trim().slice(0, 120),
+      background: String(d.background).trim().slice(0, 120),
+      className: String(d.className).trim().slice(0, 120),
+      subclass: String(d.subclass).trim().slice(0, 160),
+      alignment: String(d.alignment).trim().slice(0, 120),
+      size: String(d.size).trim().slice(0, 60),
+      level: num(d.level, 1, 20, c.level),
+      experiencePoints: num(d.experiencePoints, 0, 9999999, c.experiencePoints),
+      armorClass: num(d.armorClass, 0, 99, c.armorClass),
+      armorNote: String(d.armorNote).trim().slice(0, 160),
+      initiative: num(d.initiative, -20, 20, c.initiative),
+      speed: String(d.speed).trim().slice(0, 60) || c.speed,
+      passivePerception: num(d.passivePerception, 0, 99, c.passivePerception),
+      proficiencyBonus: num(d.proficiencyBonus, 0, 20, c.proficiencyBonus),
+      hitDice: String(d.hitDice).trim().slice(0, 60) || c.hitDice,
+      spellAbility: String(d.spellAbility).trim().slice(0, 80) || c.spellAbility,
+      spellSaveDc: num(d.spellSaveDc, 0, 99, c.spellSaveDc),
+      spellAttackBonus: num(d.spellAttackBonus, -20, 30, c.spellAttackBonus),
+      appearance: String(d.appearance).slice(0, 4000),
+      languages: String(d.languages).trim().slice(0, 400),
+      abilities: {
+        str: num(d.abilities.str, 1, 40, c.abilities.str),
+        dex: num(d.abilities.dex, 1, 40, c.abilities.dex),
+        con: num(d.abilities.con, 1, 40, c.abilities.con),
+        int: num(d.abilities.int, 1, 40, c.abilities.int),
+        wis: num(d.abilities.wis, 1, 40, c.abilities.wis),
+        cha: num(d.abilities.cha, 1, 40, c.abilities.cha),
+      },
+    });
+    const hpMax = num(hp.hpMax, 1, 999, r.hpMax);
+    ui.editingManage = false; ui.manageDraft = null; ui.manageHp = null; ui.manageError = "";
+    saveCharacter(next, { hp: {
+      hpCurrent: Math.min(num(hp.hpCurrent, 0, 999, r.hpCurrent), hpMax),
+      hpMax, hpTemp: num(hp.hpTemp, 0, 999, r.hpTemp) } });
+  } else if (form === "entry") {
+    const d = ui.entryDraft;
+    if (!d || !d.title.trim()) { ui.entryError = "Serve un titolo."; render(); return; }
+    const values = { kind: arg, title: d.title.trim().slice(0, 160),
+      dateText: (d.dateText || "").trim().slice(0, 40),
+      body: d.body.slice(0, 20000), extra: d.extra.trim().slice(0, 500) };
+    if (ui.entryEditing && ui.entryEditing.id !== null) {
+      const id = ui.entryEditing.id;
+      state.entries = state.entries.map((e) =>
+        e.id === id ? Object.assign({}, e, values, { updatedAt: new Date().toISOString() }) : e);
+    } else {
+      const nextId = state.entries.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+      const now = new Date().toISOString();
+      state.entries = [{ id: nextId, createdAt: now, updatedAt: now, ...values }].concat(state.entries);
+    }
+    ui.entryEditing = null; ui.entryDraft = null; ui.entryError = "";
+    ui.notice = "Voce salvata nel diario.";
+    persist();
+    render();
+  } else if (form === "manual-page") {
+    ui.manualPage = clampInt(parseItInt(ui.manualPageDraft), 1, 500, ui.manualPage);
+    ui.manualPageDraft = String(ui.manualPage);
+    render();
+  }
+}
+
+/* ---------- Eventi delegati ---------- */
+document.addEventListener("click", (event) => {
+  const el = event.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  handleAction(el.dataset.act, el.dataset.arg || "", el);
 });
-document.getElementById("import-input").addEventListener("change",(e)=>{
-  const file = e.target.files[0]; if(!file) return;
-  file.text().then(text=>{
-    const parsed = JSON.parse(text);
-    if(!parsed || !parsed.character || !Array.isArray(parsed.entries)) throw new Error("formato");
-    state = parsed; save(); render(); toast("Backup importato.");
-  }).catch(()=>toast("File non valido: serve un backup JSON del Diario di Irath."));
-  e.target.value = "";
+document.addEventListener("change", (event) => {
+  const el = event.target;
+  if (el.id === "import-file" && el.files && el.files[0]) {
+    importBackup(el.files[0]);
+    el.value = "";
+    return;
+  }
+  if (el.dataset && el.dataset.commit) { handleCommit(el.dataset.commit, el); return; }
+  if (el.dataset && el.dataset.draftCheck) { setDraft(el.dataset.draftCheck, el.checked); return; }
 });
-document.getElementById("reset-btn").addEventListener("click",()=>{
-  if(!confirm("Ripristinare i dati iniziali? Le modifiche salvate in questo browser andranno perse (esporta prima un backup).")) return;
-  state = clone(window.IRATH_SEED); save(); render(); toast("Dati iniziali ripristinati.");
+/* Suggerimenti del modulo Gestisci aggiornati all'uscita dal campo, senza
+   ricostruire il modulo quando il fuoco passa a un suo pulsante (Salva). */
+document.addEventListener("focusout", (event) => {
+  const el = event.target;
+  if (!el.dataset || !el.dataset.draft) return;
+  if (!el.dataset.draft.startsWith("manageDraft") && !el.dataset.draft.startsWith("manageHp")) return;
+  const form = el.closest("form");
+  if (form && event.relatedTarget && form.contains(event.relatedTarget)) return;
+  if (ui.editingManage) render();
+});
+document.addEventListener("input", (event) => {
+  const el = event.target;
+  if (!el.dataset) return;
+  if (el.dataset.search) {
+    setDraft(el.dataset.search, el.value);
+    ui._focus = { path: el.dataset.search, start: el.selectionStart, end: el.selectionEnd };
+    render();
+  } else if (el.dataset.draft) {
+    setDraft(el.dataset.draft, el.value);
+  }
+});
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest("[data-form]");
+  if (!form) return;
+  event.preventDefault();
+  handleForm(form.dataset.form, form.dataset.arg || "");
+});
+document.addEventListener("keydown", (event) => {
+  const el = event.target;
+  if (event.key === "Enter" && el.dataset && el.dataset.enter) {
+    event.preventDefault();
+    healOrDamage(el.dataset.enter);
+  } else if (event.key === "Enter" && el.classList && el.classList.contains("sheet-inline")) {
+    event.preventDefault();
+    el.blur();
+  } else if (event.key === "Escape" && ui.xpEditing && el.id === "xp-input") {
+    ui.xpEditing = false;
+    render();
+  }
 });
 
-/* Installazione PWA */
-let deferredPrompt = null;
-window.addEventListener("beforeinstallprompt",(e)=>{
-  e.preventDefault(); deferredPrompt = e;
-  document.getElementById("install-btn").hidden = false;
-});
-document.getElementById("install-btn").addEventListener("click",async()=>{
-  if(!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById("install-btn").hidden = true;
-});
-if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
-}
+/* ---------- Avvio ---------- */
 render();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* offline non disponibile */ });
+  });
+}

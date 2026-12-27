@@ -4,6 +4,18 @@ Web app della campagna D&D di Andrea: scheda di **Irath, Occhiosole di Lendys**
 (draconide paladino, Giuramento di Devozione), inventario, incantesimi da paladino,
 diario delle sessioni, lore, party, manuale SRD 5.2.1 in italiano e dadi digitali.
 
+Ha la **stessa formattazione e tutte le funzionalità** dello Space Muse
+«Diario interattivo D&D»: sfondo fantasy illustrato, barra antracite, box in
+stile scheda digitale D&D Beyond allineati, scheda a tre colonne con pannello
+a schede (Azioni, Incantesimi, Inventario, Caratteristiche e tratti,
+Background, Note, Contenuti extra), campi modificabili e salvati ovunque,
+livello/PE aggiornabile dal livello 1 al 20 con sezione «Novità» alla salita,
+tracker PF con successi/fallimenti contro morte, riposi breve/lungo, tiri d20
+cliccabili, Incanalare Divinità espandibile, tutti i 56 incantesimi da
+paladino con dettaglio completo (futuri in grigio), inventario unico di 33
+oggetti con oggetti magici espandibili e cariche, diario con 33 sessioni,
+party, lore, note e schizzi, progressione del paladino 1–20 e dadi digitali.
+
 È pensata per essere usata **in sessione dal telefono**, come app installabile,
 senza server: si pubblica su **GitHub Pages** e funziona anche offline dopo la
 prima apertura.
@@ -41,7 +53,7 @@ richiede rete per aprirsi, come il Manuale del Giocatore 2024 su Drive.
 - Le modifiche fatte nell'app (PF, livello/PE, quantità inventario, incantesimi
   preparati, note, tiri contro morte, usi di Incanalare Divinità…) si salvano
   automaticamente nel browser del dispositivo (`localStorage`).
-- In fondo alla pagina trovi **Esporta backup JSON** e **Importa backup JSON**:
+- Nell'**Indice** (e in **Contenuti extra** della scheda) trovi **Esporta backup JSON** e **Importa backup JSON**:
   usali per spostare i dati tra telefono e computer o per conservarne una copia.
   «Ripristina dati iniziali» riporta tutto allo stato di partenza.
 
@@ -53,14 +65,14 @@ richiede rete per aprirsi, come il Manuale del Giocatore 2024 su Drive.
 | Percorso | Cosa contiene |
 | --- | --- |
 | `index.html` | Pagina principale della web app (PWA) |
-| `styles.css` | Stile in stile scheda digitale (pannelli bianchi, bordi rossi) |
+| `styles.css` | Stile identico allo Space: sfondo fantasy, barra antracite, box D&D Beyond |
 | `app.js` | Logica: scheda, inventario, incantesimi, diario, manuale SRD, dadi, backup |
 | Manuale SRD | SRD 5.2.1 in italiano (405 pagine), collegato alla copia ufficiale D&D Beyond |
 | `data.js` | Dati iniziali di Irath e elenco incantesimi, incorporati |
 | `data/seed.json` | Gli stessi dati iniziali in JSON, leggibili e riutilizzabili |
 | `manifest.webmanifest` | Manifest PWA («Diario di Irath», icone, tema) |
-| `sw.js` | Service worker per l'uso offline |
-| `assets.js`, `assets/icon.svg` | Icona e ritratto di Irath incorporati |
+| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v4`, network-first: online arriva subito la versione nuova) |
+| `assets.js`, `assets/icon.svg` | Icona, ritratto e sfondo fantasy incorporati come data URI |
 | `app-source/` | Sorgenti completi dell'app originale (client React + server actions + migrazioni), come riferimento |
 
 La cartella `app-source/` è la copia dei sorgenti dell'app Muse da cui questa

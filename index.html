@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#262626">
-  <meta name="description" content="Diario di Irath: scheda del personaggio, inventario, sessioni, lore e manuale SRD 5.2.1 in italiano per la campagna D&D di Andrea.">
+  <meta name="description" content="Diario di Irath: scheda del personaggio, inventario, incantesimi, sessioni, lore, manuale SRD 5.2.1 in italiano e dadi digitali per la campagna D&D di Andrea.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,47 +13,15 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <img class="avatar" id="avatar-img" src="" alt="Irath, draconide in armatura con gemma solare nell'orbita">
-    <div class="title-wrap">
-      <p class="title" id="char-title">Irath, Occhiosole di Lendys</p>
-      <p class="subtitle" id="char-subtitle">Paladino Draconide · Livello 5</p>
-    </div>
-    <button id="install-btn" class="btn btn-red" type="button" hidden>Installa app</button>
-  </header>
-
-  <nav class="tabs" aria-label="Sezioni">
-    <button type="button" data-tab="scheda" class="tab active">Scheda</button>
-    <button type="button" data-tab="inventario" class="tab">Inventario</button>
-    <button type="button" data-tab="incantesimi" class="tab">Incantesimi</button>
-    <button type="button" data-tab="diario" class="tab">Diario</button>
-    <button type="button" data-tab="manuale" class="tab">Manuale</button>
-    <button type="button" data-tab="dadi" class="tab">Dadi</button>
-  </nav>
-
-  <main id="app" class="wrap"></main>
-
-  <footer class="wrap footer">
-    <p id="save-status" role="status">Dati salvati in questo browser.</p>
-    <div class="row wrap-row">
-      <button id="export-btn" class="btn" type="button">Esporta backup JSON</button>
-      <label class="btn file-btn">Importa backup JSON
-        <input id="import-input" type="file" accept="application/json,.json" hidden>
-      </label>
-      <button id="reset-btn" class="btn btn-ghost" type="button">Ripristina dati iniziali</button>
-    </div>
-    <p class="hint">
-      <strong>Aggiungi alla schermata Home:</strong> su Android/Chrome tocca «Installa app» qui sopra
-      (o menu ⋮ → Installa app). Su iPhone/Safari: Condividi → «Aggiungi alla schermata Home».
-      Dopo la prima apertura funziona anche offline in sessione.
-    </p>
-  </footer>
-
-  <div id="toast" class="toast" role="status" hidden></div>
-
+  <div id="backdrop" aria-hidden="true"><img id="backdrop-img" alt=""><div class="vignette"></div></div>
+  <div id="app" class="ddb-scope"></div>
+  <noscript><p style="background:#fff;color:#242424;padding:16px;margin:16px">Il Diario di Irath ha bisogno di JavaScript per mostrare scheda, inventario e diario.</p></noscript>
   <script src="assets.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
