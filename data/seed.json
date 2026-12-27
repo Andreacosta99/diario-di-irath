@@ -10,7 +10,7 @@
     },
     "alignment": "Caotico Vanaglorioso",
     "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno.",
-    "armorClass": 19,
+    "armorClass": 21,
     "armorNote": "con scudo",
     "background": "Nobile",
     "breathUses": 2,
@@ -425,7 +425,9 @@
       "Benedizione",
       "Cura ferite",
       "Eroismo",
-      "Favore divino"
+      "Favore divino",
+      "Preghiera di guarigione",
+      "Ristorare inferiore"
     ],
     "proficiencyBonus": 3,
     "resistances": [
@@ -456,7 +458,12 @@
       "cha"
     ],
     "size": "Media",
-    "skillProficiencies": [],
+    "skillProficiencies": [
+      "Atletica",
+      "Storia",
+      "Religione",
+      "Intimidire"
+    ],
     "smiteFreeUsed": false,
     "species": "Draconide",
     "speed": "9 m",
@@ -534,21 +541,21 @@
     ],
     "weapons": [
       {
-        "detail": "+6 (Forza + competenza)",
+        "detail": "+9 (Forza +6 + competenza +3)",
         "equipped": false,
         "extra": "Danno 1d10 + 1d4 · -2 ai tiri di vista; nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo",
         "id": "w1",
         "name": "Bastione del Sacrificio Eterno"
       },
       {
-        "detail": "+6 (Forza + competenza)",
+        "detail": "+9 (Forza +6 + competenza +3)",
         "equipped": false,
         "extra": "Danno 1d8 + 1d6 freddo · Punizione Divina convertibile in freddo (velocità -3 m); Rancore di Shurruth 1/riposo breve",
         "id": "w2",
         "name": "L'Astro di Ghiaccio Ardente"
       },
       {
-        "detail": "+6 (Forza + competenza)",
+        "detail": "+9 (Forza +6 + competenza +3)",
         "equipped": false,
         "extra": "Danno 1d4 taglienti",
         "id": "w3",
@@ -562,13 +569,14 @@
         "name": "Soffio d'Acido"
       },
       {
-        "detail": "+7 (+1 magico, Forza + competenza)",
+        "detail": "+10 (+1 magico, Forza +6 + competenza +3)",
         "equipped": false,
         "extra": "Danno 2d6 contundenti +1 · Pesante, due mani; critico: TS Forza CD 14 o Prono entro 1,5 m; a due mani +1 CA",
         "id": "w-spezzamontagne",
         "name": "Spezzamontagne di Granito Primordiale"
       }
-    ]
+    ],
+    "backupAlignedAt": "2026-12-27"
   },
   "entries": [
     {

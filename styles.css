@@ -1405,3 +1405,30 @@ body,.box-scroll,.tablist-scroll{overflow-anchor:none}
   text-align:center;color:rgba(255,255,255,.7);font-size:13px}
 
 @media(max-width:559px){.char-title{font-size:17px}.avatar-title-btn{column-gap:12px}}
+
+/* Modalità sessione, banner sincronizzazione, immagine famiglio (2026-12-27) */
+.sessione-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.sessione-grid{display:grid;gap:12px;margin-top:12px}
+@media (min-width:760px){.sessione-grid{grid-template-columns:1fr 1fr}}
+.sessione-box{border:1px solid #dedede;border-radius:5px;background:#fff;padding:12px 14px}
+.sessione-hp{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:4px 0 8px}
+.sessione-hp strong{font-size:38px;line-height:1}
+.sessione-ca{margin-left:auto;font-weight:600}
+.red-strong{color:#8f1d14;font-weight:700}
+.sessione-btns{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sessione-rows{list-style:none;margin:6px 0;padding:0}
+.sessione-rows li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #f0e2e0}
+.sessione-rows li:last-child{border-bottom:none}
+.sessione-attacks{list-style:none;margin:4px 0;padding:0}
+.sessione-attack{display:flex;width:100%;align-items:center;gap:12px;padding:8px 0;text-align:left;background:none;border:none;border-bottom:1px solid #f0e2e0;cursor:pointer}
+.sessione-attack:disabled{cursor:default}
+.sessione-attack .texts{flex:1;min-width:0}
+.sessione-attack .t{display:block;font-weight:600;font-size:15.5px}
+.sessione-attack .d{display:block;font-size:13px;color:#6b6b6b}
+.sessione-bonus{border:1px solid #e3c7c3;background:#fdf9f8;border-radius:3px;padding:3px 10px;font-weight:700;color:#8f1d14;white-space:nowrap}
+.sessione-warn{border:1px solid #e8c87a;background:#fdf6e0;border-radius:4px;padding:8px 10px;font-weight:600;color:#7a5a00}
+.link-btn{background:none;border:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.sync-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.sync-actions{display:inline-flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.fam-image-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:10px 0}
+.fam-image{max-height:176px;max-width:100%;border:1px solid #d9d9d9;object-fit:contain}

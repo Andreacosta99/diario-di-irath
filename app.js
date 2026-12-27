@@ -44,7 +44,7 @@ const PAGES = [
 ];
 const PAGE_TITLES = {
   copertina: "Copertina", indice: "Indice", diario: "Diario", irath: "Scheda",
-  manuale: "Manuale", dadi: "Dadi digitali", extra: "Extra",
+  manuale: "Manuale", dadi: "Dadi digitali", extra: "Extra", sessione: "Modalità sessione",
 };
 const THEMES = [
   { id: "pergamena", name: "Classico", swatch: "linear-gradient(135deg,#efe2bf 55%,#7a1f2b 55%)" },
@@ -175,7 +175,7 @@ function defaultFamiliar() {
     senses: "Percezione passiva 11 · telepatia 1,5 km (solo con Irath)",
     traits: "Legame vitale: quando Irath recupera PF con un incantesimo di 1° livello o superiore, la cavalcatura recupera gli stessi PF se è entro 1,5 m.",
     actions: "Schianto ultraterreno: tiro per colpire in mischia pari al bonus di attacco con incantesimo di Irath, portata 1,5 m; colpito: 1d8 + livello dello slot danni radianti (celestiale), psichici (folletto) o necrotici (immondo).",
-    notes: "", bonusActionUsed: false,
+    notes: "", bonusActionUsed: false, image: "",
     abilities: { str: 18, dex: 12, con: 14, int: 6, wis: 12, cha: 8 },
   };
 }
@@ -209,6 +209,29 @@ function normalizeState(raw) {
       return item;
     });
   });
+  if (typeof character.familiar.image !== "string" ||
+      (character.familiar.image && !character.familiar.image.startsWith("data:image/"))) {
+    character.familiar.image = "";
+  }
+  /* Allineamento una tantum al backup aggiornato da Andrea (2026-12-27) e
+     correzioni concordate. Il marcatore backupAlignedAt impedisce di
+     riapplicarle: modifiche successive di Andrea non vengono mai annullate. */
+  if (!character.backupAlignedAt) {
+    character.weapons = character.weapons.map((w) => Object.assign({}, w, {
+      detail: String(w.detail || "")
+        .replace(/^\+6 \(Forza \+ competenza\)/, "+9 (Forza +6 + competenza +3)")
+        .replace(/^\+7 \(\+1 magico, Forza \+ competenza\)/, "+10 (+1 magico, Forza +6 + competenza +3)"),
+    }));
+    ["Atletica", "Storia", "Religione", "Intimidire"].forEach((skill) => {
+      if (!character.skillProficiencies.includes(skill)) character.skillProficiencies.push(skill);
+    });
+    ["Benedizione", "Cura ferite", "Eroismo", "Favore divino",
+     "Preghiera di guarigione", "Ristorare inferiore"].forEach((spell) => {
+      if (!character.preparedSpells.includes(spell)) character.preparedSpells.push(spell);
+    });
+    if (character.armorClass === 19) character.armorClass = 21;
+    character.backupAlignedAt = "2026-12-27";
+  }
   const resources = Object.assign({}, seed.state, raw.state || {});
   /* La prima versione web salvava alcune risorse anche al livello superiore:
      se sono numeri validi sono le più recenti e vincono. */
@@ -238,9 +261,11 @@ function loadState() {
   return normalizeState(null);
 }
 let state = loadState();
+const MODIFIED_KEY = "diario-irath-modified-at";
 function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
+    try { localStorage.setItem(MODIFIED_KEY, new Date().toISOString()); } catch (e) { /* niente */ }
     ui.saveStatus = "Salvato in questo browser alle " +
       new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + ".";
     scheduleGithubBackup();
@@ -509,6 +534,7 @@ function schedaTopbar() {
       icon("flame", 14) + '<span class="only-narrow">Breve</span><span class="only-wide">Riposo breve</span>') +
     darkBtn("confirm-long-rest", "", "Riposo lungo",
       icon("moon", 14) + '<span class="only-narrow">Lungo</span><span class="only-wide">Riposo lungo</span>') +
+    darkBtn("go", "sessione", "Modalità sessione", icon("swords", 14) + " Sessione") +
     darkBtn("go", "indice", "Indice del diario", icon("list", 14) + " Indice", true) +
     "</nav></div></header>";
 }
@@ -527,6 +553,7 @@ function pageTopbar() {
     '<span class="hide-narrow">' + darkBtn("go", "manuale", "Manuale consultabile", icon("book", 14) + "Manuale") + "</span>" +
     '<span class="hide-narrow">' + darkBtn("go", "dadi", "Dadi digitali", icon("dices", 14) + "Dadi") + "</span>" +
     '<span class="hide-narrow">' + darkBtn("go", "extra", "Extra: progressione e backup", icon("trend", 14) + "Extra") + "</span>" +
+    darkBtn("go", "sessione", "Modalità sessione", icon("swords", 14) + '<span class="hide-narrow">Sessione</span>') +
     darkBtn("go", "indice", "Indice del diario", icon("list", 14) + '<span class="hide-narrow">Indice</span>', true) +
     "</nav></div></header>";
 }
@@ -657,7 +684,7 @@ async function githubBackupNow(manual) {
   ghBusy = true;
   ghSetStatus("Backup GitHub: in corso…");
   try {
-    const payload = JSON.stringify(state, null, 2);
+    const payload = JSON.stringify(Object.assign({}, state, { savedAt: new Date().toISOString() }), null, 2);
     const stamp = new Date().toLocaleString("it-IT", {
       day: "2-digit", month: "2-digit", year: "numeric",
       hour: "2-digit", minute: "2-digit",
@@ -731,6 +758,50 @@ async function githubPrepareRestore() {
     ghSetStatus("Backup GitHub: errore — " + (e && e.message ? e.message : "lettura non riuscita") + ".");
   }
 }
+/* Controllo sincronizzazione all'apertura: se il backup su GitHub è più
+   recente dei dati su questo dispositivo (savedAt nel file, oppure contenuto
+   diverso da quello già visto per i backup vecchi senza savedAt), avvisa e
+   offre il ripristino con un tocco. Non sovrascrive mai da solo. */
+const GH_SEEN_KEY = "diario-irath-gh-seen";
+let ghSyncData = null;
+let ghSyncInfo = "";
+function ghContentHash(data) {
+  const text = JSON.stringify({ character: data.character, entries: data.entries, state: data.state });
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+  return String(hash);
+}
+async function checkGithubSync() {
+  if (!navigator.onLine || ghBusy) return;
+  try {
+    const backup = await githubFetchBackup();
+    const localHash = ghContentHash(state);
+    const backupHash = ghContentHash(backup);
+    if (backupHash === localHash) return;
+    let seen = "";
+    try { seen = localStorage.getItem(GH_SEEN_KEY) || ""; } catch (e) { /* niente */ }
+    if (seen === backupHash) return;
+    let modified = "";
+    try { modified = localStorage.getItem(MODIFIED_KEY) || ""; } catch (e) { /* niente */ }
+    const savedAt = typeof backup.savedAt === "string" ? backup.savedAt : "";
+    if (savedAt && modified && savedAt <= modified) return;
+    ghSyncData = backup;
+    ghSyncInfo = savedAt
+      ? "Su GitHub c'è un backup più recente (" +
+        new Date(savedAt).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) +
+        ") rispetto ai dati su questo dispositivo."
+      : "Il backup su GitHub è diverso dai dati su questo dispositivo (potrebbe essere più recente).";
+    render();
+  } catch (e) { /* offline o nessun backup: nessun avviso */ }
+}
+function ghSyncBannerHtml() {
+  if (!ghSyncData) return "";
+  return '<div role="status" class="panel notice sync-banner"><span>' + esc(ghSyncInfo) +
+    ' Ripristinarlo sostituisce i dati di questo dispositivo; poi il backup automatico continua come prima.</span>' +
+    '<span class="sync-actions">' +
+    '<button type="button" class="btn btn-red" data-act="gh-sync-restore">Ripristina da GitHub</button>' +
+    '<button type="button" class="btn" data-act="gh-sync-dismiss">Ignora</button></span></div>';
+}
 function githubApplyRestore() {
   if (!ghPendingRestore) return;
   state = normalizeState(ghPendingRestore);
@@ -755,7 +826,10 @@ function githubBackupPanel() {
     "repository pubblico <strong>" + GH_REPO + "</strong>, nel file <code>" + GH_PATH + "</code> " +
     "(sono solo dati di gioco, visibili a tutti). Da lì puoi ripristinare l'ultima copia su un " +
     "altro dispositivo, anche senza token. Il token resta solo in questo browser: non è mai " +
-    "nel codice né nel repository.</p>";
+    "nel codice né nel repository.</p>" +
+    "<p><strong>Sincronizzazione:</strong> all'apertura la web app controlla il backup su GitHub e, " +
+    "se è più recente dei dati su questo dispositivo, ti avvisa e ti offre il ripristino con un tocco; " +
+    "dopo il ripristino il backup automatico continua come prima.</p>";
   if (!hasToken) {
     h += "<p><strong>Per creare il token:</strong> su GitHub vai in Settings → Developer settings → " +
       "Fine-grained tokens → Generate new token; scegli <em>Only select repositories</em> → " +
@@ -2079,6 +2153,14 @@ const FAMILIAR_BONUS = {
   immondo: { name: "Sguardo letale",
     text: "Azione bonus (ricarica dopo un riposo lungo): una creatura entro 18 m che la cavalcatura vede tira su Saggezza contro la CD incantesimi di Irath o è Spaventata fino alla fine del suo prossimo turno." },
 };
+const FAMILIAR_FORMS = [
+  { form: "Cavallo da guerra", speed: "18 m" },
+  { form: "Cavallo da tiro", speed: "12 m" },
+  { form: "Alce", speed: "18 m" },
+  { form: "Cammello", speed: "15 m" },
+  { form: "Lupo feroce", speed: "15 m" },
+  { form: "Orso bruno", speed: "12 m" },
+];
 function familiarTab() {
   const c = C(), r = R();
   const fam = c.familiar || defaultFamiliar();
@@ -2106,7 +2188,23 @@ function familiarTab() {
     (ui.familiarNotice ? '<p role="status" class="fam-notice">' + esc(ui.familiarNotice) + "</p>" : "") +
     "</section>";
 
-  h += '<section class="fam-sheet" aria-label="Scheda del destriero"><div class="fam-grid3">' +
+  h += '<section class="fam-sheet" aria-label="Scheda del destriero">' +
+    '<p class="label" style="font-size:11px">Forma a scelta rapida</p><div class="chip-row" style="margin:6px 0">' +
+    FAMILIAR_FORMS.map((preset) =>
+      '<button type="button" class="chip' + (fam.form === preset.form ? " active" : "") +
+      '" aria-pressed="' + (fam.form === preset.form) + '" data-act="familiar-form" data-arg="' +
+      esc(preset.form) + '">' + esc(preset.form) + "</button>").join("") + "</div>" +
+    '<p class="small muted">L\'aspetto è a scelta; CA (10 + slot) e PF (5 + 10 × slot) sono quelli della cavalcatura ultraterrena.</p>' +
+    '<div class="fam-image-row">' +
+    (fam.image
+      ? '<img class="fam-image" src="' + fam.image + '" alt="Immagine di ' + esc(displayName) + '">'
+      : '<p class="small muted">Nessuna immagine del destriero: caricala dal dispositivo.</p>') +
+    '<span class="sessione-btns"><label class="btn btn-outline-red file-btn">' +
+    (fam.image ? "Sostituisci immagine" : "Carica immagine") +
+    '<input type="file" accept="image/*" aria-label="Carica l\'immagine del destriero" hidden data-familiar-file></label>' +
+    (fam.image ? '<button type="button" class="btn" data-act="familiar-image-remove">Rimuovi immagine</button>' : "") +
+    "</span></div>" +
+    '<div class="fam-grid3">' +
     field("Nome", inlineText("Nome del destriero", fam.name, 120, "familiar-name", "fam-input", true)) +
     field("Forma scelta", inlineText("Forma del destriero, per esempio cavallo o lupo feroce", fam.form, 120, "familiar-form", "fam-input", true)) +
     '<div><label class="label" style="font-size:11px" for="fam-type">Tipo di creatura</label>' +
@@ -2261,7 +2359,7 @@ function manageForm() {
 }
 function schedaPage() {
   const c = C();
-  let h = schedaTopbar() + '<main class="page-wrap">' + noticeHtml();
+  let h = schedaTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + noticeHtml();
   if (ui.confirmRest) {
     h += '<div class="panel confirm-rest"><p>Riposo lungo: Punti Ferita al massimo, temporanei a zero, slot del livello ' +
       c.level + ", Imposizione delle Mani, Incanalare Divinità, soffio e Punizione gratuita ripristinati.</p>" +
@@ -2299,6 +2397,131 @@ function schedaPage() {
 }
 
 /* ---------- Pagine del diario: copertina, indice, voci, note e schizzi ---------- */
+/* Nuova sessione rapida: recap con data di oggi e modello da compilare. */
+function newSession() {
+  const today = new Date();
+  const iso = today.toISOString().slice(0, 10);
+  const label = today.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  const id = state.entries.reduce((max, e) => Math.max(max, e.id || 0), 0) + 1;
+  state.entries.unshift({
+    id, kind: "session", title: "Sessione del " + label, dateText: iso,
+    body: ["Luoghi: ", "", "Eventi: ", "", "Bottino: ", "", "PE guadagnati: ", "",
+      "Domande aperte: "].join("\n"),
+    extra: "", mapDataUrl: "",
+    createdAt: today.toISOString(), updatedAt: today.toISOString(),
+  });
+  ui.notice = "Nuova sessione creata con il modello recap: la trovi in Diario → Sessioni e recap, pronta da compilare.";
+  persist();
+  ui.diarioSection = "sessioni";
+  goPage("diario");
+}
+
+/* Modalità sessione: PF, slot, Incanalare, Imposizione, attacchi, preparati,
+   condizioni e dadi rapidi in una schermata, stessi dati salvati della scheda. */
+function sessionePage() {
+  const c = C(), r = R();
+  const row = progressionFor(c.level);
+  const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5];
+  const layMax = 5 * c.level;
+  const missing = Math.max(0, row.prepared - c.preparedSpells.length);
+  let h = '<div class="sessione">' + chapterHeading("Modalità sessione",
+    "Tutto il necessario per giocare, in una schermata. Ogni modifica si salva da sola.") +
+    '<div class="sessione-actions">' +
+    '<button type="button" class="btn btn-outline-red" data-act="short-rest">Riposo breve</button>' +
+    '<button type="button" class="btn btn-red" data-act="confirm-long-rest">Riposo lungo</button>' +
+    '<button type="button" class="btn" data-act="new-session">' + icon("notebook", 14) + ' Nuova sessione</button></div>';
+  if (ui.confirmRest) {
+    h += '<div class="panel confirm-rest"><p>Riposo lungo: Punti Ferita al massimo, temporanei a zero, slot, Imposizione delle Mani e Incanalare Divinità ripristinati.</p>' +
+      '<button type="button" class="btn btn-red" data-act="long-rest">Conferma riposo</button>' +
+      '<button type="button" class="btn" data-act="confirm-long-rest-cancel">Annulla</button></div>';
+  }
+  h += '<div class="sessione-grid">';
+  /* PF e condizioni */
+  h += '<section class="sessione-box" aria-label="Punti Ferita e difese"><h2 class="section-title">' +
+    icon("heart", 13) + ' Punti Ferita</h2>' +
+    '<p class="sessione-hp"><strong>' + r.hpCurrent + '</strong><span class="muted"> / ' + r.hpMax + "</span>" +
+    (r.hpTemp > 0 ? ' <span class="red-strong">+' + r.hpTemp + " temporanei</span>" : "") +
+    '<span class="sessione-ca">' + icon("shield", 15) + " CA " + c.armorClass +
+    ' <span class="muted">· Iniziativa ' + signed(c.initiative) + "</span></span></p>" +
+    '<div class="sessione-btns">' +
+    [-10, -5, -1, 1, 5, 10].map((d) =>
+      '<button type="button" class="lay-btn" aria-label="' + (d < 0 ? "Danni " : "Guarigione ") +
+      Math.abs(d) + ' PF" data-act="hp-delta" data-arg="' + d + '">' +
+      (d > 0 ? "+" + d : "−" + Math.abs(d)) + "</button>").join("") +
+    '<button type="button" class="btn" data-act="hp-temp-add">+5 PF temp.</button>' +
+    (r.hpTemp > 0 ? '<button type="button" class="btn" data-act="hp-temp-clear">Azzera temp.</button>' : "") +
+    "</div>" +
+    '<h3 class="section-title" style="margin-top:14px">Condizioni attive</h3>';
+  if (c.conditions.length) {
+    h += '<ul class="cond-chips" aria-label="Condizioni attive">' + c.conditions.map((condition) =>
+      '<li class="cond-chip">' + esc(condition) +
+      '<button type="button" aria-label="Rimuovi la condizione ' + esc(condition) +
+      '" data-act="condition-remove" data-arg="' + esc(condition) + '">' + icon("x", 13) + "</button></li>").join("") + "</ul>";
+  } else {
+    h += '<p class="muted">Nessuna condizione attiva.</p>';
+  }
+  h += '<form class="cond-form" data-form="condition">' +
+    '<input class="field" aria-label="Aggiungi una condizione" list="condizioni-suggerite" maxlength="60" ' +
+    'placeholder="Aggiungi condizione…" value="' + esc(ui.conditionDraft) + '" data-draft="conditionDraft">' +
+    '<datalist id="condizioni-suggerite">' +
+    CONDITION_SUGGESTIONS.map((x) => '<option value="' + esc(x) + '">').join("") + "</datalist>" +
+    '<button type="submit" class="btn btn-red">Aggiungi</button></form></section>';
+  /* Slot e risorse */
+  h += '<section class="sessione-box" aria-label="Slot e risorse"><h2 class="section-title">' +
+    icon("sparkles", 13) + ' Slot e risorse</h2><ul class="sessione-rows">';
+  slots.forEach((remaining, i) => {
+    const total = row.slots[i] || 0;
+    if (!total) return;
+    h += '<li><span>Slot ' + (i + 1) + '° livello <span class="muted">(' + remaining + "/" + total + ")</span></span>" +
+      pips("Slot incantesimo di " + (i + 1) + "° livello", total, Math.min(remaining, total), "slot-set:" + (i + 1)) + "</li>";
+  });
+  if (row.channel > 0) {
+    h += '<li><span>Incanalare Divinità <span class="muted">(' + r.channelDivinity + "/" + row.channel + ")</span></span>" +
+      pips("Incanalare Divinità", row.channel, Math.min(r.channelDivinity, row.channel), "channel-set") + "</li>";
+  }
+  h += '<li><span>Imposizione delle Mani <span class="muted">(' + r.layOnHands + "/" + layMax + ' PF)</span></span>' +
+    '<span class="sessione-btns">' +
+    [-10, -5, -1, 1, 5].map((d) =>
+      '<button type="button" class="lay-btn" aria-label="' + (d < 0 ? "Usa " : "Recupera ") +
+      Math.abs(d) + ' PF di Imposizione delle Mani" data-act="lay" data-arg="' + d + '">' +
+      (d > 0 ? "+" + d : "−" + Math.abs(d)) + "</button>").join("") +
+    "</span></li></ul>" +
+    '<p class="small muted">Tocca un rombo per usare o ripristinare slot e Incanalare.</p></section>';
+  /* Attacchi */
+  h += '<section class="sessione-box" aria-label="Attacchi"><h2 class="section-title">Attacchi — tocca per tirare 1d20</h2><ul class="sessione-attacks">';
+  c.weapons.forEach((w) => {
+    const bonus = parseBonus(w.detail);
+    h += '<li><button type="button" class="sessione-attack"' +
+      (bonus === null ? " disabled" : ' data-act="roll" data-arg="' + esc(w.name) + '" data-bonus="' + bonus + '"') +
+      ' aria-label="' + (bonus === null ? esc(w.name + ": " + w.detail)
+        : "Tira per colpire con " + esc(w.name) + ", bonus " + signed(bonus)) + '">' +
+      '<span class="texts"><span class="t">' + esc(w.name) + '</span><span class="d">' + esc(w.extra) + "</span></span>" +
+      '<span class="sessione-bonus">' + (bonus === null ? esc((w.detail.match(/CD\s*\d+/) || [w.detail])[0]) : signed(bonus)) + "</span></button></li>";
+  });
+  h += "</ul></section>";
+  /* Preparati e dadi */
+  h += '<section class="sessione-box" aria-label="Incantesimi preparati e dadi rapidi">' +
+    '<h2 class="section-title">Incantesimi preparati (' + c.preparedSpells.length + "/" + row.prepared + ")</h2>";
+  if (missing > 0) {
+    h += '<p role="status" class="sessione-warn">Ti ' + (missing === 1 ? "manca" : "mancano") + " " + missing +
+      " " + (missing === 1 ? "incantesimo" : "incantesimi") + ' da preparare: ' +
+      '<button type="button" class="link-btn" data-act="go-tab" data-arg="incantesimi">scegli nella scheda Incantesimi</button>.</p>';
+  } else {
+    h += '<p class="small muted">Preparati al completo, più i sempre preparati di Giuramento e Fido destriero.</p>';
+  }
+  h += '<ul class="cond-chips">' + c.preparedSpells.map((spell) =>
+    '<li class="cond-chip">' + esc(spell) + "</li>").join("") + "</ul>" +
+    '<p class="small muted">CD incantesimi ' + c.spellSaveDc + " · attacco incantesimo " + signed(c.spellAttackBonus) + "</p>" +
+    '<h3 class="section-title" style="margin-top:14px">Dadi rapidi</h3><div class="sessione-btns">' +
+    '<button type="button" class="btn" data-act="roll" data-arg="Iniziativa" data-bonus="' + c.initiative + '">Iniziativa ' + signed(c.initiative) + "</button>" +
+    '<button type="button" class="btn" data-act="roll" data-arg="Attacco incantesimo" data-bonus="' + c.spellAttackBonus + '">Att. incantesimo ' + signed(c.spellAttackBonus) + "</button>" +
+    [20, 12, 10, 8, 6, 4].map((sides) =>
+      '<button type="button" class="lay-btn" aria-label="Tira 1d' + sides + '" data-act="die-roll" data-arg="' + sides + '">d' + sides + "</button>").join("") +
+    '<button type="button" class="btn" data-act="go" data-arg="dadi">' + icon("dices", 14) + " Tutti i dadi</button>" +
+    "</div></section>";
+  return h + "</div></div>";
+}
+
 function coverPage() {
   const c = C();
   return '<div class="cover"><button type="button" class="cover-img-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
@@ -2312,7 +2535,7 @@ function coverPage() {
 function indexPage() {
   const c = C(), r = R();
   const count = (kind) => state.entries.filter((e) => e.kind === kind).length;
-  const maps = state.entries.filter((e) => e.kind === "lore" && e.mapDataUrl).length;
+  const maps = state.entries.filter((e) => e.kind === "lore" && (e.mapDataUrl || bundledMapFor(e.title))).length;
   // Indice: soltanto le 5 sezioni. Il resto vive dentro Diario, Scheda ed Extra.
   const chapters = [
     { page: "diario", title: "Diario",
@@ -2351,7 +2574,10 @@ function indexPage() {
       '<span class="swatch" aria-hidden="true" style="background:' + t.swatch + '"></span>' +
       '<span class="name">' + esc(t.name) + "</span>" +
       (r.theme === t.id ? '<span class="inuse">' + icon("check", 13) + " in uso</span>" : "") + "</button>").join("") +
-    "</div></div>";
+    "</div></div>" +
+    '<div class="sessione-actions" style="margin-top:16px">' +
+    '<button type="button" class="btn btn-red" data-act="go" data-arg="sessione">' + icon("swords", 15) + ' Modalità sessione</button>' +
+    '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 15) + ' Nuova sessione</button></div>';
   return h;
 }
 function sectionTabs(act, label, value, options) {
@@ -2367,16 +2593,24 @@ function diarioPage() {
   else if (ui.diarioSection === "party") body = entrySection("party", false);
   else if (ui.diarioSection === "note") body = notesSection();
   else body = entrySection("session", false);
+  const quick = ui.diarioSection === "sessioni"
+    ? '<div class="sessione-actions"><button type="button" class="btn btn-red" data-act="new-session">' +
+      icon("notebook", 15) + ' Nuova sessione</button></div>' +
+      '<p class="small muted" style="text-align:center">Crea subito il recap di oggi con il modello: luoghi, eventi, bottino, PE e domande aperte.</p>'
+    : "";
   return "<div>" + chapterHeading("Diario", "Cronache, lore, compagni e appunti della campagna.") +
     sectionTabs("diario-section", "Sezioni del diario", ui.diarioSection, [
       ["sessioni", "Sessioni e recap"], ["lore", "Lore e luoghi"],
       ["party", "Personaggi e party"], ["note", "Note e schizzi"],
-    ]) + body + "</div>";
+    ]) + quick + body + "</div>";
 }
 function extraPage() {
   const body = ui.extraSection === "backup"
     ? "<div>" + backupPanel() +
-      '<p style="margin-top:12px"><button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></p></div>'
+      '<div class="sessione-actions" style="margin-top:12px">' +
+      '<button type="button" class="btn btn-red" data-act="go" data-arg="sessione">' + icon("swords", 14) + ' Modalità sessione</button>' +
+      '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 14) + ' Nuova sessione</button>' +
+      '<button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></div></div>'
     : progressionPage();
   return "<div>" + chapterHeading("Extra", "Progressione del paladino, contenuti extra e backup.") +
     sectionTabs("extra-section", "Sezioni extra", ui.extraSection, [
@@ -2421,19 +2655,33 @@ function loreParts(entry) {
   const parts = String(entry.extra || "").split(/[·|]/).map((x) => x.trim()).filter(Boolean);
   return { type: parts[0] || "", area: parts.slice(1).join(" · ") };
 }
+/* Mappe illustrate originali per i luoghi chiave (2026-12-27): mostrate finché
+   Andrea non carica una sua mappa, che ha sempre precedenza. */
+const BUNDLED_MAPS = [
+  { match: /sonno del drago/i, src: (window.IRATH_MAPS||{}).sonno||"", caption: "Mappa illustrata di Sonno del Drago" },
+  { match: /veridiana|foresta di smeraldo/i, src: (window.IRATH_MAPS||{}).veridiana||"", caption: "Mappa illustrata di Veridiana e della Foresta di Smeraldo" },
+  { match: /^zahar$/i, src: (window.IRATH_MAPS||{}).zahar||"", caption: "Mappa illustrata di Zahar" },
+  { match: /distesa di glacis|oros vulk/i, src: (window.IRATH_MAPS||{}).glacis||"", caption: "Mappa illustrata della Distesa di Glacis e di Oros Vulk" },
+];
+function bundledMapFor(title) {
+  return BUNDLED_MAPS.find((m) => m.match.test(title || ""));
+}
 function loreMapHtml(entry) {
-  if (entry.mapDataUrl) {
+  const bundled = entry.mapDataUrl ? null : bundledMapFor(entry.title);
+  if (entry.mapDataUrl || bundled) {
+    const src = entry.mapDataUrl || bundled.src;
     return '<div class="lore-map">' +
       '<button type="button" class="lore-map-thumb" aria-label="Ingrandisci la mappa di ' + esc(entry.title) +
       '" data-act="map-open" data-arg="' + entry.id + '">' +
-      '<img src="' + entry.mapDataUrl + '" alt="Mappa di ' + esc(entry.title) + '" loading="lazy"></button>' +
+      '<img src="' + src + '" alt="' + esc(bundled ? bundled.caption : "Mappa di " + entry.title) + '" loading="lazy"></button>' +
       '<div class="actions">' +
       '<button type="button" class="btn btn-red" data-act="map-open" data-arg="' + entry.id + '">' +
       icon("map", 14) + " Ingrandisci mappa</button>" +
-      '<label class="btn file-btn">Sostituisci mappa' +
+      (bundled ? '<span class="small muted">' + esc(bundled.caption) + ': carica la tua mappa per sostituirla.</span>' : "") +
+      '<label class="btn file-btn">' + (bundled ? "Carica la tua mappa" : "Sostituisci mappa") +
       '<input type="file" accept="image/*" aria-label="Sostituisci la mappa di ' + esc(entry.title) +
       '" hidden data-map-file="' + entry.id + '"></label>' +
-      (ui.mapConfirmRemove === entry.id
+      (bundled ? "" : ui.mapConfirmRemove === entry.id
         ? '<span class="confirm-inline"><span class="q">Rimuovere la mappa di «' + esc(entry.title) + '»?</span>' +
           '<button type="button" class="btn btn-red" data-act="map-remove-confirm" data-arg="' + entry.id + '">Sì, rimuovi</button>' +
           '<button type="button" class="btn" data-act="map-remove-cancel">Annulla</button></span>'
@@ -2465,7 +2713,7 @@ function entrySection(kind, withHeading) {
   if (kind === "lore") {
     if (ui.loreType) visible = visible.filter((e) => loreParts(e).type === ui.loreType);
     if (ui.loreArea) visible = visible.filter((e) => loreParts(e).area === ui.loreArea);
-    if (ui.loreOnlyMaps) visible = visible.filter((e) => e.mapDataUrl);
+    if (ui.loreOnlyMaps) visible = visible.filter((e) => e.mapDataUrl || bundledMapFor(e.title));
   }
   if (cfg.chronological) {
     visible.sort((a, b) => {
@@ -3030,7 +3278,8 @@ function render() {
     else if (ui.page === "manuale") body = manualPage();
     else if (ui.page === "extra") body = extraPage();
     else if (ui.page === "dadi") body = dicePage();
-    h = pageTopbar() + '<main class="page-wrap"><div class="panel page-panel">' + noticeHtml() + body +
+    else if (ui.page === "sessione") body = sessionePage();
+    h = pageTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + '<div class="panel page-panel">' + noticeHtml() + body +
       "</div>" + pageFooter() + "</main>" + rollToastHtml();
   }
   /* Preserva la posizione: aprendo un menu espandibile (o salvando) la pagina
@@ -3094,7 +3343,9 @@ function goPage(page) {
 function mapViewerHtml() {
   if (!ui.mapViewer) return "";
   const entry = state.entries.find((e) => e.id === ui.mapViewer.id);
-  if (!entry || !entry.mapDataUrl) return "";
+  const bundled = entry && !entry.mapDataUrl ? bundledMapFor(entry.title) : null;
+  if (!entry || (!entry.mapDataUrl && !bundled)) return "";
+  const mapSrc = entry.mapDataUrl || bundled.src;
   const v = ui.mapViewer;
   return '<div class="map-viewer" role="dialog" aria-modal="true" aria-label="Mappa di ' + esc(entry.title) + ' a tutto schermo">' +
     '<div class="map-viewer-bar"><p class="map-viewer-title">Mappa · ' + esc(entry.title) + "</p>" +
@@ -3104,7 +3355,7 @@ function mapViewerHtml() {
     '<button type="button" class="map-viewer-btn wide" aria-label="Azzera zoom mappa" data-act="map-zoom-reset">Adatta</button>' +
     '<button type="button" class="map-viewer-btn close" aria-label="Chiudi mappa" data-act="map-close">' + icon("x", 19) + "</button></div>" +
     '<div class="map-viewer-stage" id="map-viewer-stage">' +
-    '<img src="' + entry.mapDataUrl + '" alt="Mappa di ' + esc(entry.title) + '" draggable="false" ' +
+    '<img src="' + mapSrc + '" alt="Mappa di ' + esc(entry.title) + '" draggable="false" ' +
     'style="transform:translate(' + v.x + "px," + v.y + "px) scale(" + v.scale + ');cursor:' +
     (v.scale > 1 ? "grab" : "zoom-in") + '"></div>' +
     '<p class="map-viewer-hint">Pizzica o usa +/− per ingrandire, trascina per spostare la mappa, doppio tocco per zoom rapido.</p></div>';
@@ -3171,6 +3422,29 @@ function initMapViewer(root) {
 
 /* Carica una mappa: ridimensiona (lato lungo max 1600px, JPEG) finché sta
    comoda nel localStorage e nel backup JSON/GitHub. */
+async function uploadFamiliarImage(file) {
+  if (!file.type.startsWith("image/")) {
+    ui.familiarNotice = "Il file scelto non è un'immagine.";
+    render();
+    return;
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    saveFamiliar({ image: canvas.toDataURL("image/jpeg", 0.82) }, "Immagine del destriero salvata.");
+  } catch (e) {
+    ui.familiarNotice = "Non sono riuscito a caricare l'immagine. Prova con un'altra foto.";
+    render();
+  }
+}
 async function uploadLoreMap(id, file) {
   const entry = state.entries.find((e) => e.id === id);
   if (!entry) return;
@@ -3643,6 +3917,42 @@ function handleAction(act, arg, el) {
   else if (act === "gh-save-now") githubBackupNow(true);
   else if (act === "gh-restore") githubPrepareRestore();
   else if (act === "gh-restore-confirm") githubApplyRestore();
+  else if (act === "gh-sync-restore") {
+    if (!ghSyncData) return;
+    try { localStorage.setItem(GH_SEEN_KEY, ghContentHash(ghSyncData)); } catch (e) { /* niente */ }
+    ghPendingRestore = ghSyncData;
+    ghSyncData = null; ghSyncInfo = "";
+    githubApplyRestore();
+  }
+  else if (act === "gh-sync-dismiss") {
+    if (ghSyncData) {
+      try { localStorage.setItem(GH_SEEN_KEY, ghContentHash(ghSyncData)); } catch (e) { /* niente */ }
+    }
+    ghSyncData = null; ghSyncInfo = "";
+    render();
+  }
+  else if (act === "new-session") newSession();
+  else if (act === "hp-delta") {
+    const delta = Number(arg) || 0;
+    if (delta < 0 && r.hpTemp > 0) {
+      const absorbed = Math.min(r.hpTemp, -delta);
+      patchResources({ hpTemp: r.hpTemp - absorbed,
+        hpCurrent: Math.max(0, r.hpCurrent + delta + absorbed) });
+    } else {
+      patchResources({ hpCurrent: Math.min(r.hpMax, Math.max(0, r.hpCurrent + delta)) });
+    }
+  }
+  else if (act === "hp-temp-add") patchResources({ hpTemp: r.hpTemp + 5 });
+  else if (act === "hp-temp-clear") patchResources({ hpTemp: 0 });
+  else if (act === "channel-set") {
+    patchResources({ channelDivinity: clampInt(Number(arg), 0, 9, r.channelDivinity) });
+  }
+  else if (act === "die-roll") {
+    const sides = Number(arg) || 20;
+    ui.roll = { label: "1d" + sides, die: 1 + Math.floor(Math.random() * sides), bonus: 0, total: 0 };
+    ui.roll.total = ui.roll.die;
+    render();
+  }
   else if (act === "gh-restore-cancel") {
     ghPendingRestore = null;
     ui.ghRestoreInfo = "";
@@ -3941,6 +4251,18 @@ function handleAction(act, arg, el) {
         (fam.name.trim() || "Cavalcatura ultraterrena") + " evocato con uno slot di " + fam.slotLevel + "° livello (slot consumato).");
     }
   }
+  else if (act === "familiar-form") {
+    const preset = FAMILIAR_FORMS.find((f) => f.form === arg);
+    if (preset) {
+      const fam = c.familiar || defaultFamiliar();
+      saveFamiliar({ form: preset.form, speed: preset.speed },
+        "Forma «" + preset.form + "» scelta (velocità " + preset.speed + "). CA e PF restano quelli da slot: CA " +
+        (10 + fam.slotLevel) + ", PF " + (5 + 10 * fam.slotLevel) + ".");
+    }
+  }
+  else if (act === "familiar-image-remove") {
+    saveFamiliar({ image: "" }, "Immagine del destriero rimossa.");
+  }
   else if (act === "familiar-dismiss") {
     const fam = c.familiar || defaultFamiliar();
     saveFamiliar({ summoned: false },
@@ -4131,6 +4453,11 @@ document.addEventListener("change", (event) => {
     el.value = "";
     return;
   }
+  if (el.dataset && el.dataset.familiarFile !== undefined && el.files && el.files[0]) {
+    uploadFamiliarImage(el.files[0]);
+    el.value = "";
+    return;
+  }
   if (el.dataset && el.dataset.loreFilter) {
     const key = el.dataset.loreFilter;
     ui[key] = el.type === "checkbox" ? el.checked : el.value;
@@ -4186,6 +4513,7 @@ document.addEventListener("keydown", (event) => {
 
 /* ---------- Avvio ---------- */
 render();
+window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => { /* offline non disponibile */ });
