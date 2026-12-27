@@ -415,7 +415,7 @@
         "description": "Sacchetto con due classici ostacoli da spargere sul terreno. I triboli sono punte di ferro che feriscono chi li calpesta e ne fermano l'avanzata; le sfere metalliche rendono il pavimento scivoloso e fanno cadere proni chi vi entra. Entrambi coprono un'area e restano efficaci finché non vengono raccolti: ideali per proteggere una porta, una ritirata o il fianco del gruppo. Recuperarli richiede 10 minuti.\nCome si usa: Azione di Utilizzo per spargerli. Triboli: coprono 1,5 metri quadrati entro 1,5 metri; chi entra nell'area per la prima volta in un turno supera un tiro salvezza su Destrezza CD 15 o subisce 1 danno perforante e la sua velocità scende a 0 fino all'inizio del suo turno successivo. Sfere metalliche: coprono 3 metri quadrati entro 3 metri; tiro salvezza su Destrezza CD 10 o la creatura cade prona.\nPeso 1 kg · valore di listino 1 mo (ciascun tipo)"
       }
     ],
-    "languages": "Draconico, Comune, Segni",
+    "languages": "Draconico, Comune, Segnini",
     "level": 5,
     "levelNews": null,
     "magicItems": [],
