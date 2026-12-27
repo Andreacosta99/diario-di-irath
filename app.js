@@ -559,8 +559,12 @@ function topBar() {
     '<button type="button" class="avatar-title-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
     '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) + '">' +
     '<span class="title-wrap"><span class="title-line"><span class="char-title">' + esc(c.title.full) + "</span></span>" +
-    '<span class="subtitle">' + esc(currentTitle) + '<span class="wide"> · ' + esc(c.name) + " · " +
-    esc(c.className) + " " + esc(c.species) + " · Livello " + c.level + "</span></span></span></button>" +
+    '<span class="subtitle"><span class="wide">' + esc(c.name) + " · " +
+    esc(c.className) + " " + esc(c.species) + " · Livello " + c.level +
+    (c.subclass ? " · " + esc(c.subclass) : "") + "</span>" +
+    '<span class="narrow">' + esc(currentTitle) +
+    (c.subclass ? " · " + esc(c.subclass) : "") + "</span>" +
+    "</span></span></button>" +
     manageIcon + "</div>" +
     '<nav class="topnav pages" aria-label="Pagine del diario">' +
     NAV_ITEMS.map((item) => {
@@ -2425,10 +2429,9 @@ function manageForm() {
 }
 function schedaPage() {
   const c = C();
-  let h = schedaTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + noticeHtml() +
-    /* Striscia informativa: Gestisci è la matita accanto al nome nel banner,
-       i riposi stanno nella tab Riposi del pannello a schede. */
-    '<p class="scheda-strip">' + esc(c.subclass) + " · " + fmt(c.experiencePoints) + " PE</p>";
+  /* Niente striscia scura sotto il banner: il giuramento sta nel sottotitolo
+     del banner, i PE nel box Livello qui sotto. */
+  let h = schedaTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + noticeHtml();
   if (ui.editingManage) h += '<div class="panel manage-panel">' + manageForm() + "</div>";
   h += xpPanel() + levelNewsPanel() + abilitiesRow();
   h += '<section class="panel mobile-strip" aria-label="Classe Armatura e iniziativa">' +

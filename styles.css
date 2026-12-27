@@ -56,9 +56,11 @@ html,body{overflow-x:clip}
 .title-wrap{min-width:0;flex:1}
 .title-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;line-height:1.2;margin:0}
 .char-title{font-size:20px;line-height:1.3;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.subtitle{margin:2px 0 0;font-size:13px;line-height:1.35;color:#c8c8c8;color:#bdbdbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Sottotitolo intero, mai troncato: va a capo se serve (giuramento leggibile) */
+.subtitle{margin:2px 0 0;font-size:13px;line-height:1.35;color:#bdbdbd}
+.subtitle .narrow{display:inline}
 .subtitle .wide{display:none}
-@media(min-width:900px){.subtitle .wide{display:inline}}
+@media(min-width:900px){.subtitle .wide{display:inline}.subtitle .narrow{display:none}}
 .gestisci{font-family:"Roboto Condensed",sans-serif;min-height:32px;border:1px solid var(--red);
   padding:4px 10px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e8a49c}
 .gestisci:hover{background:var(--red);color:#fff}
@@ -1530,14 +1532,11 @@ body,.box-scroll{overflow-anchor:none}
    una riga sola senza slide orizzontale: colonne proporzionali
    all'etichetta e carattere che scala con la larghezza del pannello. */
 .avatar-title-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-.avatar-title-wrap .avatar-title-btn{flex:0 1 auto}
-.avatar-title-wrap.has-manage .subtitle{max-width:36ch}
+.avatar-title-wrap .avatar-title-btn{flex:1 1 auto;min-width:0}
 .manage-icon-btn{display:flex;width:36px;height:36px;flex:none;align-items:center;justify-content:center;
   border:1px solid var(--red-dark);background:#1c1c1c;color:#e0655a;cursor:pointer}
 .manage-icon-btn:hover{border-color:var(--red);background:#2e2e2e}
 .manage-icon-btn.active{border-color:#e0655a;background:var(--red);color:#fff}
-.scheda-strip{margin:0 0 10px;background:#262626;color:#e8e8e8;padding:8px 12px;font-size:13px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tablist{container-type:inline-size;display:grid;width:100%;overflow:hidden;
   grid-template-columns:.72fr 1.22fr 1.14fr .94fr .68fr 1.24fr .52fr .62fr .72fr;
   column-gap:0;border-bottom:1px solid #e0e0e0;padding:0 2px}
