@@ -2,7 +2,7 @@
    v8: box compatti, Azioni riordinate, indice senza ripetizioni, tiri salvezza più grandi, lingue a elenco, ricerca nel testo SRD, sezione Famiglio.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v8";
+const CACHE = "diario-irath-v9";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "assets/icon.svg"

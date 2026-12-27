@@ -1033,7 +1033,7 @@ function leftColumn() {
         profDot(trained, "Addestramento: " + item + ", " + (trained ? "sì" : "no"), "training", item) +
         "<span>" + esc(item) + "</span></li>";
     }).join("") + "</ul></div>";
-  h += '<section class="panel side-panel wide-panel training-panel" aria-label="Competenze e formazione">' +
+  h += '<section class="panel side-panel training-panel" aria-label="Competenze e formazione">' +
     '<div class="box-scroll training-scroll" tabindex="0" role="region" aria-label="Competenze e formazione, contenuto scorrevole" data-scroll-key="training">' +
     trainingGroup("Armature", ["Armature leggere", "Armature medie", "Armature pesanti", "Scudi"]) +
     trainingGroup("Armi", ["Armi semplici", "Armi da guerra"]) +
@@ -1243,9 +1243,11 @@ function actionsTab() {
     filters.map(([id, label]) => '<button type="button" class="chip' + (filter === id ? " active" : "") +
       '" aria-pressed="' + (filter === id) + '" data-act="action-filter" data-arg="' + id + '">' + label + "</button>").join("") +
     "</div>" +
-    '<div class="actions-head"><h3><span class="kind">Attacchi</span><span style="color:#444"> • Attacchi per azione: ' +
+    ((showWeapons || ui.managingWeapons)
+      ? '<div class="actions-head"><h3><span class="kind">Armi e attacchi</span><span style="color:#444"> • Attacchi per azione: ' +
     (c.level >= 5 ? 2 : 1) + '</span></h3><button type="button" class="manage-link" aria-expanded="' +
-    ui.managingWeapons + '" data-act="manage-weapons">Gestisci personalizzato</button></div>';
+    ui.managingWeapons + '" data-act="manage-weapons">Gestisci personalizzato</button></div>'
+      : "");
   if (ui.managingWeapons) {
     h += '<div style="margin-top:8px">' + listEditor("weapons", "Armi e attacchi", c.weapons,
       "Nome dell'arma o attacco", "Bonus di attacco o CD", "Danno & tipo / note",
@@ -1283,15 +1285,6 @@ function actionsTab() {
         "</li>";
     }).join("") + "</ul>";
   }
-  if (showStandard) {
-    h += '<section class="actions-section" aria-label="Azioni in combattimento">' +
-      '<h3 class="actions-section-title">Azioni in combattimento</h3>';
-    if (filter !== "reazione") {
-      h += '<p class="standard-list">Attacco, Scatto, Disimpegno, Schivata, Afferrare, Aiutare, Nascondersi, Improvvisare, ' +
-        "Influenzare, Magia, Prepararsi, Cercare, Spingere, Studiare, Utilizzare un oggetto.</p>";
-    }
-    h += '<p class="reaction-note"><strong>Reazione — Attacco di opportunità:</strong> quando una creatura lascia la tua portata, puoi usare la reazione per un attacco in mischia.</p></section>';
-  }
   if (showResources) {
     h += '<section class="actions-section" aria-label="Risorse e opzioni speciali">' +
       '<h3 class="actions-section-title">Risorse e opzioni speciali</h3><div class="resources-list">';
@@ -1327,8 +1320,37 @@ function actionsTab() {
       ", PF " + fam.hpCurrent + "/" + fam.hpMax + ". Scheda completa, evocazione e tiri nella tab Famiglio.",
       '<button type="button" class="btn btn-outline-red" data-act="tab" data-arg="famiglio">Apri Famiglio</button>');
   }
+  if (resourceVisible("uso limitato")) {
+    MAGIC_CATALOG.filter((item) => item.charges).forEach((item) => {
+      const maxCharges = item.charges.max === "carisma"
+        ? Math.max(1, abilityMod(c.abilities.cha)) : item.charges.max;
+      const st = magicStateFor(item);
+      const remaining = Math.max(0, maxCharges - st.chargesUsed);
+      let controls = '<span class="pips" role="group" aria-label="' +
+        esc("Cariche: " + item.charges.label + ": " + remaining + " su " + maxCharges + " rimaste") + '">';
+      for (let i = 0; i < maxCharges; i++) {
+        const filled = i < remaining;
+        controls += diamond(filled,
+          "Cariche: " + item.charges.label + ": imposta a " + (filled ? i : i + 1) + " rimaste",
+          "magic-charges", item.id + ":" + (maxCharges - (filled ? i : i + 1)), 13, false);
+      }
+      controls += '<span class="count">' + remaining + "/" + maxCharges + "</span></span>";
+      h += resourceRow(item.name + " — " + item.charges.label,
+        "Cariche dell'oggetto magico: si ricarica con un riposo " + item.charges.recharge +
+        ". Dettagli e sintonia in Inventario.", controls);
+    });
+  }
   if (showChannel) h += channelSection();
   if (showResources) h += "</div></section>";
+  if (showStandard) {
+    h += '<section class="actions-section" aria-label="Azioni in combattimento">' +
+      '<h3 class="actions-section-title">Azioni in combattimento</h3>';
+    if (filter !== "reazione") {
+      h += '<p class="standard-list">Attacco, Scatto, Disimpegno, Schivata, Afferrare, Aiutare, Nascondersi, Improvvisare, ' +
+        "Influenzare, Magia, Prepararsi, Cercare, Spingere, Studiare, Utilizzare un oggetto.</p>";
+    }
+    h += '<p class="reaction-note"><strong>Reazione — Attacco di opportunità:</strong> quando una creatura lascia la tua portata, puoi usare la reazione per un attacco in mischia.</p></section>';
+  }
   return h + "</div>";
 }
 
@@ -1494,15 +1516,20 @@ function spellsSection() {
   let h = '<section class="pbox" aria-label="Incantesimi del paladino" style="margin-top:10px">' +
     '<h2 class="plabel" style="font-size:12px">Tutti gli incantesimi del paladino</h2>' +
     '<p class="spells-intro">Sempre tutti visibili: quelli da sbloccare sono in grigio, con il livello a cui si aprono. ' +
-    "Al livello " + c.level + " prepari " + row.prepared + " incantesimi (più gli sempre preparati), slot " +
+    "Al livello " + c.level + " prepari " + row.prepared + " incantesimi a scelta (colonna «Incantesimi preparati» della tabella del paladino nel manuale, più gli sempre preparati che non contano nel numero), slot " +
     (row.slots.filter((s) => s > 0).join(" / ") || "—") +
     ". Segna il rombo per preparare e tocca il nome di un incantesimo per aprirne la scheda completa: tempo, gittata, componenti, durata, effetto nel dettaglio e potenziamento con slot superiori.</p>" +
     '<p class="spells-count" role="status">Preparati da te: ' + (manualPrepared + customPrepared) + " / " + row.prepared +
     '<span class="muted" style="font-weight:400"> · Sempre preparati: ' + alwaysCount + "</span>" +
     (manualPrepared + customPrepared > row.prepared
       ? '<span style="display:block;font-size:14px;font-weight:400;font-style:italic;color:var(--red)">Oltre il numero per il livello ' +
-        c.level + ": in gioco il limite è " + row.prepared + ".</span>"
-      : "") + "</p>" +
+        c.level + ": in gioco il limite è " + row.prepared + ", togli " + (manualPrepared + customPrepared - row.prepared) +
+        (manualPrepared + customPrepared - row.prepared === 1 ? " incantesimo" : " incantesimi") + ".</span>"
+      : manualPrepared + customPrepared < row.prepared
+        ? '<span style="display:block;font-size:14px;font-weight:400;font-style:italic;color:var(--red)">Te ne ' +
+          (row.prepared - manualPrepared - customPrepared === 1 ? "manca" : "mancano") + " " +
+          (row.prepared - manualPrepared - customPrepared) + " da preparare per completare la lista del livello " + c.level + ".</span>"
+        : "") + "</p>" +
     '<div class="spell-toolbar"><label class="search-wrap">' + icon("search", 15) +
     '<input class="spell-search" type="search" aria-label="Cerca un incantesimo" placeholder="Cerca un incantesimo…" value="' +
     esc(ui.spellQuery) + '" data-search="spellQuery"></label>' +
@@ -1531,6 +1558,47 @@ function spellsSection() {
   h += customSpellsSection();
   return h + "</section>";
 }
+function spellSummary() {
+  const c = C(), r = R();
+  const row = progressionFor(c.level);
+  const chaMod = abilityMod(c.abilities.cha);
+  const preparedSet = new Set(c.preparedSpells);
+  const chosen = PALADIN_SPELLS.filter((s) =>
+    preparedSet.has(s.name) && !isAlwaysPrepared(s, c.level) && c.level >= unlockAt(s.level)).length +
+    c.customSpells.filter((s) => s.prepared).length;
+  const alwaysCount = PALADIN_SPELLS.filter((s) => isAlwaysPrepared(s, c.level)).length;
+  const remaining = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5];
+  const usable = row.slots.map((total, i) => ({ level: i + 1, total, left: Math.min(remaining[i] || 0, total) }))
+    .filter((s) => s.total > 0);
+  const castsLeft = usable.reduce((sum, s) => sum + s.left, 0);
+  const castsTotal = usable.reduce((sum, s) => sum + s.total, 0);
+  const missing = row.prepared - chosen;
+  const status = missing > 0
+    ? "Scelti ora: " + chosen + " su " + row.prepared + " — te ne " + (missing === 1 ? "manca" : "mancano") + " " + missing + " da preparare"
+    : missing < 0
+      ? "Scelti ora: " + chosen + " su " + row.prepared + " — " + (-missing) + " oltre il limite, togli " +
+        (-missing === 1 ? "un incantesimo" : (-missing) + " incantesimi")
+      : "Scelti ora: " + chosen + " su " + row.prepared + " — lista completa";
+  return '<section class="spell-summary" aria-label="Quanti incantesimi preparare e usare">' +
+    '<h3 class="label" style="font-size:11.5px">Quanti preparare, quanti usare — livello ' + c.level + "</h3>" +
+    '<div class="spell-summary-grid"><p><strong>Da preparare: ' + row.prepared + "</strong> incantesimi a scelta" +
+    (alwaysCount > 0 ? " più <strong>" + alwaysCount + " sempre preparati</strong> (Giuramento e privilegi, non contano nel numero)" : "") +
+    '.<br><span role="status" style="font-weight:600;color:' + (missing === 0 ? "#4c7a34" : "#8f1d14") + '">' + status + "</span></p>" +
+    "<p><strong>Da usare (slot): " + castsLeft + " su " + castsTotal + "</strong> lanci rimasti" +
+    (usable.length ? " (" + usable.map((s) => s.left + "/" + s.total + " di " + s.level + "°").join(" · ") + ")" : "") +
+    ". Ogni lancio consuma uno slot del livello dell'incantesimo o superiore; gli slot tornano tutti con un riposo lungo.</p></div>" +
+    '<p class="how">Come si calcola, dal manuale (SRD 5.2.1 / regole 2024): il numero di incantesimi ' +
+    "preparati <strong>non si calcola con una formula sul Carisma</strong>, ma si legge nella colonna " +
+    "«Incantesimi preparati» della tabella Privilegi del paladino: al livello " + c.level + " sono <strong>" + row.prepared + "</strong>" +
+    (c.level === 5 ? " (l'esempio del manuale per il 5° livello dice proprio sei incantesimi di 1° e 2° livello in qualsiasi combinazione)" : "") +
+    ". Il Carisma (" + c.abilities.cha + ", modificatore " + signed(chaMod) + ") serve per la CD " + c.spellSaveDc +
+    " e il bonus di attacco " + signed(c.spellAttackBonus) + ", non per quanti ne prepari. " +
+    "Attenzione alla vecchia formula delle regole 2014 (modificatore di Carisma + metà del livello " +
+    "da paladino, arrotondata per difetto): per Irath darebbe " + signed(chaMod) + " + " +
+    Math.floor(c.level / 2) + " = " + Math.max(1, chaMod + Math.floor(c.level / 2)) +
+    ", ma <strong>non è più la regola in uso</strong>: con il manuale 2024/SRD il numero è quello della tabella, cioè " + row.prepared + ". " +
+    "Dopo un riposo lungo puoi sostituire un incantesimo preparato con un altro della lista.</p></section>";
+}
 function spellsTab() {
   const c = C();
   const chaMod = abilityMod(c.abilities.cha);
@@ -1544,6 +1612,7 @@ function spellsTab() {
     signed(c.spellAttackBonus) + '" title="Attacco con incantesimo: tira 1d20 ' + signed(c.spellAttackBonus) +
     '" data-act="roll" data-arg="Attacco con incantesimo" data-bonus="' + c.spellAttackBonus + '">' +
     signed(c.spellAttackBonus) + '</button><p class="label">Bonus di attacco</p></div></div>' +
+    spellSummary() +
     '<section class="slots-box" aria-label="Slot incantesimo"><h3 class="label">Slot incantesimo</h3>' +
     slotRows() + "</section>" + spellsSection() + "</div>";
 }
@@ -2225,6 +2294,7 @@ function coverPage() {
 function indexPage() {
   const c = C(), r = R();
   const count = (kind) => state.entries.filter((e) => e.kind === kind).length;
+  // Indice ridotto a 8 voci: Diario ed Extra raggruppano le sottovoci toccabili.
   const chapters = [
     { page: "irath", title: "Scheda",
       detail: c.title.full + " · " + c.name + " · " + c.species + " · " + c.className + " di " + c.level + "° livello" },
@@ -2234,22 +2304,30 @@ function indexPage() {
       detail: "Oggetti comuni e magici, monete, cariche e sintonia" },
     { tab: "famiglio", title: "Famiglio",
       detail: "Fido destriero: scheda della cavalcatura, PF, evocazione e tiri" },
-    { page: "sessioni", title: "Sessioni e recap",
-      detail: count("session") === 0 ? "Nessuna sessione ancora" : count("session") + (count("session") === 1 ? " sessione raccontata" : " sessioni raccontate") },
-    { page: "lore", title: "Lore e luoghi",
-      detail: count("lore") === 0 ? "Nessuna voce ancora" : count("lore") + (count("lore") === 1 ? " voce" : " voci") },
-    { page: "party", title: "Personaggi e party",
-      detail: count("party") === 0 ? "Nessun personaggio ancora" : count("party") + (count("party") === 1 ? " personaggio" : " personaggi") },
-    { page: "note", title: "Note e schizzi",
-      detail: count("note") === 0 ? "Pagine bianche da riempire" : count("note") + (count("note") === 1 ? " nota" : " note") + " e la pagina schizzi" },
+    { page: "sessioni", title: "Diario",
+      detail: "Cronache, lore, compagni e appunti della campagna",
+      children: [
+        { page: "sessioni", title: "Sessioni e recap",
+          detail: count("session") === 0 ? "nessuna ancora" : count("session") + (count("session") === 1 ? " sessione" : " sessioni") },
+        { page: "lore", title: "Lore e luoghi",
+          detail: count("lore") === 0 ? "nessuna voce" : count("lore") + (count("lore") === 1 ? " voce" : " voci") },
+        { page: "party", title: "Personaggi e party",
+          detail: count("party") === 0 ? "nessuno ancora" : count("party") + (count("party") === 1 ? " personaggio" : " personaggi") },
+        { page: "note", title: "Note e schizzi",
+          detail: count("note") === 0 ? "pagine bianche" : count("note") + (count("note") === 1 ? " nota" : " note") + " + schizzi" },
+      ] },
     { page: "manuale", title: "Manuale",
       detail: "SRD 5.2.1 in italiano da leggere qui, con segnalibri e indice per capitoli, più regole rapide e Manuale del Giocatore 2024 su Drive" },
     { page: "dadi", title: "Dadi digitali",
       detail: "d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
-    { page: "progressione", title: "Progressione del Paladino",
-      detail: "Privilegi e slot dal livello 1 al 20 · ora livello " + c.level },
-    { tab: "extra", title: "Contenuti extra e backup",
-      detail: "Backup JSON e backup automatico su GitHub, installazione della web app" },
+    { page: "progressione", title: "Extra",
+      detail: "Progressione del paladino, backup e installazione",
+      children: [
+        { page: "progressione", title: "Progressione del Paladino",
+          detail: "privilegi e slot 1–20 · ora livello " + c.level },
+        { tab: "extra", title: "Contenuti extra e backup",
+          detail: "backup JSON, backup automatico su GitHub, installazione della web app" },
+      ] },
   ];
   const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
   const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5]
@@ -2262,7 +2340,14 @@ function indexPage() {
       '" data-arg="' + (chapter.tab || chapter.page) + '">' +
       '<span class="roman">' + roman[i] + '</span><span class="texts"><span class="t">' + esc(chapter.title) +
       '</span><span class="d">' + esc(chapter.detail) + '</span></span><span class="dots" aria-hidden="true"></span>' +
-      icon("chevR", 18) + "</button></li>").join("") + "</ol></nav>" + ornament() +
+      icon("chevR", 18) + "</button>" +
+      (chapter.children
+        ? '<div class="index-children">' + chapter.children.map((child) =>
+            '<button type="button" class="index-child" data-act="' + (child.tab ? "go-tab" : "go") +
+            '" data-arg="' + (child.tab || child.page) + '"><strong>' + esc(child.title) +
+            '</strong> <span class="muted">· ' + esc(child.detail) + "</span></button>").join("") + "</div>"
+        : "") +
+      "</li>").join("") + "</ol></nav>" + ornament() +
     '<div class="index-status"><p class="line">' + icon("heart", 16) + " PF " + r.hpCurrent + "/" + r.hpMax +
     (r.hpTemp > 0 ? " (+" + r.hpTemp + " temp.)" : "") +
     '<span class="red" aria-hidden="true">·</span> Slot ' + esc(slots) + "</p></div>" +
