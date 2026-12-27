@@ -11,13 +11,13 @@
   <meta name="apple-mobile-web-app-title" content="Diario di Irath">
   <title>Diario di Irath</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <img class="avatar" src="assets/irath.jpg" alt="Irath, draconide in armatura con gemma solare nell'orbita">
+    <img class="avatar" id="avatar-img" src="" alt="Irath, draconide in armatura con gemma solare nell'orbita">
     <div class="title-wrap">
       <p class="title" id="char-title">Irath, Occhiosole di Lendys</p>
       <p class="subtitle" id="char-subtitle">Paladino Draconide · Livello 5</p>
@@ -54,6 +54,7 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
+  <script src="assets.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

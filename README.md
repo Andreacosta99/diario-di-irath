@@ -16,7 +16,7 @@ prima apertura.
 
 Per pubblicare o aggiornare: carica nel repository **tutto il contenuto di
 questa cartella** (`index.html` deve stare nella radice del repository,
-inclusa la cartella `manuale/` con il PDF dell'SRD) e in **Settings → Pages**
+le immagini sono incorporate in `assets.js`/`assets/icon.svg` e il manuale SRD è collegato alla copia ufficiale) e in **Settings → Pages**
 scegli Source **Deploy from a branch**, Branch **main**, cartella **/ (root)**.
 Dopo qualche minuto l'app aggiornata è online all'indirizzo qui sopra.
 
@@ -31,9 +31,8 @@ Non serve build: `index.html`, `styles.css`, `app.js` e `data.js` sono già pron
 
 L'app si apre a tutto schermo con l'icona di Irath e, grazie al service worker
 (`sw.js`), dopo la prima apertura funziona **offline** in sessione.
-Il manuale SRD incluso (`manuale/IT_SRD_CC_v5.2.1.pdf`, ~8,9 MB) viene messo
-in cache alla prima apertura e da allora è consultabile anche offline.
-Il collegamento al Manuale del Giocatore 2024 su Drive richiede invece la rete.
+Il manuale SRD è collegato alla copia ufficiale italiana su D&D Beyond e
+richiede rete per aprirsi, come il Manuale del Giocatore 2024 su Drive.
 
 ## Dati, salvataggio e backup
 
@@ -56,12 +55,12 @@ Il collegamento al Manuale del Giocatore 2024 su Drive richiede invece la rete.
 | `index.html` | Pagina principale della web app (PWA) |
 | `styles.css` | Stile in stile scheda digitale (pannelli bianchi, bordi rossi) |
 | `app.js` | Logica: scheda, inventario, incantesimi, diario, manuale SRD, dadi, backup |
-| `manuale/IT_SRD_CC_v5.2.1.pdf` | SRD 5.2.1 in italiano (405 pagine), manuale consultabile principale |
+| Manuale SRD | SRD 5.2.1 in italiano (405 pagine), collegato alla copia ufficiale D&D Beyond |
 | `data.js` | Dati iniziali di Irath e elenco incantesimi, incorporati |
 | `data/seed.json` | Gli stessi dati iniziali in JSON, leggibili e riutilizzabili |
 | `manifest.webmanifest` | Manifest PWA («Diario di Irath», icone, tema) |
 | `sw.js` | Service worker per l'uso offline |
-| `assets/` | Icona di Irath (192/512 px, Apple touch) e ritratto |
+| `assets.js`, `assets/icon.svg` | Icona e ritratto di Irath incorporati |
 | `app-source/` | Sorgenti completi dell'app originale (client React + server actions + migrazioni), come riferimento |
 
 La cartella `app-source/` è la copia dei sorgenti dell'app Muse da cui questa
@@ -83,7 +82,7 @@ installazione PWA e offline richiedono HTTPS o `localhost`.)
 ## Manuale
 
 La pagina **Manuale** usa come riferimento principale l'SRD 5.2.1 in italiano
-incluso nel progetto (`manuale/IT_SRD_CC_v5.2.1.pdf`): visore incorporato,
+collegato alla copia ufficiale D&D Beyond: visore incorporato,
 apertura a tutto schermo, segnalibri rapidi (combattimento, condizioni,
 paladino, incantesimi, equipaggiamento, riposi…), indice per capitoli con
 rimando alla pagina e ricerca nel testo dal visore PDF. Il Manuale del

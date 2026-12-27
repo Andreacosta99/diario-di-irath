@@ -1,3 +1,4 @@
+document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("avatar-img");if(a&&window.IRATH_ASSETS)a.src=window.IRATH_ASSETS.avatar;});
 "use strict";
 /* Diario di Irath — web app statica (GitHub Pages), dati in localStorage. */
 const KEY = "diario-irath-v1";
@@ -8,7 +9,7 @@ const CHANNEL = [0,0,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3];
 const ABILITIES = [["str","Forza"],["dex","Destrezza"],["con","Costituzione"],["int","Intelligenza"],["wis","Saggezza"],["cha","Carisma"]];
 const MANUAL_URL = "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view?usp=drivesdk";
 /* SRD 5.2.1 italiano (CC-BY-4.0): manuale consultabile principale, incluso nel progetto. */
-const SRD_URL = "manuale/IT_SRD_CC_v5.2.1.pdf";
+const SRD_URL = "https://media.dndbeyond.com/compendium-images/srd/5.2/IT_SRD_CC_v5.2.1.pdf";
 const SRD_BOOKMARKS = [["Combattimento",14],["Condizioni",206],["Paladino",70],["Giuramento di Devozione",73],
   ["Incantesimi",118],["Descrizioni degli incantesimi",121],["Equipaggiamento",101],["Riposi",213],
   ["Danni, PF e tiri contro morte",18]];

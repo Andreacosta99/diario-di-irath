@@ -1,14 +1,10 @@
 /* Diario di Irath — service worker: app shell offline per la sessione. */
-const CACHE = "diario-irath-v2";
+const CACHE = "diario-irath-v3";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
-  "manifest.webmanifest",
-  "assets/irath.jpg", "assets/irath-ritratto.jpg",
-  "assets/icon-192.png", "assets/icon-512.png", "assets/apple-touch-icon.png"
+  "manifest.webmanifest", "assets.js", "assets/icon.svg"
 ];
-/* Il manuale SRD (manuale/IT_SRD_CC_v5.2.1.pdf, ~8,9 MB) non è precaricato:
-   viene messo in cache alla prima apertura, così da allora è consultabile
-   anche offline senza rallentare l'installazione dell'app. */
+/* Il manuale SRD è collegato alla copia ufficiale D&D Beyond e richiede rete. */
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
