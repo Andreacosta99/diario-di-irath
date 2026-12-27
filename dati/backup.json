@@ -596,7 +596,8 @@
         "wis": 12,
         "cha": 8
       }
-    }
+    },
+    "steedFreeUsed": false
   },
   "entries": [
     {
@@ -1362,5 +1363,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-27T16:14:47.613Z"
+  "savedAt": "2026-12-27T16:40:31.702Z"
 }
