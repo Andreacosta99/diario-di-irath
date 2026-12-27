@@ -1030,3 +1030,10 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
 .manual-spells .meta{color:var(--dim);font-size:14px}
 .manual-spells li.locked{opacity:.45}
 .attribution{margin-top:32px;border-top:1px solid #eee;padding-top:14px;color:var(--dim);font-size:13.5px;line-height:1.55}
+
+/* Backup GitHub */
+.gh-box .gh-status{font-size:15px;font-weight:700;color:#242424}
+.gh-box code{background:#f4f4f4;border:1px solid #e3e3e3;padding:0 4px;font-size:13px}
+.gh-token-row{margin-top:10px;max-width:480px}
+.gh-token-row .field{width:100%;margin-top:4px}
+.gh-confirm{margin-top:10px}

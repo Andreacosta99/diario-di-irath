@@ -1,8 +1,8 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
-   v4: nuova formattazione e tutte le funzioni dello Space (scheda D&D Beyond,
-   inventario, incantesimi, diario, manuale, dadi). Network-first per l'app
-   shell: online arriva subito la versione nuova, offline si usa la cache. */
-const CACHE = "diario-irath-v4";
+   v5: descrizioni inventario dal manuale SRD e backup automatico su GitHub.
+   Network-first per l'app shell: online arriva subito la versione nuova,
+   offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
+const CACHE = "diario-irath-v5";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "assets/icon.svg"

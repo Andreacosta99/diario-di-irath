@@ -13,7 +13,8 @@ livello/PE aggiornabile dal livello 1 al 20 con sezione «Novità» alla salita,
 tracker PF con successi/fallimenti contro morte, riposi breve/lungo, tiri d20
 cliccabili, Incanalare Divinità espandibile, tutti i 56 incantesimi da
 paladino con dettaglio completo (futuri in grigio), inventario unico di 33
-oggetti con oggetti magici espandibili e cariche, diario con 33 sessioni,
+oggetti, ognuno espandibile con la descrizione dal manuale SRD (cosa fa,
+come si usa, azione richiesta, peso e valore) e oggetti magici con cariche, diario con 33 sessioni,
 party, lore, note e schizzi, progressione del paladino 1–20 e dadi digitali.
 
 È pensata per essere usata **in sessione dal telefono**, come app installabile,
@@ -57,8 +58,29 @@ richiede rete per aprirsi, come il Manuale del Giocatore 2024 su Drive.
   usali per spostare i dati tra telefono e computer o per conservarne una copia.
   «Ripristina dati iniziali» riporta tutto allo stato di partenza.
 
-> Attenzione: i dati salvati vivono nel browser di quel dispositivo. Se cambi
-> telefono o cancelli i dati del browser, importa l'ultimo backup JSON.
+### Backup automatico su GitHub
+
+Nella sezione **Backup GitHub** (Indice o Contenuti extra) puoi incollare una
+volta un **token GitHub fine-grained** limitato a questo repository
+(Settings → Developer settings → Fine-grained tokens → *Only select
+repositories* → `Andreacosta99/diario-di-irath` → *Contents: Read and write*).
+Il token resta **solo nel browser del dispositivo** (`localStorage`): non è
+mai nel codice né nel repository, e puoi rimuoverlo in qualsiasi momento con
+**Rimuovi token**.
+
+Con il token presente, a ogni modifica la web app salva da sola (dopo ~5
+secondi) il backup completo in **`dati/backup.json`** in questo repository
+pubblico, con un commit datato: sono solo dati di gioco, visibili a tutti.
+L'indicatore «Backup GitHub: salvato HH:MM / in corso / errore» mostra lo
+stato; offline il backup resta in sospeso e riparte alla riconnessione.
+**Salva ora su GitHub** forza un salvataggio immediato; **Ripristina da
+GitHub** legge `dati/backup.json` (anche senza token, è pubblico) e, dopo
+conferma, sostituisce i dati del dispositivo: è il modo per ritrovare la
+scheda su un altro telefono o computer.
+
+> Attenzione: senza token, i dati salvati vivono nel browser di quel
+> dispositivo. Se cambi telefono o cancelli i dati del browser, importa
+> l'ultimo backup JSON o ripristina da GitHub.
 
 ## Struttura del progetto
 
@@ -66,12 +88,13 @@ richiede rete per aprirsi, come il Manuale del Giocatore 2024 su Drive.
 | --- | --- |
 | `index.html` | Pagina principale della web app (PWA) |
 | `styles.css` | Stile identico allo Space: sfondo fantasy, barra antracite, box D&D Beyond |
-| `app.js` | Logica: scheda, inventario, incantesimi, diario, manuale SRD, dadi, backup |
+| `app.js` | Logica: scheda, inventario con descrizioni dal manuale, incantesimi, diario, manuale SRD, dadi, backup JSON e backup automatico GitHub |
+| `dati/backup.json` | Backup automatico dei dati di gioco, scritto dalla web app (compare al primo salvataggio con token) |
 | Manuale SRD | SRD 5.2.1 in italiano (405 pagine), collegato alla copia ufficiale D&D Beyond |
 | `data.js` | Dati iniziali di Irath e elenco incantesimi, incorporati |
 | `data/seed.json` | Gli stessi dati iniziali in JSON, leggibili e riutilizzabili |
 | `manifest.webmanifest` | Manifest PWA («Diario di Irath», icone, tema) |
-| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v4`, network-first: online arriva subito la versione nuova) |
+| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v5`, network-first: online arriva subito la versione nuova) |
 | `assets.js`, `assets/icon.svg` | Icona, ritratto e sfondo fantasy incorporati come data URI |
 | `app-source/` | Sorgenti completi dell'app originale (client React + server actions + migrazioni), come riferimento |
 

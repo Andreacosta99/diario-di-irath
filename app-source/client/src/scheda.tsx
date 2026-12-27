@@ -630,6 +630,30 @@ export function SchedaPage({
                   {tab === "extra" && (
                     <div className="space-y-2.5">
                       {extraNode}
+                      <section
+                        aria-label="Web app e backup GitHub"
+                        className="rounded-[5px] border border-[#dedede] bg-white px-3 py-2.5"
+                      >
+                        <h3 className="ddb-label !text-left !text-[11.5px]">
+                          Web app e backup GitHub
+                        </h3>
+                        <p className="mt-1 text-[14.5px] leading-relaxed text-[#333]">
+                          La web app per la sessione è su{" "}
+                          <a
+                            href="https://andreacosta99.github.io/diario-di-irath/"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-[#b42318] underline"
+                          >
+                            andreacosta99.github.io/diario-di-irath
+                          </a>
+                          . Lì, in Contenuti extra → «Backup GitHub», puoi incollare una volta il
+                          tuo token GitHub (resta solo sul dispositivo): da quel momento ogni
+                          modifica si salva da sola anche nel repository pubblico, in{" "}
+                          <code>dati/backup.json</code>, e da lì puoi ripristinarla su un altro
+                          dispositivo. Qui in Muse i dati si salvano invece nel diario stesso.
+                        </p>
+                      </section>
                       <div className="flex flex-wrap gap-2">
                         <button type="button" onClick={() => onGo("manuale")} className="ddb-cond inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] px-3 py-1 text-[12px] font-bold tracking-wide text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white">
                           <BookOpen size={14} aria-hidden /> Manuale

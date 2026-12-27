@@ -13,6 +13,7 @@ import {
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { Diamond, InlineNumber, InlineText, newId, type Character } from "./editable";
+import { itemDescription } from "./oggetti-descrizioni";
 
 const FIELDS = actionFields<typeof Actions>();
 import { abilityMod, signed } from "./paladin";
@@ -553,11 +554,14 @@ export function InventorySection({
   }, [character.inventory, character.equipment]);
 
   const q = query.trim().toLowerCase();
-  const visible = rows.filter(
-    (row) =>
-      (filter === "Tutti" || row.category === filter) &&
-      (!q || `${rowName(row)} ${row.category}`.toLowerCase().includes(q)),
-  );
+  const visible = rows.filter((row) => {
+    if (filter !== "Tutti" && row.category !== filter) return false;
+    if (!q) return true;
+    const description = itemDescription(rowName(row));
+    const haystack =
+      `${rowName(row)} ${row.category} ${description ? `${description.title} ${description.desc} ${description.uso}` : ""}`.toLowerCase();
+    return haystack.includes(q);
+  });
   const countFor = (c: "Tutti" | InventoryCategory) =>
     c === "Tutti" ? rows.length : rows.filter((r) => r.category === c).length;
 
@@ -702,7 +706,7 @@ export function InventorySection({
           const name = rowName(row);
           const quantity = rowQuantity(row);
           const isPlate = /armatura a piastre/i.test(name);
-          const expandable = row.source === "magic" || isPlate;
+          const description = row.source === "magic" ? null : itemDescription(name);
           const open = openKey === row.key;
           const magicState = row.source === "magic" ? magicStateFor(row.item) : null;
           const maxCharges =
@@ -752,17 +756,16 @@ export function InventorySection({
                           }}
                           className="inv-item-name leading-snug font-bold text-[#1a1a1a]"
                         />
-                        {isPlate && (
-                          <button
-                            type="button"
-                            aria-expanded={open}
-                            aria-label={`${open ? "Chiudi" : "Apri"} il dettaglio dell'Armatura a piastre`}
-                            onClick={() => setOpenKey(open ? null : row.key)}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center text-[#9a9a9a] hover:text-[#b42318]"
-                          >
-                            <ChevronDown size={16} aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`} />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          aria-label={`${open ? "Chiudi" : "Apri"} la descrizione di ${name}`}
+                          title={`Descrizione dal manuale: ${name}`}
+                          onClick={() => setOpenKey(open ? null : row.key)}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center text-[#9a9a9a] hover:text-[#b42318]"
+                        >
+                          <ChevronDown size={17} aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`} />
+                        </button>
                       </span>
                     )}
                     <span className="mt-0.5 block text-[13.5px] leading-snug font-medium text-[#444]">
@@ -939,7 +942,7 @@ export function InventorySection({
                 </div>
               )}
 
-              {open && expandable && row.source === "magic" && magicState && (
+              {open && row.source === "magic" && magicState && (
                 <MagicItemDetail
                   item={row.item}
                   state={magicState}
@@ -948,22 +951,36 @@ export function InventorySection({
                   onUpdate={(patch) => updateMagic(row.item, patch)}
                 />
               )}
-              {open && isPlate && (
+              {open && row.source !== "magic" && (
                 <div className="mt-1.5 mb-1 border border-[#dedede] bg-[#fdf9f8] px-3 py-2.5">
-                  <p className="text-[14.5px] leading-relaxed">
-                    <strong>Armatura a piastre</strong> — armatura pesante, CA base{" "}
-                    <strong>18</strong>, richiede Forza 15, svantaggio alle prove di Furtività.
-                  </p>
-                  <p className="mt-1.5 text-[14.5px] leading-relaxed">
-                    Calcolo potenziale indossandola: 18 (piastre) + 2 (scudo) + 1 (stile di
-                    combattimento Difesa) + 1 (Pettorale di Corteccia Antica) ={" "}
-                    <strong>CA 22</strong>.
-                  </p>
-                  <p className="mt-1 text-[13.5px] text-[#6b6b6b]">
-                    La CA in scheda resta {character.armorClass}
-                    {character.armorNote ? ` (${character.armorNote})` : ""}: segnare «Indossata»
-                    non la cambia automaticamente.
-                  </p>
+                  {description ? (
+                    <>
+                      <p className="text-[13.5px] font-bold tracking-wide text-[#333] uppercase">
+                        {description.type}
+                      </p>
+                      <p className="mt-1.5 text-[15px] leading-relaxed text-[#242424]">
+                        {description.desc}
+                      </p>
+                      <p className="mt-2 text-[15px] leading-relaxed text-[#242424]">
+                        <strong>Come si usa:</strong> {description.uso}
+                      </p>
+                      <p className="mt-2 text-[13.5px] font-medium text-[#555]">
+                        {description.facts} · Descrizione dal manuale SRD 5.2.1
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-[15px] leading-relaxed text-[#242424]">
+                      Nessuna descrizione dal manuale per «{name}»: è un oggetto aggiunto a mano.
+                      Scrivi cosa fa e come si usa nel campo Note di questa riga.
+                    </p>
+                  )}
+                  {isPlate && (
+                    <p className="mt-1.5 text-[13.5px] text-[#6b6b6b]">
+                      La CA in scheda resta {character.armorClass}
+                      {character.armorNote ? ` (${character.armorNote})` : ""}: segnare
+                      «Indossata» non la cambia automaticamente.
+                    </p>
+                  )}
                 </div>
               )}
             </li>
@@ -1103,6 +1120,7 @@ type MagicCatalogItem = {
   attunement: string | null;
   defaultAttuned?: boolean;
   description: string;
+  usage?: string;
   bonuses: string[];
   maluses: string[];
   charges?: { label: string; max: number | "carisma"; recharge: "breve" | "lungo" };
@@ -1119,6 +1137,8 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     attunement: "Richiede sintonizzazione",
     description:
       "Imponente maglio cerimoniale forgiato in granito scuro e ossidiana, inciso con rune naniche che pulsano di una fredda luce dorata. Testa pesante e finiture in ferro grezzo: apparteneva al Re di Pietra. È anche nella tabella degli attacchi.",
+    usage:
+      "Si impugna a due mani come arma da mischia da guerra (è anche nella tabella degli attacchi): +7 per colpire, 2d6 + 1 danni contundenti. Con lo scudo riposto si perde il suo +2 alla CA ma l'arma a due mani dà +1 alla CA. Sintonizzazione richiesta per i suoi effetti.",
     bonuses: [
       "Impatto Sismico: +1 ai tiri per colpire e ai tiri per i danni con quest'arma.",
       "Al colpo critico l'impatto scuote il terreno: il bersaglio e ogni creatura di taglia Media o inferiore entro 1,5 m devono superare un tiro salvezza su Forza CD 14 o cadere Prone.",
@@ -1139,6 +1159,8 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     defaultAttuned: true,
     description:
       "Anello maestoso in titanio dorato e platino sacro: diamanti e zaffiri ricreano la mappa di una costellazione antica e sul castone risplende un grande diamante stellare a nove sfaccettature, come il cuore di una stella nascente. Emana calore confortante per i puri di cuore e un'aura di maestà cosmica.",
+    usage:
+      "Anello sintonizzato: i bonus a Carisma, Forza e tiri salvezza sono permanenti finché è indossato e sintonizzato. Il Pilastro della Supernova Divina si attiva levando la mano inanellata, con usi al giorno pari al modificatore di Carisma (cariche qui sotto, ricarica a riposo lungo).",
     bonuses: [
       "Volontà della Stella Guida: +2 al Carisma e +2 alla Forza.",
       "Grazia del Giudizio Celestiale: +2 a tutti i tiri salvezza.",
@@ -1156,6 +1178,8 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     attunement: "Sintonizzazione non indicata",
     description:
       "Robusti paramani in metallo brunito progettati per deviare i colpi di striscio durante i duelli corpo a corpo.",
+    usage:
+      "Si indossano ai polsi: i bonus a Rapidità di Mano e ai tiri per colpire disarmato o con armi leggere sono passivi, senza azioni o cariche.",
     bonuses: [
       "Esplorazione: +1 alle prove di Destrezza (Rapidità di Mano) per manipolare meccanismi o disinnescare trappole semplici.",
       "Combattimento: +1 ai tiri per colpire con attacchi disarmati o armi leggere in mischia.",
@@ -1171,6 +1195,8 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     attunement: "Sintonizzazione non indicata",
     description:
       "Robusta protezione toracica modellata su legno fossile e metallo brunito, rigida e resistente agli urti dei predatori silvani.",
+    usage:
+      "Si indossa sul torso, sopra o sotto l'armatura secondo il DM: +1 alla CA e +1 ai tiri salvezza su Costituzione, passivi e senza cariche. È compreso nel calcolo potenziale CA 22 con l'armatura a piastre.",
     bonuses: ["+1 alla Classe Armatura.", "+1 ai tiri salvezza su Costituzione."],
     maluses: [],
   },
@@ -1183,6 +1209,8 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     attunement: "Sintonizzazione non indicata",
     description:
       "Alabarda intagliata in un pezzo unico di solido basalto, dalla lucentezza scura e compatta. Sulla sommità un occhio scolpito e incastonato guarda costantemente in ogni direzione, infondendo vigile protezione.",
+    usage:
+      "Alabarda da impugnare in combattimento (tabella degli attacchi): la Visione Perimetrale è passiva. Il Monolite del Custode è un'azione bonus, 1 carica per riposo lungo (carica qui sotto): pianti il calcio nel terreno e resti immobile per 3 round mentre la barriera protegge gli alleati.",
     bonuses: [
       "Visione Perimetrale: i nemici non possono ottenere Vantaggio ai tiri per colpire contro Irath o gli alleati entro 1,5 m da lui.",
       "Monolite del Custode (azione bonus, 1 carica per riposo lungo): piantando il calcio di basalto nel terreno, l'occhio si chiude e si crea una barriera invisibile di raggio 3 m per 3 round. Gli alleati nella zona riducono di 1d6 i danni da attacchi a distanza e magici. Termina se l'alabarda viene rimossa dal suolo.",
@@ -1202,6 +1230,8 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     attunement: "Sintonizzazione non indicata",
     description:
       "Le fiamme che emana sono di un azzurro spettrale e, invece di emettere calore, sottraggono energia all'ambiente circostante.",
+    usage:
+      "Spada da impugnare in combattimento (tabella degli attacchi): +1d6 danni da freddo a segno e aura di luce fioca passivi. Il Rancore di Shurruth si attiva colpendo una creatura, 1 volta per riposo breve (carica qui sotto).",
     bonuses: [
       "Condanna del Gelo Fatidico: gli attacchi a segno infliggono 1d6 danni extra da freddo. Con Punizione Divina puoi convertire tutto il danno radiante in danno da freddo: la velocità del bersaglio è ridotta di 3 m fino all'inizio del tuo prossimo turno.",
       "Aura della Cripta Solare: luce fioca in un raggio di 6 m; Irath e gli alleati in questa luce hanno Vantaggio ai tiri salvezza contro l'essere spaventati.",
@@ -1222,6 +1252,8 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     attunement: "Sintonizzazione non indicata",
     description:
       "Il Cuore di Cenere pulsa di un calore confortante, impermeabile al calore estremo: è l'amuleto della sacra stirpe dei Draghi Spinati, ritrovato nello scrigno di famiglia.",
+    usage:
+      "Si indossa al collo: resistenza al fuoco e immunità a paura e charme magici sono passive, senza azioni o cariche. Attenzione ai malus: niente ritirata prima di aver colpito o subito una ferita significativa, e svantaggio a Persuasione e Inganno.",
     bonuses: [
       "Resistenza ai danni da fuoco.",
       "Risolutezza Ancestrale: ignora completamente gli effetti di paura o charme di origine magica.",
@@ -1240,6 +1272,8 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     attunement: null,
     description:
       "Le ali da drago di Irath sono state recise dal collasso planare del portale di Valerius, lasciando cicatrici fresche marchiate dal fuoco. Un drago senza ali è un simbolo potente.",
+    usage:
+      "Tratto permanente di campagna: il vantaggio alle prove di presenza fisica è sempre attivo, senza azioni o cariche.",
     bonuses: [
       "Vantaggio in tutte le prove di caratteristica in cui conta la sua presenza fisica (es. Carisma / Intimidazione / Persuasione).",
     ],
@@ -1315,6 +1349,11 @@ function MagicItemDetail({
         {item.attunement ? ` · ${item.attunement}` : ""}
       </p>
       <p className="mt-2 text-[15px] leading-relaxed text-[#242424]">{item.description}</p>
+      {item.usage && (
+        <p className="mt-2 text-[15px] leading-relaxed text-[#242424]">
+          <strong>Come si usa:</strong> {item.usage}
+        </p>
+      )}
 
       {item.bonuses.length > 0 && (
         <div className="mt-2.5">
