@@ -600,6 +600,72 @@
   },
   "entries": [
     {
+      "id": 75,
+      "kind": "session",
+      "title": "Sessione del 27 dicembre 2026",
+      "dateText": "2026-12-27",
+      "body": "Luoghi: \n\nEventi: \n\nBottino: \n\nPE guadagnati: \n\nDomande aperte: ",
+      "extra": "",
+      "mapDataUrl": "",
+      "createdAt": "2026-12-27T16:14:07.256Z",
+      "updatedAt": "2026-12-27T16:14:07.256Z"
+    },
+    {
+      "id": 74,
+      "kind": "session",
+      "title": "Sessione del 27 dicembre 2026",
+      "dateText": "2026-12-27",
+      "body": "Luoghi: \n\nEventi: \n\nBottino: \n\nPE guadagnati: \n\nDomande aperte: ",
+      "extra": "",
+      "mapDataUrl": "",
+      "createdAt": "2026-12-27T16:14:07.071Z",
+      "updatedAt": "2026-12-27T16:14:07.071Z"
+    },
+    {
+      "id": 73,
+      "kind": "session",
+      "title": "Sessione del 27 dicembre 2026",
+      "dateText": "2026-12-27",
+      "body": "Luoghi: \n\nEventi: \n\nBottino: \n\nPE guadagnati: \n\nDomande aperte: ",
+      "extra": "",
+      "mapDataUrl": "",
+      "createdAt": "2026-12-27T16:14:06.897Z",
+      "updatedAt": "2026-12-27T16:14:06.897Z"
+    },
+    {
+      "id": 72,
+      "kind": "session",
+      "title": "Sessione del 27 dicembre 2026",
+      "dateText": "2026-12-27",
+      "body": "Luoghi: \n\nEventi: \n\nBottino: \n\nPE guadagnati: \n\nDomande aperte: ",
+      "extra": "",
+      "mapDataUrl": "",
+      "createdAt": "2026-12-27T16:14:06.519Z",
+      "updatedAt": "2026-12-27T16:14:06.519Z"
+    },
+    {
+      "id": 71,
+      "kind": "session",
+      "title": "Sessione del 27 dicembre 2026",
+      "dateText": "2026-12-27",
+      "body": "Luoghi: \n\nEventi: \n\nBottino: \n\nPE guadagnati: \n\nDomande aperte: ",
+      "extra": "",
+      "mapDataUrl": "",
+      "createdAt": "2026-12-27T16:14:02.459Z",
+      "updatedAt": "2026-12-27T16:14:02.459Z"
+    },
+    {
+      "id": 70,
+      "kind": "session",
+      "title": "Sessione del 27 dicembre 2026",
+      "dateText": "2026-12-27",
+      "body": "Luoghi: \n\nEventi: \n\nBottino: \n\nPE guadagnati: \n\nDomande aperte: ",
+      "extra": "",
+      "mapDataUrl": "",
+      "createdAt": "2026-12-27T16:14:00.835Z",
+      "updatedAt": "2026-12-27T16:14:00.835Z"
+    },
+    {
       "id": 69,
       "kind": "session",
       "title": "Sessione del 27 dicembre 2026",
@@ -1373,5 +1439,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-27T16:11:43.160Z"
+  "savedAt": "2026-12-27T16:14:12.277Z"
 }
