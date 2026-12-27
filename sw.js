@@ -1,15 +1,18 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v14: box di nuovo opachi come prima, Gestisci come matita accanto al nome
+   nel banner, riposo breve e lungo nella nuova tab Riposi della scheda,
+   tab corte (Tratti, Extra) tutte in una riga senza slide orizzontale.
    v13: barra nera identica in tutte le pagine (Diario, Scheda, Manuale, Dadi,
    Extra, Indice a destra), Modalità sessione solo dall'Indice con tutti gli
-   incantesimi usabili, statistiche per i tiri e dadi completi, box leggermente
-   trasparenti, Nuova sessione senza voci vuote.
+   incantesimi usabili, statistiche per i tiri e dadi completi, Nuova
+   sessione senza voci vuote.
    v11: Modalità sessione, Nuova sessione con modello recap, sincronizzazione
    GitHub all'apertura (avviso se il backup è più recente), correzioni scheda
    (+9 armi, competenze, preparati 6/6), famiglio con forme rapide e immagine,
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v13";
+const CACHE = "diario-irath-v14";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "assets/icon.svg",

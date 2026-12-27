@@ -304,7 +304,7 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
 .shield .inner{position:absolute;left:8px;right:8px;top:10px;text-align:center}
 .shield input{font-size:30px;line-height:1;font-weight:700}
 .shield .label{font-size:9px}
-.armor-note{margin-top:2px;max-width:92px;border-radius:2px;background:rgba(255,255,255,.9);padding:0 4px}
+.armor-note{margin-top:2px;max-width:92px;border-radius:2px;background:#fff;padding:0 4px}
 .armor-note input{font-size:11.5px;color:#555}
 .defenses{flex:1;min-width:0;display:grid}
 @media(min-width:1180px){.defenses{grid-template-columns:repeat(2,1fr)}}
@@ -330,17 +330,11 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
 .tabs-panel{min-width:0;overflow:hidden}
 .tablist-wrap{position:relative}
 .tablist{display:flex;flex-wrap:wrap;column-gap:8px;border-bottom:1px solid #e0e0e0;padding:0 10px}
-@media(min-width:1024px){
-  .tablist{flex-wrap:nowrap;overflow-x:auto;padding-right:32px;scrollbar-width:none}
-  .tablist::-webkit-scrollbar{display:none}
-  .tablist-wrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.95))}
-}
+/* Tab in una riga sola: vedi la griglia .tablist in fondo al file. */
 .tab{font-family:"Roboto Condensed",sans-serif;display:flex;min-height:40px;flex:none;align-items:flex-end;
   justify-content:center;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 2px 6px;
   text-align:center;font-size:10.5px;line-height:1.15;font-weight:700;letter-spacing:.02em;
   text-transform:uppercase;color:var(--dim);white-space:nowrap}
-.tab.wide{max-width:6.4rem;white-space:normal}
 .tab:hover{color:var(--ink)}
 .tab.active{border-bottom-color:var(--red);color:var(--red)}
 .tab-body{padding:12px}
@@ -521,7 +515,7 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
   padding:0 2px;text-align:left;font-size:13px;font-weight:700;letter-spacing:.08em;
   color:var(--dim);text-transform:uppercase}
 .add-row:hover{color:var(--red)}
-.inline-form{margin-top:8px;border:1px solid var(--line);background:rgba(255,255,255,.6);padding:12px}
+.inline-form{margin-top:8px;border:1px solid var(--line);background:#fff;padding:12px}
 .form-grid{display:grid;gap:14px}
 @media(min-width:640px){.form-grid.two{grid-template-columns:repeat(2,1fr)}.form-grid.three{grid-template-columns:repeat(3,1fr)}}
 .form-grid.abilities-form{grid-template-columns:repeat(2,1fr);gap:12px}
@@ -845,7 +839,7 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
   .prog-row{grid-template-columns:3.4rem 5.2rem 4.6rem 4.6rem 6.5rem 5.5rem 1fr;align-items:baseline}
 }
 .prog-row.locked{color:#9a9a9a}
-.prog-row.current{background:rgba(250,240,239,.7)}
+.prog-row.current{background:#faf0ef}
 .prog-row .lvl{text-align:center;margin:0}
 .prog-row .lvl .n{font-size:24px;line-height:1;font-weight:500}
 .prog-row.current .lvl .n{color:var(--red)}
@@ -1087,11 +1081,6 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
 .defenses{max-height:240px}
 .defenses .half{display:flex;flex-direction:column;min-height:0}
 .defenses .def-scroll{overflow-y:auto;min-height:0}
-.tablist{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-right:10px;
-  -webkit-overflow-scrolling:touch}
-.tablist::-webkit-scrollbar{height:6px;display:block}
-.tablist::-webkit-scrollbar-track{background:#f3e3e0}
-.tablist::-webkit-scrollbar-thumb{background:#b42318;border-radius:3px}
 .tablist-wrap::after{display:none}
 .tabs-panel{display:flex;flex-direction:column;min-height:0}
 .col-skills{display:flex;flex-direction:column;min-height:0}
@@ -1169,7 +1158,7 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
 
 @media(max-width:639px){.hp-controls{width:150px}}
 @supports not selector(::-webkit-scrollbar){
-  .box-scroll,.tablist{scrollbar-width:thin;scrollbar-color:#b42318 #f3e3e0}
+  .box-scroll{scrollbar-width:thin;scrollbar-color:#b42318 #f3e3e0}
 }
 
 .hp-caption{flex-wrap:wrap;row-gap:0}
@@ -1358,7 +1347,7 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
 
 /* Aggiornamento 2026-12-27 (terza passata): scroll preservato, indice a 5
    sezioni, Indice a destra, Irath cliccabile, filtri e mappe Lore. */
-body,.box-scroll,.tablist-scroll{overflow-anchor:none}
+body,.box-scroll{overflow-anchor:none}
 .avatar-btn{flex:none;cursor:pointer;padding:0;line-height:0}
 .avatar-title-btn{display:flex;align-items:center;column-gap:16px;min-width:0;flex:1;
   cursor:pointer;text-align:left;padding:0}
@@ -1433,15 +1422,14 @@ body,.box-scroll,.tablist-scroll{overflow-anchor:none}
 .fam-image-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:10px 0}
 .fam-image{max-height:176px;max-width:100%;border:1px solid #d9d9d9;object-fit:contain}
 
-/* ---------- Barra unificata, box trasparenti, Modalità sessione (2026-12-27) ----------
-   Specchio dell'ultimo edit dello Space: barra nera identica in tutte le
-   pagine (Diario, Scheda, Manuale, Dadi, Extra, Indice a destra), box
-   leggermente trasparenti 88-92% con testo leggibile, sessione completa. */
+/* ---------- Barra unificata, box opachi, Modalità sessione (2026-12-27) ----------
+   Barra nera identica in tutte le pagine (Diario, Scheda, Manuale, Dadi,
+   Extra, Indice a destra), box bianchi opachi come prima, sessione completa. */
 :root{
-  --box-bg:rgba(255,255,255,.90);
-  --box-bg-panel:rgba(255,255,255,.88);
-  --box-bg-soft:rgba(255,255,255,.92);
-  --soft:rgba(253,249,248,.92);
+  --box-bg:#ffffff;
+  --box-bg-panel:#ffffff;
+  --box-bg-soft:#ffffff;
+  --soft:#fdf9f8;
 }
 .topnav.pages{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;order:3}
 .topnav.pages .dark-btn{flex-direction:column;gap:2px;min-height:48px;padding:6px 2px;font-size:10.5px;letter-spacing:0}
@@ -1452,11 +1440,8 @@ body,.box-scroll,.tablist-scroll{overflow-anchor:none}
   .topnav.pages{display:flex;width:auto;flex:none;order:0;gap:8px}
   .topnav.pages .dark-btn{flex-direction:row;gap:6px;min-height:40px;padding:6px 14px;font-size:12px;letter-spacing:.05em}
 }
-.scheda-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.scheda-actions .dark-btn{min-height:40px;padding:6px 14px;font-size:12px;letter-spacing:.05em}
 
-/* Box leggermente trasparenti: lo sfondo fantasy si intravede tra un box e
-   l'altro, il testo resta inchiostro scuro su quasi-bianco. Niente blur. */
+/* Box opachi: fondo bianco pieno, testo inchiostro scuro su bianco. */
 .panel::before{background:var(--box-bg-panel)}
 .ability::after,.save-pill::before,.sense-row::before,.hex{background:var(--box-bg)}
 .ability .mod,.ability .big,.ability .speed{background:var(--box-bg-soft)}
@@ -1469,10 +1454,10 @@ body,.box-scroll,.tablist-scroll{overflow-anchor:none}
 .btn:not(.btn-red){background:var(--box-bg-soft)}
 .btn-outline-red:hover{background:var(--red)}
 .field,.search-input,.lore-filter select,.lore-check,.fam-slot select,
-.xp-gain input,.pdf-bar input,.inv-filter:not(.active){background:rgba(255,255,255,.95)}
+.xp-gain input,.pdf-bar input,.inv-filter:not(.active){background:#fff}
 .bonus-btn,.pill,.bookmark:not(.active),.dice-control .stepper button{background:var(--box-bg-soft)}
 .sessione-bonus{background:var(--soft)}
-.theme-btn.active,.dice-page .die-btn.active{background:rgba(250,240,239,.92)}
+.theme-btn.active,.dice-page .die-btn.active{background:#faf0ef}
 
 /* Modalità sessione: statistiche, incantesimi usabili, avviso di lancio */
 .section-title.left{text-align:left}
@@ -1522,7 +1507,7 @@ body,.box-scroll,.tablist-scroll{overflow-anchor:none}
   background:var(--box-bg);padding:4px 8px;font-size:13.5px;font-weight:700;cursor:pointer}
 .slot-choice:hover{border-color:var(--red)}
 .slot-choice.active{border-color:var(--red);background:var(--red);color:#fff}
-.slot-choice.empty{color:#b5b5b5;background:rgba(244,244,244,.9)}
+.slot-choice.empty{color:#b5b5b5;background:#f4f4f4}
 .slot-choice.active.empty{color:#fff;background:var(--red)}
 .spell-detail-list{margin:10px 0 0;border-top:1px solid #f0e2e0;padding-top:10px;
   display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.5}
@@ -1532,8 +1517,43 @@ body,.box-scroll,.tablist-scroll{overflow-anchor:none}
 .cast-toast{position:fixed;left:50%;transform:translateX(-50%);z-index:40;
   bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;
   width:min(560px,calc(100vw - 24px));border:1px solid var(--red);border-radius:5px;
-  background:rgba(253,243,242,.97);padding:10px 14px;color:var(--red-dark);
+  background:#fdf3f2;padding:10px 14px;color:var(--red-dark);
   box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .cast-toast svg{flex:none;color:var(--red)}
 .cast-toast p{flex:1;margin:0;font-size:15px;font-weight:600}
 .cast-toast button{display:flex;width:32px;height:32px;flex:none;align-items:center;justify-content:center}
+
+
+/* ---------- Matita Gestisci, tab in una riga, Riposi (2026-12-27) ----------
+   Gestisci è un'icona matita accanto al nome nel banner (solo Scheda);
+   i riposi stanno nella tab Riposi; le nove tab della scheda stanno in
+   una riga sola senza slide orizzontale: colonne proporzionali
+   all'etichetta e carattere che scala con la larghezza del pannello. */
+.avatar-title-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.avatar-title-wrap .avatar-title-btn{flex:0 1 auto}
+.avatar-title-wrap.has-manage .subtitle{max-width:36ch}
+.manage-icon-btn{display:flex;width:36px;height:36px;flex:none;align-items:center;justify-content:center;
+  border:1px solid var(--red-dark);background:#1c1c1c;color:#e0655a;cursor:pointer}
+.manage-icon-btn:hover{border-color:var(--red);background:#2e2e2e}
+.manage-icon-btn.active{border-color:#e0655a;background:var(--red);color:#fff}
+.scheda-strip{margin:0 0 10px;background:#262626;color:#e8e8e8;padding:8px 12px;font-size:13px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tablist{container-type:inline-size;display:grid;width:100%;overflow:hidden;
+  grid-template-columns:.72fr 1.22fr 1.14fr .94fr .68fr 1.24fr .52fr .62fr .72fr;
+  column-gap:0;border-bottom:1px solid #e0e0e0;padding:0 2px}
+.tab{min-width:0;min-height:40px;padding:8px 1px 6px;white-space:nowrap;overflow:hidden;
+  font-size:9px;font-size:clamp(7.5px,2.3cqw,11px);letter-spacing:-.01em}
+.rest-grid{display:grid;gap:10px;align-items:start}
+@media(min-width:760px){.rest-grid{grid-template-columns:1fr 1fr}}
+.rest-card{display:flex;flex-direction:column;border:1px solid #dedede;border-radius:5px;background:#fff;padding:12px 14px}
+.rest-title{display:flex;align-items:center;gap:8px;margin:0;font-family:"Roboto Condensed",sans-serif;
+  font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.rest-title svg{color:var(--red)}
+.rest-dur{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--dim)}
+.rest-list{margin:8px 0 0;padding-left:20px;font-size:14.5px;line-height:1.5}
+.rest-list li{margin:4px 0}
+.rest-status{margin:10px 0 0;border-top:1px solid #f0e2e0;padding-top:8px;font-size:13.5px;line-height:1.5;color:#555}
+.rest-btn{margin-top:12px;width:100%;justify-content:center}
+.rest-confirm{margin-top:12px;border:1px solid #e3c7c3;background:#fdf3f2;padding:10px 12px}
+.rest-confirm p{margin:0;font-size:14px;line-height:1.5}
+.rest-confirm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}

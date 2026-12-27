@@ -51,12 +51,15 @@ const THEMES = [
   { id: "cremisi", name: "Cremisi e oro", swatch: "linear-gradient(135deg,#571c26 55%,#c9a24d 55%)" },
   { id: "nero", name: "Nero draconico", swatch: "linear-gradient(135deg,#17120e 55%,#b13a48 55%)" },
 ];
+/* Etichette corte e in linea: tutte le tab in una riga sola, senza slide
+   orizzontale (griglia .tablist in styles.css). Nome intero in aria. */
 const SCHEDA_TABS = [
   { id: "azioni", label: "Azioni" }, { id: "incantesimi", label: "Incantesimi" },
   { id: "inventario", label: "Inventario" }, { id: "famiglio", label: "Famiglio" },
-  { id: "caratteristiche", label: "Caratteristiche e tratti" },
+  { id: "caratteristiche", label: "Tratti", aria: "Caratteristiche e tratti" },
   { id: "background", label: "Background" }, { id: "note", label: "Note" },
-  { id: "extra", label: "Contenuti extra" },
+  { id: "extra", label: "Extra", aria: "Contenuti extra" },
+  { id: "riposi", label: "Riposi", aria: "Riposi: riposo breve e riposo lungo" },
 ];
 const INVENTORY_CATEGORIES = [
   "Armi e armature", "Oggetti magici", "Consumabili",
@@ -87,7 +90,7 @@ function descriptionText(name) {
 }
 const SRD_BOOKMARKS = [{"name":"Combattimento","page":14},{"name":"Condizioni","page":206},{"name":"Paladino","page":70},{"name":"Giuramento di Devozione","page":73},{"name":"Incantesimi","page":118},{"name":"Descrizioni degli incantesimi","page":121},{"name":"Equipaggiamento","page":101},{"name":"Riposi","page":213},{"name":"Danni, PF e tiri contro morte","page":18}];
 const SRD_CHAPTERS = [{"name":"Informazioni legali e attribuzione","page":1},{"name":"Come si gioca","page":5},{"name":"Prove con d20, vantaggio/svantaggio, competenza","page":6},{"name":"Azioni, azioni bonus e reazioni","page":10},{"name":"Esplorazione, visione, pericoli e viaggio","page":12},{"name":"Combattimento","page":14},{"name":"Danni e guarigione, PF, tiri contro morte","page":18},{"name":"Creazione del personaggio e avanzamento","page":21},{"name":"Classi","page":32},{"name":"Paladino","page":70},{"name":"Lista degli incantesimi da paladino","page":73},{"name":"Giuramento di Devozione","page":73},{"name":"Origini dei personaggi (background e specie)","page":93},{"name":"Dragonide","page":94},{"name":"Talenti","page":98},{"name":"Equipaggiamento: monete, armi, armature","page":101},{"name":"Equipaggiamento d'avventura","page":107},{"name":"Cavalcature, veicoli, vitto e alloggio","page":113},{"name":"Incantesimi: lanciarli e prepararli","page":118},{"name":"Descrizioni degli incantesimi A–Z","page":121},{"name":"Glossario delle regole (condizioni, riposi…)","page":202},{"name":"Strumenti di gioco","page":220},{"name":"Oggetti magici","page":232},{"name":"Oggetti magici A–Z","page":237},{"name":"Mostri","page":289},{"name":"Mostri A–Z","page":294},{"name":"Animali","page":385}];
-const MANUAL_SECTIONS = [{"id":"azioni","title":"Azioni in combattimento","intro":"Nel tuo turno hai movimento, un'azione, un'eventuale azione bonus e una reazione per round.","items":[{"name":"Attacco","text":"Attacchi con un'arma o disarmato. Irath, dal livello 5, attacca due volte con questa azione (Attacco Extra). L'arma a soffio può sostituire uno dei due attacchi."},{"name":"Scatto","text":"Guadagni movimento extra pari alla tua velocità per questo turno."},{"name":"Disimpegno","text":"Il tuo movimento non provoca attacchi di opportunità per il resto del turno."},{"name":"Schivata","text":"Fino all'inizio del tuo prossimo turno, gli attacchi contro di te hanno svantaggio (se vedi l'attaccante) e hai vantaggio ai tiri salvezza su Destrezza. Si perde se sei Incapacitato o la velocità diventa 0."},{"name":"Afferrare / Spingere","text":"Prova di Atletica (Forza) o Acrobazia (Destrezza) contro la CD di afferrare/spingere del bersaglio: 8 + modificatore di Forza + bonus di competenza. Afferrare rende il bersaglio Afferrato; spingere lo fa cadere Prono o lo allontana di 1,5 m."},{"name":"Aiutare","text":"Un alleato ha vantaggio alla prossima prova di caratteristica o al prossimo attacco contro una creatura entro 1,5 m da te, prima del tuo prossimo turno."},{"name":"Nascondersi","text":"Prova di Furtività (Destrezza) CD 15: se riesci sei Invisibile finché non vieni scoperto, fai rumore, attacchi o lanci un incantesimo con componente verbale."},{"name":"Influenzare","text":"Prova di Carisma (o Saggezza con Addestrare animali) per convincere una creatura a fare qualcosa, in base al suo atteggiamento."},{"name":"Magia","text":"Lanci un incantesimo con tempo di lancio di un'azione, o usi un privilegio che richiede l'azione di Magia (es. Rimprovero dell'empio)."},{"name":"Prepararsi","text":"Scegli una circostanza e l'azione (o il movimento) da compiere con la reazione quando si verifica."},{"name":"Cercare / Studiare","text":"Cercare: prova di Saggezza (Percezione, Intuizione, Medicina o Sopravvivenza). Studiare: prova di Intelligenza (Arcano, Storia, Indagare, Natura o Religione) per ricordare o dedurre informazioni."},{"name":"Utilizzare un oggetto","text":"Usi un oggetto che richiede un'azione, come bere una pozione o attivare un oggetto magico che lo richiede."},{"name":"Attacco di opportunità (reazione)","text":"Quando una creatura che vedi esce dalla tua portata, puoi usare la reazione per un attacco in mischia contro di lei."},{"name":"Copertura","text":"Mezza copertura: +2 a CA e tiri salvezza su Destrezza. Tre quarti: +5. Copertura totale: non puoi essere bersagliato direttamente."}]},{"id":"condizioni","title":"Condizioni","intro":"Gli effetti principali, in breve. Le condizioni attive di Irath si segnano in scheda, in Difese e condizioni.","items":[{"name":"Accecato","text":"Non vedi: fallisci le prove basate sulla vista, attacchi contro di te con vantaggio, i tuoi attacchi con svantaggio."},{"name":"Affascinato","text":"Non puoi attaccare chi ti ha affascinato né bersagliarlo con effetti dannosi; quella creatura ha vantaggio alle prove sociali con te."},{"name":"Afferrato","text":"Velocità 0; svantaggio agli attacchi contro chiunque tranne chi ti afferra. Finisce se chi afferra è Incapacitato o vieni spostato fuori portata."},{"name":"Assordato","text":"Non senti e fallisci le prove basate sull'udito."},{"name":"Avvelenato","text":"Svantaggio ai tiri per colpire e alle prove di caratteristica."},{"name":"Inabile","text":"Non puoi compiere azioni, azioni bonus o reazioni."},{"name":"Incapacitato","text":"Non puoi compiere azioni, azioni bonus o reazioni; concentrazione interrotta; non puoi parlare; svantaggio all'iniziativa."},{"name":"Invisibile","text":"Non puoi essere visto senza magia o sensi speciali: attacchi contro di te con svantaggio, i tuoi con vantaggio, e sei considerato in copertura totale per essere bersagliato."},{"name":"Paralizzato","text":"Incapacitato, velocità 0, fallisci i tiri salvezza su Forza e Destrezza; attacchi contro di te con vantaggio e, da entro 1,5 m, sono critici automatici."},{"name":"Pietrificato","text":"Trasformato in sostanza inanimata: Incapacitato, velocità 0, resistenza a tutti i danni, immunità a veleno e malattie, non invecchia."},{"name":"Prono","text":"Movimento solo strisciando (o rialzandosi con metà movimento); svantaggio ai tuoi attacchi; attacchi contro di te con vantaggio da entro 1,5 m, con svantaggio da più lontano."},{"name":"Spaventato","text":"Svantaggio a prove e attacchi mentre vedi la fonte della paura; non puoi avvicinarti volontariamente a essa."},{"name":"Stordito","text":"Incapacitato, velocità 0, fallisci i tiri salvezza su Forza e Destrezza; attacchi contro di te con vantaggio."},{"name":"Trattenuto","text":"Velocità 0; attacchi contro di te con vantaggio, i tuoi con svantaggio; svantaggio ai tiri salvezza su Destrezza."},{"name":"Svenuto","text":"Incapacitato e Prono, lasci cadere ciò che impugni; attacchi contro di te con vantaggio e, da entro 1,5 m, critici automatici. A 0 PF inizi i tiri contro morte."},{"name":"Affaticamento","text":"Livelli da 1 a 6: ogni livello dà −2 a prove, attacchi e CD degli incantesimi e −1,5 m di velocità; al livello 6 muori. Un riposo lungo ne rimuove 1."},{"name":"Concentrazione","text":"Se subisci danni mentre mantieni un incantesimo a concentrazione: tiro salvezza su Costituzione, CD 10 o metà dei danni subiti (il maggiore). Solo un incantesimo a concentrazione alla volta."}]},{"id":"riposi","title":"Riposi, PF e tiri contro morte","intro":"Cosa si recupera e quando, per Irath.","items":[{"name":"Riposo breve (1 ora)","text":"Puoi spendere Dadi Vita (1d10 + modificatore di Costituzione ciascuno) per recuperare PF. Irath recupera anche 1 uso di Incanalare Divinità e le cariche da riposo breve (Rancore di Shurruth)."},{"name":"Riposo lungo (8 ore)","text":"PF al massimo, PF temporanei a zero, tutti gli slot incantesimo, Imposizione delle Mani, Incanalare Divinità, soffio, Punizione gratuita e cariche degli oggetti magici ripristinati; recuperi i Dadi Vita spesi. In scheda usa il pulsante Riposo lungo."},{"name":"PF temporanei","text":"Assorbono i danni prima dei PF veri; non si sommano tra loro (tieni il valore più alto) e non guariscono."},{"name":"A 0 PF: tiri contro morte","text":"All'inizio di ogni tuo turno tira 1d20 senza bonus: 10+ è un successo, sotto 10 un fallimento. 3 successi: stabile. 3 fallimenti: morto. 20 naturale: torni a 1 PF. 1 naturale: due fallimenti. Subire danni a 0 PF è un fallimento (due se critico). I pallini Successi/Fallimenti sono nel box Punti Ferita della scheda."},{"name":"Danni massicci","text":"Se un colpo ti porta a 0 PF e i danni restanti eguagliano o superano i tuoi PF massimi, muori sul colpo."},{"name":"Guarigione a 0 PF","text":"Qualsiasi guarigione ti riporta cosciente e azzera successi e fallimenti. Imposizione delle Mani può spendere anche solo 1 punto per stabilizzare."}]},{"id":"incanalare","title":"Incanalare Divinità (paladino)","intro":"La riserva di energia divina: 2 usi dal livello 3, 3 dal livello 11. Riposo breve +1 uso, riposo lungo tutti.","items":[{"name":"Percezione del divino (liv. 3)","text":"Azione bonus: per 10 minuti sai dove sono celestiali, immondi e non morti entro 18 m e percepisci luoghi/oggetti consacrati o profanati."},{"name":"Arma sacra (Devozione, liv. 3)","text":"Quando compi l'azione di Attacco, consacri un'arma da mischia per 10 minuti: +modificatore di Carisma ai tiri per colpire, luce intensa 6 m e fioca altri 6 m, danni radianti a scelta."},{"name":"Rimprovero dell'empio (Devozione, liv. 3)","text":"Azione di Magia: immondi e non morti entro 9 m, tiro salvezza su Saggezza contro la tua CD o Spaventati per 1 minuto e costretti ad allontanarsi."},{"name":"Scacciare i nemici (liv. 9)","text":"Azione di Magia: creature scelte entro 18 m, tiro salvezza su Saggezza o Spaventate per 1 minuto con velocità 0."},{"name":"In scheda","text":"Nella scheda Azioni, la sezione Incanalare Divinità spiega ogni opzione e il pulsante Usa consuma un uso e lascia il promemoria dell'effetto attivo."}]},{"id":"paladino","title":"Paladino: promemoria rapidi","intro":"I privilegi che usi più spesso in sessione.","items":[{"name":"Imposizione delle Mani","text":"Riserva di 5 × livello punti: azione bonus, tocchi una creatura e ripristini PF dalla riserva. Spendendo 5 punti rimuovi anche la condizione Avvelenato. Dal livello 14 (Tocco ristoratore) rimuovi anche altre condizioni."},{"name":"Punizione divina","text":"Sempre preparata dal livello 2, con 1 lancio gratuito per riposo lungo: subito dopo un colpo in mischia, azione bonus, 2d8 danni radianti extra (+1d8 per ogni slot sopra il 1°; +1d8 contro immondi e non morti)."},{"name":"Aura di protezione (liv. 6)","text":"Tu e gli alleati entro 3 m (9 m dal livello 18) aggiungete il tuo modificatore di Carisma (minimo +1) ai tiri salvezza, finché sei cosciente."},{"name":"Preparare incantesimi","text":"Dopo un riposo lungo puoi cambiare gli incantesimi preparati. Il numero dipende dal livello (vedi Progressione); quelli del Giuramento e dei privilegi sono sempre preparati e non contano nel numero."},{"name":"Cavalcatura fedele (liv. 5)","text":"Trova cavalcatura sempre preparato, con 1 lancio gratuito per riposo lungo."}]}];
+const MANUAL_SECTIONS = [{"id":"azioni","title":"Azioni in combattimento","intro":"Nel tuo turno hai movimento, un'azione, un'eventuale azione bonus e una reazione per round.","items":[{"name":"Attacco","text":"Attacchi con un'arma o disarmato. Irath, dal livello 5, attacca due volte con questa azione (Attacco Extra). L'arma a soffio può sostituire uno dei due attacchi."},{"name":"Scatto","text":"Guadagni movimento extra pari alla tua velocità per questo turno."},{"name":"Disimpegno","text":"Il tuo movimento non provoca attacchi di opportunità per il resto del turno."},{"name":"Schivata","text":"Fino all'inizio del tuo prossimo turno, gli attacchi contro di te hanno svantaggio (se vedi l'attaccante) e hai vantaggio ai tiri salvezza su Destrezza. Si perde se sei Incapacitato o la velocità diventa 0."},{"name":"Afferrare / Spingere","text":"Prova di Atletica (Forza) o Acrobazia (Destrezza) contro la CD di afferrare/spingere del bersaglio: 8 + modificatore di Forza + bonus di competenza. Afferrare rende il bersaglio Afferrato; spingere lo fa cadere Prono o lo allontana di 1,5 m."},{"name":"Aiutare","text":"Un alleato ha vantaggio alla prossima prova di caratteristica o al prossimo attacco contro una creatura entro 1,5 m da te, prima del tuo prossimo turno."},{"name":"Nascondersi","text":"Prova di Furtività (Destrezza) CD 15: se riesci sei Invisibile finché non vieni scoperto, fai rumore, attacchi o lanci un incantesimo con componente verbale."},{"name":"Influenzare","text":"Prova di Carisma (o Saggezza con Addestrare animali) per convincere una creatura a fare qualcosa, in base al suo atteggiamento."},{"name":"Magia","text":"Lanci un incantesimo con tempo di lancio di un'azione, o usi un privilegio che richiede l'azione di Magia (es. Rimprovero dell'empio)."},{"name":"Prepararsi","text":"Scegli una circostanza e l'azione (o il movimento) da compiere con la reazione quando si verifica."},{"name":"Cercare / Studiare","text":"Cercare: prova di Saggezza (Percezione, Intuizione, Medicina o Sopravvivenza). Studiare: prova di Intelligenza (Arcano, Storia, Indagare, Natura o Religione) per ricordare o dedurre informazioni."},{"name":"Utilizzare un oggetto","text":"Usi un oggetto che richiede un'azione, come bere una pozione o attivare un oggetto magico che lo richiede."},{"name":"Attacco di opportunità (reazione)","text":"Quando una creatura che vedi esce dalla tua portata, puoi usare la reazione per un attacco in mischia contro di lei."},{"name":"Copertura","text":"Mezza copertura: +2 a CA e tiri salvezza su Destrezza. Tre quarti: +5. Copertura totale: non puoi essere bersagliato direttamente."}]},{"id":"condizioni","title":"Condizioni","intro":"Gli effetti principali, in breve. Le condizioni attive di Irath si segnano in scheda, in Difese e condizioni.","items":[{"name":"Accecato","text":"Non vedi: fallisci le prove basate sulla vista, attacchi contro di te con vantaggio, i tuoi attacchi con svantaggio."},{"name":"Affascinato","text":"Non puoi attaccare chi ti ha affascinato né bersagliarlo con effetti dannosi; quella creatura ha vantaggio alle prove sociali con te."},{"name":"Afferrato","text":"Velocità 0; svantaggio agli attacchi contro chiunque tranne chi ti afferra. Finisce se chi afferra è Incapacitato o vieni spostato fuori portata."},{"name":"Assordato","text":"Non senti e fallisci le prove basate sull'udito."},{"name":"Avvelenato","text":"Svantaggio ai tiri per colpire e alle prove di caratteristica."},{"name":"Inabile","text":"Non puoi compiere azioni, azioni bonus o reazioni."},{"name":"Incapacitato","text":"Non puoi compiere azioni, azioni bonus o reazioni; concentrazione interrotta; non puoi parlare; svantaggio all'iniziativa."},{"name":"Invisibile","text":"Non puoi essere visto senza magia o sensi speciali: attacchi contro di te con svantaggio, i tuoi con vantaggio, e sei considerato in copertura totale per essere bersagliato."},{"name":"Paralizzato","text":"Incapacitato, velocità 0, fallisci i tiri salvezza su Forza e Destrezza; attacchi contro di te con vantaggio e, da entro 1,5 m, sono critici automatici."},{"name":"Pietrificato","text":"Trasformato in sostanza inanimata: Incapacitato, velocità 0, resistenza a tutti i danni, immunità a veleno e malattie, non invecchia."},{"name":"Prono","text":"Movimento solo strisciando (o rialzandosi con metà movimento); svantaggio ai tuoi attacchi; attacchi contro di te con vantaggio da entro 1,5 m, con svantaggio da più lontano."},{"name":"Spaventato","text":"Svantaggio a prove e attacchi mentre vedi la fonte della paura; non puoi avvicinarti volontariamente a essa."},{"name":"Stordito","text":"Incapacitato, velocità 0, fallisci i tiri salvezza su Forza e Destrezza; attacchi contro di te con vantaggio."},{"name":"Trattenuto","text":"Velocità 0; attacchi contro di te con vantaggio, i tuoi con svantaggio; svantaggio ai tiri salvezza su Destrezza."},{"name":"Svenuto","text":"Incapacitato e Prono, lasci cadere ciò che impugni; attacchi contro di te con vantaggio e, da entro 1,5 m, critici automatici. A 0 PF inizi i tiri contro morte."},{"name":"Affaticamento","text":"Livelli da 1 a 6: ogni livello dà −2 a prove, attacchi e CD degli incantesimi e −1,5 m di velocità; al livello 6 muori. Un riposo lungo ne rimuove 1."},{"name":"Concentrazione","text":"Se subisci danni mentre mantieni un incantesimo a concentrazione: tiro salvezza su Costituzione, CD 10 o metà dei danni subiti (il maggiore). Solo un incantesimo a concentrazione alla volta."}]},{"id":"riposi","title":"Riposi, PF e tiri contro morte","intro":"Cosa si recupera e quando, per Irath.","items":[{"name":"Riposo breve (1 ora)","text":"Puoi spendere Dadi Vita (1d10 + modificatore di Costituzione ciascuno) per recuperare PF. Irath recupera anche 1 uso di Incanalare Divinità e le cariche da riposo breve (Rancore di Shurruth)."},{"name":"Riposo lungo (8 ore)","text":"PF al massimo, PF temporanei a zero, tutti gli slot incantesimo, Imposizione delle Mani, Incanalare Divinità, soffio, Punizione gratuita e cariche degli oggetti magici ripristinati; recuperi i Dadi Vita spesi. In scheda lo trovi nella tab Riposi."},{"name":"PF temporanei","text":"Assorbono i danni prima dei PF veri; non si sommano tra loro (tieni il valore più alto) e non guariscono."},{"name":"A 0 PF: tiri contro morte","text":"All'inizio di ogni tuo turno tira 1d20 senza bonus: 10+ è un successo, sotto 10 un fallimento. 3 successi: stabile. 3 fallimenti: morto. 20 naturale: torni a 1 PF. 1 naturale: due fallimenti. Subire danni a 0 PF è un fallimento (due se critico). I pallini Successi/Fallimenti sono nel box Punti Ferita della scheda."},{"name":"Danni massicci","text":"Se un colpo ti porta a 0 PF e i danni restanti eguagliano o superano i tuoi PF massimi, muori sul colpo."},{"name":"Guarigione a 0 PF","text":"Qualsiasi guarigione ti riporta cosciente e azzera successi e fallimenti. Imposizione delle Mani può spendere anche solo 1 punto per stabilizzare."}]},{"id":"incanalare","title":"Incanalare Divinità (paladino)","intro":"La riserva di energia divina: 2 usi dal livello 3, 3 dal livello 11. Riposo breve +1 uso, riposo lungo tutti.","items":[{"name":"Percezione del divino (liv. 3)","text":"Azione bonus: per 10 minuti sai dove sono celestiali, immondi e non morti entro 18 m e percepisci luoghi/oggetti consacrati o profanati."},{"name":"Arma sacra (Devozione, liv. 3)","text":"Quando compi l'azione di Attacco, consacri un'arma da mischia per 10 minuti: +modificatore di Carisma ai tiri per colpire, luce intensa 6 m e fioca altri 6 m, danni radianti a scelta."},{"name":"Rimprovero dell'empio (Devozione, liv. 3)","text":"Azione di Magia: immondi e non morti entro 9 m, tiro salvezza su Saggezza contro la tua CD o Spaventati per 1 minuto e costretti ad allontanarsi."},{"name":"Scacciare i nemici (liv. 9)","text":"Azione di Magia: creature scelte entro 18 m, tiro salvezza su Saggezza o Spaventate per 1 minuto con velocità 0."},{"name":"In scheda","text":"Nella scheda Azioni, la sezione Incanalare Divinità spiega ogni opzione e il pulsante Usa consuma un uso e lascia il promemoria dell'effetto attivo."}]},{"id":"paladino","title":"Paladino: promemoria rapidi","intro":"I privilegi che usi più spesso in sessione.","items":[{"name":"Imposizione delle Mani","text":"Riserva di 5 × livello punti: azione bonus, tocchi una creatura e ripristini PF dalla riserva. Spendendo 5 punti rimuovi anche la condizione Avvelenato. Dal livello 14 (Tocco ristoratore) rimuovi anche altre condizioni."},{"name":"Punizione divina","text":"Sempre preparata dal livello 2, con 1 lancio gratuito per riposo lungo: subito dopo un colpo in mischia, azione bonus, 2d8 danni radianti extra (+1d8 per ogni slot sopra il 1°; +1d8 contro immondi e non morti)."},{"name":"Aura di protezione (liv. 6)","text":"Tu e gli alleati entro 3 m (9 m dal livello 18) aggiungete il tuo modificatore di Carisma (minimo +1) ai tiri salvezza, finché sei cosciente."},{"name":"Preparare incantesimi","text":"Dopo un riposo lungo puoi cambiare gli incantesimi preparati. Il numero dipende dal livello (vedi Progressione); quelli del Giuramento e dei privilegi sono sempre preparati e non contano nel numero."},{"name":"Cavalcatura fedele (liv. 5)","text":"Trova cavalcatura sempre preparato, con 1 lancio gratuito per riposo lungo."}]}];
 const FEATURES_BY_LEVEL = {"2":["Stile di Combattimento: Difesa","Punizione del Paladino"],"3":["Incanalare Divinità","Giuramento di Devozione"],"4":["Aumento dei punteggi di caratteristica o talento (liv. 4)"],"5":["Attacco Extra","Cavalcatura fedele"],"6":["Aura di protezione"],"7":["Aura di devozione"],"8":["Aumento dei punteggi di caratteristica o talento (liv. 8)"],"9":["Scacciare i nemici"],"10":["Aura di coraggio"],"11":["Colpi radianti"],"12":["Aumento dei punteggi di caratteristica o talento (liv. 12)"],"13":["Incantesimi di 4° livello"],"14":["Tocco ristoratore"],"15":["Punizione protettiva"],"16":["Aumento dei punteggi di caratteristica o talento (liv. 16)"],"17":["Incantesimi di 5° livello"],"18":["Espansione dell'aura"],"19":["Dono epico o talento (liv. 19)"],"20":["Nimbo sacro"]};
 
 
@@ -532,8 +535,8 @@ function avatarButton(extraClass) {
 }
 /* Barra nera identica in tutte le pagine: Diario, Scheda, Manuale, Dadi,
    Extra e Indice sempre ultimo sulla destra. La Modalità sessione NON è qui:
-   si raggiunge solo dall'Indice. Gestisci e riposi stanno sotto la barra,
-   nella pagina Scheda. */
+   si raggiunge solo dall'Indice. In Scheda, accanto al nome, la matita
+   «Gestisci»; i riposi stanno nella tab Riposi del pannello a schede. */
 const NAV_ITEMS = [
   { id: "diario", label: "Diario", aria: "Diario: sessioni, lore, party e note", icon: "feather" },
   { id: "irath", label: "Scheda", aria: "Scheda del personaggio", icon: "shield" },
@@ -545,12 +548,20 @@ const NAV_ITEMS = [
 function topBar() {
   const c = C();
   const currentTitle = PAGE_TITLES[ui.page] || "Diario di Irath";
+  const manageIcon = ui.page === "irath"
+    ? '<button type="button" class="manage-icon-btn' + (ui.editingManage ? " active" : "") +
+      '" aria-expanded="' + ui.editingManage + '" aria-label="' +
+      (ui.editingManage ? "Chiudi il modulo Gestisci scheda" : "Gestisci scheda: modifica i dati del personaggio") +
+      '" title="Gestisci scheda" data-act="toggle-manage">' + icon("pencil", 16) + "</button>"
+    : "";
   return '<header class="topbar"><div class="topbar-inner">' +
+    '<div class="avatar-title-wrap' + (manageIcon ? " has-manage" : "") + '">' +
     '<button type="button" class="avatar-title-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath">' +
     '<img class="avatar" src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di ' + esc(c.title.full) + '">' +
     '<span class="title-wrap"><span class="title-line"><span class="char-title">' + esc(c.title.full) + "</span></span>" +
     '<span class="subtitle">' + esc(currentTitle) + '<span class="wide"> · ' + esc(c.name) + " · " +
     esc(c.className) + " " + esc(c.species) + " · Livello " + c.level + "</span></span></span></button>" +
+    manageIcon + "</div>" +
     '<nav class="topnav pages" aria-label="Pagine del diario">' +
     NAV_ITEMS.map((item) => {
       const active = ui.page === item.id;
@@ -2297,6 +2308,54 @@ function saveFamiliar(patch, notice) {
   savePatch({ familiar: fam });
 }
 
+/* Tab Riposi: riposo breve e riposo lungo spiegati e funzionanti, con lo
+   stato attuale delle risorse. Stessi effetti dei vecchi pulsanti. */
+function restsTab() {
+  const c = C(), r = R();
+  const row = progressionFor(c.level);
+  const conMod = abilityMod(c.abilities.con);
+  const slotsNow = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5];
+  const slotsText = row.slots
+    .map((max, i) => (max > 0 ? (i + 1) + "° " + (slotsNow[i] || 0) + "/" + max : null))
+    .filter(Boolean).join(" · ");
+  let h = '<div class="rest-grid">';
+  h += '<section class="rest-card" aria-label="Riposo breve">' +
+    '<h3 class="rest-title">' + icon("flame", 17) + ' Riposo breve <span class="rest-dur">1 ora</span></h3>' +
+    '<ul class="rest-list">' +
+    "<li>Puoi spendere Dadi Vita (" + esc(c.hitDice) + "): ciascuno restituisce 1d10 " +
+    signed(conMod) + " di Costituzione in Punti Ferita. Segna la guarigione nel box Punti Ferita qui sopra.</li>" +
+    "<li>Recuperi 1 uso di Incanalare Divinità.</li>" +
+    "<li>Si ricaricano le cariche degli oggetti che si ripristinano con un riposo breve.</li></ul>" +
+    '<p class="rest-status">Ora: PF ' + r.hpCurrent + "/" + r.hpMax +
+    (r.hpTemp > 0 ? " (+" + r.hpTemp + " temporanei)" : "") +
+    " · Incanalare Divinità " + r.channelDivinity + "/" + row.channel + "</p>" +
+    '<button type="button" class="btn btn-outline-red rest-btn" data-act="short-rest" ' +
+    'aria-label="Riposo breve: recuperi 1 uso di Incanalare Divinità e le cariche da riposo breve">' +
+    icon("flame", 14) + " Fai un riposo breve</button></section>";
+  h += '<section class="rest-card" aria-label="Riposo lungo">' +
+    '<h3 class="rest-title">' + icon("moon", 17) + ' Riposo lungo <span class="rest-dur">8 ore</span></h3>' +
+    '<ul class="rest-list">' +
+    "<li>Punti Ferita al massimo e Punti Ferita temporanei a zero; recuperi i Dadi Vita spesi.</li>" +
+    "<li>Slot incantesimo, Imposizione delle Mani e Incanalare Divinità tornano al massimo; " +
+    "soffio, lancio gratuito di Punizione divina" +
+    (c.level >= 5 ? " e di Trova cavalcatura" : "") +
+    " e cariche degli oggetti magici ripristinati.</li>" +
+    "<li>Successi e fallimenti contro morte azzerati. Al risveglio puoi cambiare gli incantesimi preparati.</li></ul>" +
+    '<p class="rest-status">Ora: PF ' + r.hpCurrent + "/" + r.hpMax + " · Slot " + (slotsText || "—") +
+    " · Imposizione " + r.layOnHands + "/" + (5 * c.level) +
+    " · Incanalare " + r.channelDivinity + "/" + row.channel + "</p>";
+  if (ui.confirmRest) {
+    h += '<div class="rest-confirm"><p>Confermi il riposo lungo? Punti Ferita, slot e risorse tornano al massimo.</p>' +
+      '<div class="rest-confirm-btns">' +
+      '<button type="button" class="btn btn-red" data-act="long-rest">Conferma riposo</button>' +
+      '<button type="button" class="btn" data-act="confirm-long-rest-cancel">Annulla</button></div></div>';
+  } else {
+    h += '<button type="button" class="btn btn-red rest-btn" data-act="confirm-long-rest" ' +
+      'aria-label="Riposo lungo: ripristina Punti Ferita, slot e risorse">' +
+      icon("moon", 14) + " Fai un riposo lungo</button>";
+  }
+  return h + "</section></div>";
+}
 function extraTab() {
   return "<div>" + backupPanel() + "</div>";
 }
@@ -2367,21 +2426,9 @@ function manageForm() {
 function schedaPage() {
   const c = C();
   let h = schedaTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + noticeHtml() +
-    '<div class="scheda-actions" role="group" aria-label="Azioni della scheda">' +
-    '<button type="button" class="dark-btn" aria-expanded="' + ui.editingManage +
-    '" aria-label="' + (ui.editingManage ? "Chiudi il modulo Gestisci scheda" : "Gestisci scheda: modifica i dati del personaggio") +
-    '" data-act="toggle-manage">' + icon("pencil", 14) + "<span>Gestisci</span></button>" +
-    darkBtn("short-rest", "", "Riposo breve: recuperi 1 uso di Incanalare Divinità",
-      icon("flame", 14) + "<span>Riposo breve</span>") +
-    darkBtn("confirm-long-rest", "", "Riposo lungo",
-      icon("moon", 14) + "<span>Riposo lungo</span>") +
-    "</div>";
-  if (ui.confirmRest) {
-    h += '<div class="panel confirm-rest"><p>Riposo lungo: Punti Ferita al massimo, temporanei a zero, slot del livello ' +
-      c.level + ", Imposizione delle Mani, Incanalare Divinità, soffio e Punizione gratuita ripristinati.</p>" +
-      '<button type="button" class="btn btn-red" data-act="long-rest">Conferma riposo</button>' +
-      '<button type="button" class="btn" data-act="confirm-long-rest-cancel">Annulla</button></div>';
-  }
+    /* Striscia informativa: Gestisci è la matita accanto al nome nel banner,
+       i riposi stanno nella tab Riposi del pannello a schede. */
+    '<p class="scheda-strip">' + esc(c.subclass) + " · " + fmt(c.experiencePoints) + " PE</p>";
   if (ui.editingManage) h += '<div class="panel manage-panel">' + manageForm() + "</div>";
   h += xpPanel() + levelNewsPanel() + abilitiesRow();
   h += '<section class="panel mobile-strip" aria-label="Classe Armatura e iniziativa">' +
@@ -2399,14 +2446,16 @@ function schedaPage() {
   else if (ui.tab === "background") tabBody = backgroundTab();
   else if (ui.tab === "note") tabBody = notesSection();
   else if (ui.tab === "extra") tabBody = extraTab();
+  else if (ui.tab === "riposi") tabBody = restsTab();
   h += '<div class="columns">' + leftColumn() + skillsColumn() +
     '<div class="col-right">' +
     '<div class="init-ca">' + initiativeArmor() + defensesPanel() + "</div>" +
     '<div class="init-ca-mobile">' + defensesPanel() + "</div>" +
     '<section class="panel tabs-panel" aria-label="Dettagli del personaggio">' +
     '<div class="tablist-wrap"><div class="tablist" role="tablist" aria-label="Sezioni della scheda" data-scroll-key="tablist">' +
-    SCHEDA_TABS.map((t) => '<button type="button" class="tab' + (t.id === "caratteristiche" ? " wide" : "") +
+    SCHEDA_TABS.map((t) => '<button type="button" class="tab' +
       (ui.tab === t.id ? " active" : "") + '" role="tab" aria-selected="' + (ui.tab === t.id) +
+      '" aria-label="' + esc(t.aria || t.label) + '" title="' + esc(t.aria || t.label) +
       '" data-act="tab" data-arg="' + t.id + '">' + esc(t.label) + "</button>").join("") +
     '</div></div><div class="tab-body box-scroll" tabindex="0" role="region" aria-label="Contenuto della sezione selezionata, scorrevole" data-scroll-key="tab-' + ui.tab + '">' + tabBody + "</div></section></div></div>";
   return h + "</main>" + rollToastHtml();
