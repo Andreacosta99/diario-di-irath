@@ -1,8 +1,8 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
-   v5: descrizioni inventario dal manuale SRD e backup automatico su GitHub.
+   v6: box bloccati come la reference, cornici a angoli tagliati, scroll interno ai box, tablet come PC.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v5";
+const CACHE = "diario-irath-v6";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "assets/icon.svg"

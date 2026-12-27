@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import {
   BookOpen,
   ChevronDown,
@@ -89,6 +89,98 @@ const CONDITION_SUGGESTIONS = [
 ];
 
 type Roll = { label: string; die: number; bonus: number; total: number };
+
+/** Box con scorrimento interno e slider sempre visibile e trascinabile
+ *  (mouse e touch); da tastiera si scorre con la regione focusabile. */
+function ScrollBox({
+  className = "",
+  innerClassName = "",
+  label,
+  children,
+}: {
+  className?: string;
+  innerClassName?: string;
+  label: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [thumb, setThumb] = useState<{ top: number; height: number; visible: boolean }>({
+    top: 0,
+    height: 0,
+    visible: false,
+  });
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const { scrollTop, scrollHeight, clientHeight } = el;
+    const visible = scrollHeight > clientHeight + 1;
+    const trackH = Math.max(0, clientHeight - 8);
+    const height = visible ? Math.max(28, (trackH * clientHeight) / scrollHeight) : 0;
+    const top = visible ? ((trackH - height) * scrollTop) / (scrollHeight - clientHeight) : 0;
+    setThumb((prev) =>
+      prev.visible === visible && Math.abs(prev.top - top) < 0.5 && Math.abs(prev.height - height) < 0.5
+        ? prev
+        : { top, height, visible },
+    );
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    for (const child of Array.from(el.children)) ro.observe(child);
+    el.addEventListener("scroll", update, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", update);
+    };
+  }, [update, children]);
+
+  const dragThumb = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const startY = event.clientY;
+    const startScroll = el.scrollTop;
+    const trackH = Math.max(1, el.clientHeight - 8 - thumb.height);
+    const range = el.scrollHeight - el.clientHeight;
+    const move = (e: PointerEvent) => {
+      el.scrollTop = startScroll + ((e.clientY - startY) * range) / trackH;
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const clickTrack = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const ratio = (event.clientY - rect.top) / rect.height;
+    el.scrollTo({ top: ratio * (el.scrollHeight - el.clientHeight), behavior: "smooth" });
+  };
+
+  return (
+    <div className={`scrollbox ${className}`}>
+      <div ref={ref} className={`box-scroll ${innerClassName}`} tabIndex={0} role="region" aria-label={label}>
+        {children}
+      </div>
+      {thumb.visible && (
+        <div className="scrollbox-track" aria-hidden onPointerDown={clickTrack}>
+          <div
+            className="scrollbox-thumb"
+            style={{ top: thumb.top, height: thumb.height }}
+            onPointerDown={dragThumb}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function SchedaPage({
   state,
@@ -259,7 +351,7 @@ export function SchedaPage({
           )}
 
           {/* Prima riga: caratteristiche, competenza, velocità, ispirazione, Punti Ferita */}
-          <section aria-label="Caratteristiche e Punti Ferita" className="mt-3 grid grid-cols-3 items-stretch gap-x-2.5 gap-y-4 pb-3 sm:grid-cols-6 xl:grid-cols-[repeat(6,5.4rem)_5.4rem_5.4rem_5.4rem_minmax(0,1fr)]">
+          <section aria-label="Caratteristiche e Punti Ferita" className="sheet-top mt-3 grid grid-cols-3 items-stretch gap-x-2.5 gap-y-4 pb-3">
             {ABILITIES.map((a) => {
               const score = character.abilities[a.key];
               const mod = abilityMod(score);
@@ -271,11 +363,11 @@ export function SchedaPage({
                     aria-label={`Tira una prova di ${a.name}: 1d20 ${signed(mod)}`}
                     title={`Prova di ${a.name}: tira 1d20 ${signed(mod)}`}
                     onClick={() => doRoll(`Prova di ${a.name}`, mod)}
-                    className="flex w-full flex-1 items-center justify-center text-[30px] leading-tight font-medium hover:text-[#b42318]"
+                    className="ability-mod flex w-full flex-1 items-center justify-center leading-tight font-medium hover:text-[#b42318]"
                   >
                     {signed(mod)}
                   </button>
-                  <span className="absolute -bottom-3 left-1/2 z-10 w-11 -translate-x-1/2 rounded-full border-[1.5px] border-[#b42318] bg-white px-1 shadow-[0_1px_3px_rgba(0,0,0,.25)]">
+                  <span className="ability-score absolute -bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border-[1.5px] border-[#b42318] bg-white px-1 shadow-[0_1px_3px_rgba(0,0,0,.25)]">
                     <InlineNumber
                       key={score}
                       label={`Punteggio di ${a.name}`}
@@ -292,8 +384,8 @@ export function SchedaPage({
 
             <div className="ddb-ability relative flex h-full min-h-[108px] flex-col px-1 pt-2 pb-2 text-center">
               <p className="ddb-label whitespace-nowrap !text-[9px] !tracking-[0.01em]">Competenza</p>
-              <span className="flex flex-1 items-center justify-center">
-                <span aria-hidden className="text-[22px] font-medium">+</span>
+              <span className="ability-big flex flex-1 items-center justify-center">
+                <span aria-hidden className="font-medium">+</span>
                 <InlineNumber
                   key={character.proficiencyBonus}
                   label="Bonus di competenza"
@@ -301,21 +393,21 @@ export function SchedaPage({
                   min={0}
                   max={20}
                   onCommit={(proficiencyBonus) => save({ proficiencyBonus })}
-                  className="!w-7 text-left text-[26px] leading-tight font-medium"
+                  className="text-left leading-tight font-medium"
                 />
               </span>
               <p className="ddb-label !text-[10px]">Bonus</p>
             </div>
             <div className="ddb-ability relative flex h-full min-h-[108px] flex-col px-1 pt-2 pb-2 text-center">
               <p className="ddb-label !text-[10px]">Camminare</p>
-              <span className="flex flex-1 items-center">
+              <span className="ability-speed flex flex-1 items-center">
                 <InlineText
                   key={character.speed}
                   label="Velocità"
                   value={character.speed}
                   maxLength={60}
                   onCommit={(speed) => save({ speed })}
-                  className="text-[24px] leading-tight font-medium"
+                  className="leading-tight font-medium"
                 />
               </span>
               <p className="ddb-label !text-[10px]">Velocità</p>
@@ -349,7 +441,7 @@ export function SchedaPage({
           </section>
 
           {/* Striscia compatta CA / iniziativa su telefono */}
-          <section aria-label="Classe Armatura e iniziativa" className="ddb-panel mt-1 grid grid-cols-3 items-center px-3 py-2 text-center lg:hidden">
+          <section aria-label="Classe Armatura e iniziativa" className="ddb-panel mt-1 grid grid-cols-3 items-center px-3 py-2 text-center min-[640px]:hidden">
             <div>
               <p className="ddb-label">Iniziativa</p>
               <button type="button" aria-label={`Tira iniziativa: 1d20 ${signed(character.initiative)}`} onClick={() => doRoll("Iniziativa", character.initiative)} className="text-[24px] leading-tight font-medium hover:text-[#b42318]">
@@ -367,29 +459,29 @@ export function SchedaPage({
           </section>
 
           {/* Tre colonne come la reference */}
-          <div className="mt-3 grid items-start gap-3 lg:grid-cols-[15.8rem_17.8rem_minmax(0,1fr)] lg:gap-3">
+          <div className="sheet-columns mt-3 grid items-start gap-3">
             {/* Colonna sinistra */}
-            <div className="order-3 grid items-start gap-3 sm:grid-cols-2 lg:order-1 lg:grid-cols-1">
+            <div className="col-left order-3 grid items-start gap-3">
               <section aria-label="Tiri salvezza" className="ddb-panel px-3 pt-3 pb-2">
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
                   {ABILITIES.map((a) => {
                     const prof = character.saveProficiencies.includes(a.key);
                     const bonus = saveBonus(a.key);
                     return (
-                      <div key={a.key} className="flex items-center rounded-full border border-[#e3c7c3] py-0.5 pr-1 pl-0.5">
+                      <div key={a.key} className="ddb-pill save-pill flex items-center py-0.5 pr-1 pl-0.5">
                         <ProfDot
                           filled={prof}
                           label={`Competenza nel tiro salvezza di ${a.name}: ${prof ? "sì" : "no"}`}
                           disabled={saving}
                           onToggle={() => save({ saveProficiencies: toggleIn(character.saveProficiencies, a.key) as Character["saveProficiencies"] })}
                         />
-                        <span className="ddb-cond text-[13px] font-bold">{a.short}</span>
+                        <span className="ddb-cond save-short font-bold">{a.short}</span>
                         <button
                           type="button"
                           aria-label={`Tira il tiro salvezza di ${a.name}: 1d20 ${signed(bonus)}`}
                           title={`Tiro salvezza di ${a.name}: tira 1d20 ${signed(bonus)}`}
                           onClick={() => doRoll(`Tiro salvezza di ${a.name}`, bonus)}
-                          className="ml-auto min-h-8 rounded border border-[#d9d9d9] px-2 text-[15px] font-medium hover:border-[#b42318] hover:text-[#b42318]"
+                          className="save-bonus ml-auto min-h-8 rounded border border-[#d9d9d9] font-medium hover:border-[#b42318] hover:text-[#b42318]"
                         >
                           {signed(bonus)}
                         </button>
@@ -423,7 +515,8 @@ export function SchedaPage({
                 <h2 className="ddb-panel-title mt-1">Sensi</h2>
               </section>
 
-              <section aria-label="Competenze e formazione" className="ddb-panel px-3 pt-3 pb-2 sm:col-span-2 lg:col-span-1">
+              <section aria-label="Competenze e formazione" className="ddb-panel training-panel flex flex-col px-3 pt-3 pb-2">
+                <ScrollBox className="flex-1" innerClassName="training-scroll" label="Competenze e formazione, contenuto scorrevole">
                 <TrainingGroup
                   title="Armature"
                   items={["Armature leggere", "Armature medie", "Armature pesanti", "Scudi"]}
@@ -457,39 +550,41 @@ export function SchedaPage({
                     className="text-[14px]"
                   />
                 </div>
+                </ScrollBox>
                 <h2 className="ddb-panel-title mt-1">Competenze e formazione</h2>
               </section>
             </div>
 
             {/* Colonna centrale: abilità */}
-            <section aria-label="Competenze" className="ddb-panel order-1 px-3 pt-2.5 pb-2 lg:order-2">
-              <div aria-hidden className="grid grid-cols-[2.1rem_2.3rem_minmax(0,1fr)_3.2rem] items-center border-b border-[#e7e7e7] pb-1">
+            <section aria-label="Competenze" className="ddb-panel col-skills order-1 flex min-h-0 flex-col px-3 pt-2.5 pb-2">
+              <div aria-hidden className="skill-row-grid skills-head-row grid grid-cols-[2.1rem_2.3rem_minmax(0,1fr)_3.2rem] items-center border-b border-[#e7e7e7] pb-1">
                 <span className="ddb-label whitespace-nowrap !text-[9px]">Prof.</span>
                 <span className="ddb-label">Car.</span>
                 <span className="ddb-label">Abilità</span>
                 <span className="ddb-label text-right">Bonus</span>
               </div>
+              <ScrollBox className="flex-1" innerClassName="skills-scroll" label="Elenco delle abilità, scorrevole">
               <ul>
                 {SKILLS.map((skill) => {
                   const prof = character.skillProficiencies.includes(skill.name);
                   const bonus = skillBonus(skill);
                   const short = ABILITIES.find((a) => a.key === skill.ability)?.short ?? "";
                   return (
-                    <li key={skill.name} className="grid grid-cols-[2.1rem_2.3rem_minmax(0,1fr)_3.2rem] items-center border-b border-[#f0f0f0] last:border-b-0">
+                    <li key={skill.name} className="skill-row-grid grid grid-cols-[2.1rem_2.3rem_minmax(0,1fr)_3.2rem] items-center border-b border-[#f0f0f0] last:border-b-0">
                       <ProfDot
                         filled={prof}
                         label={`Competenza in ${skill.name}: ${prof ? "sì" : "no"}`}
                         disabled={saving}
                         onToggle={() => save({ skillProficiencies: toggleIn(character.skillProficiencies, skill.name) })}
                       />
-                      <span className="ddb-cond text-[12px] font-semibold text-[#6b6b6b]">{short}</span>
-                      <span className="text-[14px] leading-tight break-words">{skill.name}</span>
+                      <span className="ddb-cond skill-car font-semibold text-[#6b6b6b]">{short}</span>
+                      <span className="skill-name leading-tight break-words">{skill.name}</span>
                       <button
                         type="button"
                         aria-label={`Tira una prova di ${skill.name}: 1d20 ${signed(bonus)}`}
                         title={`${skill.name}: tira 1d20 ${signed(bonus)}`}
                         onClick={() => doRoll(skill.name, bonus)}
-                        className="min-h-8 justify-self-end rounded border border-[#d9d9d9] px-2 text-[14.5px] font-medium hover:border-[#b42318] hover:text-[#b42318]"
+                        className="skill-bonus min-h-8 justify-self-end rounded border border-[#d9d9d9] font-medium hover:border-[#b42318] hover:text-[#b42318]"
                       >
                         {signed(bonus)}
                       </button>
@@ -497,6 +592,7 @@ export function SchedaPage({
                   );
                 })}
               </ul>
+              </ScrollBox>
               <p className="mt-2 text-center text-[12px] text-[#6b6b6b]">
                 Competenze aggiuntive · bonus di competenza {signed(character.proficiencyBonus)} (suggerito {signed(row.proficiency)} al liv. {character.level})
               </p>
@@ -504,11 +600,11 @@ export function SchedaPage({
             </section>
 
             {/* Colonna destra */}
-            <div className="order-2 min-w-0 space-y-3 lg:order-3">
-              <div className="hidden items-start gap-2.5 lg:flex">
+            <div className="col-right order-2 flex min-w-0 flex-col gap-3">
+              <div className="init-row hidden items-start gap-2.5 min-[640px]:flex">
                 <div className="flex flex-col items-center">
                   <p className="ddb-label mb-1 flex h-6 items-center rounded-sm bg-black/45 px-1.5 !text-white">Iniziativa</p>
-                  <div className="ddb-hex-wrap h-[86px] w-[92px]">
+                  <div className="ddb-hex-wrap h-[clamp(58px,8.4vw,86px)] w-[clamp(62px,9vw,92px)]">
                     <div className="ddb-hex flex flex-col items-center justify-center">
                       <button
                         type="button"
@@ -524,7 +620,7 @@ export function SchedaPage({
                 </div>
                 <div className="flex flex-col items-center">
                   <p className="ddb-label mb-1 flex h-6 items-center rounded-sm bg-black/45 px-1.5 !text-white">Armatura</p>
-                  <div className="relative h-[86px] w-[78px]">
+                  <div className="relative h-[clamp(58px,8.4vw,86px)] w-[clamp(54px,7.6vw,78px)]">
                     <svg aria-hidden viewBox="0 0 78 86" className="absolute inset-0 h-full w-full">
                       <path d="M39 2 L74 10 V42 C74 63 59 77 39 84 C19 77 4 63 4 42 V10 Z" fill="#fff" stroke="#b42318" strokeWidth="2" />
                     </svg>
@@ -544,7 +640,7 @@ export function SchedaPage({
                   onEditDefenses={() => setTab("caratteristiche")}
                 />
               </div>
-              <div className="lg:hidden">
+              <div className="min-[640px]:hidden">
                 <DefensesConditions
                   character={character}
                   saving={saving}
@@ -554,9 +650,9 @@ export function SchedaPage({
               </div>
 
               {/* Pannello a schede */}
-              <section aria-label="Dettagli del personaggio" className="ddb-panel min-w-0 overflow-hidden">
+              <section aria-label="Dettagli del personaggio" className="ddb-panel tabs-panel flex min-h-0 min-w-0 flex-col overflow-hidden">
                 <div className="relative">
-                <div role="tablist" aria-label="Sezioni della scheda" className="flex flex-wrap gap-x-2 gap-y-0 border-b border-[#e0e0e0] px-2.5 lg:flex-nowrap lg:overflow-x-auto lg:pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div role="tablist" aria-label="Sezioni della scheda" className="tablist-scroll flex flex-nowrap gap-x-2 border-b border-[#e0e0e0] px-2.5">
                   {TABS.map((t) => (
                     <button
                       key={t.id}
@@ -574,9 +670,8 @@ export function SchedaPage({
                     </button>
                   ))}
                 </div>
-                <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-7 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.95))] lg:block" />
                 </div>
-                <div className="p-3">
+                <ScrollBox className="flex-1" innerClassName="tab-body p-3" label="Contenuto della sezione selezionata, scorrevole">
                   {tab === "azioni" && (
                     <ActionsTab
                       state={state}
@@ -673,7 +768,7 @@ export function SchedaPage({
                       </div>
                     </div>
                   )}
-                </div>
+                </ScrollBox>
               </section>
             </div>
           </div>
@@ -1172,9 +1267,9 @@ function TopButton({
 
 function SenseRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-1 rounded-full border border-[#e3c7c3] py-0.5 pr-3 pl-1">
-      <span className="flex w-11 shrink-0 justify-center">{children}</span>
-      <span className="ddb-cond text-[12px] font-semibold tracking-[0.04em] uppercase">{label}</span>
+    <div className="ddb-pill sense-row flex items-center gap-1 py-0.5 pr-3 pl-1">
+      <span className="sense-num flex w-11 shrink-0 justify-center">{children}</span>
+      <span className="ddb-cond sense-name font-semibold tracking-[0.04em] uppercase">{label}</span>
     </div>
   );
 }
@@ -1276,9 +1371,9 @@ function HitPoints({
     setDamage("");
   };
   return (
-    <section aria-label="Punti Ferita" className="ddb-panel col-span-3 flex h-full min-h-[108px] flex-col justify-center gap-1.5 px-3 py-2.5 sm:col-span-3 xl:col-span-1">
+    <section aria-label="Punti Ferita" className="ddb-panel hp-box col-span-3 flex h-full min-h-[108px] flex-col justify-center gap-1.5 px-3 py-2.5 min-[640px]:col-span-1">
       <div className="flex w-full items-center gap-3">
-      <div className="flex w-[150px] shrink-0 flex-col justify-center gap-2">
+      <div className="hp-controls flex shrink-0 flex-col justify-center gap-2">
         <div className="flex gap-1">
           <input
             aria-label="Quantità di guarigione"
@@ -1324,20 +1419,20 @@ function HitPoints({
       <div className="min-w-0 flex-1">
         <div className="grid grid-cols-[1fr_auto_1fr_1fr] items-end text-center">
           <div>
-            <p className="ddb-label">Attuali</p>
-            <InlineNumber key={`hp-${state.hpCurrent}`} label="Punti Ferita attuali" value={state.hpCurrent} min={0} max={999} onCommit={(v) => onPatch({ hpCurrent: Math.min(v, state.hpMax) })} className="text-[30px] leading-tight font-medium" />
+            <p className="ddb-label hp-label"><span className="max-[1179px]:hidden">Attuali</span><span className="min-[1180px]:hidden">Att.</span></p>
+            <InlineNumber key={`hp-${state.hpCurrent}`} label="Punti Ferita attuali" value={state.hpCurrent} min={0} max={999} onCommit={(v) => onPatch({ hpCurrent: Math.min(v, state.hpMax) })} className="hp-num leading-tight font-medium" />
           </div>
           <span aria-hidden className="pb-1 text-[22px] text-[#9a9a9a]">/</span>
           <div>
-            <p className="ddb-label">Max</p>
-            <InlineNumber key={`hpmax-${state.hpMax}`} label="Punti Ferita massimi" value={state.hpMax} min={1} max={999} onCommit={(v) => onPatch({ hpMax: v, hpCurrent: Math.min(state.hpCurrent, v) })} className="text-[30px] leading-tight font-medium" />
+            <p className="ddb-label hp-label">Max</p>
+            <InlineNumber key={`hpmax-${state.hpMax}`} label="Punti Ferita massimi" value={state.hpMax} min={1} max={999} onCommit={(v) => onPatch({ hpMax: v, hpCurrent: Math.min(state.hpCurrent, v) })} className="hp-num leading-tight font-medium" />
           </div>
           <div>
-            <p className="ddb-label">Temp.</p>
-            <InlineNumber key={`hptemp-${state.hpTemp}`} label="Punti Ferita temporanei" value={state.hpTemp} min={0} max={999} onCommit={(v) => onPatch({ hpTemp: v })} className="text-[24px] leading-tight font-medium text-[#555]" />
+            <p className="ddb-label hp-label">Temp.</p>
+            <InlineNumber key={`hptemp-${state.hpTemp}`} label="Punti Ferita temporanei" value={state.hpTemp} min={0} max={999} onCommit={(v) => onPatch({ hpTemp: v })} className="hp-num-temp leading-tight font-medium text-[#555]" />
           </div>
         </div>
-        <p className="ddb-cond flex items-center justify-center gap-3 text-[12px] font-bold tracking-[0.07em] uppercase">
+        <p className="ddb-cond hp-caption flex items-center justify-center gap-3 text-[12px] font-bold tracking-[0.07em] uppercase">
           Punti Ferita
           <span className="flex items-center gap-1 tracking-normal normal-case">
             Dadi Vita
@@ -1407,14 +1502,15 @@ function DefensesConditions({
     setDraft("");
   };
   return (
-    <section aria-label="Difese e condizioni" className="ddb-panel grid min-w-0 flex-1 min-[1180px]:grid-cols-2">
-      <div className="px-3 py-2">
+    <section aria-label="Difese e condizioni" className="ddb-panel defenses-box grid min-w-0 flex-1 min-[1180px]:grid-cols-2">
+      <div className="def-half px-3 py-2">
         <h2 className="ddb-cond flex items-center gap-2 text-[12.5px] font-bold tracking-[0.06em] uppercase">
           Difese
           <button type="button" aria-label="Modifica difese e resistenze" title="Modifica difese e resistenze" onClick={onEditDefenses} className="flex h-7 w-7 items-center justify-center text-[#9a9a9a] hover:text-[#b42318]">
             <Pencil size={13} aria-hidden />
           </button>
         </h2>
+        <ScrollBox className="flex-1" innerClassName="def-scroll" label="Elenco difese, scorrevole">
         <ul className="mt-1 space-y-0.5">
           {character.title.prefixEffect && (
             <li className="flex items-baseline gap-1.5 text-[13.5px]">
@@ -1454,9 +1550,11 @@ function DefensesConditions({
             ))}
           </ul>
         )}
+        </ScrollBox>
       </div>
-      <div className="border-t border-[#e7e7e7] px-3 py-2 min-[1180px]:border-t-0 min-[1180px]:border-l">
+      <div className="def-half border-t border-[#e7e7e7] px-3 py-2 min-[1180px]:border-t-0 min-[1180px]:border-l">
         <h2 className="ddb-cond text-[12.5px] font-bold tracking-[0.06em] uppercase">Condizioni</h2>
+        <ScrollBox className="flex-1" innerClassName="def-scroll" label="Condizioni attive, contenuto scorrevole">
         {character.conditions.length === 0 ? (
           <p className="mt-1 text-[13px] text-[#6b6b6b]">Aggiungi condizioni attive</p>
         ) : (
@@ -1477,6 +1575,7 @@ function DefensesConditions({
             ))}
           </ul>
         )}
+        </ScrollBox>
         <form
           className="mt-2 flex gap-1.5"
           onSubmit={(e) => { e.preventDefault(); add(); }}
@@ -1848,7 +1947,7 @@ function ActionsTab({
 
       {showWeapons && (
         <div className="mt-1">
-          <div aria-hidden className="hidden grid-cols-[minmax(0,1.4fr)_5.4rem_3.8rem_minmax(4.6rem,0.8fr)_minmax(0,0.9fr)] gap-2 border-b border-[#e0e0e0] pb-1 xl:grid">
+          <div aria-hidden className="hidden grid-cols-[minmax(0,1.4fr)_5.4rem_3.8rem_minmax(4.6rem,0.8fr)_minmax(0,0.9fr)] gap-2 border-b border-[#e0e0e0] pb-1 @min-[560px]:grid">
             <span className="ddb-label">Attacco</span>
             <span className="ddb-label">Gittata / CD</span>
             <span className="ddb-label">Bonus</span>
@@ -1867,7 +1966,7 @@ function ActionsTab({
               const subtitle = isBreath ? "Arma a soffio" : bonus === null ? weapon.detail : "Attacco con arma";
               const note = [extraNote, bonus === null && !isBreath ? "" : ""].filter(Boolean).join(" · ");
               return (
-                <li key={weapon.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 border-b border-[#f0f0f0] py-2 xl:grid-cols-[minmax(0,1.4fr)_5.4rem_3.8rem_minmax(4.6rem,0.8fr)_minmax(0,0.9fr)]">
+                <li key={weapon.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 border-b border-[#f0f0f0] py-2 @min-[560px]:grid-cols-[minmax(0,1.4fr)_5.4rem_3.8rem_minmax(4.6rem,0.8fr)_minmax(0,0.9fr)]">
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 text-[15px] font-medium">
                       <Swords size={14} aria-hidden className="shrink-0 text-[#b42318]" />
@@ -1875,17 +1974,17 @@ function ActionsTab({
                     </p>
                     <p className="pl-5 text-[12px] text-[#6b6b6b]">
                       {subtitle}
-                      <span className="xl:hidden">
+                      <span className="@min-[560px]:hidden">
                         {" · "}{isBreath ? `CD ${breathDc} Des.` : bonus !== null ? `Bonus ${signed(bonus)}` : ""}
                         {" · Danni "}{damage}
                         {note && <> · {note}</>}
                       </span>
                     </p>
                   </div>
-                  <span className="hidden text-[13.5px] xl:block">
+                  <span className="hidden text-[13.5px] @min-[560px]:block">
                     {isBreath ? <>CD {breathDc}<span className="block text-[11.5px] text-[#6b6b6b]">Destrezza</span></> : "—"}
                   </span>
-                  <span className="hidden xl:block">
+                  <span className="hidden @min-[560px]:block">
                     {bonus !== null ? (
                       <button
                         type="button"
@@ -1900,16 +1999,16 @@ function ActionsTab({
                       <span className="text-[#9a9a9a]">—</span>
                     )}
                   </span>
-                  <span className="hidden xl:block">
+                  <span className="hidden @min-[560px]:block">
                     <span className="inline-block max-w-full rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-1 text-[13.5px] break-words">{damage}</span>
                   </span>
-                  <span className="hidden text-[12.5px] break-words text-[#6b6b6b] xl:block">{note || "—"}</span>
+                  <span className="hidden text-[12.5px] break-words text-[#6b6b6b] @min-[560px]:block">{note || "—"}</span>
                   {bonus !== null && (
                     <button
                       type="button"
                       aria-label={`Tira per colpire con ${weapon.name}: 1d20 ${signed(bonus)}`}
                       onClick={() => onRoll(`Attacco: ${weapon.name}`, bonus)}
-                      className="min-h-9 rounded border border-[#d9d9d9] px-2.5 text-[15px] font-medium hover:border-[#b42318] hover:text-[#b42318] xl:hidden"
+                      className="min-h-9 rounded border border-[#d9d9d9] px-2.5 text-[15px] font-medium hover:border-[#b42318] hover:text-[#b42318] @min-[560px]:hidden"
                     >
                       {signed(bonus)}
                     </button>

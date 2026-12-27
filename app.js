@@ -929,7 +929,7 @@ function hitPointsPanel() {
     esc(ui.damageText) + '" data-draft="damageText" data-enter="damage">' +
     '<button type="button" class="dmg" data-act="damage">Danni</button></div></div>' +
     '<div class="hp-numbers"><div class="hp-grid">' +
-    '<div><p class="label">Attuali</p>' + inlineNumber("Punti Ferita attuali", r.hpCurrent, 0, 999, "hp-current") + "</div>" +
+    '<div><p class="label"><span class="att-full">Attuali</span><span class="att-short">Att.</span></p>' + inlineNumber("Punti Ferita attuali", r.hpCurrent, 0, 999, "hp-current") + "</div>" +
     '<span class="slash" aria-hidden="true">/</span>' +
     '<div><p class="label">Max</p>' + inlineNumber("Punti Ferita massimi", r.hpMax, 1, 999, "hp-max") + "</div>" +
     '<div class="temp"><p class="label">Temp.</p>' + inlineNumber("Punti Ferita temporanei", r.hpTemp, 0, 999, "hp-temp") + "</div></div>" +
@@ -1017,12 +1017,13 @@ function leftColumn() {
         profDot(trained, "Addestramento: " + item + ", " + (trained ? "sì" : "no"), "training", item) +
         "<span>" + esc(item) + "</span></li>";
     }).join("") + "</ul></div>";
-  h += '<section class="panel side-panel wide-panel" aria-label="Competenze e formazione">' +
+  h += '<section class="panel side-panel wide-panel training-panel" aria-label="Competenze e formazione">' +
+    '<div class="box-scroll training-scroll" tabindex="0" role="region" aria-label="Competenze e formazione, contenuto scorrevole" data-scroll-key="training">' +
     trainingGroup("Armature", ["Armature leggere", "Armature medie", "Armature pesanti", "Scudi"]) +
     trainingGroup("Armi", ["Armi semplici", "Armi da guerra"]) +
     trainingGroup("Strumenti", ["Strumenti"]) +
     '<div class="lang-box"><h3 class="label" style="font-size:11px">Lingue</h3>' +
-    inlineText("Lingue", c.languages, 400, "languages", "", true) + "</div>" +
+    inlineText("Lingue", c.languages, 400, "languages", "", true) + "</div></div>" +
     '<h2 class="panel-title">Competenze e formazione</h2></section>';
   return h + "</div>";
 }
@@ -1031,7 +1032,8 @@ function skillsColumn() {
   const row = progressionFor(c.level);
   let h = '<section class="panel col-skills" aria-label="Competenze">' +
     '<div class="skills-head" aria-hidden="true"><span class="label">Prof.</span><span class="label">Car.</span>' +
-    '<span class="label">Abilità</span><span class="label right">Bonus</span></div><ul>';
+    '<span class="label">Abilità</span><span class="label right">Bonus</span></div>' +
+    '<ul class="box-scroll skills-scroll" tabindex="0" role="region" aria-label="Elenco delle abilità, scorrevole" data-scroll-key="skills">';
   SKILLS.forEach((skill) => {
     const prof = c.skillProficiencies.includes(skill.name);
     const bonus = skillBonus(skill);
@@ -1053,7 +1055,7 @@ function defensesPanel() {
   let h = '<section class="panel defenses" aria-label="Difese e condizioni"><div class="half">' +
     '<h2>Difese <button type="button" class="icon-btn" style="width:28px;height:28px;color:#9a9a9a" ' +
     'aria-label="Modifica difese e resistenze" title="Modifica difese e resistenze" data-act="tab" data-arg="caratteristiche">' +
-    icon("pencil", 13) + "</button></h2><ul>";
+    icon("pencil", 13) + '</button></h2><div class="box-scroll def-scroll" tabindex="0" role="region" aria-label="Elenco difese, scorrevole" data-scroll-key="defenses"><ul>';
   if (c.title.prefixEffect) {
     h += '<li><span style="color:var(--green)">' + icon("shield", 13) + "</span><span>" + esc(c.title.prefixEffect) +
       (c.title.prefix ? ' <span class="muted">(titolo: ' + esc(c.title.prefix) + ")</span>" : "") + "</span></li>";
@@ -1070,7 +1072,8 @@ function defensesPanel() {
       '<li><span style="color:var(--green)">' + icon("shield", 13) + "</span><span>" + esc(r.name) +
       (r.detail ? ' <span class="muted">(' + esc(r.detail) + ")</span>" : "") + "</span></li>").join("") + "</ul>";
   }
-  h += '</div><div class="half"><h2>Condizioni</h2>';
+  h += '</div></div><div class="half"><h2>Condizioni</h2>' +
+    '<div class="box-scroll def-scroll" tabindex="0" role="region" aria-label="Condizioni attive, contenuto scorrevole" data-scroll-key="conditions">';
   if (c.conditions.length === 0) {
     h += '<p class="small muted" style="margin:4px 0 0">Aggiungi condizioni attive</p>';
   } else {
@@ -1079,7 +1082,7 @@ function defensesPanel() {
       '<button type="button" aria-label="Rimuovi la condizione ' + esc(condition) +
       '" data-act="condition-remove" data-arg="' + esc(condition) + '">' + icon("x", 13) + "</button></li>").join("") + "</ul>";
   }
-  h += '<form class="cond-form" data-form="condition">' +
+  h += '</div><form class="cond-form" data-form="condition">' +
     '<input aria-label="Nuova condizione attiva" list="condizioni-suggerite" maxlength="60" placeholder="Condizione" value="' +
     esc(ui.conditionDraft) + '" data-draft="conditionDraft">' +
     '<datalist id="condizioni-suggerite">' +
@@ -2042,11 +2045,11 @@ function schedaPage() {
     '<div class="init-ca">' + initiativeArmor() + defensesPanel() + "</div>" +
     '<div class="init-ca-mobile">' + defensesPanel() + "</div>" +
     '<section class="panel tabs-panel" aria-label="Dettagli del personaggio">' +
-    '<div class="tablist-wrap"><div class="tablist" role="tablist" aria-label="Sezioni della scheda">' +
+    '<div class="tablist-wrap"><div class="tablist" role="tablist" aria-label="Sezioni della scheda" data-scroll-key="tablist">' +
     SCHEDA_TABS.map((t) => '<button type="button" class="tab' + (t.id === "caratteristiche" ? " wide" : "") +
       (ui.tab === t.id ? " active" : "") + '" role="tab" aria-selected="' + (ui.tab === t.id) +
       '" data-act="tab" data-arg="' + t.id + '">' + esc(t.label) + "</button>").join("") +
-    '</div></div><div class="tab-body">' + tabBody + "</div></section></div></div>";
+    '</div></div><div class="tab-body box-scroll" tabindex="0" role="region" aria-label="Contenuto della sezione selezionata, scorrevole" data-scroll-key="tab-' + ui.tab + '">' + tabBody + "</div></section></div></div>";
   return h + "</main>" + rollToastHtml();
 }
 
@@ -2601,7 +2604,16 @@ function render() {
     h = pageTopbar() + '<main class="page-wrap"><div class="panel page-panel">' + noticeHtml() + body +
       "</div>" + pageFooter() + "</main>" + rollToastHtml();
   }
+  const savedScroll = {};
+  app.querySelectorAll("[data-scroll-key]").forEach((el) => {
+    savedScroll[el.dataset.scrollKey] = [el.scrollTop, el.scrollLeft];
+  });
   app.innerHTML = h;
+  app.querySelectorAll("[data-scroll-key]").forEach((el) => {
+    const pos = savedScroll[el.dataset.scrollKey];
+    if (pos) { el.scrollTop = pos[0]; el.scrollLeft = pos[1]; }
+  });
+  initScrollBoxes(app);
   initSketchCanvas();
   if (ui.xpEditing) {
     const input = document.getElementById("xp-input");
@@ -2622,6 +2634,62 @@ function goPage(page) {
   if (page === "note") ensureSketchLoaded();
   window.scrollTo(0, 0);
   render();
+}
+
+/* ---------- Slider sempre visibile per i box scorrevoli ---------- */
+function initScrollBoxes(root) {
+  root.querySelectorAll(".box-scroll").forEach((el) => {
+    if (el.parentElement && el.parentElement.classList.contains("scrollbox")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "scrollbox";
+    el.parentNode.insertBefore(wrap, el);
+    wrap.appendChild(el);
+    const track = document.createElement("div");
+    track.className = "scrollbox-track";
+    track.setAttribute("aria-hidden", "true");
+    const thumb = document.createElement("div");
+    thumb.className = "scrollbox-thumb";
+    track.appendChild(thumb);
+    wrap.appendChild(track);
+    const update = () => {
+      const visible = el.scrollHeight > el.clientHeight + 1;
+      track.style.display = visible ? "" : "none";
+      if (!visible) return;
+      const trackH = Math.max(0, el.clientHeight - 8);
+      const h = Math.max(28, (trackH * el.clientHeight) / el.scrollHeight);
+      const top = ((trackH - h) * el.scrollTop) / (el.scrollHeight - el.clientHeight);
+      thumb.style.height = h + "px";
+      thumb.style.top = top + "px";
+    };
+    el.addEventListener("scroll", update, { passive: true });
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      Array.from(el.children).forEach((child) => ro.observe(child));
+    }
+    thumb.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const startY = event.clientY;
+      const startScroll = el.scrollTop;
+      const trackH = Math.max(1, el.clientHeight - 8 - thumb.offsetHeight);
+      const range = el.scrollHeight - el.clientHeight;
+      const move = (e) => { el.scrollTop = startScroll + ((e.clientY - startY) * range) / trackH; };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    });
+    track.addEventListener("pointerdown", (event) => {
+      if (event.target === thumb) return;
+      const rect = track.getBoundingClientRect();
+      const ratio = (event.clientY - rect.top) / rect.height;
+      el.scrollTo({ top: ratio * (el.scrollHeight - el.clientHeight), behavior: "smooth" });
+    });
+    update();
+  });
 }
 
 /* ---------- Schizzi a mano libera ---------- */

@@ -225,7 +225,7 @@ export function DicePage({ character }: { character: Character }) {
         </p>
       </div>
 
-      <div className="mt-4 grid items-start gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="mt-4 grid items-start gap-3 min-[768px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         {/* Colonna tiro */}
         <section aria-label="Tira i dadi" className="rounded border border-[#dedede] px-3 py-3 sm:px-4">
           <div className="grid grid-cols-4 gap-1.5 min-[480px]:grid-cols-7" role="group" aria-label="Scegli il dado">

@@ -864,7 +864,7 @@ export function SpellsSection({
             </h3>
             <div
               aria-hidden
-              className="mt-1 hidden grid-cols-[2rem_1.5fr_1fr_3rem_2.2fr] gap-2 md:grid"
+              className="mt-1 hidden grid-cols-[2rem_1.5fr_1fr_3rem_2.2fr] gap-2 @min-[560px]:grid"
             >
               <span className="plabel" title="Preparato">Prep.</span>
               <span className="plabel !text-left">Nome</span>
@@ -940,7 +940,7 @@ function SpellRow({
 
   return (
     <li className={`prow py-1 ${locked ? "text-[#9a9a9a]" : ""}`}>
-      <div className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-2 md:grid-cols-[2rem_minmax(0,1.5fr)_minmax(0,1fr)_3rem_minmax(0,2.2fr)] md:items-baseline">
+      <div className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-2 @min-[560px]:grid-cols-[2rem_minmax(0,1.5fr)_minmax(0,1fr)_3rem_minmax(0,2.2fr)] @min-[560px]:items-baseline">
         <Diamond
           filled={isPrepared && !locked}
           label={
@@ -974,7 +974,7 @@ function SpellRow({
               className={`shrink-0 text-[var(--dim)] transition-transform ${open ? "rotate-180" : ""}`}
             />
           </button>
-          <p className="text-[14px] leading-snug md:hidden">
+          <p className="text-[14px] leading-snug @min-[560px]:hidden">
             {spell.school}
             {flags && <> · {flags === "C" ? "Concentrazione" : flags === "R" ? "Rituale" : "Concentrazione · Rituale"}</>}
             {" — "}
@@ -982,16 +982,16 @@ function SpellRow({
             {tags.length > 0 && <span className="block italic">{tags.join(" · ")}</span>}
           </p>
         </div>
-        <span className="hidden text-[15px] md:block">{spell.school}</span>
-        <span className="hidden text-center text-[14px] font-semibold md:block">{flags || "—"}</span>
-        <span className="hidden text-[14.5px] leading-snug md:block">
+        <span className="hidden text-[15px] @min-[560px]:block">{spell.school}</span>
+        <span className="hidden text-center text-[14px] font-semibold @min-[560px]:block">{flags || "—"}</span>
+        <span className="hidden text-[14.5px] leading-snug @min-[560px]:block">
           {spell.summary}
           {tags.length > 0 && <span className="block italic">{tags.join(" · ")}</span>}
         </span>
       </div>
 
       {open && detail && (
-        <div className="mt-1.5 mb-2 ml-8 border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)] max-md:ml-0">
+        <div className="mt-1.5 mb-2 ml-8 border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[var(--text)] @max-[559px]:ml-0">
           <p className="text-[15px] font-bold">
             {spell.name}
             <span className="ml-2 text-[13px] font-semibold tracking-wide text-[var(--dim)] uppercase">
