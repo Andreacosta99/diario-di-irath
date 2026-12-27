@@ -48,7 +48,7 @@ const THEMES = [
 ];
 const SCHEDA_TABS = [
   { id: "azioni", label: "Azioni" }, { id: "incantesimi", label: "Incantesimi" },
-  { id: "inventario", label: "Inventario" },
+  { id: "inventario", label: "Inventario" }, { id: "famiglio", label: "Famiglio" },
   { id: "caratteristiche", label: "Caratteristiche e tratti" },
   { id: "background", label: "Background" }, { id: "note", label: "Note" },
   { id: "extra", label: "Contenuti extra" },
@@ -162,8 +162,20 @@ function parseBonus(detail) {
 const RESOURCE_KEYS = ["theme", "hpCurrent", "hpMax", "hpTemp", "slots1", "slots2", "slots3",
   "slots4", "slots5", "layOnHands", "channelDivinity", "sketchJson"];
 
+function defaultFamiliar() {
+  return {
+    name: "", form: "", creatureType: "", summoned: false, slotLevel: 2,
+    armorClass: 12, hpCurrent: 25, hpMax: 25, speed: "18 m",
+    senses: "Percezione passiva 11 · telepatia 1,5 km (solo con Irath)",
+    traits: "Legame vitale: quando Irath recupera PF con un incantesimo di 1° livello o superiore, la cavalcatura recupera gli stessi PF se è entro 1,5 m.",
+    actions: "Schianto ultraterreno: tiro per colpire in mischia pari al bonus di attacco con incantesimo di Irath, portata 1,5 m; colpito: 1d8 + livello dello slot danni radianti (celestiale), psichici (folletto) o necrotici (immondo).",
+    notes: "", bonusActionUsed: false,
+    abilities: { str: 18, dex: 12, con: 14, int: 6, wis: 12, cha: 8 },
+  };
+}
 function normalizeState(raw) {
   const seed = clone(window.IRATH_SEED);
+  if (!seed.character.familiar) seed.character.familiar = defaultFamiliar();
   const base = { character: seed.character, entries: seed.entries, state: seed.state };
   if (!raw || typeof raw !== "object" || !raw.character || !Array.isArray(raw.entries)) return base;
   const character = Object.assign({}, seed.character, raw.character);
@@ -171,6 +183,9 @@ function normalizeState(raw) {
   character.coins = Object.assign({}, seed.character.coins, raw.character.coins || {});
   character.deathSaves = Object.assign({ successes: 0, failures: 0 }, raw.character.deathSaves || {});
   character.title = Object.assign({}, seed.character.title, raw.character.title || {});
+  character.familiar = Object.assign({}, defaultFamiliar(), raw.character.familiar || {});
+  character.familiar.abilities = Object.assign({}, defaultFamiliar().abilities,
+    (raw.character.familiar || {}).abilities || {});
   if (!Array.isArray(character.title.history)) character.title.history = [];
   ["weapons", "equipment", "features", "traits", "feats", "resistances", "customSpells",
    "preparedSpells", "saveProficiencies", "skillProficiencies", "trainingProficiencies",
@@ -251,7 +266,7 @@ const ui = {
   diceResult: null, diceHistory: [], diceRolling: false, diceFace: 20,
   resetConfirm: false, levelHpRoll: null, installAvailable: false, _focus: null,
   ghTokenDraft: "", ghRestoreInfo: "",
-  xpEditing: false,
+  xpEditing: false, languagesEditing: false, familiarNotice: "", srdSearchState: "idle",
 };
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -368,6 +383,7 @@ function longRest() {
   c.breathUses = 2; c.channelActive = ""; c.smiteFreeUsed = false;
   c.deathSaves = { successes: 0, failures: 0 };
   c.magicItems = c.magicItems.map((m) => Object.assign({}, m, { chargesUsed: 0 }));
+  if (c.familiar) c.familiar.bonusActionUsed = false;
   ui.confirmRest = false;
   persist();
   ui.notice = "Riposo lungo completato: risorse ripristinate.";
@@ -1022,9 +1038,23 @@ function leftColumn() {
     trainingGroup("Armature", ["Armature leggere", "Armature medie", "Armature pesanti", "Scudi"]) +
     trainingGroup("Armi", ["Armi semplici", "Armi da guerra"]) +
     trainingGroup("Strumenti", ["Strumenti"]) +
-    '<div class="lang-box"><h3 class="label" style="font-size:11px">Lingue</h3>' +
-    inlineText("Lingue", c.languages, 400, "languages", "", true) + "</div></div>" +
+    languagesBox(c) + "</div>" +
     '<h2 class="panel-title">Competenze e formazione</h2></section>';
+  return h + "</div>";
+}
+function languagesBox(c) {
+  const list = String(c.languages || "").split(/[,;\n]/).map((l) => l.trim()).filter(Boolean);
+  let h = '<div class="lang-box"><div class="lang-head"><h3 class="label" style="font-size:11px">Lingue</h3>' +
+    '<button type="button" class="lang-edit" aria-expanded="' + ui.languagesEditing +
+    '" aria-label="' + (ui.languagesEditing ? "Chiudi la modifica delle lingue" : "Modifica le lingue") +
+    '" data-act="languages-edit">' + icon("pencil", 12) + " " + (ui.languagesEditing ? "Fatto" : "Modifica") + "</button></div>";
+  h += list.length === 0
+    ? '<p class="lang-empty">Nessuna lingua segnata.</p>'
+    : '<ul class="lang-list">' + list.map((l) => "<li>" + esc(l) + "</li>").join("") + "</ul>";
+  if (ui.languagesEditing) {
+    h += '<div class="lang-form">' + inlineText("Lingue, separate da virgola", c.languages, 400, "languages", "lang-input", true) +
+      '<p class="lang-hint">Scrivi le lingue separate da virgola: compariranno una per riga.</p></div>';
+  }
   return h + "</div>";
 }
 function skillsColumn() {
@@ -1204,6 +1234,8 @@ function actionsTab() {
   const showWeapons = filter === "tutti" || filter === "attacco" || filter === "azione";
   const showStandard = filter === "tutti" || filter === "azione" || filter === "altro" || filter === "reazione";
   const resourceVisible = (kind) => filter === "tutti" || filter === "uso limitato" || filter === kind;
+  const showChannel = filter === "tutti" || filter === "uso limitato" || filter === "azione" || filter === "azione bonus";
+  const showResources = resourceVisible("azione bonus") || resourceVisible("azione") || showChannel;
   const filters = [["tutti", "Tutti"], ["attacco", "Attacco"], ["azione", "Azione"],
     ["azione bonus", "Azione bonus"], ["reazione", "Reazione"], ["altro", "Altro"],
     ["uso limitato", "Uso limitato"]];
@@ -1211,7 +1243,7 @@ function actionsTab() {
     filters.map(([id, label]) => '<button type="button" class="chip' + (filter === id ? " active" : "") +
       '" aria-pressed="' + (filter === id) + '" data-act="action-filter" data-arg="' + id + '">' + label + "</button>").join("") +
     "</div>" +
-    '<div class="actions-head"><h3><span class="kind">Azioni</span><span style="color:#444"> • Attacchi per azione: ' +
+    '<div class="actions-head"><h3><span class="kind">Attacchi</span><span style="color:#444"> • Attacchi per azione: ' +
     (c.level >= 5 ? 2 : 1) + '</span></h3><button type="button" class="manage-link" aria-expanded="' +
     ui.managingWeapons + '" data-act="manage-weapons">Gestisci personalizzato</button></div>';
   if (ui.managingWeapons) {
@@ -1222,7 +1254,7 @@ function actionsTab() {
   }
   if (showWeapons) {
     h += '<div class="weapons-head" aria-hidden="true"><span class="label">Attacco</span>' +
-      '<span class="label">Gittata / CD</span><span class="label">Bonus</span>' +
+      '<span class="label">Gittata / CD</span><span class="label">Colpire</span>' +
       '<span class="label">Danni</span><span class="label">Note</span></div>';
     if (c.weapons.length === 0) {
       h += '<p class="small muted" style="padding:8px 0">Nessun attacco segnato: usa «Gestisci personalizzato» per aggiungerne uno.</p>';
@@ -1251,15 +1283,19 @@ function actionsTab() {
         "</li>";
     }).join("") + "</ul>";
   }
-  if (filter === "reazione") {
-    h += '<p style="margin-top:8px;font-size:14px;color:#444"><strong>Attacco di opportunità:</strong> quando una creatura lascia la tua portata, puoi usare la reazione per un attacco in mischia.</p>';
+  if (showStandard) {
+    h += '<section class="actions-section" aria-label="Azioni in combattimento">' +
+      '<h3 class="actions-section-title">Azioni in combattimento</h3>';
+    if (filter !== "reazione") {
+      h += '<p class="standard-list">Attacco, Scatto, Disimpegno, Schivata, Afferrare, Aiutare, Nascondersi, Improvvisare, ' +
+        "Influenzare, Magia, Prepararsi, Cercare, Spingere, Studiare, Utilizzare un oggetto.</p>";
+    }
+    h += '<p class="reaction-note"><strong>Reazione — Attacco di opportunità:</strong> quando una creatura lascia la tua portata, puoi usare la reazione per un attacco in mischia.</p></section>';
   }
-  if (showStandard && filter !== "reazione") {
-    h += '<div class="standard-actions"><h3>Azioni in combattimento</h3>' +
-      "<p>Attacco, Scatto, Disimpegno, Schivata, Afferrare, Aiutare, Nascondersi, Improvvisare, " +
-      "Influenzare, Magia, Prepararsi, Cercare, Spingere, Studiare, Utilizzare un oggetto.</p></div>";
+  if (showResources) {
+    h += '<section class="actions-section" aria-label="Risorse e opzioni speciali">' +
+      '<h3 class="actions-section-title">Risorse e opzioni speciali</h3><div class="resources-list">';
   }
-  h += '<div style="margin-top:12px">';
   if (resourceVisible("azione bonus")) {
     h += resourceRow("Imposizione delle Mani",
       "Riserva di guarigione: tocca una creatura e ripristina Punti Ferita dalla riserva (" + layMax + " punti al livello " + c.level + ").",
@@ -1269,9 +1305,6 @@ function actionsTab() {
         '<button type="button" class="lay-btn" aria-label="' + (delta < 0 ? "Usa" : "Ripristina") + " " +
         Math.abs(delta) + ' punti di Imposizione delle Mani" data-act="lay" data-arg="' + delta + '">' +
         (delta > 0 ? "+" + delta : "−" + Math.abs(delta)) + "</button>").join("") + "</span>");
-  }
-  if (filter === "tutti" || filter === "uso limitato" || filter === "azione" || filter === "azione bonus") {
-    h += channelSection();
   }
   if (resourceVisible("azione")) {
     h += resourceRow("Soffio d'Acido",
@@ -1287,7 +1320,16 @@ function actionsTab() {
         "smite-free", "", 14, false) +
       '<span class="small" style="color:#555">' + (c.smiteFreeUsed ? "usato" : "disponibile") + "</span>");
   }
-  return h + "</div></div>";
+  if (resourceVisible("azione") && c.level >= 5) {
+    const fam = c.familiar || defaultFamiliar();
+    h += resourceRow("Fido destriero",
+      "Trova cavalcatura sempre preparato: " + (fam.summoned ? "cavalcatura evocata" : "cavalcatura non evocata") +
+      ", PF " + fam.hpCurrent + "/" + fam.hpMax + ". Scheda completa, evocazione e tiri nella tab Famiglio.",
+      '<button type="button" class="btn btn-outline-red" data-act="tab" data-arg="famiglio">Apri Famiglio</button>');
+  }
+  if (showChannel) h += channelSection();
+  if (showResources) h += "</div></section>";
+  return h + "</div>";
 }
 
 /* ---------- Scheda: tab Incantesimi ---------- */
@@ -1942,14 +1984,130 @@ function backgroundTab() {
     icon("pencil", 13) + " Gestisci tutta la scheda</button>" +
     "</div></div>";
 }
+/* ---------- Famiglio: Fido destriero (Trova cavalcatura, liv. 5) ---------- */
+const FAMILIAR_BONUS = {
+  celestiale: { name: "Tocco guaritore",
+    text: "Azione bonus (ricarica dopo un riposo lungo): una creatura entro 1,5 m recupera 2d8 + livello dello slot PF." },
+  folletto: { name: "Passo fatato",
+    text: "Azione bonus (ricarica dopo un riposo lungo): la cavalcatura si teletrasporta con il cavaliere in uno spazio libero entro 18 m." },
+  immondo: { name: "Sguardo letale",
+    text: "Azione bonus (ricarica dopo un riposo lungo): una creatura entro 18 m che la cavalcatura vede tira su Saggezza contro la CD incantesimi di Irath o è Spaventata fino alla fine del suo prossimo turno." },
+};
+function familiarTab() {
+  const c = C(), r = R();
+  const fam = c.familiar || defaultFamiliar();
+  const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5];
+  const bonus = FAMILIAR_BONUS[fam.creatureType];
+  const displayName = fam.name.trim() || "Cavalcatura ultraterrena";
+  const field = (label, inner) => '<div><p class="label" style="font-size:11px">' + label + "</p>" + inner + "</div>";
+  let h = '<div class="familiar">';
+  h += '<section class="fam-state" aria-label="Stato del famiglio"><h3>' + icon("sparkles", 17) +
+    " Fido destriero — " + esc(displayName) +
+    ' <span class="fam-badge' + (fam.summoned ? " on" : "") + '">' +
+    (fam.summoned ? "Evocato" : "Non evocato") + "</span></h3>" +
+    '<p>Dal livello 5 da paladino, <strong>Trova cavalcatura</strong> (2° livello) è ' +
+    "<strong>sempre preparato</strong> (privilegio Fido destriero, SRD 5.2.1). Nome e forma sono da compilare: " +
+    "a ogni lancio scegli forma animale Grande e tipo (celestiale, folletto o immondo).</p>" +
+    '<div class="fam-controls"><label class="fam-slot">Slot per evocarla ' +
+    '<select aria-label="Livello dello slot usato per evocare la cavalcatura" data-commit="familiar-slot">' +
+    [2, 3, 4, 5].map((lvl) => '<option value="' + lvl + '"' + (fam.slotLevel === lvl ? " selected" : "") +
+      ">" + lvl + "° livello (" + (slots[lvl - 1] || 0) + " rimasti)</option>").join("") +
+    "</select></label>" +
+    (fam.summoned
+      ? '<button type="button" class="btn btn-outline-red" data-act="familiar-dismiss">Segna scomparsa</button>'
+      : '<button type="button" class="btn btn-red" data-act="familiar-summon">Evoca (consuma lo slot)</button>') +
+    '<button type="button" class="btn" data-act="familiar-base">Valori base slot ' + fam.slotLevel + "°</button></div>" +
+    (ui.familiarNotice ? '<p role="status" class="fam-notice">' + esc(ui.familiarNotice) + "</p>" : "") +
+    "</section>";
+
+  h += '<section class="fam-sheet" aria-label="Scheda del destriero"><div class="fam-grid3">' +
+    field("Nome", inlineText("Nome del destriero", fam.name, 120, "familiar-name", "fam-input", true)) +
+    field("Forma scelta", inlineText("Forma del destriero, per esempio cavallo o lupo feroce", fam.form, 120, "familiar-form", "fam-input", true)) +
+    '<div><label class="label" style="font-size:11px" for="fam-type">Tipo di creatura</label>' +
+    '<select id="fam-type" aria-label="Tipo di creatura del destriero" data-commit="familiar-type">' +
+    '<option value=""' + (fam.creatureType === "" ? " selected" : "") + ">Da scegliere</option>" +
+    ["celestiale", "folletto", "immondo"].map((t) =>
+      '<option value="' + t + '"' + (fam.creatureType === t ? " selected" : "") + ">" +
+      t.charAt(0).toUpperCase() + t.slice(1) + "</option>").join("") +
+    "</select></div></div>";
+
+  h += '<div class="fam-grid4">' +
+    '<div class="stat-box">' + inlineNumber("Classe Armatura del destriero", fam.armorClass, 0, 99, "familiar-ca", "fam-big") +
+    '<p class="label">Classe Armatura</p></div>' +
+    '<div class="stat-box"><p class="fam-hp">' +
+    inlineNumber("Punti Ferita attuali del destriero", fam.hpCurrent, 0, 999, "familiar-hp", "fam-big") +
+    '<span aria-hidden="true" style="color:#9a9a9a">/</span>' +
+    inlineNumber("Punti Ferita massimi del destriero", fam.hpMax, 1, 999, "familiar-hpmax", "fam-mid") +
+    '</p><p class="label">' + icon("heart", 12) + ' Punti Ferita</p><span class="fam-hp-btns">' +
+    [-5, -1, 1, 5].map((d) => '<button type="button" class="lay-btn" aria-label="' +
+      (d < 0 ? "Danni " : "Guarigione ") + Math.abs(d) + ' PF al destriero" data-act="familiar-hp-delta" data-arg="' +
+      d + '">' + (d > 0 ? "+" + d : "−" + Math.abs(d)) + "</button>").join("") +
+    "</span></div>" +
+    '<div class="stat-box">' + inlineText("Velocità del destriero", fam.speed, 80, "familiar-speed", "fam-speed") +
+    '<p class="label">Velocità</p></div>' +
+    '<div class="stat-box"><button type="button" class="fam-init" aria-label="Tira iniziativa del destriero: 1d20 ' +
+    signed(c.initiative) + ', stessa iniziativa di Irath" data-act="roll" data-arg="' +
+    esc("Iniziativa: " + displayName) + '" data-bonus="' + c.initiative + '">' +
+    icon("dices", 16) + " " + signed(c.initiative) + '</button><p class="label">Iniziativa (come Irath)</p></div></div>';
+
+  h += '<div class="fam-abilities">' + ABILITIES.map((a) => {
+    const score = fam.abilities[a.key];
+    const mod = abilityMod(score);
+    return '<div class="stat-box"><p class="label" style="font-size:10px">' + a.name + "</p>" +
+      '<button type="button" class="fam-mod" aria-label="Tira una prova di ' + a.name +
+      " del destriero: 1d20 " + signed(mod) + '" data-act="roll" data-arg="' +
+      esc(displayName + ": prova di " + a.name) + '" data-bonus="' + mod + '">' + signed(mod) + "</button>" +
+      inlineNumber("Punteggio di " + a.name + " del destriero", score, 1, 40, "familiar-ability:" + a.key, "fam-score") +
+      "</div>";
+  }).join("") + "</div>";
+
+  h += '<div style="margin-top:12px"><p class="label" style="font-size:11px">Sensi e legame telepatico</p>' +
+    inlineText("Sensi del destriero e legame telepatico", fam.senses, 300, "familiar-senses", "fam-input", true) + "</div>";
+
+  const area = (label, key, value) =>
+    '<div><label class="label" style="font-size:11px" for="fam-' + key + '">' + label + "</label>" +
+    '<textarea class="field fam-area" id="fam-' + key + '" aria-label="' + label +
+    '" maxlength="2000" rows="3" data-commit="familiar-' + key + '">' + esc(value) + "</textarea></div>";
+  h += '<div class="fam-areas">' + area("Tratti", "traits", fam.traits) +
+    area("Azioni e attacchi", "actions", fam.actions) + "</div>";
+
+  h += '<div class="fam-bonus"><div class="info"><p class="name">' +
+    (bonus ? "Azione bonus: " + bonus.name : "Azione bonus speciale") + '</p><p class="desc">' +
+    esc(bonus ? bonus.text :
+      "Scegli il tipo di creatura: celestiale, folletto e immondo hanno un'azione bonus diversa, che si ricarica dopo un riposo lungo.") +
+    "</p></div>" +
+    diamond(!fam.bonusActionUsed, fam.bonusActionUsed
+      ? "Azione bonus del famiglio usata: tocca per ripristinarla"
+      : "Azione bonus del famiglio disponibile: tocca per segnarla usata",
+      "familiar-bonus", "", 14, false) +
+    '<span class="small" style="color:#555">' + (fam.bonusActionUsed ? "usata" : "disponibile") + "</span>" +
+    '<span class="small" style="color:#555">' + icon("moon", 13) + " ricarica: riposo lungo</span></div>";
+
+  h += '<div style="margin-top:12px">' + area("Note sul destriero", "notes", fam.notes) + "</div></section>";
+
+  h += '<section class="fam-rules" aria-label="Regole di Fido destriero">' +
+    '<h3 class="actions-section-title">Come funziona (riassunto)</h3><ul>' +
+    "<li><strong>Evocazione:</strong> azione, gittata 9 m, componenti V e S. Appare in uno spazio libero entro gittata come animale Grande a tua scelta; se ne hai già una evocata, la nuova la sostituisce. Non più di una alla volta.</li>" +
+    "<li><strong>Valori base:</strong> CA 10 + livello dello slot, PF 5 + 10 per livello dello slot, velocità 18 m (volo 18 m solo con slot di 4° livello o superiore).</li>" +
+    "<li><strong>Legame:</strong> telepatia entro 1,5 km solo con te; obbedisce ai tuoi comandi ed è un alleato per te e per i tuoi compagni.</li>" +
+    "<li><strong>Combattimento:</strong> stessa iniziativa di Irath; in sella la guidi come cavalcatura controllata. Se Irath è Incapacitato, agisce subito dopo di lui, indipendente, proteggendolo.</li>" +
+    "<li><strong>Scomparsa:</strong> a 0 PF o se Irath muore, scompare lasciando gli oggetti che indossava o trasportava. Richiamarla richiede un nuovo lancio: puoi scegliere la stessa cavalcatura o una diversa.</li>" +
+    "<li><strong>Schianto ultraterreno:</strong> colpisce con il bonus di attacco con incantesimo di Irath (" +
+    signed(c.spellAttackBonus) + "), portata 1,5 m, danni 1d8 + livello dello slot del tipo legato alla creatura scelta.</li></ul>" +
+    '<button type="button" class="btn btn-outline-red" aria-label="Tira per colpire con lo Schianto ultraterreno del destriero: 1d20 ' +
+    signed(c.spellAttackBonus) + '" data-act="roll" data-arg="' + esc("Schianto ultraterreno: " + displayName) +
+    '" data-bonus="' + c.spellAttackBonus + '">' + icon("dices", 14) +
+    " Tira Schianto ultraterreno " + signed(c.spellAttackBonus) + "</button></section>";
+  return h + "</div>";
+}
+function saveFamiliar(patch, notice) {
+  const fam = Object.assign({}, C().familiar || defaultFamiliar(), patch);
+  if (notice !== undefined) ui.familiarNotice = notice;
+  savePatch({ familiar: fam });
+}
+
 function extraTab() {
-  return '<div><div class="tab-links" style="margin-top:0">' +
-    '<button type="button" class="btn btn-outline-red" data-act="go" data-arg="manuale">' + icon("book", 14) + " Manuale</button>" +
-    '<button type="button" class="btn" data-act="go" data-arg="progressione">Progressione 1–20</button>' +
-    '<button type="button" class="btn" data-act="go" data-arg="copertina">Copertina del diario</button>' +
-    '<button type="button" class="btn" data-act="go" data-arg="indice">Indice del diario</button>' +
-    '<button type="button" class="btn btn-outline-red" data-act="go" data-arg="dadi">' + icon("dices", 14) + " Dadi digitali</button>" +
-    "</div>" + backupPanel() + "</div>";
+  return "<div>" + backupPanel() + "</div>";
 }
 
 /* ---------- Modulo «Gestisci»: scheda completa modificabile ---------- */
@@ -2036,6 +2194,7 @@ function schedaPage() {
   if (ui.tab === "azioni") tabBody = actionsTab();
   else if (ui.tab === "incantesimi") tabBody = spellsTab();
   else if (ui.tab === "inventario") tabBody = inventoryTab();
+  else if (ui.tab === "famiglio") tabBody = familiarTab();
   else if (ui.tab === "caratteristiche") tabBody = featuresTab();
   else if (ui.tab === "background") tabBody = backgroundTab();
   else if (ui.tab === "note") tabBody = notesSection();
@@ -2067,12 +2226,14 @@ function indexPage() {
   const c = C(), r = R();
   const count = (kind) => state.entries.filter((e) => e.kind === kind).length;
   const chapters = [
-    { page: "irath", title: c.title.full,
-      detail: c.name + " · " + c.species + " · " + c.className + " di " + c.level + "° livello · scheda del personaggio" },
-    { page: "dadi", title: "Dadi digitali",
-      detail: "d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
-    { page: "manuale", title: "Manuale",
-      detail: "SRD 5.2.1 in italiano da leggere qui, con segnalibri e indice per capitoli, più regole rapide e Manuale del Giocatore 2024 su Drive" },
+    { page: "irath", title: "Scheda",
+      detail: c.title.full + " · " + c.name + " · " + c.species + " · " + c.className + " di " + c.level + "° livello" },
+    { tab: "incantesimi", title: "Incantesimi",
+      detail: "Tutti gli incantesimi da paladino di 1°–5° livello, preparati e slot" },
+    { tab: "inventario", title: "Inventario",
+      detail: "Oggetti comuni e magici, monete, cariche e sintonia" },
+    { tab: "famiglio", title: "Famiglio",
+      detail: "Fido destriero: scheda della cavalcatura, PF, evocazione e tiri" },
     { page: "sessioni", title: "Sessioni e recap",
       detail: count("session") === 0 ? "Nessuna sessione ancora" : count("session") + (count("session") === 1 ? " sessione raccontata" : " sessioni raccontate") },
     { page: "lore", title: "Lore e luoghi",
@@ -2081,24 +2242,30 @@ function indexPage() {
       detail: count("party") === 0 ? "Nessun personaggio ancora" : count("party") + (count("party") === 1 ? " personaggio" : " personaggi") },
     { page: "note", title: "Note e schizzi",
       detail: count("note") === 0 ? "Pagine bianche da riempire" : count("note") + (count("note") === 1 ? " nota" : " note") + " e la pagina schizzi" },
+    { page: "manuale", title: "Manuale",
+      detail: "SRD 5.2.1 in italiano da leggere qui, con segnalibri e indice per capitoli, più regole rapide e Manuale del Giocatore 2024 su Drive" },
+    { page: "dadi", title: "Dadi digitali",
+      detail: "d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
     { page: "progressione", title: "Progressione del Paladino",
       detail: "Privilegi e slot dal livello 1 al 20 · ora livello " + c.level },
+    { tab: "extra", title: "Contenuti extra e backup",
+      detail: "Backup JSON e backup automatico su GitHub, installazione della web app" },
   ];
-  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
   const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5]
     .map((n, i) => (progressionFor(c.level).slots[i] || 0) > 0 ? n + "×" + (i + 1) + "°" : null)
     .filter(Boolean).join(" · ");
   let h = chapterHeading("Indice", "Le pagine del diario di Irath.") +
     '<nav aria-label="Capitoli del diario"><ol class="index-list">' +
     chapters.map((chapter, i) =>
-      '<li><button type="button" class="index-btn" data-act="go" data-arg="' + chapter.page + '">' +
+      '<li><button type="button" class="index-btn" data-act="' + (chapter.tab ? "go-tab" : "go") +
+      '" data-arg="' + (chapter.tab || chapter.page) + '">' +
       '<span class="roman">' + roman[i] + '</span><span class="texts"><span class="t">' + esc(chapter.title) +
       '</span><span class="d">' + esc(chapter.detail) + '</span></span><span class="dots" aria-hidden="true"></span>' +
       icon("chevR", 18) + "</button></li>").join("") + "</ol></nav>" + ornament() +
     '<div class="index-status"><p class="line">' + icon("heart", 16) + " PF " + r.hpCurrent + "/" + r.hpMax +
     (r.hpTemp > 0 ? " (+" + r.hpTemp + " temp.)" : "") +
-    '<span class="red" aria-hidden="true">·</span> Slot ' + esc(slots) + "</p>" +
-    '<button type="button" class="link-btn" data-act="go" data-arg="irath">Apri la scheda del personaggio</button></div>' +
+    '<span class="red" aria-hidden="true">·</span> Slot ' + esc(slots) + "</p></div>" +
     ornament() +
     '<div><h2 class="section-title">Sfondo del diario</h2><div class="theme-grid" role="group" aria-label="Tema del diario">' +
     THEMES.map((t) =>
@@ -2107,7 +2274,7 @@ function indexPage() {
       '<span class="swatch" aria-hidden="true" style="background:' + t.swatch + '"></span>' +
       '<span class="name">' + esc(t.name) + "</span>" +
       (r.theme === t.id ? '<span class="inuse">' + icon("check", 13) + " in uso</span>" : "") + "</button>").join("") +
-    "</div></div>" + ornament() + backupPanel();
+    "</div></div>";
   return h;
 }
 const ENTRY_CONFIG = {
@@ -2289,6 +2456,99 @@ function notesSection() {
 }
 
 /* ---------- Pagina Manuale (SRD 5.2.1 italiano) ---------- */
+function normalizeSearchText(value) {
+  return String(value || "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+function ensureSrdSearchIndex() {
+  if (window.SRD_SEARCH_INDEX || ui.srdSearchState === "loading" || ui.srdSearchState === "error") return;
+  ui.srdSearchState = "loading";
+  const script = document.createElement("script");
+  script.src = "srd-search.js";
+  script.onload = () => { ui.srdSearchState = "ready"; render(); };
+  script.onerror = () => { ui.srdSearchState = "error"; render(); };
+  document.head.appendChild(script);
+}
+function searchSrd(query) {
+  const index = window.SRD_SEARCH_INDEX;
+  if (!index) return null;
+  const phrase = normalizeSearchText(query);
+  const queryTerms = phrase.split(" ").filter((t) => t.length >= 3);
+  if (queryTerms.length === 0) return { results: [], totalPages: 0 };
+  const scores = new Map();
+  const add = (page, points, term) => {
+    const entry = scores.get(page) || { score: 0, matched: new Set() };
+    entry.score += points;
+    if (term) entry.matched.add(term);
+    scores.set(page, entry);
+  };
+  queryTerms.forEach((queryTerm) => {
+    let exactPages = [];
+    const prefixPages = new Set();
+    index.terms.forEach((term, i) => {
+      if (term === queryTerm) exactPages = index.pages[i] || [];
+      else if (term.startsWith(queryTerm)) {
+        (index.pages[i] || []).forEach((page) => prefixPages.add(page));
+      }
+    });
+    exactPages.forEach((page) => add(page, 4, queryTerm));
+    prefixPages.forEach((page) => { if (!exactPages.includes(page)) add(page, 1.5, queryTerm); });
+  });
+  SRD_BOOKMARKS.forEach((b) => {
+    const name = normalizeSearchText(b.name);
+    if (name === phrase || name.includes(phrase)) add(b.page, 60);
+    else if (queryTerms.some((t) => name.split(" ").includes(t))) add(b.page, 18);
+  });
+  SRD_CHAPTERS.forEach((ch) => {
+    const name = normalizeSearchText(ch.name);
+    if (name === phrase || name.startsWith(phrase)) add(ch.page, 55);
+    else if (name.includes(phrase)) add(ch.page, 35);
+    else if (queryTerms.some((t) => name.split(" ").includes(t))) add(ch.page, 14);
+  });
+  const chapterFor = (page) => {
+    let current = "";
+    SRD_CHAPTERS.forEach((ch) => { if (ch.page <= page) current = ch.name; });
+    return current;
+  };
+  const results = Array.from(scores.entries())
+    .map(([page, entry]) => ({
+      page, score: entry.score - (page <= 4 ? 25 : 0),
+      context: chapterFor(page), matched: Array.from(entry.matched),
+    }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || a.page - b.page);
+  return { results: results.slice(0, 12), totalPages: results.length };
+}
+function srdSearchResultsHtml() {
+  const query = ui.manualQuery.trim();
+  if (query.length < 3) return "";
+  ensureSrdSearchIndex();
+  const found = searchSrd(query);
+  let h = '<div class="srd-results" aria-label="Risultati della ricerca nell\'SRD">';
+  if (!found) {
+    h += '<p role="status">' + (ui.srdSearchState === "error"
+      ? "Indice di ricerca non caricato: riprova, oppure usa segnalibri e indice dei capitoli qui sotto."
+      : "Carico l'indice di ricerca dell'SRD…") + "</p>";
+  } else if (found.results.length === 0) {
+    h += '<p role="status">Nessuna pagina dell\'SRD contiene «' + esc(query) + "».</p>";
+  } else {
+    h += '<p role="status">«' + esc(query) + "» compare in " + found.totalPages +
+      " pagine dell'SRD: tocca un risultato per aprirlo nel visore.</p><ul>" +
+      found.results.map((result) =>
+        '<li><button type="button" class="srd-result" aria-label="Apri pagina ' + result.page +
+        " dell'SRD nel visore: " + esc(result.context) + '" data-act="manual-page" data-arg="' + result.page + '">' +
+        '<span class="pg">Pag. ' + result.page + '</span><span class="ctx"><span class="t">' +
+        esc(result.context || "SRD 5.2.1") + '</span><span class="d">' +
+        (result.matched.length > 0 ? "Contiene: " + esc(result.matched.join(", "))
+          : "Capitolo o segnalibro corrispondente") +
+        '</span></span></button>' +
+        '<a class="srd-result-ext" href="' + SRD_URL + "#page=" + result.page +
+        '" target="_blank" rel="noreferrer" aria-label="Apri pagina ' + result.page +
+        ' dell\'SRD a tutto schermo">' + icon("external", 15) + "</a></li>").join("") + "</ul>";
+  }
+  return h + "</div>";
+}
 function manualPage() {
   const c = C();
   const prog = progressionFor(c.level);
@@ -2328,12 +2588,12 @@ function manualPage() {
     '<button type="button" class="btn" data-act="go" data-arg="irath">Torna alla scheda</button>' +
     '<button type="button" class="btn" data-act="go" data-arg="progressione">Progressione 1–20</button></div>' +
     '<div class="manual-search"><label class="search-wrap">' + icon("search", 16) +
-    '<input class="search-input" type="search" aria-label="Cerca nel manuale: capitoli, regole e incantesimi" placeholder="Cerca: capitolo, regola o incantesimo…" value="' +
+    '<input class="search-input" type="search" aria-label="Cerca nel testo SRD, indice, nelle regole rapide e negli incantesimi da paladino" placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…" value="' +
     esc(ui.manualQuery) + '" data-search="manualQuery"></label>' +
     (q ? '<p class="count" role="status">' + matchingChapters.length + " capitoli, " +
       matchingSections.reduce((n, s) => n + s.entries.length, 0) + " regole, " + matchingSpells.length +
-      " incantesimi per «" + esc(ui.manualQuery.trim()) + "». Il visore cerca anche dentro il PDF.</p>" : "") +
-    "</div>" +
+      " incantesimi per «" + esc(ui.manualQuery.trim()) + "» nelle sezioni qui sotto.</p>" : "") +
+    "</div>" + srdSearchResultsHtml() +
     '<section aria-label="Segnalibri rapidi dell\'SRD"><h2 class="section-title">Segnalibri rapidi</h2>' +
     '<div class="bookmarks">' +
     SRD_BOOKMARKS.map((b) =>
@@ -2857,6 +3117,31 @@ function handleCommit(commit, el) {
     savePatch({ passivePerception: clampInt(parseItInt(value), 0, 99, c.passivePerception) });
   } else if (head === "languages") {
     savePatch({ languages: value.trim().slice(0, 400) });
+  } else if (head.startsWith("familiar-")) {
+    const fam = c.familiar || defaultFamiliar();
+    const field = head.slice("familiar-".length);
+    if (field === "name" || field === "form") saveFamiliar({ [field]: value.trim().slice(0, 120) });
+    else if (field === "type") saveFamiliar({ creatureType: ["celestiale", "folletto", "immondo"].includes(value) ? value : "" });
+    else if (field === "slot") saveFamiliar({ slotLevel: clampInt(parseItInt(value), 2, 5, 2) });
+    else if (field === "ca") saveFamiliar({ armorClass: clampInt(parseItInt(value), 0, 99, fam.armorClass) });
+    else if (field === "hp") {
+      const hpCurrent = Math.min(fam.hpMax, clampInt(parseItInt(value), 0, 999, fam.hpCurrent));
+      saveFamiliar({ hpCurrent, summoned: hpCurrent > 0 ? fam.summoned : false });
+    }
+    else if (field === "hpmax") {
+      const hpMax = clampInt(parseItInt(value), 1, 999, fam.hpMax);
+      saveFamiliar({ hpMax, hpCurrent: Math.min(fam.hpCurrent, hpMax) });
+    }
+    else if (field === "speed") { if (value.trim()) saveFamiliar({ speed: value.trim().slice(0, 80) }); else render(); }
+    else if (field === "senses") saveFamiliar({ senses: value.trim().slice(0, 300) });
+    else if (field === "traits" || field === "actions" || field === "notes") {
+      saveFamiliar({ [field]: value.slice(0, 2000) });
+    }
+    else if (field === "ability") {
+      const key = parts[1];
+      saveFamiliar({ abilities: Object.assign({}, fam.abilities,
+        { [key]: clampInt(parseItInt(value), 1, 40, fam.abilities[key]) }) });
+    } else render();
   } else if (head === "armor-class") {
     savePatch({ armorClass: clampInt(parseItInt(value), 0, 99, c.armorClass) });
   } else if (head === "armor-note") {
@@ -2966,6 +3251,8 @@ function handleAction(act, arg, el) {
   if (act === "clear-notice") { ui.notice = ""; render(); }
   else if (act === "clear-roll") { ui.roll = null; render(); }
   else if (act === "go") goPage(arg);
+  else if (act === "go-tab") { ui.tab = arg; goPage("irath"); }
+  else if (act === "languages-edit") { ui.languagesEditing = !ui.languagesEditing; render(); }
   else if (act === "toggle-manage") {
     if (ui.editingManage) { ui.editingManage = false; ui.manageDraft = null; ui.manageHp = null; }
     else openManage();
@@ -3294,6 +3581,41 @@ function handleAction(act, arg, el) {
     ui.sketchConfirmClear = false;
     persistSketch("Pagina schizzi cancellata.");
     render();
+  }
+  else if (act === "familiar-summon") {
+    const fam = c.familiar || defaultFamiliar();
+    const slotKeys = ["slots1", "slots2", "slots3", "slots4", "slots5"];
+    const available = R()[slotKeys[fam.slotLevel - 1]] || 0;
+    if (available <= 0) {
+      ui.familiarNotice = "Nessuno slot di " + fam.slotLevel + "° livello rimasto: scegli un altro slot o fai un riposo lungo.";
+      render();
+    } else {
+      R()[slotKeys[fam.slotLevel - 1]] = available - 1;
+      saveFamiliar({ summoned: true, hpCurrent: fam.hpCurrent > 0 ? fam.hpCurrent : fam.hpMax },
+        (fam.name.trim() || "Cavalcatura ultraterrena") + " evocato con uno slot di " + fam.slotLevel + "° livello (slot consumato).");
+    }
+  }
+  else if (act === "familiar-dismiss") {
+    const fam = c.familiar || defaultFamiliar();
+    saveFamiliar({ summoned: false },
+      (fam.name.trim() || "Cavalcatura ultraterrena") + " è scomparso. Per richiamarlo serve un nuovo lancio.");
+  }
+  else if (act === "familiar-base") {
+    const fam = c.familiar || defaultFamiliar();
+    const hpMax = 5 + 10 * fam.slotLevel;
+    saveFamiliar({ armorClass: 10 + fam.slotLevel, hpMax, hpCurrent: hpMax,
+      speed: fam.slotLevel >= 4 ? "18 m, volo 18 m" : "18 m" },
+      "Valori base con slot di " + fam.slotLevel + "° livello applicati: CA " + (10 + fam.slotLevel) + ", PF " + hpMax + ".");
+  }
+  else if (act === "familiar-hp-delta") {
+    const fam = c.familiar || defaultFamiliar();
+    const hpCurrent = Math.min(fam.hpMax, Math.max(0, fam.hpCurrent + Number(arg)));
+    saveFamiliar({ hpCurrent, summoned: hpCurrent > 0 ? fam.summoned : false },
+      hpCurrent === 0 ? (fam.name.trim() || "Cavalcatura ultraterrena") + " scende a 0 PF e scompare (non muore davvero)." : "");
+  }
+  else if (act === "familiar-bonus") {
+    const fam = c.familiar || defaultFamiliar();
+    saveFamiliar({ bonusActionUsed: !fam.bonusActionUsed });
   }
   else if (act === "manual-page") {
     ui.manualPage = clampInt(Number(arg), 1, 500, 1);
