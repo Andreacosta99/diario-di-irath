@@ -601,6 +601,17 @@
   },
   "entries": [
     {
+      "id": 69,
+      "createdAt": "2026-12-27T17:18:01.742Z",
+      "updatedAt": "2026-12-27T17:18:01.742Z",
+      "mapDataUrl": "",
+      "kind": "lore",
+      "title": "torre",
+      "dateText": "",
+      "body": "luogo figo",
+      "extra": "luogo misterioso"
+    },
+    {
       "id": 68,
       "kind": "lore",
       "title": "Relic Naso d'Oro",
@@ -1363,5 +1374,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-27T17:12:40.114Z"
+  "savedAt": "2026-12-27T17:18:06.750Z"
 }
