@@ -1,4 +1,6 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v21: animazione di apertura grimorio (video muto una volta per sessione,
+   tap per saltare, apertura.js con video compresso incorporato).
    v20: scritte di spiegazione/formule di Tiri salvezza e Competenze nascoste
    di default (box compatti), visibili premendo la matita; Podcast spostati
    da Extra a Diario; tabella Progressione del Paladino rifatta allineata
@@ -36,10 +38,10 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v20";
+const CACHE = "diario-irath-v21";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
-  "manifest.webmanifest", "assets.js", "srd-search.js", "assets/icon.svg",
+  "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",
 ];
 /* Il manuale SRD è collegato alla copia ufficiale D&D Beyond e richiede rete. */
 self.addEventListener("install", (event) => {
