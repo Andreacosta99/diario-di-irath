@@ -126,6 +126,8 @@ const ICON_PATHS = {
   eraser: '<path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21M22 21H7"/>',
   rotate: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/><path d="M21 19a4 4 0 0 1-4 3h-3"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
 };
 function icon(name, size) {
   const s = size || 16;
@@ -182,6 +184,40 @@ function defaultFamiliar() {
     abilities: { str: 18, dex: 12, con: 14, int: 6, wis: 12, cha: 8 },
   };
 }
+/* ---------- Evento Lendys e podcast (2026-12-29) ----------
+   Stessi contenuti dello Space: evento fornito da Andrea, inserito una sola
+   volta in normalizeState (marcatore lendysEventAt), e le due serie podcast
+   in Extra. I link audio sono quelli condivisibili forniti da Andrea
+   (scadono il 31/12/2026); nessun link inventato. */
+const LENDYS_SESSION = {
+  title: "La notte in mongolfiera — Lendys",
+  dateText: "2026-12-29",
+  body: "La notte è immobile sopra il cielo aperto, interrotta soltanto dal fruscio grave e regolare del bruciatore che tiene in quota la mongolfiera. Le nuvole scorrono sotto di voi come un mare d’argento pallido, mentre sopra le vostre teste la volta celeste si distende limpida, carica di stelle fredde e silenziose.\nDalla battaglia allo scavo archeologico qualcosa in te è cambiato per sempre. Quel giorno hai scelto di legare il tuo braccio, il tuo scudo e il tuo giuramento a un’entità superiore, rivolgendo ogni tua preghiera al Supremo Drago, Io, il Creatore di tutte le stirpi draconiche. Ogni colpo sferrato con furia sacra, ogni ferita incassata per proteggere i tuoi compagni, ogni vittoria strappata con le unghie e con i denti l’hai offerta a lui, convinto che quel fuoco che ti arde dentro fosse la risposta del Padre dei Draghi.\nMa Io tace da decenni. Il suo sguardo è remoto, distante dal sangue e dalla polvere dei mortali.\nA raccogliere le tue invocazioni, silenzioso e implacabile come una bilancia che non concede sconti, è stato qualcun altro: Lendys, la Scaglia della Giustizia, l’Equilibratore, Colui che Pesa le Vite. Dalle geometrie perfette di Mechanus, il giudice severo della stirpe draconica ha osservato il tuo cammino. Non ha visto un semplice guerriero devoto: ha visto un arbitro nato, qualcuno disposto a farsi scudo per gli innocenti ma anche lama per chi spezza l’ordine e l’equilibrio.\nTi affacci oltre il bordo della cesta di vimini, lasciando che l’aria gelida dell’alta quota ti sfiori le scaglie nere. Alzi lo sguardo verso il firmamento... e la noti.\nUna stella cadente solca l’oscurità. All’inizio sembra una scia sottile come tante, ma in un battito di ciglia ti accorgi che non sta attraversando il cielo: sta puntando dritta verso di te, precipitando a una velocità innaturale, silenziosa come una sentenza già scritta.\nNon hai neppure il tempo di alzare un braccio o di gridare.\nUn impatto secco, rovente eppure preciso ti colpisce in pieno volto — esattamente nell’orbita vuota dell’occhio mancante. La forza dell’urto ti solleva di peso e ti scaraventa dall’altra parte della cesta, facendoti crollare pesantemente seduto sul pavimento di legno, mentre la mongolfiera oscilla appena nel vento notturno.\nSconcertato, con il cuore che martella contro le costole e un ronzio metallico nelle orecchie, sbatti le palpebre. Qualcosa non torna. La vista è doppia, strana, quasi abbagliante, e per un istante il tuo cervello fatica a comprendere ciò che sta succedendo.\nPoi lo capisci. Stai vedendo anche dall’occhio che avevi perduto.\nCon la mano tremante ti porti le dita al volto. Dove prima sentivi soltanto il bordo scavato e vuoto della cicatrice, ora le tue artigliate sfiorano una superficie dura, liscia e coriacea, incassata nell’orbita come se fosse sempre stata lì. Senza fiatare, sfili di qualche centimetro la lama della tua spada per sfruttarne il riflesso lucido sotto la luce delle stelle.\nCiò che ti guarda indietro dall’acciaio ti mozza il fiato: al posto del vuoto ora brilla una pietra sfaccettata, luminosa e gialla come un frammento di sole, immobile e viva nella tua orbita.\nNon conosci il potere né il prezzo di ciò che ti ha appena marchiato. Colto dall’istinto di proteggere te stesso e i tuoi compagni da un’energia che non controlli, afferri una benda e la stringi attorno al capo, coprendo completamente la gemma dorata.\nNel preciso istante in cui l’oscurità cala su quell’occhio, il rumore del vento e del bruciatore sembra svanire. Accanto a te, immobile nello spazio stretto della cesta, si materializza la figura traslucida di un draconide dalle scaglie d’argento antico, opaco e segnato dal tempo. Non porta ornamenti vani, ma l’aura solenne di chi pesa ogni respiro e ogni colpa.\nSolleva un dito davanti al muso, facendoti segno di restare calmo e in silenzio, poi si china verso di te. La sua voce non risuona nell’aria, ma direttamente dentro le tue ossa, fredda e limpida come una lama in equilibrio sulla punta di un ago:\n\"Le tue preghiere sono giunte a me. Il tuo senso di giustizia è giunto a me. La tua determinazione nel salvare gli innocenti è giunta a me.\"\n\"Io non sono colui che credevi di invocare, Irath. Ma ho pesato le tue azioni, e la bilancia non mente. Ora, se accetti di diventare il mio più fedele servitore, ti garantisco che avrai le armi per ottemperare a tutto questo — partendo dal tuo stesso sguardo.\"\n\"Ogni qual volta coprirai quell’occhio con un velo, esso ti permetterà di vedere automaticamente la giustizia e le falsità celate nel mondo, così come ti concederà di parlare con il tuo Dio ogni volta che ne avrai necessità.\"\n\"Accetta, e rimarrò. Rifiuta, e scomparirò.\"\n\nRisposta di Irath: «Accetto Se questo è il prezzo per proteggere chi non può difendersi, lo prendo Fa' che il mio sguardo veda ciò che va protetto e ciò che va spezzato»\n\nDopo la risposta ha ricevuto il titolo: Irath, Occhiosole di Lendys.",
+  extra: "«Accetto. Se questo è il prezzo per proteggere chi non può difendersi, lo prendo.» La gemma solare nell'orbita, il velo sull'occhio e il titolo Occhiosole di Lendys.",
+};
+const LENDYS_LORE = {
+  title: "Lendys, la Scaglia della Giustizia",
+  extra: "Figura · Divinità draconica — Mechanus",
+  body: "Lendys è la Scaglia della Giustizia, l'Equilibratore, Colui che Pesa le Vite: il giudice severo della stirpe draconica, dalle geometrie perfette di Mechanus.\n\nIrath rivolgeva le sue preghiere a Io, il Supremo Drago, ma Io tace da decenni: a raccoglierle, in silenzio, è stato Lendys. Nella notte in mongolfiera prima della prossima sessione, una stella cadente ha colpito Irath nell'orbita vuota dell'occhio perduto, lasciandovi una gemma sfaccettata e luminosa come un frammento di sole. Coprendo l'occhio con un velo, Irath vede automaticamente la giustizia e le falsità celate nel mondo e può parlare con Lendys ogni volta che ne ha necessità.\n\nIrath ha accettato di diventare il suo più fedele servitore — «Fa' che il mio sguardo veda ciò che va protetto e ciò che va spezzato» — e ha ricevuto il titolo di Occhiosole di Lendys.",
+};
+const LENDYS_TRAIT = {
+  id: "tratto-occhiosole-lendys",
+  name: "Occhiosole di Lendys",
+  detail: "Gemma solare nell'orbita dell'occhio perduto. Coprendo l'occhio con un velo, Irath vede automaticamente la giustizia e le falsità celate nel mondo e può parlare con Lendys ogni volta che ne ha necessità.",
+  extra: "Dono di Lendys · notte in mongolfiera, 29 dicembre 2026",
+  equipped: false,
+};
+const LENDYS_DEITY = "Lendys, la Scaglia della Giustizia (le preghiere non andavano a Io: le ha raccolte Lendys)";
+const LENDYS_APPEARANCE_ADD = " Nell'orbita dell'occhio perduto brilla ora una gemma sfaccettata, gialla come un frammento di sole: la tiene coperta con un velo.";
+const PODCAST_SERIES = [
+  { id: "campagna", title: "Campagna — dal punto di vista di Irath",
+    intro: "Recap e cronache della campagna raccontati da Irath, dopo ogni sessione.",
+    empty: "Nessun episodio ancora: aggiungi il primo recap della campagna." },
+  { id: "personale", title: "Per me — equipaggiamento e scheda",
+    intro: "Episodi pratici su equipaggiamento, oggetti magici e scheda, da riascoltare prima di giocare.",
+    empty: "Nessun episodio ancora: aggiungi il primo episodio su equipaggiamento e scheda." },
+];
+const PODCAST_DEFAULT = [{"id": "pod-campagna-notte-mongolfiera", "series": "campagna", "title": "Irath: la notte in mongolfiera", "dateText": "2026-12-29", "description": "Dal punto di vista di Irath: stella cadente nell'orbita vuota, gemma solare, Lendys e titolo Occhiosole di Lendys, dopo Oros Vulk. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.", "audioUrl": "https://muse.ai/files/705922999279061/1240620312256171/8p5bqsx6tswd10k83gy8rbfp/irath-la-notte-in-mongolfiera-2026-12-29.mp3"}, {"id": "pod-campagna-dove-eravamo-rimasti", "series": "campagna", "title": "Irath: dove eravamo rimasti", "dateText": "2026-12-29", "description": "Recap della campagna dal punto di vista di Irath, fino a Oros Vulk: la statuetta di Fiona agitata, la Sfera della Luce Perenne e i fili di Vanthraxx. Da ascoltare prima della prossima sessione; i prossimi recap arriveranno dopo ogni sessione. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.", "audioUrl": "https://muse.ai/files/705922999279061/3677733362395449/6rg549p532d1cksgluo06slu/irath-dove-eravamo-rimasti-2026-12-29.mp3"}, {"id": "pod-personale-equipaggiamento", "series": "personale", "title": "Irath: equipaggiamento e scheda", "dateText": "2026-12-29", "description": "Scheda livello 5, CA 21, PF 60/60, 11.410 PE dal backup aggiornato, armi, oggetti magici, preparati 6/6, Fido Destriero, titolo. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.", "audioUrl": "https://muse.ai/files/705922999279061/1661333211814954/jo0aatz3nstztxiyam2wj1ck/irath-equipaggiamento-e-scheda-2026-12-29.mp3"}];
 function normalizeState(raw) {
   const seed = clone(window.IRATH_SEED);
   if (!seed.character.familiar) seed.character.familiar = defaultFamiliar();
@@ -218,6 +254,28 @@ function normalizeState(raw) {
   }
   if (typeof character.steedFreeUsed !== "boolean") character.steedFreeUsed = false;
   if (typeof character.smiteFreeUsed !== "boolean") character.smiteFreeUsed = false;
+  /* Divinità, valori corretti a mano (matita) e podcast: default per i dati
+     salvati prima di questi campi, senza toccare ciò che Andrea ha già. */
+  if (typeof character.deity !== "string") character.deity = "";
+  if (!character.skillOverrides || typeof character.skillOverrides !== "object" ||
+      Array.isArray(character.skillOverrides)) character.skillOverrides = {};
+  if (!character.saveOverrides || typeof character.saveOverrides !== "object" ||
+      Array.isArray(character.saveOverrides)) character.saveOverrides = {};
+  if (!Array.isArray(character.podcasts)) character.podcasts = clone(PODCAST_DEFAULT);
+  /* Il marcatore dell'evento vale solo se è nei dati salvati: quello del seed
+     non deve bloccare l'inserimento per chi ha già un diario sul dispositivo. */
+  character.lendysEventAt = typeof raw.character.lendysEventAt === "string"
+    ? raw.character.lendysEventAt : "";
+  character.podcasts = character.podcasts
+    .filter((e) => e && typeof e === "object" && e.title)
+    .map((e, i) => ({
+      id: typeof e.id === "string" && e.id ? e.id : "pod-" + (i + 1),
+      series: e.series === "personale" ? "personale" : "campagna",
+      title: String(e.title).slice(0, 160),
+      dateText: String(e.dateText || "").slice(0, 40),
+      description: String(e.description || "").slice(0, 2000),
+      audioUrl: String(e.audioUrl || "").slice(0, 2000),
+    }));
   /* Allineamento una tantum al backup aggiornato da Andrea (2026-12-27) e
      correzioni concordate. Il marcatore backupAlignedAt impedisce di
      riapplicarle: modifiche successive di Andrea non vengono mai annullate. */
@@ -256,6 +314,35 @@ function normalizeState(raw) {
       ? e.mapDataUrl : "",
     createdAt: e.createdAt || "", updatedAt: e.updatedAt || "",
   }));
+  /* Evento Lendys (2026-12-29): inserito una sola volta (marcatore
+     lendysEventAt) — voce speciale in Diario → Sessioni, lore, tratto,
+     divinità, gemma nell'aspetto e PE del backup aggiornato (11.410, solo
+     in salita). Titolo, inventario, famiglio, mappe e note non si toccano;
+     se Andrea ripristina un backup precedente all'evento, viene reinserito. */
+  if (!character.lendysEventAt) {
+    const hasEntry = (kind, title) => entries.some((e) =>
+      e.kind === kind && normalizeKey(e.title) === normalizeKey(title));
+    let nextId = entries.reduce((max, e) => Math.max(max, e.id || 0), 0) + 1;
+    if (!hasEntry("session", LENDYS_SESSION.title)) {
+      entries.push({ id: nextId++, kind: "session", title: LENDYS_SESSION.title,
+        dateText: LENDYS_SESSION.dateText, body: LENDYS_SESSION.body,
+        extra: LENDYS_SESSION.extra, mapDataUrl: "", createdAt: "", updatedAt: "" });
+    }
+    if (!hasEntry("lore", LENDYS_LORE.title)) {
+      entries.push({ id: nextId++, kind: "lore", title: LENDYS_LORE.title,
+        dateText: "", body: LENDYS_LORE.body, extra: LENDYS_LORE.extra,
+        mapDataUrl: "", createdAt: "", updatedAt: "" });
+    }
+    if (!String(character.deity || "").includes("Lendys")) character.deity = LENDYS_DEITY;
+    if (!character.traits.some((t) => normalizeKey(t.name) === normalizeKey(LENDYS_TRAIT.name))) {
+      character.traits.push(clone(LENDYS_TRAIT));
+    }
+    if (!/gemma/i.test(character.appearance || "")) {
+      character.appearance = (String(character.appearance || "").trim() + LENDYS_APPEARANCE_ADD).slice(0, 4000);
+    }
+    character.experiencePoints = Math.max(character.experiencePoints || 0, 11410);
+    character.lendysEventAt = "2026-12-29";
+  }
   return { character, entries, state: resources };
 }
 function loadState() {
@@ -312,6 +399,8 @@ const ui = {
   xpEditing: false, languagesEditing: false, familiarNotice: "", srdSearchState: "idle",
   sessionRollMode: "normale", sessionSpellOpen: null, sessionSlotChoice: {}, castMsg: "",
   entryDraftIsNewSession: false,
+  editingSkills: false, editingSaves: false,
+  podcastDraft: null, podcastError: "", podcastConfirmDelete: null, podcastShareStatus: {},
 };
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -1096,39 +1185,95 @@ function abilitiesRow() {
   return h + "</section>";
 }
 function auraBonus() { return C().level >= 6 ? Math.max(1, abilityMod(C().abilities.cha)) : 0; }
-function saveBonus(key) {
+/* Valori calcolati e correzioni a mano con la matita (skillOverrides /
+   saveOverrides): la correzione vince sul calcolato in scheda, Modalità
+   sessione e tiri rapidi, finché Andrea non la ripristina. */
+function computedSaveBonus(key) {
   const c = C();
   return abilityMod(c.abilities[key]) +
     (c.saveProficiencies.includes(key) ? c.proficiencyBonus : 0) + auraBonus();
 }
-function skillBonus(skill) {
+function saveBonus(key) {
+  const override = (C().saveOverrides || {})[key];
+  return typeof override === "number" ? override : computedSaveBonus(key);
+}
+function computedSkillBonus(skill) {
   const c = C();
   return abilityMod(c.abilities[skill.ability]) +
     (c.skillProficiencies.includes(skill.name) ? c.proficiencyBonus : 0);
 }
+function skillBonus(skill) {
+  const override = (C().skillOverrides || {})[skill.name];
+  return typeof override === "number" ? override : computedSkillBonus(skill);
+}
 function passive(skillName, key) {
-  const c = C();
-  return 10 + abilityMod(c.abilities[key]) +
-    (c.skillProficiencies.includes(skillName) ? c.proficiencyBonus : 0);
+  return 10 + skillBonus({ name: skillName, ability: key });
+}
+function setSkillOverride(skill, value) {
+  const next = Object.assign({}, C().skillOverrides || {});
+  if (value === computedSkillBonus(skill)) delete next[skill.name];
+  else next[skill.name] = value;
+  savePatch({ skillOverrides: next });
+}
+function setSaveOverride(key, value) {
+  const next = Object.assign({}, C().saveOverrides || {});
+  if (value === computedSaveBonus(key)) delete next[key];
+  else next[key] = value;
+  savePatch({ saveOverrides: next });
 }
 function leftColumn() {
   const c = C();
   const aura = auraBonus();
   let h = '<div class="col-left">';
+  const saveOverrideCount = Object.keys(c.saveOverrides || {}).length;
   h += '<section class="panel side-panel" aria-label="Tiri salvezza"><div class="saves-grid">';
   ABILITIES.forEach((a) => {
     const prof = c.saveProficiencies.includes(a.key);
     const bonus = saveBonus(a.key);
+    const computed = computedSaveBonus(a.key);
+    const overridden = typeof (c.saveOverrides || {})[a.key] === "number";
     h += '<div class="save-pill">' +
       profDot(prof, "Competenza nel tiro salvezza di " + a.name + ": " + (prof ? "sì" : "no"), "save-prof", a.key) +
-      '<span class="short">' + a.short + "</span>" +
-      '<button type="button" class="bonus-btn" aria-label="Tira il tiro salvezza di ' + a.name + ": 1d20 " + signed(bonus) +
-      '" title="Tiro salvezza di ' + a.name + ": tira 1d20 " + signed(bonus) + '" data-act="roll" data-arg="' +
-      esc("Tiro salvezza di " + a.name) + '" data-bonus="' + bonus + '">' + signed(bonus) + "</button></div>";
+      '<span class="short">' + a.short + "</span>";
+    if (ui.editingSaves) {
+      h += '<span class="override-edit">' +
+        inlineNumber("Valore del tiro salvezza di " + a.name + " (calcolato " + signed(computed) + ")",
+          bonus, -20, 40, "save-override:" + a.key, "override-input") +
+        (overridden
+          ? '<button type="button" class="override-reset" aria-label="Ripristina il valore calcolato del tiro salvezza di ' +
+            a.name + ": " + signed(computed) + '" title="Ripristina il valore calcolato: ' + signed(computed) +
+            '" data-act="save-override-reset" data-arg="' + a.key + '">' + icon("rotate", 13) + "</button>"
+          : "") + "</span>";
+    } else {
+      h += '<button type="button" class="bonus-btn' + (overridden ? " overridden" : "") +
+        '" aria-label="Tira il tiro salvezza di ' + a.name + ": 1d20 " + signed(bonus) +
+        (overridden ? " (valore modificato a mano, calcolato " + signed(computed) + ")" : "") +
+        '" title="Tiro salvezza di ' + a.name + ": tira 1d20 " + signed(bonus) +
+        (overridden ? " · valore modificato a mano (calcolato " + signed(computed) + ")" : "") +
+        '" data-act="roll" data-arg="' + esc("Tiro salvezza di " + a.name) +
+        '" data-bonus="' + bonus + '">' + signed(bonus) +
+        (overridden ? '<span class="override-dot" aria-hidden="true">●</span>' : "") + "</button>";
+    }
+    h += "</div>";
   });
-  h += '</div><p class="side-note">Modificatori dei tiri salvezza' +
-    (aura > 0 ? " · Aura di protezione " + signed(aura) + " inclusa" : "") +
-    '</p><h2 class="panel-title">Tiri salvezza</h2></section>';
+  h += '</div><p class="side-note">' +
+    (ui.editingSaves
+      ? "Scrivi il valore che vuoi: vince su quello calcolato. La freccia ripristina il calcolato."
+      : "Modificatori dei tiri salvezza" +
+        (aura > 0 ? " · Aura di protezione " + signed(aura) + " inclusa" : "") +
+        (saveOverrideCount > 0
+          ? " · " + saveOverrideCount + (saveOverrideCount === 1 ? " valore modificato" : " valori modificati") + " a mano (●)"
+          : "")) + "</p>";
+  if (ui.editingSaves && saveOverrideCount > 0) {
+    h += '<div class="override-reset-all"><button type="button" class="btn" data-act="save-overrides-reset-all">' +
+      icon("rotate", 12) + " Ripristina tutti i valori calcolati</button></div>";
+  }
+  h += '<h2 class="panel-title">Tiri salvezza ' +
+    '<button type="button" class="pencil-btn' + (ui.editingSaves ? " on" : "") +
+    '" aria-expanded="' + ui.editingSaves + '" aria-label="' +
+    (ui.editingSaves ? "Chiudi la modifica dei valori dei tiri salvezza" : "Modifica i valori dei tiri salvezza con la matita") +
+    '" title="' + (ui.editingSaves ? "Fatto" : "Modifica i valori a mano") +
+    '" data-act="saves-edit">' + icon("pencil", 13) + "</button></h2></section>";
   const senseRow = (label, inner) =>
     '<div class="sense-row"><span class="num">' + inner + '</span><span class="name">' + label + "</span></div>";
   h += '<section class="panel side-panel" aria-label="Sensi">' +
@@ -1177,20 +1322,56 @@ function skillsColumn() {
     '<div class="skills-head" aria-hidden="true"><span class="label">Prof.</span><span class="label">Car.</span>' +
     '<span class="label">Abilità</span><span class="label right">Bonus</span></div>' +
     '<ul class="box-scroll skills-scroll" tabindex="0" role="region" aria-label="Elenco delle abilità, scorrevole" data-scroll-key="skills">';
+  const skillOverrideCount = Object.keys(c.skillOverrides || {}).length;
   SKILLS.forEach((skill) => {
     const prof = c.skillProficiencies.includes(skill.name);
     const bonus = skillBonus(skill);
+    const computed = computedSkillBonus(skill);
+    const overridden = typeof (c.skillOverrides || {})[skill.name] === "number";
     const short = (ABILITIES.find((a) => a.key === skill.ability) || {}).short || "";
     h += '<li class="skill-row">' +
       profDot(prof, "Competenza in " + skill.name + ": " + (prof ? "sì" : "no"), "skill-prof", skill.name) +
-      '<span class="car">' + short + '</span><span class="name">' + esc(skill.name) + "</span>" +
-      '<button type="button" class="bonus-btn" aria-label="Tira una prova di ' + esc(skill.name) + ": 1d20 " + signed(bonus) +
-      '" title="' + esc(skill.name) + ": tira 1d20 " + signed(bonus) + '" data-act="roll" data-arg="' +
-      esc(skill.name) + '" data-bonus="' + bonus + '">' + signed(bonus) + "</button></li>";
+      '<span class="car">' + short + '</span><span class="name">' + esc(skill.name) +
+      (ui.editingSkills && overridden
+        ? '<span class="override-note">calcolato ' + signed(computed) +
+          ' <button type="button" class="override-restore" aria-label="Ripristina il valore calcolato di ' +
+          esc(skill.name) + ": " + signed(computed) + '" title="Ripristina il valore calcolato: ' +
+          signed(computed) + '" data-act="skill-override-reset" data-arg="' + esc(skill.name) + '">' +
+          icon("rotate", 11) + " ripristina</button></span>"
+        : "") + "</span>";
+    if (ui.editingSkills) {
+      h += inlineNumber("Valore di " + skill.name + " (calcolato " + signed(computed) + ")",
+        bonus, -20, 40, "skill-override:" + skill.name, "override-input skill-override-input");
+    } else {
+      h += '<button type="button" class="bonus-btn' + (overridden ? " overridden" : "") +
+        '" aria-label="Tira una prova di ' + esc(skill.name) + ": 1d20 " + signed(bonus) +
+        (overridden ? " (valore modificato a mano, calcolato " + signed(computed) + ")" : "") +
+        '" title="' + esc(skill.name) + ": tira 1d20 " + signed(bonus) +
+        (overridden ? " · valore modificato a mano (calcolato " + signed(computed) + ")" : "") +
+        '" data-act="roll" data-arg="' + esc(skill.name) + '" data-bonus="' + bonus + '">' +
+        signed(bonus) + (overridden ? '<span class="override-dot" aria-hidden="true">●</span>' : "") +
+        "</button>";
+    }
+    h += "</li>";
   });
-  h += '</ul><p class="side-note">Competenze aggiuntive · bonus di competenza ' + signed(c.proficiencyBonus) +
-    " (suggerito " + signed(row.proficiency) + " al liv. " + c.level + ")</p>" +
-    '<h2 class="panel-title">Competenze</h2></section>';
+  h += '</ul><p class="side-note">' +
+    (ui.editingSkills
+      ? "Scrivi il valore che vuoi per ogni abilità: vince su quello calcolato, anche in Modalità sessione. Il pallino segna la competenza."
+      : "Competenze aggiuntive · bonus di competenza " + signed(c.proficiencyBonus) +
+        " (suggerito " + signed(row.proficiency) + " al liv. " + c.level + ")" +
+        (skillOverrideCount > 0
+          ? " · " + skillOverrideCount + (skillOverrideCount === 1 ? " valore modificato" : " valori modificati") + " a mano (●)"
+          : "")) + "</p>";
+  if (ui.editingSkills && skillOverrideCount > 0) {
+    h += '<div class="override-reset-all"><button type="button" class="btn" data-act="skill-overrides-reset-all">' +
+      icon("rotate", 12) + " Ripristina tutti i valori calcolati</button></div>";
+  }
+  h += '<h2 class="panel-title">Competenze ' +
+    '<button type="button" class="pencil-btn' + (ui.editingSkills ? " on" : "") +
+    '" aria-expanded="' + ui.editingSkills + '" aria-label="' +
+    (ui.editingSkills ? "Chiudi la modifica dei valori delle competenze" : "Modifica i valori delle competenze con la matita") +
+    '" title="' + (ui.editingSkills ? "Fatto" : "Modifica i valori a mano") +
+    '" data-act="skills-edit">' + icon("pencil", 13) + "</button></h2></section>";
   return h;
 }
 function defensesPanel() {
@@ -2158,6 +2339,7 @@ function backgroundTab() {
     field("Sottoclasse", "bg:subclass", c.subclass, 160) +
     field("Allineamento", "bg:alignment", c.alignment, 120) +
     field("Taglia", "bg:size", c.size, 60) +
+    field("Divinità", "bg:deity", c.deity || "", 200) +
     "</div>" +
     '<div style="margin-top:12px"><p class="label">Aspetto</p>' +
     '<textarea class="field" aria-label="Aspetto e descrizione" title="Aspetto e descrizione — tocca per modificare" rows="5" maxlength="4000" data-commit="appearance">' +
@@ -2665,8 +2847,7 @@ function sessionePage() {
   h += "</div>";
 
   /* Statistiche per i tiri */
-  const passive = (skillName, key) => 10 + abilityMod(c.abilities[key]) +
-    (c.skillProficiencies.includes(skillName) ? c.proficiencyBonus : 0);
+  /* Stessi valori della scheda, correzioni a mano (matita) incluse. */
   h += '<section class="sessione-box" aria-label="Statistiche per i tiri">' +
     '<div class="sessione-head-row"><h2 class="section-title left">Statistiche per i tiri — tocca per tirare 1d20</h2>' +
     '<div class="dice-modes" role="group" aria-label="Vantaggio o svantaggio per i tiri di questa schermata">' +
@@ -2703,7 +2884,7 @@ function sessionePage() {
     '<div class="stat-grid saves">' +
     ABILITIES.map((a) => {
       const proficient = c.saveProficiencies.includes(a.key);
-      const bonus = abilityMod(c.abilities[a.key]) + (proficient ? c.proficiencyBonus : 0) + aura;
+      const bonus = saveBonus(a.key);
       return rollBtn("Tiro salvezza di " + a.name, bonus,
         '<span class="stat-name">' + profMark(proficient) + a.short + '</span>' +
         '<span class="stat-bonus">' + signed(bonus) + "</span>");
@@ -2712,7 +2893,7 @@ function sessionePage() {
     '<div class="stat-grid skills">' +
     SKILLS.map((skill) => {
       const proficient = c.skillProficiencies.includes(skill.name);
-      const bonus = abilityMod(c.abilities[skill.ability]) + (proficient ? c.proficiencyBonus : 0);
+      const bonus = skillBonus(skill);
       const short = (ABILITIES.find((a) => a.key === skill.ability) || {}).short || "";
       return rollBtn("Prova di " + skill.name, bonus,
         '<span class="stat-name">' + profMark(proficient) + esc(skill.name) +
@@ -2865,7 +3046,7 @@ function indexPage() {
     { page: "dadi", title: "Dadi",
       detail: "Dadi digitali d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
     { page: "extra", title: "Extra",
-      detail: "Progressione del paladino 1–20 (ora livello " + c.level + "), contenuti extra, backup JSON e backup GitHub" },
+      detail: "Podcast della campagna e di equipaggiamento, progressione del paladino 1–20 (ora livello " + c.level + "), contenuti extra, backup JSON e backup GitHub" },
   ];
   const roman = ["I", "II", "III", "IV", "V"];
   const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5]
@@ -2919,16 +3100,112 @@ function diarioPage() {
       ["party", "Personaggi e party"], ["note", "Note e schizzi"],
     ]) + quick + body + "</div>";
 }
+/* ---------- Podcast in Extra: due serie, episodi modificabili ---------- */
+function podcastPlayable(url) { return /^https?:\/\/\S+$/i.test(String(url || "").trim()); }
+function podcastFormHtml() {
+  const d = ui.podcastDraft;
+  if (!d) return "";
+  const series = PODCAST_SERIES.find((x) => x.id === d.series) || PODCAST_SERIES[0];
+  return '<form class="inline-form podcast-form" data-form="podcast">' +
+    '<h3 class="podcast-form-title">' + (d.id ? "Modifica episodio" : "Nuovo episodio") +
+    " · " + esc(series.title) + "</h3>" +
+    '<div class="form-grid podcast-grid">' +
+    '<div><label class="label" for="pod-title">Titolo</label>' +
+    '<input class="field" id="pod-title" aria-label="Titolo dell\'episodio" maxlength="160" ' +
+    'placeholder="Es. Recap: la notte in mongolfiera" value="' + esc(d.title) + '" data-draft="podcastDraft.title"></div>' +
+    '<div><label class="label" for="pod-date">Data</label>' +
+    '<input class="field" id="pod-date" type="date" aria-label="Data dell\'episodio" value="' +
+    (/^\d{4}-\d{2}-\d{2}$/.test(d.dateText) ? d.dateText : "") + '" data-draft="podcastDraft.dateText"></div></div>' +
+    '<div style="margin-top:10px"><label class="label" for="pod-desc">Descrizione</label>' +
+    '<textarea class="field" id="pod-desc" aria-label="Descrizione dell\'episodio" maxlength="2000" rows="3" ' +
+    'placeholder="Di cosa parla l\'episodio, cosa ricordare, quando ascoltarlo…" data-draft="podcastDraft.description">' +
+    esc(d.description) + "</textarea></div>" +
+    '<div style="margin-top:10px"><label class="label" for="pod-url">Link audio (MP3)</label>' +
+    '<input class="field" id="pod-url" type="url" inputmode="url" aria-label="Link audio dell\'episodio" maxlength="2000" ' +
+    'placeholder="https://…/episodio.mp3 — vuoto finché la registrazione non è pronta" value="' +
+    esc(d.audioUrl) + '" data-draft="podcastDraft.audioUrl"></div>' +
+    (ui.podcastError ? '<p role="alert" class="podcast-error">' + esc(ui.podcastError) + "</p>" : "") +
+    '<div class="podcast-actions">' +
+    '<button type="submit" class="btn btn-red">' + icon("check", 14) + " Salva episodio</button>" +
+    '<button type="button" class="btn" data-act="podcast-cancel">' + icon("x", 14) + " Annulla</button></div></form>";
+}
+function podcastSection() {
+  const c = C();
+  let h = '<div class="podcast-wrap"><p class="podcast-intro">Due serie audio del diario: ' +
+    "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
+    "Ogni episodio si può modificare: quando una registrazione è pronta, incolla il suo link " +
+    "con «Modifica episodio» e compariranno player e pulsante per condividerlo.</p>";
+  PODCAST_SERIES.forEach((series) => {
+    const episodes = (c.podcasts || []).filter((e) => e.series === series.id).slice()
+      .sort((a, b) => String(b.dateText || "").localeCompare(String(a.dateText || "")));
+    h += '<section aria-label="Podcast: ' + esc(series.title) + '" class="podcast-series">' +
+      '<h2 class="podcast-series-title">' + icon("headphones", 18) + " " + esc(series.title) + "</h2>" +
+      '<p class="podcast-series-intro">' + esc(series.intro) + "</p>";
+    if (episodes.length === 0) {
+      h += '<p class="podcast-empty">' + esc(series.empty) + "</p>";
+    }
+    h += '<ul class="podcast-list">' + episodes.map((episode) => {
+      let item = '<li class="podcast-card"><div class="podcast-head">' +
+        '<h3>' + esc(episode.title) + "</h3>" +
+        (episode.dateText ? '<span class="podcast-date">' + esc(formatEntryDate(episode.dateText)) + "</span>" : "") +
+        "</div>" +
+        (episode.description ? '<p class="podcast-desc">' + esc(episode.description) + "</p>" : "");
+      if (podcastPlayable(episode.audioUrl)) {
+        item += '<audio controls preload="none" src="' + esc(episode.audioUrl.trim()) +
+          '" aria-label="Ascolta: ' + esc(episode.title) + '" class="podcast-player"></audio>' +
+          '<div class="podcast-actions">' +
+          '<button type="button" class="btn btn-red" aria-label="Condividi o copia il link di: ' +
+          esc(episode.title) + '" data-act="podcast-share" data-arg="' + esc(episode.id) + '">' +
+          icon("share", 14) + " Condividi / copia link</button>" +
+          '<a href="' + esc(episode.audioUrl.trim()) + '" target="_blank" rel="noreferrer" ' +
+          'class="podcast-open">Apri l\'audio</a></div>' +
+          (ui.podcastShareStatus[episode.id]
+            ? '<p role="status" class="podcast-share-status">' + esc(ui.podcastShareStatus[episode.id]) + "</p>"
+            : "");
+      } else {
+        item += '<p class="podcast-pending">Audio in arrivo: incolla il link con ' +
+          "«Modifica episodio» quando la registrazione è pronta.</p>";
+      }
+      item += '<div class="podcast-actions podcast-card-actions">' +
+        '<button type="button" class="btn" aria-label="Modifica episodio: ' + esc(episode.title) +
+        '" data-act="podcast-edit" data-arg="' + esc(episode.id) + '">' +
+        icon("pencil", 13) + " Modifica episodio</button>";
+      if (ui.podcastConfirmDelete === episode.id) {
+        item += '<span class="confirm-inline"><span class="q">Eliminare «' + esc(episode.title) + '»?</span>' +
+          '<button type="button" class="btn btn-red" data-act="podcast-delete-confirm" data-arg="' +
+          esc(episode.id) + '">Sì, elimina</button>' +
+          '<button type="button" class="btn" data-act="podcast-delete-cancel">Annulla</button></span>';
+      } else {
+        item += '<button type="button" class="btn" aria-label="Elimina episodio: ' + esc(episode.title) +
+          '" data-act="podcast-delete" data-arg="' + esc(episode.id) + '">' +
+          icon("trash", 13) + " Elimina</button>";
+      }
+      item += "</div>";
+      if (ui.podcastDraft && ui.podcastDraft.id === episode.id) item += podcastFormHtml();
+      return item + "</li>";
+    }).join("") + "</ul>";
+    if (ui.podcastDraft && !ui.podcastDraft.id && ui.podcastDraft.series === series.id) {
+      h += podcastFormHtml();
+    }
+    h += '<button type="button" class="btn btn-outline-red" style="margin-top:12px" ' +
+      'aria-label="Aggiungi episodio alla serie: ' + esc(series.title) +
+      '" data-act="podcast-add" data-arg="' + series.id + '">' +
+      icon("plus", 14) + " Aggiungi episodio</button></section>";
+  });
+  return h + "</div>";
+}
 function extraPage() {
-  const body = ui.extraSection === "backup"
+  const body = ui.extraSection === "podcast" ? podcastSection()
+    : ui.extraSection === "backup"
     ? "<div>" + backupPanel() +
       '<div class="sessione-actions" style="margin-top:12px">' +
       '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 14) + ' Nuova sessione</button>' +
       '<button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></div></div>'
     : progressionPage();
-  return "<div>" + chapterHeading("Extra", "Progressione del paladino, contenuti extra e backup.") +
+  return "<div>" + chapterHeading("Extra", "Podcast, progressione del paladino, contenuti extra e backup.") +
     sectionTabs("extra-section", "Sezioni extra", ui.extraSection, [
-      ["progressione", "Progressione del Paladino"], ["backup", "Contenuti extra e backup"],
+      ["podcast", "Podcast"], ["progressione", "Progressione del Paladino"],
+      ["backup", "Contenuti extra e backup"],
     ]) + body + "</div>";
 }
 const ENTRY_CONFIG = {
@@ -3457,8 +3734,7 @@ function dicePage(embedded) {
     .concat([{ label: "Attacco incantesimi", bonus: c.spellAttackBonus }])
     .concat(ABILITIES.map((a) => ({
       label: "TS " + a.name,
-      bonus: abilityMod(c.abilities[a.key]) +
-        (c.saveProficiencies.includes(a.key) ? c.proficiencyBonus : 0) + aura,
+      bonus: saveBonus(a.key),
     })));
   let h = '<div class="dice-page">' +
     (embedded ? "" : chapterHeading("Dadi digitali", "Dadi per la sessione: scegli il dado, la quantità e il modificatore, poi tira.")) +
@@ -4101,6 +4377,12 @@ function handleCommit(commit, el) {
     savePatch({ title: Object.assign({}, c.title, {
       history: c.title.history.map((entry) =>
         entry.id === parts[1] ? Object.assign({}, entry, { [field]: text }) : entry) }) });
+  } else if (head === "skill-override") {
+    const skill = SKILLS.find((x) => x.name === parts.slice(1).join(":"));
+    if (skill) setSkillOverride(skill, clampInt(parseItInt(value), -20, 40, skillBonus(skill)));
+    else render();
+  } else if (head === "save-override") {
+    setSaveOverride(parts[1], clampInt(parseItInt(value), -20, 40, saveBonus(parts[1])));
   } else if (head === "bg") {
     const field = parts[1];
     const text = value.trim();
@@ -4155,6 +4437,26 @@ function openManage() {
   ui.manageHp = { hpCurrent: r.hpCurrent, hpMax: r.hpMax, hpTemp: r.hpTemp };
   ui.manageError = "";
   ui.editingManage = true;
+}
+function sharePodcast(episode) {
+  const url = String(episode.audioUrl || "").trim();
+  const done = (text) => { ui.podcastShareStatus[episode.id] = text; render(); };
+  const copy = () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url)
+        .then(() => done("Link copiato: incollalo dove vuoi."))
+        .catch(() => done("Copia il link a mano: " + url));
+    } else {
+      done("Copia il link a mano: " + url);
+    }
+  };
+  if (navigator.share) {
+    navigator.share({ title: episode.title, text: episode.title, url })
+      .then(() => done("Link condiviso."))
+      .catch(copy);
+  } else {
+    copy();
+  }
 }
 function handleAction(act, arg, el) {
   const c = C(), r = R();
@@ -4359,6 +4661,39 @@ function handleAction(act, arg, el) {
     const has = c.skillProficiencies.includes(arg);
     savePatch({ skillProficiencies: has
       ? c.skillProficiencies.filter((n) => n !== arg) : c.skillProficiencies.concat([arg]) });
+  }
+  else if (act === "skills-edit") { ui.editingSkills = !ui.editingSkills; render(); }
+  else if (act === "saves-edit") { ui.editingSaves = !ui.editingSaves; render(); }
+  else if (act === "skill-override-reset") {
+    const skill = SKILLS.find((x) => x.name === arg);
+    if (skill) setSkillOverride(skill, computedSkillBonus(skill));
+  }
+  else if (act === "save-override-reset") setSaveOverride(arg, computedSaveBonus(arg));
+  else if (act === "skill-overrides-reset-all") savePatch({ skillOverrides: {} }, "Valori delle competenze ripristinati a quelli calcolati.");
+  else if (act === "save-overrides-reset-all") savePatch({ saveOverrides: {} }, "Valori dei tiri salvezza ripristinati a quelli calcolati.");
+  else if (act === "podcast-add") {
+    ui.podcastDraft = { id: null, series: arg === "personale" ? "personale" : "campagna",
+      title: "", dateText: new Date().toISOString().slice(0, 10), description: "", audioUrl: "" };
+    ui.podcastError = ""; ui.podcastConfirmDelete = null; render();
+  }
+  else if (act === "podcast-edit") {
+    const episode = (c.podcasts || []).find((e) => e.id === arg);
+    if (episode) {
+      ui.podcastDraft = Object.assign({}, episode);
+      ui.podcastError = ""; ui.podcastConfirmDelete = null; render();
+    }
+  }
+  else if (act === "podcast-cancel") { ui.podcastDraft = null; ui.podcastError = ""; render(); }
+  else if (act === "podcast-delete") { ui.podcastConfirmDelete = arg; render(); }
+  else if (act === "podcast-delete-cancel") { ui.podcastConfirmDelete = null; render(); }
+  else if (act === "podcast-delete-confirm") {
+    ui.podcastConfirmDelete = null;
+    if (ui.podcastDraft && ui.podcastDraft.id === arg) ui.podcastDraft = null;
+    savePatch({ podcasts: (c.podcasts || []).filter((e) => e.id !== arg) }, "Episodio eliminato.");
+  }
+  else if (act === "podcast-share") {
+    const episode = (c.podcasts || []).find((e) => e.id === arg);
+    if (episode) sharePodcast(episode);
   }
   else if (act === "training") {
     const has = c.trainingProficiencies.includes(arg);
@@ -4706,6 +5041,26 @@ function handleForm(form, arg) {
     ui.invAdding = false; ui.invError = "";
     ui.invFilter = "Tutti"; ui.invQuery = "";
     savePatch({ inventory: c.inventory.concat([item]) }, "Oggetto aggiunto all'inventario: " + item.name + ".");
+  } else if (form === "podcast") {
+    const d = ui.podcastDraft;
+    if (!d || !String(d.title).trim()) {
+      ui.podcastError = "Serve un titolo per salvare l'episodio."; render(); return;
+    }
+    const audioUrl = String(d.audioUrl || "").trim();
+    if (audioUrl && !podcastPlayable(audioUrl)) {
+      ui.podcastError = "Il link audio deve iniziare con http:// o https:// (oppure lascialo vuoto finché la registrazione non è pronta).";
+      render(); return;
+    }
+    const episode = { id: d.id || newId("pod"),
+      series: d.series === "personale" ? "personale" : "campagna",
+      title: String(d.title).trim().slice(0, 160),
+      dateText: String(d.dateText || "").trim().slice(0, 40),
+      description: String(d.description || "").slice(0, 2000),
+      audioUrl: audioUrl.slice(0, 2000) };
+    ui.podcastDraft = null; ui.podcastError = "";
+    savePatch({ podcasts: d.id
+      ? (c.podcasts || []).map((e) => (e.id === episode.id ? episode : e))
+      : (c.podcasts || []).concat([episode]) }, "Episodio salvato: " + episode.title + ".");
   } else if (form === "manage") {
     const d = ui.manageDraft, hp = ui.manageHp;
     if (!d || !String(d.name).trim()) {

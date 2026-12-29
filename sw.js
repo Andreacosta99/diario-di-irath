@@ -1,4 +1,8 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v16: sezione Podcast in Extra (campagna dal punto di vista di Irath e
+   equipaggiamento/scheda, episodi modificabili con player e condivisione),
+   valori di competenze e tiri salvezza modificabili con la matita, evento
+   di Lendys nel Diario (gemma solare, divinità Lendys, titolo Occhiosole).
    v15: rimossa la striscia scura sotto il banner (giuramento nel sottotitolo
    del banner, PE nel box Livello).
    v14: box di nuovo opachi come prima, Gestisci come matita accanto al nome
@@ -14,7 +18,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v15";
+const CACHE = "diario-irath-v16";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "assets/icon.svg",

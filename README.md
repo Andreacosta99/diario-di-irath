@@ -16,6 +16,13 @@ paladino con dettaglio completo (futuri in grigio), inventario unico di 33
 oggetti, ognuno espandibile con la descrizione dal manuale SRD (cosa fa,
 come si usa, azione richiesta, peso e valore) e oggetti magici con cariche, diario con 33 sessioni,
 party, lore, note e schizzi, progressione del paladino 1–20 e dadi digitali.
+In **Extra → Podcast** ci sono le due serie audio (campagna dal punto di vista
+di Irath; equipaggiamento e scheda) con episodi modificabili, player e pulsante
+«Condividi / copia link». I valori di competenze e tiri salvezza si correggono
+a mano con la **matita** accanto ai titoli «Competenze» e «Tiri salvezza»
+(ripristino dei valori calcolati incluso). Nel Diario, dopo Oros Vulk, c'è la
+voce speciale «La notte in mongolfiera — Lendys» con la risposta di Irath e il
+titolo Occhiosole di Lendys.
 
 È pensata per essere usata **in sessione dal telefono**, come app installabile,
 senza server: si pubblica su **GitHub Pages** e funziona anche offline dopo la
@@ -94,7 +101,7 @@ scheda su un altro telefono o computer.
 | `data.js` | Dati iniziali di Irath e elenco incantesimi, incorporati |
 | `data/seed.json` | Gli stessi dati iniziali in JSON, leggibili e riutilizzabili |
 | `manifest.webmanifest` | Manifest PWA («Diario di Irath», icone, tema) |
-| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v5`, network-first: online arriva subito la versione nuova) |
+| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v16`, network-first: online arriva subito la versione nuova) |
 | `assets.js`, `assets/icon.svg` | Icona, ritratto e sfondo fantasy incorporati come data URI |
 | `app-source/` | Sorgenti completi dell'app originale (client React + server actions + migrazioni), come riferimento |
 

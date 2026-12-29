@@ -1,1277 +1,1336 @@
 {
-  "character": {
-    "abilities": {
-      "cha": 16,
-      "con": 14,
-      "dex": 12,
-      "int": 8,
-      "str": 22,
-      "wis": 8
-    },
-    "alignment": "Caotico Vanaglorioso",
-    "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno.",
-    "armorClass": 21,
-    "armorNote": "con scudo",
-    "background": "Nobile",
-    "breathUses": 2,
-    "channelActive": "",
-    "className": "Paladino",
-    "coins": {
-      "copper": 45,
-      "electrum": 0,
-      "gold": 3911,
-      "platinum": 0,
-      "silver": 0
-    },
-    "conditions": [],
-    "customSpells": [],
-    "deathSaves": {
-      "failures": 0,
-      "successes": 0
-    },
-    "equipment": [
-      {
-        "detail": "×2",
-        "equipped": false,
-        "extra": "",
-        "id": "e1",
-        "name": "Pozione di Cura",
-        "description": "Fiala di fluido magico rosso che ripristina i punti ferita di chi la beve. È la cura d'emergenza più rapida a disposizione di Irath: non richiede slot né concentrazione e può rimettere in piedi un alleato a 0 punti ferita. Irath ne ha 2: segna −1 alla quantità a ogni uso.\nCome si usa: Azione bonus per berla o somministrarla a un'altra creatura entro 1,5 metri: chi la beve recupera 2d4 + 2 punti ferita.\nPeso 0,25 kg · valore di listino 50 mo"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e2",
-        "name": "Corda",
-        "description": "Matassa di corda robusta, di solito circa 15 metri: serve per scalare e calarsi (anche con il rampino), legare prigionieri e carichi, trainare, ancorare e improvvisare ponti o imbracature. Una creatura non consenziente si può legare solo se è afferrata, incapacitata o trattenuta; se le vengono legate le gambe resta trattenuta finché non si libera.\nCome si usa: Azione di Utilizzo per stringere un nodo con prova di Destrezza (Rapidità di mano) CD 10. La corda si può spezzare con Forza (Atletica) CD 20; per liberarsi da una legatura serve Destrezza (Acrobazia) CD 15 con un'azione.\nPeso 2,5 kg · valore di listino 1 mo"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e3",
-        "name": "Abito da Nobile Dragoide e Profumo",
-        "description": "Abiti eleganti in stoffe pregiate con dettagli raffinati, degni del rango di Irath: alcuni eventi e luoghi consentono l'accesso solo a chi li indossa, e a corte fanno la differenza tra essere trattato da nobile o da avventuriero di passaggio. Il profumo, in ampolla da 120 millilitri, completa la presenza: dopo averlo applicato, per 1 ora Irath ha vantaggio alle prove di Carisma (Persuasione) per influenzare un umanoide indifferente entro 1,5 metri.\nCome si usa: Si indossa per occasioni sociali e ufficiali; il profumo si applica prima dell'incontro e il suo effetto dura 1 ora.\nAbiti eleganti: peso 3 kg, valore 15 mo · profumo: valore 5 mo"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e4",
-        "name": "Ampolla piena",
-        "description": "Ampolla con capacità di 0,5 litri, registrata in scheda come «piena» senza che sia specificato di cosa: il contenuto andrebbe confermato col DM e annotato nelle note dell'oggetto, perché cambia tutto l'uso (olio da bruciare, acqua santa, acido o altro hanno regole diverse). Il contenitore in sé serve per trasportare liquidi e, se scagliato, si rompe all'impatto liberando il contenuto.\nCome si usa: Dipende dal contenuto: annotalo nelle note. Come riferimento, olio, acido e acqua santa si lanciano sostituendo un attacco dell'azione di Attacco, contro un bersaglio entro 6 metri.\nPeso 0,5 kg · ampolla vuota: valore di listino 2 mr"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e5",
-        "name": "Scudo",
-        "description": "Scudo impugnato in una mano che aumenta la Classe Armatura di +2 finché è impugnato: è già compreso nella CA 19 di Irath («con scudo»). Il beneficio richiede competenza negli scudi, che il paladino possiede; si può impugnare un solo scudo alla volta e la mano che lo regge non può impugnare armi a due mani o svolgere liberamente le componenti somatiche, salvo focus o simboli sacri montati sullo scudo.\nCome si usa: Azione di Utilizzo per indossarlo o toglierlo. Con il maglio Spezzamontagne impugnato a due mani lo scudo va riposto: si perde il +2 alla CA ma si guadagna il +1 dell'arma a due mani.\nPeso 3 kg · valore di listino 10 mo · +2 alla CA"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e6",
-        "name": "Cotta di Maglia",
-        "description": "Armatura pesante di anelli metallici intrecciati: CA base 16, senza aggiungere il modificatore di Destrezza. Richiede Forza 13 (Irath, con Forza 22, la porta senza rallentamenti; sotto quel punteggio la velocità cala di 3 metri) e impone svantaggio alle prove di Destrezza (Furtività). Chi indossa un'armatura pesante senza competenza ha svantaggio alle prove di Forza e Destrezza e non può lanciare incantesimi: il paladino è competente, quindi nessun problema. È l'armatura storica di Irath, ora affiancata dall'armatura a piastre.\nCome si usa: 10 minuti per indossarla, 5 minuti per toglierla. Con scudo e stile Difesa: 16 + 2 + 1 = CA 19, la CA attuale in scheda.\nPeso 27,5 kg · valore di listino 75 mo · CA base 16 · Forza 13 · svantaggio a Furtività"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e7",
-        "name": "Medaglione del Drago Spinato (Cuore di cenere)"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e8",
-        "name": "Pettorale di Corteccia Antica"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e9",
-        "name": "Sigillo del Firmamento Sacro"
-      },
-      {
-        "detail": "×20",
-        "equipped": false,
-        "extra": "",
-        "id": "e10",
-        "name": "Gallette di lichene secco",
-        "description": "Gallette di lichene essiccato, cibo da viaggio della campagna: dure, leggere e a lunga conservazione, come le gallette comprese nelle razioni giornaliere del manuale. Non hanno regole speciali nel manuale: valgono come provvista commestibile, utile come spuntino, esca o scorta d'emergenza quando le razioni vere scarseggiano. Irath ne ha 20.\nCome si usa: Si mangiano fuori combattimento; segna −1 alla quantità a ogni gallette consumata. Se sostituiscano una razione intera lo decide il DM.\nPeso e valore non indicati nel manuale · oggetto di campagna"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e-bracciali-duna",
-        "name": "Bracciali Protettivi del Guerriero di Duna"
-      },
-      {
-        "detail": "×1",
-        "equipped": false,
-        "extra": "",
-        "id": "e-spezzamontagne",
-        "name": "Spezzamontagne di Granito Primordiale"
-      },
-      {
-        "detail": "×1",
-        "equipped": true,
-        "extra": "CA base 18 · armatura pesante · Forza 15 · svantaggio alle prove di Furtività",
-        "id": "e-armatura-piastre",
-        "name": "Armatura a piastre",
-        "description": "La migliore armatura non magica del manuale: piastre d'acciaio sagomate e incernierate che coprono tutto il corpo. CA base 18, senza modificatore di Destrezza; richiede Forza 15 (Irath la supera ampiamente; sotto quel punteggio la velocità cala di 3 metri) e impone svantaggio alle prove di Destrezza (Furtività). Chi la indossa senza competenza in armature pesanti ha svantaggio alle prove di Forza e Destrezza e non può lanciare incantesimi: il paladino è competente.\nCome si usa: 10 minuti per indossarla, 5 minuti per toglierla: non è un cambio da fare in combattimento. Calcolo potenziale per Irath: 18 (piastre) + 2 (scudo) + 1 (stile Difesa) + 1 (Pettorale di Corteccia Antica) = CA 22. Segnare «Indossata» in inventario non cambia automaticamente la CA in scheda.\nPeso 32,5 kg · valore di listino 1.500 mo · CA base 18 · Forza 15 · svantaggio a Furtività"
-      }
-    ],
-    "experiencePoints": 11110,
-    "feats": [
-      {
-        "detail": "da background",
-        "equipped": false,
-        "extra": "",
-        "id": "ft1",
-        "name": "Abile"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "ft2",
-        "name": "Maestro delle Armi su Asta"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "ft3",
-        "name": "Sentinella"
-      }
-    ],
-    "features": [
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "f1",
-        "name": "Imposizione delle Mani"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "f2",
-        "name": "Padronanza d'Arma"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "f3",
-        "name": "Stile di Combattimento: Difesa"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "f4",
-        "name": "Punizione del Paladino"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "f5",
-        "name": "Incanalare Divinità"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "f6",
-        "name": "Giuramento di Devozione"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "f7",
-        "name": "Attacco Extra"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "f8",
-        "name": "Cavalcatura fedele"
-      }
-    ],
-    "hitDice": "5d10",
-    "initiative": 1,
-    "inspiration": false,
-    "inventory": [
-      {
-        "category": "Consumabili",
-        "equipped": false,
-        "id": "inv-razioni",
-        "name": "Razioni giornaliere",
-        "note": "",
-        "quantity": 100,
-        "unitGold": 0.5,
-        "unitSilver": 0,
-        "description": "Cibo conservabile per una giornata di viaggio: carne secca, frutta secca, gallette e frutta a guscio. Una razione copre il fabbisogno alimentare di un giorno; restare senza cibo espone ai rischi del digiuno e della malnutrizione. Con 100 razioni Irath ha scorte per mesi, ma ogni razione pesa circa 1 kg: in totale sono circa 100 kg, da trasportare su cavalcatura o in accampamento, non sulle spalle.\nCome si usa: Si consuma durante la giornata o al riposo; nessuna azione richiesta in combattimento. Segna −1 alla quantità per ogni giorno di viaggio.\nPeso circa 1 kg l'una · valore di listino 5 ma (0,5 mo)"
-      },
-      {
-        "category": "Accampamento e cavalcatura",
-        "equipped": false,
-        "id": "inv-tenda",
-        "name": "Tenda (2 persone)",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 2,
-        "unitSilver": 0,
-        "description": "Tenda da campo in cui possono dormire al massimo due creature di taglia Piccola o Media. Ripara da pioggia, vento e sguardi indiscreti durante i riposi lunghi all'aperto; non offre protezione reale da freddo estremo o attacchi, quindi va combinata con giaciglio e coperta e montata in un posto difendibile.\nCome si usa: Montaggio e smontaggio fuori combattimento, in pochi minuti; pioli e tiranti si fissano con il martello. Utile anche come riparo improvvisato per feriti o prigionieri.\nPeso 10 kg · valore di listino 2 mo"
-      },
-      {
-        "category": "Strumenti",
-        "equipped": false,
-        "id": "inv-fabbro",
-        "name": "Strumenti da fabbro",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 20,
-        "unitSilver": 0,
-        "description": "Set completo da forgia: martelli, pinze, scalpelli e attrezzi per lavorare il metallo. Con competenza negli strumenti si aggiunge il bonus di competenza alle prove che li usano (e vantaggio se si ha anche competenza nell'abilità della prova). Servono per creare e riparare armi da mischia, armature medie e pesanti, triboli, spuntoni di ferro, catene, piedi di porco, rampini, sfere metalliche e pentole di ferro: insieme al carbone e agli scarti metallici permettono a Irath di mantenere e riparare il proprio equipaggiamento.\nCome si usa: Azione di Utilizzo per forzare l'apertura di una porta o di un contenitore: prova di Forza con CD 20. Creazione e riparazioni richiedono tempo, una forgia o almeno un fuoco adeguato e materiali.\nPeso 4 kg · valore di listino 20 mo"
-      },
-      {
-        "category": "Accampamento e cavalcatura",
-        "equipped": false,
-        "id": "inv-borse-sella",
-        "name": "Paio di borse da sella",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 4,
-        "unitSilver": 0,
-        "description": "Due borse appese ai fianchi della sella, una per lato, per trasportare provviste e attrezzi sulla cavalcatura senza caricarli sulle spalle. Sono il posto naturale per razioni, otre, acciarino e piccoli strumenti: il peso lo porta l'animale, che ha una capacità di trasporto molto superiore a quella di un personaggio. Vanno bilanciate tra i due lati e chiuse bene prima di galoppare o combattere in sella.\nCome si usa: Si fissano alla sella da galoppo; riporre o prendere un oggetto dalle borse in combattimento richiede in genere l'azione di Utilizzo, a discrezione del DM.\nValore di listino 4 mo · peso non indicato nel manuale SRD"
-      },
-      {
-        "category": "Accampamento e cavalcatura",
-        "equipped": false,
-        "id": "inv-sella",
-        "name": "Sella da galoppo",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 10,
-        "unitSilver": 0,
-        "description": "Sella leggera da viaggio e da corsa, completa di morso, briglia, redini e finimenti necessari per cavalcare. È pensata per la velocità e i lunghi spostamenti: a differenza della sella militare non conferisce vantaggio alle prove per non farsi disarcionare, e per creature acquatiche o volanti servirebbe una sella esotica. A essa si agganciano le borse da sella.\nCome si usa: Si monta sulla cavalcatura fuori combattimento; salire e scendere di sella costa metà del movimento, secondo le regole di combattimento in sella.\nPeso 12,5 kg · valore di listino 10 mo"
-      },
-      {
-        "category": "Accampamento e cavalcatura",
-        "equipped": false,
-        "id": "inv-giaciglio",
-        "name": "Giaciglio",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 1,
-        "unitSilver": 0,
-        "description": "Sacco a pelo imbottito in cui può dormire una creatura di taglia Piccola o Media. Chi dorme nel giaciglio supera automaticamente i tiri salvezza contro il freddo estremo: nelle notti gelide della Distesa di Glacis è la differenza tra un riposo lungo tranquillo e una notte di sofferenza. Si arrotola e si lega allo zaino o alla sella.\nCome si usa: Si stende al momento del riposo, meglio dentro la tenda; nessuna azione in combattimento.\nPeso 3,5 kg · valore di listino 1 mo"
-      },
-      {
-        "category": "Accampamento e cavalcatura",
-        "equipped": false,
-        "id": "inv-coperta",
-        "name": "Coperta",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 0,
-        "unitSilver": 5,
-        "description": "Coperta pesante da viaggio. Finché Irath vi è avvolto, ha vantaggio ai tiri salvezza contro il freddo estremo; combinata con il giaciglio (che quei tiri li fa superare automaticamente) rende le notti all'aperto molto più sicure. Torna utile anche per coprire un ferito, avvolgere oggetti fragili o improvvisare una barella con due pali.\nCome si usa: Si usa durante il riposo o per proteggere qualcuno dal freddo; nessuna azione richiesta.\nPeso 1,5 kg · valore di listino 5 ma"
-      },
-      {
-        "category": "Accampamento e cavalcatura",
-        "equipped": false,
-        "id": "inv-otre",
-        "name": "Otre per l'acqua",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 0,
-        "unitSilver": 2,
-        "description": "Contenitore flessibile in pelle con capacità di 2 litri, abbastanza per la razione d'acqua giornaliera di una persona. Bere troppo poco espone al rischio di disidratazione, soprattutto nel deserto di Solis: l'otre va riempito a ogni fonte e tenuto nelle borse da sella o a portata di mano.\nCome si usa: Bere è gratuito fuori combattimento; in combattimento prendere e usare un oggetto del genere richiede in genere l'azione di Utilizzo.\nPeso 2,5 kg da pieno · valore di listino 2 ma"
-      },
-      {
-        "category": "Accampamento e cavalcatura",
-        "equipped": false,
-        "id": "inv-acciarino",
-        "name": "Acciarino e pietra focaia",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 0,
-        "unitSilver": 5,
-        "description": "Piccolo contenitore per accendere il fuoco: acciarino, pietra focaia e materiale combustibile, di solito stracci essiccati e bagnati d'olio. È lo strumento base per falò, torce e lampade a ogni accampamento, e per dare fuoco a materiale infiammabile quando serve un diversivo o un'arma improvvisata.\nCome si usa: Azione bonus per accendere una candela, una lampada, una lanterna, una torcia o altro materiale infiammabile; accendere un fuoco di altro tipo richiede 1 minuto.\nPeso 0,5 kg · valore di listino 5 ma"
-      },
-      {
-        "category": "Strumenti",
-        "equipped": false,
-        "id": "inv-rampino",
-        "name": "Rampino",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 2,
-        "unitSilver": 0,
-        "description": "Gancio di ferro a più punte da lanciare verso una ringhiera, una sporgenza o un altro appiglio. Legato a una corda diventa una via di scalata per mura, scogliere e tetti; può anche agganciare oggetti lontani o trascinare qualcosa verso di sé.\nCome si usa: Azione di Utilizzo per lanciarlo verso un appiglio entro 15 metri: prova di Destrezza (Acrobazia) CD 13 perché faccia presa. Poi ci si arrampica lungo la corda legata al gancio.\nPeso 2 kg · valore di listino 2 mo"
-      },
-      {
-        "category": "Strumenti",
-        "equipped": false,
-        "id": "inv-piede-porco",
-        "name": "Piede di porco",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 2,
-        "unitSilver": 0,
-        "description": "Barra di ferro con estremità a leva, pensata per forzare porte, casse, coperchi e grate. Usandolo, Irath ha vantaggio alle prove di Forza in cui è possibile applicare la sua leva: è lo strumento classico per aprire ciò che è chiuso, incastrato o inchiodato, anche se raramente in silenzio.\nCome si usa: Si impugna a due mani e si fa leva: vantaggio alla prova di Forza pertinente; in combattimento forzare qualcosa richiede in genere l'azione di Utilizzo.\nPeso 2,5 kg · valore di listino 2 mo"
-      },
-      {
-        "category": "Strumenti",
-        "equipped": false,
-        "id": "inv-carbone",
-        "name": "Carbone e scarti metallici (per la forgia)",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 5,
-        "unitSilver": 0,
-        "description": "Combustibile e metallo di recupero per lavorare alla forgia con gli strumenti da fabbro: riparare lame e armature, raddrizzare punte, rifare chiodi, spuntoni e piccoli pezzi di ricambio. Non è un oggetto del manuale con regole proprie: è materiale di consumo, e quanto basta per un lavoro dipende dal DM e da ciò che Irath vuole creare o riparare.\nCome si usa: Si consuma durante lavori di forgia e riparazione con gli strumenti da fabbro, in tempi di riposo o in una fucina.\nValore registrato in scheda: 5 mo · peso non indicato"
-      },
-      {
-        "category": "Strumenti",
-        "equipped": false,
-        "id": "inv-specchio",
-        "name": "Specchio d'acciaio",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 5,
-        "unitSilver": 0,
-        "description": "Specchio portatile in acciaio lucidato, infrangibile a differenza del vetro. Serve per la cura della persona, ma in avventura è soprattutto uno strumento di esplorazione: sbirciare dietro gli angoli e oltre le porte senza esporsi, controllare sopra la testa o dietro le spalle, e riflettere la luce del sole per inviare segnali a distanza.\nCome si usa: Si impugna in una mano; usarlo per osservare con cautela è parte dell'esplorazione, in combattimento può richiedere l'azione di Utilizzo a discrezione del DM.\nPeso 0,25 kg · valore di listino 5 mo"
-      },
-      {
-        "category": "Strumenti",
-        "equipped": false,
-        "id": "inv-spuntoni",
-        "name": "Spuntoni di ferro",
-        "note": "",
-        "quantity": 10,
-        "unitGold": 0.1,
-        "unitSilver": 0,
-        "description": "Chiodi di ferro robusti, venduti in gruppi di dieci. Conficcati con un martello nel legno, nel terreno o in materiali simili, servono per bloccare una porta (incuneandola o inchiodandola), fissare una corda o una catena per scalare o calarsi, ancorare la tenda o creare appigli improvvisati.\nCome si usa: Azione di Utilizzo per conficcare uno spuntone con un oggetto contundente come il martello. Irath ne ha 10: segna −1 a ogni spuntone lasciato sul posto.\nPeso 2,5 kg per il gruppo di dieci · valore di listino 1 mo per dieci (0,1 mo l'uno)"
-      },
-      {
-        "category": "Strumenti",
-        "equipped": false,
-        "id": "inv-martello",
-        "name": "Martello",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 1,
-        "unitSilver": 0,
-        "description": "Martello da lavoro, compagno inseparabile di spuntoni e pioli da tenda: conficca chiodi e pioli, raddrizza metallo, rompe piccole pietre e aiuta in ogni lavoro da fabbro o da accampamento. Non è un'arma da guerra come il martello da guerra o quello leggero: usato in combattimento sarebbe un'arma improvvisata.\nCome si usa: Si usa insieme agli spuntoni di ferro (azione di Utilizzo per conficcarli) e per i lavori di forgia e accampamento.\nValore registrato in scheda: 1 mo · ingombro ridotto"
-      },
-      {
-        "category": "Strumenti",
-        "equipped": false,
-        "id": "inv-manette",
-        "name": "Paio di manette di ferro",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 2,
-        "unitSilver": 0,
-        "description": "Manette di ferro con la loro chiave, per immobilizzare un prigioniero di taglia Piccola o Media. La creatura ammanettata ha svantaggio ai tiri per colpire; se le manette sono attaccate a una catena o a un gancio fissi in posizione, è anche trattenuta. Senza chiave, la serratura si può scassinare con gli arnesi da scasso (Destrezza, Rapidità di mano, CD 15).\nCome si usa: Azione di Utilizzo e prova di Destrezza (Rapidità di mano) CD 13 per bloccare una creatura non consenziente entro 1,5 metri che sia afferrata, incapacitata o trattenuta. Per liberarsi: Rapidità di mano CD 20 con un'azione, oppure rompere le manette con Forza (Atletica) CD 25.\nPeso 3 kg · valore di listino 2 mo"
-      },
-      {
-        "category": "Consumabili",
-        "equipped": false,
-        "id": "inv-acqua-santa",
-        "name": "Ampolla di acqua santa",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 25,
-        "unitSilver": 0,
-        "description": "Ampolla di acqua benedetta, arma classica contro immondi e non morti: scagliata contro una di queste creature la brucia con danno radiante. È anche un componente materiale di incantesimi come Benedizione (acqua santa spruzzata), quindi può servire in entrambi i modi. L'ampolla si rompe all'impatto e si consuma.\nCome si usa: Quando Irath compie l'azione di Attacco, può sostituire uno dei suoi attacchi con il lancio dell'ampolla verso una creatura visibile entro 6 metri: tiro salvezza su Destrezza CD 8 + modificatore di Destrezza + bonus di competenza; se è un immondo o un non morto e fallisce, subisce 2d8 danni radiosi. Segna −1 alla quantità dopo l'uso.\nPeso 0,5 kg · valore di listino 25 mo"
-      },
-      {
-        "category": "Altro",
-        "equipped": false,
-        "id": "inv-triboli",
-        "name": "Sacchetto di triboli / sfere metalliche",
-        "note": "",
-        "quantity": 1,
-        "unitGold": 2,
-        "unitSilver": 0,
-        "description": "Sacchetto con due classici ostacoli da spargere sul terreno. I triboli sono punte di ferro che feriscono chi li calpesta e ne fermano l'avanzata; le sfere metalliche rendono il pavimento scivoloso e fanno cadere proni chi vi entra. Entrambi coprono un'area e restano efficaci finché non vengono raccolti: ideali per proteggere una porta, una ritirata o il fianco del gruppo. Recuperarli richiede 10 minuti.\nCome si usa: Azione di Utilizzo per spargerli. Triboli: coprono 1,5 metri quadrati entro 1,5 metri; chi entra nell'area per la prima volta in un turno supera un tiro salvezza su Destrezza CD 15 o subisce 1 danno perforante e la sua velocità scende a 0 fino all'inizio del suo turno successivo. Sfere metalliche: coprono 3 metri quadrati entro 3 metri; tiro salvezza su Destrezza CD 10 o la creatura cade prona.\nPeso 1 kg · valore di listino 1 mo (ciascun tipo)"
-      }
-    ],
-    "languages": "Draconico, Comune, Segni",
-    "level": 5,
-    "levelNews": null,
-    "magicItems": [],
-    "name": "Irath il distratto",
-    "passivePerception": 9,
-    "preparedSpells": [
-      "Benedizione",
-      "Cura ferite",
-      "Eroismo",
-      "Favore divino",
-      "Preghiera di guarigione",
-      "Ristorare inferiore"
-    ],
-    "proficiencyBonus": 3,
-    "resistances": [
-      {
-        "detail": "medaglione",
-        "equipped": false,
-        "extra": "",
-        "id": "r1",
-        "name": "Resistenza al fuoco"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "r2",
-        "name": "Resistenza a veleno e acido"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "r3",
-        "name": "Immunità a paura e affascinato"
-      }
-    ],
-    "saveProficiencies": [
-      "wis",
-      "cha"
-    ],
-    "size": "Media",
-    "skillProficiencies": [
-      "Atletica",
-      "Storia",
-      "Religione",
-      "Intimidire"
-    ],
-    "smiteFreeUsed": false,
-    "species": "Draconide",
-    "speed": "9 m",
-    "spellAbility": "Carisma",
-    "spellAttackBonus": 6,
-    "spellSaveDc": 13,
-    "subclass": "Giuramento di Devozione",
-    "title": {
-      "description": "",
-      "full": "Irath, Occhiosole di Lendys",
-      "history": [],
-      "prefix": "Occhiosole",
-      "prefixEffect": "Bonus permanente: riduzione di 5 al danno radioso subito. La gemma solare nell'orbita assorbe e canalizza parte della luce divina senza lasciarlo accecato.",
-      "suffix": "di Lendys",
-      "suffixEffect": "Malus permanente: +5 al danno necrotico/oscuro subito. Il legame rigido e luminoso con la bilancia del culto espone le sue difese quando l'oscurità non è giudicata, ma corrompe."
-    },
-    "trainingProficiencies": [
-      "Armature leggere",
-      "Armature medie",
-      "Armature pesanti",
-      "Scudi",
-      "Armi semplici",
-      "Armi da guerra"
-    ],
-    "traits": [
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "t1",
-        "name": "Scurovisione"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "t2",
-        "name": "Discendenza Draconica"
-      },
-      {
-        "detail": "2 per riposo lungo",
-        "equipped": false,
-        "extra": "",
-        "id": "t3",
-        "name": "Arma a Soffio"
-      },
-      {
-        "detail": "10 minuti, 1 uso per riposo lungo",
-        "equipped": false,
-        "extra": "",
-        "id": "t4",
-        "name": "Volo Draconico"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "t5",
-        "name": "Paura Draconica"
-      },
-      {
-        "detail": "",
-        "equipped": false,
-        "extra": "",
-        "id": "t6",
-        "name": "Pelle di Drago"
-      },
-      {
-        "detail": "Vantaggio alle prove di presenza fisica",
-        "equipped": false,
-        "extra": "Ali recise dal collasso del portale di Valerius. Nota: in tensione con Volo Draconico, da chiarire col DM.",
-        "id": "t-drago-senza-ali",
-        "name": "Drago senza Ali"
-      }
-    ],
-    "weapons": [
-      {
-        "detail": "+9 (Forza +6 + competenza +3)",
-        "equipped": false,
-        "extra": "Danno 1d10 + 1d4 · -2 ai tiri di vista; nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo",
-        "id": "w1",
-        "name": "Bastione del Sacrificio Eterno"
-      },
-      {
-        "detail": "+9 (Forza +6 + competenza +3)",
-        "equipped": false,
-        "extra": "Danno 1d8 + 1d6 freddo · Punizione Divina convertibile in freddo (velocità -3 m); Rancore di Shurruth 1/riposo breve",
-        "id": "w2",
-        "name": "L'Astro di Ghiaccio Ardente"
-      },
-      {
-        "detail": "+9 (Forza +6 + competenza +3)",
-        "equipped": false,
-        "extra": "Danno 1d4 taglienti",
-        "id": "w3",
-        "name": "Artigli retrattili"
-      },
-      {
-        "detail": "Tiro salvezza Destrezza (CD 8 + competenza + Costituzione)",
-        "equipped": false,
-        "extra": "2d10 acido · Linea 9 m × 1,5 m",
-        "id": "w4",
-        "name": "Soffio d'Acido"
-      },
-      {
-        "detail": "+10 (+1 magico, Forza +6 + competenza +3)",
-        "equipped": false,
-        "extra": "Danno 2d6 contundenti +1 · Pesante, due mani; critico: TS Forza CD 14 o Prono entro 1,5 m; a due mani +1 CA",
-        "id": "w-spezzamontagne",
-        "name": "Spezzamontagne di Granito Primordiale"
-      }
-    ],
-    "backupAlignedAt": "2026-12-27"
+ "character": {
+  "abilities": {
+   "cha": 16,
+   "con": 14,
+   "dex": 12,
+   "int": 8,
+   "str": 22,
+   "wis": 8
   },
-  "entries": [
-    {
-      "body": "Fidato compagno di Loki, rivelato sicario in incognito del clan dei Ratti della Piaga: ha sequestrato Enel attraverso il portale di Tesla.",
-      "createdAt": "2026-12-27T11:14:19.060Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 68,
-      "kind": "lore",
-      "title": "Relic Naso d'Oro",
-      "updatedAt": "2026-12-27T11:14:19.060Z"
-    },
-    {
-      "body": "Creatore di portali interdimensionali, che ancora non ne controlla perfettamente l'uso.",
-      "createdAt": "2026-12-27T11:14:19.045Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 67,
-      "kind": "lore",
-      "title": "Tesla",
-      "updatedAt": "2026-12-27T11:14:19.045Z"
-    },
-    {
-      "body": "Nome pronunciato da Otto al risveglio, con terrore negli occhi di Fiona: segreti che potrebbero incrinare il party.",
-      "createdAt": "2026-12-27T11:14:19.033Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 66,
-      "kind": "lore",
-      "title": "Bael",
-      "updatedAt": "2026-12-27T11:14:19.033Z"
-    },
-    {
-      "body": "Gran Visir di Zahar: traeva potere da un patto con un diavolo minore, Hazram l'Arido. Ucciso dal colpo finale di Zarak.",
-      "createdAt": "2026-12-27T11:14:19.021Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 65,
-      "kind": "lore",
-      "title": "Gran Visir Malik",
-      "updatedAt": "2026-12-27T11:14:19.021Z"
-    },
-    {
-      "body": "Erede regnante di Zahar dopo la caduta di Malik: ha concesso il lasciapassare per lo scavo e donato due mongolfiere.",
-      "createdAt": "2026-12-27T11:14:19.006Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 64,
-      "kind": "lore",
-      "title": "Regina Zulma",
-      "updatedAt": "2026-12-27T11:14:19.006Z"
-    },
-    {
-      "body": "A Veridiana sa più di quanto voglia far apparire.",
-      "createdAt": "2026-12-27T11:14:18.993Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 63,
-      "kind": "lore",
-      "title": "Magister Thaladar",
-      "updatedAt": "2026-12-27T11:14:18.993Z"
-    },
-    {
-      "body": "Giullare di corte di Skryfall ingannato da Vanthraxx; la sua vera essenza è Vorath, Divoratore degli Echi, ridotto in polvere da Irath e Thordak.",
-      "createdAt": "2026-12-27T11:14:18.981Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 62,
-      "kind": "lore",
-      "title": "Giullare / Vorath",
-      "updatedAt": "2026-12-27T11:14:18.981Z"
-    },
-    {
-      "body": "Halfling infido dalle merci strane, poi rivelato burattino di una viverna psichica; il Djinn Thistle è un nemico invisibile e insidioso.",
-      "createdAt": "2026-12-27T11:14:18.968Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 61,
-      "kind": "lore",
-      "title": "Thistle",
-      "updatedAt": "2026-12-27T11:14:18.968Z"
-    },
-    {
-      "body": "Braccio destro di Vanthraxx; il suo portale collassato ha catapultato il gruppo sulle Vette di Aethelgard e reciso le ali di Irath. Il suo Sancta Sanctorum è pieno di alambicchi e librerie.",
-      "createdAt": "2026-12-27T11:14:18.953Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 60,
-      "kind": "lore",
-      "title": "Valerius",
-      "updatedAt": "2026-12-27T11:14:18.953Z"
-    },
-    {
-      "body": "Alto drago rosso: un suo artiglio è stato ritrovato dopo l'orsogufo; dato per disperso, rivive sotto l'isola di Sonno del Drago.",
-      "createdAt": "2026-12-27T11:14:18.941Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 59,
-      "kind": "lore",
-      "title": "Shurruth",
-      "updatedAt": "2026-12-27T11:14:18.941Z"
-    },
-    {
-      "body": "In veste reale a Sonno del Drago: ha indicato la Fonte delle Acque Sorgive e la strada verso la conoscenza del male. I suoi veri piani per il gruppo restano una domanda aperta.",
-      "createdAt": "2026-12-27T11:14:18.928Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 58,
-      "kind": "lore",
-      "title": "Runara",
-      "updatedAt": "2026-12-27T11:14:18.928Z"
-    },
-    {
-      "body": "L'oscuro signore: voleva il potere di Shurruth, ha soggiogato un drago elementale e muove eserciti, mercenari e maghi su più fronti.",
-      "createdAt": "2026-12-27T11:14:18.916Z",
-      "dateText": "",
-      "extra": "Figura",
-      "id": 57,
-      "kind": "lore",
-      "title": "Vanthraxx",
-      "updatedAt": "2026-12-27T11:14:18.916Z"
-    },
-    {
-      "body": "Isola della Distesa di Glacis: gola con raptor modificati e foresta primordiale. La statuetta di Fiona è agitata.",
-      "createdAt": "2026-12-27T11:14:18.901Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 56,
-      "kind": "lore",
-      "title": "Isola di Oros Vulk",
-      "updatedAt": "2026-12-27T11:14:18.901Z"
-    },
-    {
-      "body": "Distesa di ghiaccio perenne raggiunta in mongolfiera: permafrost fangosi, geyser velenosi e storie raccapriccianti.",
-      "createdAt": "2026-12-27T11:14:18.886Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 55,
-      "kind": "lore",
-      "title": "Distesa di Glacis",
-      "updatedAt": "2026-12-27T11:14:18.886Z"
-    },
-    {
-      "body": "Grande città del deserto: coprifuoco, fogne, palazzo reale e Tempio Dimenticato. Ora regna Zulma, dopo la caduta del Gran Visir Malik.",
-      "createdAt": "2026-12-27T11:14:18.873Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 54,
-      "kind": "lore",
-      "title": "Zahar",
-      "updatedAt": "2026-12-27T11:14:18.873Z"
-    },
-    {
-      "body": "Villaggio goblin creato dentro lo scheletro di una creatura primordiale colossale; capo tribù Krix-Krix.",
-      "createdAt": "2026-12-27T11:14:18.861Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 53,
-      "kind": "lore",
-      "title": "Silt-Glow",
-      "updatedAt": "2026-12-27T11:14:18.861Z"
-    },
-    {
-      "body": "Dune e vento sferzante: scorpioni delle dune, oasi di Morrigan e uno scavo antico che potrebbe racchiudere verità scottanti.",
-      "createdAt": "2026-12-27T11:14:18.849Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 52,
-      "kind": "lore",
-      "title": "Deserto di Solis",
-      "updatedAt": "2026-12-27T11:14:18.849Z"
-    },
-    {
-      "body": "Meta cercata negli Archivi Proibiti di Veridiana: la mappa era nel tomo proibito.",
-      "createdAt": "2026-12-27T11:14:18.837Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 51,
-      "kind": "lore",
-      "title": "Vilfronda",
-      "updatedAt": "2026-12-27T11:14:18.837Z"
-    },
-    {
-      "body": "Capitale della Foresta di Smeraldo: Fondaco del Lamento, bassifondi, Archivi Proibiti e Casa d'Aste corrotta. Battaglia finale per la foresta contro l'esercito di Vanthraxx.",
-      "createdAt": "2026-12-27T11:14:18.825Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 50,
-      "kind": "lore",
-      "title": "Veridiana e Foresta di Smeraldo",
-      "updatedAt": "2026-12-27T11:14:18.825Z"
-    },
-    {
-      "body": "Profondità oltre la porta di Ossidiana, dal Cammino di Narfam: Khaz-Mud il FangoForgia ne guardava l'entrata.",
-      "createdAt": "2026-12-27T11:14:18.813Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 49,
-      "kind": "lore",
-      "title": "Cuore della Montagna",
-      "updatedAt": "2026-12-27T11:14:18.813Z"
-    },
-    {
-      "body": "Regno del re Skryfall; il castello della Guglia del Tuono Eterno custodisce atrio dei trofei, biblioteche, sala del trono del Giullare e segrete.",
-      "createdAt": "2026-12-27T11:14:18.801Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 48,
-      "kind": "lore",
-      "title": "Skyfall/Skryfall e Guglia del Tuono Eterno",
-      "updatedAt": "2026-12-27T11:14:18.801Z"
-    },
-    {
-      "body": "Montagne ostili raggiunte dopo il portale di Valerius: Segugi Ombra, Api Regine ammaliatrici, formiche corazzate, vespe giganti.",
-      "createdAt": "2026-12-27T11:14:18.789Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 47,
-      "kind": "lore",
-      "title": "Vette di Aethelgard",
-      "updatedAt": "2026-12-27T11:14:18.789Z"
-    },
-    {
-      "body": "Nave scenario di un rituale oscuro di una setta draconica: tracciamento e sottomissione draconica, spiriti della ciurma, ponte inferiore allagato.",
-      "createdAt": "2026-12-27T11:14:18.778Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 46,
-      "kind": "lore",
-      "title": "Soffio del Vento",
-      "updatedAt": "2026-12-27T11:14:18.778Z"
-    },
-    {
-      "body": "Mondo arcano e maledetto: funghi viola, cristalli neri e una nave incagliata sulla costa vicina.",
-      "createdAt": "2026-12-27T11:14:18.766Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 45,
-      "kind": "lore",
-      "title": "Grotte di Micosina",
-      "updatedAt": "2026-12-27T11:14:18.766Z"
-    },
-    {
-      "body": "Città assediata dall'esercito di non morti: i coboldi sono grati per essere stati salvati. Shurruth rivive sotto l'isola.",
-      "createdAt": "2026-12-27T11:14:18.754Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 44,
-      "kind": "lore",
-      "title": "Sonno del Drago",
-      "updatedAt": "2026-12-27T11:14:18.754Z"
-    },
-    {
-      "body": "L'isola di Sonno del Drago, attanagliata dal male che Runara indica come minaccia per tutti i Reami Dimenticati.",
-      "createdAt": "2026-12-27T11:14:18.742Z",
-      "dateText": "",
-      "extra": "Luogo",
-      "id": 43,
-      "kind": "lore",
-      "title": "Isola dei Draghi delle Tempeste",
-      "updatedAt": "2026-12-27T11:14:18.742Z"
-    },
-    {
-      "body": "Maestoso draconide bianco corazzato, generale della Confederazione dei regni del Nord, da Picco d'Inverno. Presentato dalla Regina Zulma, ha chiesto di continuare a seguire il gruppo in nome del regno di Zahar.",
-      "createdAt": "2026-12-27T11:14:18.730Z",
-      "dateText": "",
-      "extra": "Alleato del gruppo",
-      "id": 42,
-      "kind": "party",
-      "title": "Boreas, la Lancia d'Alabastro",
-      "updatedAt": "2026-12-27T11:14:18.730Z"
-    },
-    {
-      "body": "Druida incontrata a Veridiana: ha aiutato il gruppo ad accedere al piano commerciale e borghese, tenuto per sé il Condotto dei Sospiri e ucciso la viverna psichica col randello incantato, ottenendo premio/maledizione.",
-      "createdAt": "2026-12-27T11:14:18.718Z",
-      "dateText": "",
-      "extra": "Alleata del gruppo · Druida",
-      "id": 41,
-      "kind": "party",
-      "title": "Hiril",
-      "updatedAt": "2026-12-27T11:14:18.718Z"
-    },
-    {
-      "body": "Warlock: ha distrutto Vaelin, potenziato la Scheggia del Vuoto e ottenuto i Guanti della Tarasca Astrale dal suo Patrono, un diavolo di Azmodan. Si è risvegliato pronunciando il nome Bael. La sua pietra nasconde un'entità oltre il pensabile.",
-      "createdAt": "2026-12-27T11:14:18.706Z",
-      "dateText": "",
-      "extra": "Compagnia dei Sette · Warlock",
-      "id": 40,
-      "kind": "party",
-      "title": "Otto",
-      "updatedAt": "2026-12-27T11:14:18.706Z"
-    },
-    {
-      "body": "Figlio di un semidio: Lolth contrasta Shar, che vorrebbe il suo sangue per Vanthraxx. Il suo sifone dell'anima ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi; è uscito dalla Torre con una spada ancestrale. Ha dato il colpo finale a Malik.",
-      "createdAt": "2026-12-27T11:14:18.695Z",
-      "dateText": "",
-      "extra": "Compagnia dei Sette",
-      "id": 39,
-      "kind": "party",
-      "title": "Zarak",
-      "updatedAt": "2026-12-27T11:14:18.695Z"
-    },
-    {
-      "body": "Attirata da un relitto con scrigno oscuro; ha recuperato un pezzo del Crogiolo dei Sette Fuochi e rimontato l'Alambicco delle Ere con il Cuore di Aethelgard. Ha estratto la Sfera della Luce Perenne da Auromsol. La sua statuetta è inspiegabilmente agitata a Oros Vulk.",
-      "createdAt": "2026-12-27T11:14:18.683Z",
-      "dateText": "",
-      "extra": "Compagnia dei Sette",
-      "id": 38,
-      "kind": "party",
-      "title": "Fiona",
-      "updatedAt": "2026-12-27T11:14:18.682Z"
-    },
-    {
-      "body": "Ha trovato la via di fuga dal Soffio del Vento, stritolato Arthas con le radici e ucciso un capitano corrotto a Veridiana diventando un eroe popolare. Suo fratello è morto lasciandogli un messaggio criptico. Sequestrato da Relic attraverso il portale di Tesla.",
-      "createdAt": "2026-12-27T11:14:18.670Z",
-      "dateText": "",
-      "extra": "Compagnia dei Sette",
-      "id": 37,
-      "kind": "party",
-      "title": "Enel",
-      "updatedAt": "2026-12-27T11:14:18.670Z"
-    },
-    {
-      "body": "Un tempo aasimar, ora demoniaco nello spirito e nella forma; chi è davvero e perché è così temuto resta una domanda aperta. Ha fatto esplodere il Mastro Bibliotecario con la ferocia necrotica e decapitato Vrakov. Il suo fidato Relic si è rivelato un sicario.",
-      "createdAt": "2026-12-27T11:14:18.655Z",
-      "dateText": "",
-      "extra": "Compagnia dei Sette",
-      "id": 36,
-      "kind": "party",
-      "title": "Loki",
-      "updatedAt": "2026-12-27T11:14:18.655Z"
-    },
-    {
-      "body": "La sua famiglia nascondeva da generazioni l'omicidio dell'Alto Elfo Narfam; ha sacrificato l'elsa di Narfam per ridurre Vorath in polvere. Runara doveva curarlo. Dopo il portale di Valerius si è coperto con un sacco di iuta.",
-      "createdAt": "2026-12-27T11:14:18.643Z",
-      "dateText": "",
-      "extra": "Compagnia dei Sette",
-      "id": 35,
-      "kind": "party",
-      "title": "Thordak",
-      "updatedAt": "2026-12-27T11:14:18.643Z"
-    },
-    {
-      "body": "Paladino draconide, Giuramento di Devozione. Ha perso le ali nel collasso del portale di Valerius (Drago senza Ali) e porta la gemma solare nell'orbita: Occhiosole di Lendys. Ha aperto con la chiave del suo castello in fiamme lo scrigno di famiglia con l'amuleto della sacra stirpe dei Draghi Spinati.",
-      "createdAt": "2026-12-27T11:14:18.631Z",
-      "dateText": "",
-      "extra": "Compagnia dei Sette · Paladino draconide",
-      "id": 34,
-      "kind": "party",
-      "title": "Irath, Occhiosole di Lendys",
-      "updatedAt": "2026-12-27T11:14:18.631Z"
-    },
-    {
-      "body": "Le mongolfiere si sgonfiano sulla Distesa di Glacis; raptor modificati tendono una trappola nella gola dell'isola di Oros Vulk, tra frecce, alabarde e geyser velenosi. I raptor giacciono esanimi davanti alla foresta primordiale. La statuetta di Fiona è inspiegabilmente agitata.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.619Z",
-      "dateText": "2026-12-23",
-      "extra": "",
-      "id": 33,
-      "kind": "session",
-      "title": "Isola di Oros Vulk",
-      "updatedAt": "2026-12-27T11:14:18.619Z"
-    },
-    {
-      "body": "Stanza congelata con il cubo Auromsol, che inglobò la Sfera della Luce Perenne. Maghi di Vanthraxx in ritirata risvegliano Auromsol, che ingloba Enel e Otto e spruzza acido. Fiona estrae la Sfera; Auromsol ridotto in poltiglia. La Sfera si protegge con uno scudo di ghiaccio magico perenne, apribile solo con una formula alchemica dei tempi morti. Zulma ringrazia, rifornimento al Suq e dono di due mongolfiere. Boreas segue il gruppo verso la Distesa di Glacis: dieci giorni e dieci notti di volo.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.607Z",
-      "dateText": "2026-12-16",
-      "extra": "",
-      "id": 32,
-      "kind": "session",
-      "title": "Auromsol e Sfera della Luce Perenne",
-      "updatedAt": "2026-12-27T11:14:18.607Z"
-    },
-    {
-      "body": "Statua di dea sconosciuta, spettri, e il tradimento di Relic, sicario del clan dei Ratti della Piaga, che sequestra Enel attraverso il portale di Tesla. Mefit ed elementali della terra fino alla stanza del giudizio dell'Homunculus: sacrificio, preghiera e doni permettono il passaggio.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.594Z",
-      "dateText": "2026-12-04",
-      "extra": "",
-      "id": 31,
-      "kind": "session",
-      "title": "Tradimento di Relic",
-      "updatedAt": "2026-12-27T11:14:18.594Z"
-    },
-    {
-      "body": "Boreas, draconide bianco corazzato, segue il gruppo. L'accampamento dello scavo è conquistato dalle forze di Vanthraxx; il generale orco Vrakov li scopre. Battaglia snervante, Loki decapita Vrakov. Nello scavo: sale di traduzione glifi, ponti su pece bollente, lame di pietra, Specchi di luce lunare, statua di divinità sconosciuta e monito criptico. Zarak e Loki pagano gli errori.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.582Z",
-      "dateText": "2026-11-18",
-      "extra": "",
-      "id": 30,
-      "kind": "session",
-      "title": "Accampamento dello scavo e Vrakov",
-      "updatedAt": "2026-12-27T11:14:18.582Z"
-    },
-    {
-      "body": "Ingresso al palazzo con parola d'ordine, pergamena e sigillo reale. Malik trae potere da un patto con un diavolo minore; il Warlock sacrifica il corpo liberando Hazram l'Arido. Colpo finale di Zarak. Zulma diventa regina di Zahar, settimane di festeggiamenti, emissari e Boreas la Lancia d'Alabastro da Picco d'Inverno. Lasciapassare per lo scavo: da settimane nessuna notizia dall'accampamento.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.570Z",
-      "dateText": "2026-11-11",
-      "extra": "",
-      "id": 29,
-      "kind": "session",
-      "title": "Gran Visir Malik e Regina Zulma",
-      "updatedAt": "2026-12-27T11:14:18.570Z"
-    },
-    {
-      "body": "Irath e Otto ottengono la parola d'ordine del palazzo; Loki, Enel e Fiona salvano gli Accademici e ottengono la pergamena contro le difese necrotiche di Malik; Hiril e Loki rubano l'effige reale nel mausoleo. Riposo prima dell'assalto al palazzo.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.557Z",
-      "dateText": "2026-11-09",
-      "extra": "",
-      "id": 28,
-      "kind": "session",
-      "title": "Tre attacchi simultanei",
-      "updatedAt": "2026-12-27T11:14:18.557Z"
-    },
-    {
-      "body": "Re Elthandio mette alla prova gli eroi; Loki risucchiato in un anello maledetto a forma di teschio. Colosso sconfitto, reliquia purificata, imboscata delle Guardie di Sabbia e Capitano troppo potente; Otto ribalta la situazione. Riposo nell'accampamento della resistenza di Zulma: la spia ha tre incarichi.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.546Z",
-      "dateText": "2026-10-28",
-      "extra": "",
-      "id": 27,
-      "kind": "session",
-      "title": "Re Elthandio e resistenza di Zulma",
-      "updatedAt": "2026-12-27T11:14:18.546Z"
-    },
-    {
-      "body": "Otto si risveglia diavolesco e pronuncia il nome Bael; terrore negli occhi di Fiona. Segreti che potrebbero incrinare il party. Nella sala del trono qualcosa di enorme li mette alla prova.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.532Z",
-      "dateText": "2026-10-23",
-      "extra": "",
-      "id": 26,
-      "kind": "session",
-      "title": "Bael",
-      "updatedAt": "2026-12-27T11:14:18.532Z"
-    },
-    {
-      "body": "Fiona torna integra nel corpo ma devastata nella mente; spettri e corvi sconfitti, esplosione necrotica e caduta nel Tempio Dimenticato. Reliquia di Zulma da purificare; cappella chiusa da serratura a tre chiavi, costrutti sconfitti, gruppo diviso: Loki e Irath con brocche d'acqua benedetta, Enel e Fiona tra spezie, Zarak e Hiril col libro. Chiavi trovate, sorprese in arrivo. Otto incosciente trasportato da Irath.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.520Z",
-      "dateText": "2026-10-14",
-      "extra": "",
-      "id": 25,
-      "kind": "session",
-      "title": "Tempio Dimenticato",
-      "updatedAt": "2026-12-27T11:14:18.520Z"
-    },
-    {
-      "body": "Topi fantasma, spezierie sigillate dalla necromanzia, bische clandestine e colossi zuccosi a Zahar. Codici dei depositi inferiori del palazzo reale; sigillo necromantico del Gran Visir in un antico tempio; Wraith e il risveglio del Signore dei Corvi. Fiona è sparita.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.507Z",
-      "dateText": "2026-10-09",
-      "extra": "",
-      "id": 24,
-      "kind": "session",
-      "title": "Codici e Signore dei Corvi",
-      "updatedAt": "2026-12-27T11:14:18.507Z"
-    },
-    {
-      "body": "Otto conquista in parte la fiducia del Patrono, un diavolo di Azmodan, e ottiene i Guanti della Tarasca Astrale. Riposo e rifornimenti da Zik-Zat. A Zahar, da una taverna alle fogne: lucertoloni, quasi morte, botola d'uscita e coprifuoco da eludere.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.496Z",
-      "dateText": "2026-10-01",
-      "extra": "",
-      "id": 23,
-      "kind": "session",
-      "title": "Zahar e coprifuoco",
-      "updatedAt": "2026-12-27T11:14:18.496Z"
-    },
-    {
-      "body": "Verso Zahar, grande città del deserto. Oasi lussureggiante e oscura: bagno per Fiona, Zarak e Otto, Irath cerca di togliersi il marchio maledetto. Svelato il miraggio: sciacalli e Bestie Distorcenti, poi Morrigan, sacerdotessa necromante millenaria. Irath, Loki e Zarak pongono fine al suo regno psicologico. La pietra di Otto nasconde un'entità oltre il pensabile; l'altare si muove al comando del suo Patrono.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.484Z",
-      "dateText": "2026-09-24",
-      "extra": "",
-      "id": 22,
-      "kind": "session",
-      "title": "Oasi di Morrigan",
-      "updatedAt": "2026-12-27T11:14:18.484Z"
-    },
-    {
-      "body": "Loki torna ferito ma ha salvato Relic; il Djinn Thistle è un nemico invisibile. Scorpioni delle dune e capo branco Skarabak fatti esplodere. Scout goblin catturato, torturato e ucciso da Irath. Villaggio Silt-Glow in uno scheletro primordiale; capo tribù Krix-Krix, cieco dai poteri psichici, sconfitto; mappa recuperata e anello ancestrale donato a Irath. Fuga inseguita dall'élite goblin dopo il ritardo di Hiril.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.472Z",
-      "dateText": "2026-09-18",
-      "extra": "",
-      "id": 21,
-      "kind": "session",
-      "title": "Deserto di Solis e Silt-Glow",
-      "updatedAt": "2026-12-27T11:14:18.472Z"
-    },
-    {
-      "body": "Albero gigantesco, folletti agguerriti, esercito di Vanthraxx con cisterne magiche. Battaglia estenuante con alleati improbabili e ritorni in vita; la speranza vince. Vanthraxx è attivo su più fronti: uno scavo nel Deserto di Solis può nascondere verità scottanti. Loki è sparito.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.458Z",
-      "dateText": "2026-09-14",
-      "extra": "",
-      "id": 20,
-      "kind": "session",
-      "title": "Battaglia per la Foresta di Smeraldo",
-      "updatedAt": "2026-12-27T11:14:18.458Z"
-    },
-    {
-      "body": "Comodità di Zuk-Zut alle spalle; foresta oscura corrotta da Talona, quasit invisibili sconfitti da Loki e Otto. Caverna della viverna psichica che usava Thistle come burattino; Hiril la uccide col randello incantato e ottiene premio/maledizione. Otto vede i compagni pietrificati e una bacchetta che lo chiama. Caverna in crollo, Thistle sulle spalle di Irath, Otto vorrebbe disintegrarlo.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.446Z",
-      "dateText": "2026-09-02",
-      "extra": "",
-      "id": 19,
-      "kind": "session",
-      "title": "Foresta corrotta e viverna psichica",
-      "updatedAt": "2026-12-27T11:14:18.446Z"
-    },
-    {
-      "body": "Fuga dalle prigioni, Zarak sembrava perduto, Fiona torna con armatura ancestrale, Loki alleggerisce Zarak. Negli Archivi Proibiti si cerca di salvare Hiril dal Guardiano Errante e trovare Vilfronda; Irath prende a pugni gli scaffali. Nel tomo proibito una mappa e qualcosa rinchiuso da tempo. Zarak scopre di essere figlio di un semidio: Lolth contrasta Shar, che vuole il suo sangue per Vanthraxx. Zarak vince ed esce con una spada ancestrale. Fuga dal condotto di scarico; fuori città un goblin su mulo a sei zampe che rutta bolle di sapone va ascoltato.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.434Z",
-      "dateText": "2026-08-28",
-      "extra": "",
-      "id": 18,
-      "kind": "session",
-      "title": "Archivi Proibiti e fuga dalla Torre",
-      "updatedAt": "2026-12-27T11:14:18.434Z"
-    },
-    {
-      "body": "Irath gioca al gatto e al topo con le guardie per aver risparmiato una vita; Hiril tiene per sé il Condotto dei Sospiri; Zarak scopre traffici loschi e muore; Loki e Otto, allucinati dall'oro, non vedono la corruzione della Casa d'Aste; Enel diventa eroe popolare uccidendo un capitano corrotto.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.423Z",
-      "dateText": "2026-08-14",
-      "extra": "",
-      "id": 17,
-      "kind": "session",
-      "title": "Conseguenze a Veridiana",
-      "updatedAt": "2026-12-27T11:14:18.423Z"
-    },
-    {
-      "body": "Veridiana, capitale della Foresta di Smeraldo: Fondaco del Lamento, bassifondi criminali, aiuto della druida Hiril per accedere al piano commerciale e borghese. Dove non c'è furto e forza bruta ci saranno astuzia, inganno e perfidia. Magister Thaladar sa più di quanto mostra.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.410Z",
-      "dateText": "2026-08-07",
-      "extra": "",
-      "id": 16,
-      "kind": "session",
-      "title": "Veridiana e Magister Thaladar",
-      "updatedAt": "2026-12-27T11:14:18.410Z"
-    },
-    {
-      "body": "La famiglia di Thordak nascondeva l'omicidio dell'Alto Elfo Narfam; Otto, Loki e Thordak spezzano la maledizione e liberano Narfam. Nella fuga dal crollo, Bram e Relic restano indietro. Il Giullare rivela la sua essenza: Vorath, Divoratore degli Echi. Irath sfoga la rabbia e Thordak sacrifica l'elsa di Narfam: Vorath ridotta in polvere. Lance runiche e un ufficiale scortano il gruppo a Veridiana, nei quartieri malfamati; storie parallele verso l'Arcanista Anziano e Vilfronda.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.396Z",
-      "dateText": "2026-07-31",
-      "extra": "",
-      "id": 15,
-      "kind": "session",
-      "title": "Cuore di Narfam e Vorath",
-      "updatedAt": "2026-12-27T11:14:18.396Z"
-    },
-    {
-      "body": "Golem colossale, Custodi di Ferro e Giullare che rapisce Thordak; autodistruzione del golem e varco acido. Cripta Solenne di entità forse superiori agli dei: tributi, addii e trasformazioni. Vaelin, consigliere traditore di Skryfall, viene distrutto dal warlock Otto, premiato con un oggetto magico unico e un'informazione: prossima destinazione Veridiana, capitale della Foresta di Smeraldo, attraverso il Cammino di Narfam. Guida il minatore Bram, luce dell'elsa della spada di Narfam; Vermi della Terra e Falene della Morte fino alla porta di Ossidiana del Cuore della Montagna, guardata da Khaz-Mud il FangoForgia, sconfitto da Loki ora demoniaco. Rumori nella roccia: qualcuno li segue.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.379Z",
-      "dateText": "2026-07-16",
-      "extra": "",
-      "id": 14,
-      "kind": "session",
-      "title": "Golem, Cripta Solenne e Veridiana",
-      "updatedAt": "2026-12-27T11:14:18.379Z"
-    },
-    {
-      "body": "Scala a chiocciola, bernoccoli e scambi d'abiti; corridoi presidiati dalle truppe di Vanthraxx. Camera della tortura con ragni d'ombra, scheletro ingabbiato amico di Otto, botola in un cunicolo. Laboratorio di Vane, alchimista di corte maledetto a cercare la pozione del Cuore di Aethelgard; in pace, regala il Cuore a Fiona per rimontare l'Alambicco delle Ere. Poi due camere, tre colossi non morti e un golem gigantesco su piastra a pressione con liquido verde. Enel rompe la valvola del boiler: pressione alle stelle, il golem si muove.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.364Z",
-      "dateText": "2026-07-10",
-      "extra": "",
-      "id": 13,
-      "kind": "session",
-      "title": "Sotterranei e Vane l'Alchimista",
-      "updatedAt": "2026-12-27T11:14:18.361Z"
-    },
-    {
-      "body": "Lotta contro incubi e nemesi; il Giullare, battuto ma non sconfitto, scompare nelle segrete della Guglia del Tuono Eterno e già pregusta la vendetta. Gli eroi si catapultano nell'oscurità per salvare Skryfall.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.344Z",
-      "dateText": "2026-07-06",
-      "extra": "",
-      "id": 12,
-      "kind": "session",
-      "title": "Il Giullare",
-      "updatedAt": "2026-12-27T11:14:18.344Z"
-    },
-    {
-      "body": "Atrio dei trofei vandalizzato dai mercenari di Vanthraxx; passaggio dimensionale nel mosaico non sigillato. Nella sala delle biblioteche ci si fida solo di chi è accanto; prove, battaglie ed enigmi fino al Mastro Bibliotecario, megacostrutto di inchiostro, pagine e ingranaggi, esploso grazie alla ferocia necrotica di Loki. Sala del trono custodita dal Giullare di corte, ingannato da Vanthraxx, che svela paure e nemesi degli eroi.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.328Z",
-      "dateText": "2026-06-24",
-      "extra": "",
-      "id": 11,
-      "kind": "session",
-      "title": "Castello della Guglia del Tuono Eterno",
-      "updatedAt": "2026-12-27T11:14:18.327Z"
-    },
-    {
-      "body": "Il tubo di Zarak è un sifone dell'anima: ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi. Irath apre con la chiave del suo castello in fiamme uno scrigno di famiglia: amuleto della sacra stirpe dei Draghi Spinati. Otto potenzia la Scheggia del Vuoto in un circolo mistico. Enel scopre che il fratello è morto lasciando un messaggio criptico. Loki ritrova Relic Naso d'Oro.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.309Z",
-      "dateText": "2026-06-24",
-      "extra": "",
-      "id": 10,
-      "kind": "session",
-      "title": "Sifone dell'anima e amuleto",
-      "updatedAt": "2026-12-27T11:14:18.309Z"
-    },
-    {
-      "body": "Salvataggio del re Skryfall: assemblamento e contenimento della Bobina. Un'entità oscura cerca una nuova casa e il sospetto di tradimento incrina la fiducia. Il Guardiano del Ponte, Golem di Pietra Runica Nanica, sbarra il passaggio verso la Guglia del Tuono Eterno. Un'esplosione porta nel Sancta Sanctorum di Valerius, braccio destro di Vanthraxx; Tesla crea portali interdimensionali senza controllarli del tutto. Arthas l'Eterno, generale dei Recisi corrotto dal vuoto, mette alla prova il gruppo; Enel lo stritola con le radici. Statua leonina, lapide, scrigno, cerchio alchemico e il corpo di Arthas restano un enigma.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.295Z",
-      "dateText": "2026-06-19",
-      "extra": "",
-      "id": 9,
-      "kind": "session",
-      "title": "Skryfall, il Guardiano del Ponte e Arthas",
-      "updatedAt": "2026-12-27T11:14:18.295Z"
-    },
-    {
-      "body": "Nottata agitata all'accampamento; grotta psichica e lotta contro se stessi. Sconfitto il Tessitore, Thordak subisce le conseguenze del contratto di Thistle e grazie a Sibilus avrà una spada magica. Fiona è attirata da un relitto con scrigno oscuro. Un pezzo del Crogiolo dei Sette Fuochi, manufatto Thay creduto perduto, viene recuperato da Kaelen. Thistle sparisce cancellando la sua presenza con un incantesimo mnemonico. Si prospetta la porta verso il regno di Skyfall.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.283Z",
-      "dateText": "2026-06-05",
-      "extra": "",
-      "id": 8,
-      "kind": "session",
-      "title": "Grotta psichica e Crogiolo dei Sette Fuochi",
-      "updatedAt": "2026-12-27T11:14:18.283Z"
-    },
-    {
-      "body": "Conseguenze del portale: Thordak si copre con un sacco di iuta, Irath perde parte del lignaggio ma ne esce più forte. Segugi Ombra, Api Regine ammaliatrici, formiche corazzate e vespe giganti sulle Vette di Aethelgard. Arriva il Capitano Kaelen con una missione suicida, poi Thistle, halfling infido che vende merci strane. Zarak fa tiro a bersaglio con Irath che russa.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.266Z",
-      "dateText": "2026-05-22",
-      "extra": "",
-      "id": 7,
-      "kind": "session",
-      "title": "Vette di Aethelgard",
-      "updatedAt": "2026-12-27T11:14:18.265Z"
-    },
-    {
-      "body": "Il nome Vanthraxx risuona nelle menti: chi o cosa è, perché voleva il potere di Shurruth, come ha soggiogato un drago elementale? Shugar e Valerius erano burattini di qualcosa di più grande. Il portale collassato di Valerius catapulta il gruppo in un luogo ostile e ignoto a tutti tranne uno, che lo conosce perché lì sono nati i suoi poteri.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.252Z",
-      "dateText": "2026-04-24",
-      "extra": "",
-      "id": 6,
-      "kind": "session",
-      "title": "Vanthraxx",
-      "updatedAt": "2026-12-27T11:14:18.252Z"
-    },
-    {
-      "body": "Acqua fino alla vita e corpi putridi; trovata la chiave, distrutti scheletri e spettri, il gruppo raggiunge il centro del rituale. Irath comprende la natura del rituale grazie alle origini draconiche; risolto l'enigma delle ampolle e spezzato il sigillo, un antico negromante difende l'oggetto principale del rituale. Quasi sconfitto, apre un portale e fa sparire la cassa. L'acqua sospesa dalla Stasi idrica travolge il gruppo; Enel trova la fuga. Riposo breve ai piedi dell'osservatorio sulla scogliera; visione di un Drago Minore reietto. Bisogna fermare il rituale.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.187Z",
-      "dateText": "2026-04-15",
-      "extra": "",
-      "id": 5,
-      "kind": "session",
-      "title": "Ponte inferiore e negromante",
-      "updatedAt": "2026-12-27T11:14:18.186Z"
-    },
-    {
-      "body": "La nave è lo scenario di un rituale oscuro di una setta draconica sconosciuta. Superate trappole e Mimic, sul ponte principale resti di un rituale di tracciamento e sottomissione draconica; spiriti non aggressivi della ciurma, calici di sangue, candele gelide, ombre draconiche, formule arcane. Sala da pranzo con trappola velenosa, alloggi e botola per il ponte inferiore.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.172Z",
-      "dateText": "2026-04-10",
-      "extra": "",
-      "id": 4,
-      "kind": "session",
-      "title": "Soffio del Vento: il rituale",
-      "updatedAt": "2026-12-27T11:14:18.171Z"
-    },
-    {
-      "body": "Assedio estenuante e sanguinoso; i coboldi sono grati per essere stati salvati. Varnoth è sconvolta dai suoi vecchi soldati risorti che hanno attaccato la città; Tarak piange l'orto di piante magiche distrutto dall'esercito di non morti. Runara, in veste reale, indica la strada verso la conoscenza del male che attanaglia l'Isola dei Draghi delle Tempeste e i Reami Dimenticati. La nave Soffio del Vento nasconde più di quanto sembri.\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.153Z",
-      "dateText": "2026-04-03",
-      "extra": "",
-      "id": 3,
-      "kind": "session",
-      "title": "Assedio di Sonno del Drago",
-      "updatedAt": "2026-12-27T11:14:18.153Z"
-    },
-    {
-      "body": "La scoperta delle Grotte di Micosina ha aperto un mondo arcano e maledetto. Shurruth, dato per disperso, rivive sotto l'isola di Sonno del Drago. A chi apparteneva la nave incagliata vicino alle grotte? Cosa collegava maledizione dei funghi viola, cristalli neri e nave? Perché Runara ha sconsigliato la strada maestra e chi ha attaccato l'aasimar Loki?\n\n— Riassunto di VARYANON",
-      "createdAt": "2026-12-27T11:14:18.140Z",
-      "dateText": "2026-03-25",
-      "extra": "",
-      "id": 2,
-      "kind": "session",
-      "title": "Le Grotte di Micosina",
-      "updatedAt": "2026-12-27T11:14:18.140Z"
-    },
-    {
-      "body": "Runara, Varnhox e Tarak: chi sarà l'intruso? Da dove arrivano gli zombi marinai e chi ha attirato la loro aura maledetta? Chi è davvero Loki e perché è così temuto? Cosa nasconde la Fonte delle Acque Sorgive che Runara ha detto di cercare? L'incontro con l'orsogufo ha portato al ritrovamento di un ninnolo arcano potente: un artiglio dell'alto drago rosso Shurruth. Runara aveva previsto l'arrivo alle sorgenti curative per spingere il gruppo a eliminare la maledizione sull'artiglio? Shurruth è ancora vivo, e dov'è? Runara avrà curato Thordak e parlato con Loki delle sue origini? Dove condurranno le centinaia di caverne in riva al laghetto? Quali sono i veri piani di Runara per il gruppo?",
-      "createdAt": "2026-12-27T11:14:18.115Z",
-      "dateText": "",
-      "extra": "",
-      "id": 1,
-      "kind": "session",
-      "title": "Domande aperte: Runara, Loki e la Fonte",
-      "updatedAt": "2026-12-27T11:14:18.114Z"
-    }
+  "alignment": "Caotico Vanaglorioso",
+  "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno. Nell'orbita dell'occhio perduto brilla ora una gemma sfaccettata, gialla come un frammento di sole: la tiene coperta con un velo.",
+  "armorClass": 21,
+  "armorNote": "con scudo",
+  "background": "Nobile",
+  "breathUses": 2,
+  "channelActive": "",
+  "className": "Paladino",
+  "coins": {
+   "copper": 45,
+   "electrum": 0,
+   "gold": 3911,
+   "platinum": 0,
+   "silver": 0
+  },
+  "conditions": [],
+  "customSpells": [],
+  "deathSaves": {
+   "failures": 0,
+   "successes": 0
+  },
+  "equipment": [
+   {
+    "detail": "×2",
+    "equipped": false,
+    "extra": "",
+    "id": "e1",
+    "name": "Pozione di Cura",
+    "description": "Fiala di fluido magico rosso che ripristina i punti ferita di chi la beve. È la cura d'emergenza più rapida a disposizione di Irath: non richiede slot né concentrazione e può rimettere in piedi un alleato a 0 punti ferita. Irath ne ha 2: segna −1 alla quantità a ogni uso.\nCome si usa: Azione bonus per berla o somministrarla a un'altra creatura entro 1,5 metri: chi la beve recupera 2d4 + 2 punti ferita.\nPeso 0,25 kg · valore di listino 50 mo"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e2",
+    "name": "Corda",
+    "description": "Matassa di corda robusta, di solito circa 15 metri: serve per scalare e calarsi (anche con il rampino), legare prigionieri e carichi, trainare, ancorare e improvvisare ponti o imbracature. Una creatura non consenziente si può legare solo se è afferrata, incapacitata o trattenuta; se le vengono legate le gambe resta trattenuta finché non si libera.\nCome si usa: Azione di Utilizzo per stringere un nodo con prova di Destrezza (Rapidità di mano) CD 10. La corda si può spezzare con Forza (Atletica) CD 20; per liberarsi da una legatura serve Destrezza (Acrobazia) CD 15 con un'azione.\nPeso 2,5 kg · valore di listino 1 mo"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e3",
+    "name": "Abito da Nobile Dragoide e Profumo",
+    "description": "Abiti eleganti in stoffe pregiate con dettagli raffinati, degni del rango di Irath: alcuni eventi e luoghi consentono l'accesso solo a chi li indossa, e a corte fanno la differenza tra essere trattato da nobile o da avventuriero di passaggio. Il profumo, in ampolla da 120 millilitri, completa la presenza: dopo averlo applicato, per 1 ora Irath ha vantaggio alle prove di Carisma (Persuasione) per influenzare un umanoide indifferente entro 1,5 metri.\nCome si usa: Si indossa per occasioni sociali e ufficiali; il profumo si applica prima dell'incontro e il suo effetto dura 1 ora.\nAbiti eleganti: peso 3 kg, valore 15 mo · profumo: valore 5 mo"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e4",
+    "name": "Ampolla piena",
+    "description": "Ampolla con capacità di 0,5 litri, registrata in scheda come «piena» senza che sia specificato di cosa: il contenuto andrebbe confermato col DM e annotato nelle note dell'oggetto, perché cambia tutto l'uso (olio da bruciare, acqua santa, acido o altro hanno regole diverse). Il contenitore in sé serve per trasportare liquidi e, se scagliato, si rompe all'impatto liberando il contenuto.\nCome si usa: Dipende dal contenuto: annotalo nelle note. Come riferimento, olio, acido e acqua santa si lanciano sostituendo un attacco dell'azione di Attacco, contro un bersaglio entro 6 metri.\nPeso 0,5 kg · ampolla vuota: valore di listino 2 mr"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e5",
+    "name": "Scudo",
+    "description": "Scudo impugnato in una mano che aumenta la Classe Armatura di +2 finché è impugnato: è già compreso nella CA 19 di Irath («con scudo»). Il beneficio richiede competenza negli scudi, che il paladino possiede; si può impugnare un solo scudo alla volta e la mano che lo regge non può impugnare armi a due mani o svolgere liberamente le componenti somatiche, salvo focus o simboli sacri montati sullo scudo.\nCome si usa: Azione di Utilizzo per indossarlo o toglierlo. Con il maglio Spezzamontagne impugnato a due mani lo scudo va riposto: si perde il +2 alla CA ma si guadagna il +1 dell'arma a due mani.\nPeso 3 kg · valore di listino 10 mo · +2 alla CA"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e6",
+    "name": "Cotta di Maglia",
+    "description": "Armatura pesante di anelli metallici intrecciati: CA base 16, senza aggiungere il modificatore di Destrezza. Richiede Forza 13 (Irath, con Forza 22, la porta senza rallentamenti; sotto quel punteggio la velocità cala di 3 metri) e impone svantaggio alle prove di Destrezza (Furtività). Chi indossa un'armatura pesante senza competenza ha svantaggio alle prove di Forza e Destrezza e non può lanciare incantesimi: il paladino è competente, quindi nessun problema. È l'armatura storica di Irath, ora affiancata dall'armatura a piastre.\nCome si usa: 10 minuti per indossarla, 5 minuti per toglierla. Con scudo e stile Difesa: 16 + 2 + 1 = CA 19, la CA attuale in scheda.\nPeso 27,5 kg · valore di listino 75 mo · CA base 16 · Forza 13 · svantaggio a Furtività"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e7",
+    "name": "Medaglione del Drago Spinato (Cuore di cenere)"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e8",
+    "name": "Pettorale di Corteccia Antica"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e9",
+    "name": "Sigillo del Firmamento Sacro"
+   },
+   {
+    "detail": "×20",
+    "equipped": false,
+    "extra": "",
+    "id": "e10",
+    "name": "Gallette di lichene secco",
+    "description": "Gallette di lichene essiccato, cibo da viaggio della campagna: dure, leggere e a lunga conservazione, come le gallette comprese nelle razioni giornaliere del manuale. Non hanno regole speciali nel manuale: valgono come provvista commestibile, utile come spuntino, esca o scorta d'emergenza quando le razioni vere scarseggiano. Irath ne ha 20.\nCome si usa: Si mangiano fuori combattimento; segna −1 alla quantità a ogni gallette consumata. Se sostituiscano una razione intera lo decide il DM.\nPeso e valore non indicati nel manuale · oggetto di campagna"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e-bracciali-duna",
+    "name": "Bracciali Protettivi del Guerriero di Duna"
+   },
+   {
+    "detail": "×1",
+    "equipped": false,
+    "extra": "",
+    "id": "e-spezzamontagne",
+    "name": "Spezzamontagne di Granito Primordiale"
+   },
+   {
+    "detail": "×1",
+    "equipped": true,
+    "extra": "CA base 18 · armatura pesante · Forza 15 · svantaggio alle prove di Furtività",
+    "id": "e-armatura-piastre",
+    "name": "Armatura a piastre",
+    "description": "La migliore armatura non magica del manuale: piastre d'acciaio sagomate e incernierate che coprono tutto il corpo. CA base 18, senza modificatore di Destrezza; richiede Forza 15 (Irath la supera ampiamente; sotto quel punteggio la velocità cala di 3 metri) e impone svantaggio alle prove di Destrezza (Furtività). Chi la indossa senza competenza in armature pesanti ha svantaggio alle prove di Forza e Destrezza e non può lanciare incantesimi: il paladino è competente.\nCome si usa: 10 minuti per indossarla, 5 minuti per toglierla: non è un cambio da fare in combattimento. Calcolo potenziale per Irath: 18 (piastre) + 2 (scudo) + 1 (stile Difesa) + 1 (Pettorale di Corteccia Antica) = CA 22. Segnare «Indossata» in inventario non cambia automaticamente la CA in scheda.\nPeso 32,5 kg · valore di listino 1.500 mo · CA base 18 · Forza 15 · svantaggio a Furtività"
+   }
   ],
-  "state": {
-    "channelDivinity": 2,
-    "hpCurrent": 60,
-    "hpMax": 60,
-    "hpTemp": 0,
-    "layOnHands": 25,
-    "sketchJson": "[]",
-    "slots1": 4,
-    "slots2": 2,
-    "slots3": 0,
-    "slots4": 0,
-    "slots5": 0,
-    "theme": "pergamena"
+  "experiencePoints": 11410,
+  "feats": [
+   {
+    "detail": "da background",
+    "equipped": false,
+    "extra": "",
+    "id": "ft1",
+    "name": "Abile"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "ft2",
+    "name": "Maestro delle Armi su Asta"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "ft3",
+    "name": "Sentinella"
+   }
+  ],
+  "features": [
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "f1",
+    "name": "Imposizione delle Mani"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "f2",
+    "name": "Padronanza d'Arma"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "f3",
+    "name": "Stile di Combattimento: Difesa"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "f4",
+    "name": "Punizione del Paladino"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "f5",
+    "name": "Incanalare Divinità"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "f6",
+    "name": "Giuramento di Devozione"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "f7",
+    "name": "Attacco Extra"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "f8",
+    "name": "Cavalcatura fedele"
+   }
+  ],
+  "hitDice": "5d10",
+  "initiative": 1,
+  "inspiration": false,
+  "inventory": [
+   {
+    "category": "Consumabili",
+    "equipped": false,
+    "id": "inv-razioni",
+    "name": "Razioni giornaliere",
+    "note": "",
+    "quantity": 100,
+    "unitGold": 0.5,
+    "unitSilver": 0,
+    "description": "Cibo conservabile per una giornata di viaggio: carne secca, frutta secca, gallette e frutta a guscio. Una razione copre il fabbisogno alimentare di un giorno; restare senza cibo espone ai rischi del digiuno e della malnutrizione. Con 100 razioni Irath ha scorte per mesi, ma ogni razione pesa circa 1 kg: in totale sono circa 100 kg, da trasportare su cavalcatura o in accampamento, non sulle spalle.\nCome si usa: Si consuma durante la giornata o al riposo; nessuna azione richiesta in combattimento. Segna −1 alla quantità per ogni giorno di viaggio.\nPeso circa 1 kg l'una · valore di listino 5 ma (0,5 mo)"
+   },
+   {
+    "category": "Accampamento e cavalcatura",
+    "equipped": false,
+    "id": "inv-tenda",
+    "name": "Tenda (2 persone)",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 2,
+    "unitSilver": 0,
+    "description": "Tenda da campo in cui possono dormire al massimo due creature di taglia Piccola o Media. Ripara da pioggia, vento e sguardi indiscreti durante i riposi lunghi all'aperto; non offre protezione reale da freddo estremo o attacchi, quindi va combinata con giaciglio e coperta e montata in un posto difendibile.\nCome si usa: Montaggio e smontaggio fuori combattimento, in pochi minuti; pioli e tiranti si fissano con il martello. Utile anche come riparo improvvisato per feriti o prigionieri.\nPeso 10 kg · valore di listino 2 mo"
+   },
+   {
+    "category": "Strumenti",
+    "equipped": false,
+    "id": "inv-fabbro",
+    "name": "Strumenti da fabbro",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 20,
+    "unitSilver": 0,
+    "description": "Set completo da forgia: martelli, pinze, scalpelli e attrezzi per lavorare il metallo. Con competenza negli strumenti si aggiunge il bonus di competenza alle prove che li usano (e vantaggio se si ha anche competenza nell'abilità della prova). Servono per creare e riparare armi da mischia, armature medie e pesanti, triboli, spuntoni di ferro, catene, piedi di porco, rampini, sfere metalliche e pentole di ferro: insieme al carbone e agli scarti metallici permettono a Irath di mantenere e riparare il proprio equipaggiamento.\nCome si usa: Azione di Utilizzo per forzare l'apertura di una porta o di un contenitore: prova di Forza con CD 20. Creazione e riparazioni richiedono tempo, una forgia o almeno un fuoco adeguato e materiali.\nPeso 4 kg · valore di listino 20 mo"
+   },
+   {
+    "category": "Accampamento e cavalcatura",
+    "equipped": false,
+    "id": "inv-borse-sella",
+    "name": "Paio di borse da sella",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 4,
+    "unitSilver": 0,
+    "description": "Due borse appese ai fianchi della sella, una per lato, per trasportare provviste e attrezzi sulla cavalcatura senza caricarli sulle spalle. Sono il posto naturale per razioni, otre, acciarino e piccoli strumenti: il peso lo porta l'animale, che ha una capacità di trasporto molto superiore a quella di un personaggio. Vanno bilanciate tra i due lati e chiuse bene prima di galoppare o combattere in sella.\nCome si usa: Si fissano alla sella da galoppo; riporre o prendere un oggetto dalle borse in combattimento richiede in genere l'azione di Utilizzo, a discrezione del DM.\nValore di listino 4 mo · peso non indicato nel manuale SRD"
+   },
+   {
+    "category": "Accampamento e cavalcatura",
+    "equipped": false,
+    "id": "inv-sella",
+    "name": "Sella da galoppo",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 10,
+    "unitSilver": 0,
+    "description": "Sella leggera da viaggio e da corsa, completa di morso, briglia, redini e finimenti necessari per cavalcare. È pensata per la velocità e i lunghi spostamenti: a differenza della sella militare non conferisce vantaggio alle prove per non farsi disarcionare, e per creature acquatiche o volanti servirebbe una sella esotica. A essa si agganciano le borse da sella.\nCome si usa: Si monta sulla cavalcatura fuori combattimento; salire e scendere di sella costa metà del movimento, secondo le regole di combattimento in sella.\nPeso 12,5 kg · valore di listino 10 mo"
+   },
+   {
+    "category": "Accampamento e cavalcatura",
+    "equipped": false,
+    "id": "inv-giaciglio",
+    "name": "Giaciglio",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 1,
+    "unitSilver": 0,
+    "description": "Sacco a pelo imbottito in cui può dormire una creatura di taglia Piccola o Media. Chi dorme nel giaciglio supera automaticamente i tiri salvezza contro il freddo estremo: nelle notti gelide della Distesa di Glacis è la differenza tra un riposo lungo tranquillo e una notte di sofferenza. Si arrotola e si lega allo zaino o alla sella.\nCome si usa: Si stende al momento del riposo, meglio dentro la tenda; nessuna azione in combattimento.\nPeso 3,5 kg · valore di listino 1 mo"
+   },
+   {
+    "category": "Accampamento e cavalcatura",
+    "equipped": false,
+    "id": "inv-coperta",
+    "name": "Coperta",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 0,
+    "unitSilver": 5,
+    "description": "Coperta pesante da viaggio. Finché Irath vi è avvolto, ha vantaggio ai tiri salvezza contro il freddo estremo; combinata con il giaciglio (che quei tiri li fa superare automaticamente) rende le notti all'aperto molto più sicure. Torna utile anche per coprire un ferito, avvolgere oggetti fragili o improvvisare una barella con due pali.\nCome si usa: Si usa durante il riposo o per proteggere qualcuno dal freddo; nessuna azione richiesta.\nPeso 1,5 kg · valore di listino 5 ma"
+   },
+   {
+    "category": "Accampamento e cavalcatura",
+    "equipped": false,
+    "id": "inv-otre",
+    "name": "Otre per l'acqua",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 0,
+    "unitSilver": 2,
+    "description": "Contenitore flessibile in pelle con capacità di 2 litri, abbastanza per la razione d'acqua giornaliera di una persona. Bere troppo poco espone al rischio di disidratazione, soprattutto nel deserto di Solis: l'otre va riempito a ogni fonte e tenuto nelle borse da sella o a portata di mano.\nCome si usa: Bere è gratuito fuori combattimento; in combattimento prendere e usare un oggetto del genere richiede in genere l'azione di Utilizzo.\nPeso 2,5 kg da pieno · valore di listino 2 ma"
+   },
+   {
+    "category": "Accampamento e cavalcatura",
+    "equipped": false,
+    "id": "inv-acciarino",
+    "name": "Acciarino e pietra focaia",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 0,
+    "unitSilver": 5,
+    "description": "Piccolo contenitore per accendere il fuoco: acciarino, pietra focaia e materiale combustibile, di solito stracci essiccati e bagnati d'olio. È lo strumento base per falò, torce e lampade a ogni accampamento, e per dare fuoco a materiale infiammabile quando serve un diversivo o un'arma improvvisata.\nCome si usa: Azione bonus per accendere una candela, una lampada, una lanterna, una torcia o altro materiale infiammabile; accendere un fuoco di altro tipo richiede 1 minuto.\nPeso 0,5 kg · valore di listino 5 ma"
+   },
+   {
+    "category": "Strumenti",
+    "equipped": false,
+    "id": "inv-rampino",
+    "name": "Rampino",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 2,
+    "unitSilver": 0,
+    "description": "Gancio di ferro a più punte da lanciare verso una ringhiera, una sporgenza o un altro appiglio. Legato a una corda diventa una via di scalata per mura, scogliere e tetti; può anche agganciare oggetti lontani o trascinare qualcosa verso di sé.\nCome si usa: Azione di Utilizzo per lanciarlo verso un appiglio entro 15 metri: prova di Destrezza (Acrobazia) CD 13 perché faccia presa. Poi ci si arrampica lungo la corda legata al gancio.\nPeso 2 kg · valore di listino 2 mo"
+   },
+   {
+    "category": "Strumenti",
+    "equipped": false,
+    "id": "inv-piede-porco",
+    "name": "Piede di porco",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 2,
+    "unitSilver": 0,
+    "description": "Barra di ferro con estremità a leva, pensata per forzare porte, casse, coperchi e grate. Usandolo, Irath ha vantaggio alle prove di Forza in cui è possibile applicare la sua leva: è lo strumento classico per aprire ciò che è chiuso, incastrato o inchiodato, anche se raramente in silenzio.\nCome si usa: Si impugna a due mani e si fa leva: vantaggio alla prova di Forza pertinente; in combattimento forzare qualcosa richiede in genere l'azione di Utilizzo.\nPeso 2,5 kg · valore di listino 2 mo"
+   },
+   {
+    "category": "Strumenti",
+    "equipped": false,
+    "id": "inv-carbone",
+    "name": "Carbone e scarti metallici (per la forgia)",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 5,
+    "unitSilver": 0,
+    "description": "Combustibile e metallo di recupero per lavorare alla forgia con gli strumenti da fabbro: riparare lame e armature, raddrizzare punte, rifare chiodi, spuntoni e piccoli pezzi di ricambio. Non è un oggetto del manuale con regole proprie: è materiale di consumo, e quanto basta per un lavoro dipende dal DM e da ciò che Irath vuole creare o riparare.\nCome si usa: Si consuma durante lavori di forgia e riparazione con gli strumenti da fabbro, in tempi di riposo o in una fucina.\nValore registrato in scheda: 5 mo · peso non indicato"
+   },
+   {
+    "category": "Strumenti",
+    "equipped": false,
+    "id": "inv-specchio",
+    "name": "Specchio d'acciaio",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 5,
+    "unitSilver": 0,
+    "description": "Specchio portatile in acciaio lucidato, infrangibile a differenza del vetro. Serve per la cura della persona, ma in avventura è soprattutto uno strumento di esplorazione: sbirciare dietro gli angoli e oltre le porte senza esporsi, controllare sopra la testa o dietro le spalle, e riflettere la luce del sole per inviare segnali a distanza.\nCome si usa: Si impugna in una mano; usarlo per osservare con cautela è parte dell'esplorazione, in combattimento può richiedere l'azione di Utilizzo a discrezione del DM.\nPeso 0,25 kg · valore di listino 5 mo"
+   },
+   {
+    "category": "Strumenti",
+    "equipped": false,
+    "id": "inv-spuntoni",
+    "name": "Spuntoni di ferro",
+    "note": "",
+    "quantity": 10,
+    "unitGold": 0.1,
+    "unitSilver": 0,
+    "description": "Chiodi di ferro robusti, venduti in gruppi di dieci. Conficcati con un martello nel legno, nel terreno o in materiali simili, servono per bloccare una porta (incuneandola o inchiodandola), fissare una corda o una catena per scalare o calarsi, ancorare la tenda o creare appigli improvvisati.\nCome si usa: Azione di Utilizzo per conficcare uno spuntone con un oggetto contundente come il martello. Irath ne ha 10: segna −1 a ogni spuntone lasciato sul posto.\nPeso 2,5 kg per il gruppo di dieci · valore di listino 1 mo per dieci (0,1 mo l'uno)"
+   },
+   {
+    "category": "Strumenti",
+    "equipped": false,
+    "id": "inv-martello",
+    "name": "Martello",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 1,
+    "unitSilver": 0,
+    "description": "Martello da lavoro, compagno inseparabile di spuntoni e pioli da tenda: conficca chiodi e pioli, raddrizza metallo, rompe piccole pietre e aiuta in ogni lavoro da fabbro o da accampamento. Non è un'arma da guerra come il martello da guerra o quello leggero: usato in combattimento sarebbe un'arma improvvisata.\nCome si usa: Si usa insieme agli spuntoni di ferro (azione di Utilizzo per conficcarli) e per i lavori di forgia e accampamento.\nValore registrato in scheda: 1 mo · ingombro ridotto"
+   },
+   {
+    "category": "Strumenti",
+    "equipped": false,
+    "id": "inv-manette",
+    "name": "Paio di manette di ferro",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 2,
+    "unitSilver": 0,
+    "description": "Manette di ferro con la loro chiave, per immobilizzare un prigioniero di taglia Piccola o Media. La creatura ammanettata ha svantaggio ai tiri per colpire; se le manette sono attaccate a una catena o a un gancio fissi in posizione, è anche trattenuta. Senza chiave, la serratura si può scassinare con gli arnesi da scasso (Destrezza, Rapidità di mano, CD 15).\nCome si usa: Azione di Utilizzo e prova di Destrezza (Rapidità di mano) CD 13 per bloccare una creatura non consenziente entro 1,5 metri che sia afferrata, incapacitata o trattenuta. Per liberarsi: Rapidità di mano CD 20 con un'azione, oppure rompere le manette con Forza (Atletica) CD 25.\nPeso 3 kg · valore di listino 2 mo"
+   },
+   {
+    "category": "Consumabili",
+    "equipped": false,
+    "id": "inv-acqua-santa",
+    "name": "Ampolla di acqua santa",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 25,
+    "unitSilver": 0,
+    "description": "Ampolla di acqua benedetta, arma classica contro immondi e non morti: scagliata contro una di queste creature la brucia con danno radiante. È anche un componente materiale di incantesimi come Benedizione (acqua santa spruzzata), quindi può servire in entrambi i modi. L'ampolla si rompe all'impatto e si consuma.\nCome si usa: Quando Irath compie l'azione di Attacco, può sostituire uno dei suoi attacchi con il lancio dell'ampolla verso una creatura visibile entro 6 metri: tiro salvezza su Destrezza CD 8 + modificatore di Destrezza + bonus di competenza; se è un immondo o un non morto e fallisce, subisce 2d8 danni radiosi. Segna −1 alla quantità dopo l'uso.\nPeso 0,5 kg · valore di listino 25 mo"
+   },
+   {
+    "category": "Altro",
+    "equipped": false,
+    "id": "inv-triboli",
+    "name": "Sacchetto di triboli / sfere metalliche",
+    "note": "",
+    "quantity": 1,
+    "unitGold": 2,
+    "unitSilver": 0,
+    "description": "Sacchetto con due classici ostacoli da spargere sul terreno. I triboli sono punte di ferro che feriscono chi li calpesta e ne fermano l'avanzata; le sfere metalliche rendono il pavimento scivoloso e fanno cadere proni chi vi entra. Entrambi coprono un'area e restano efficaci finché non vengono raccolti: ideali per proteggere una porta, una ritirata o il fianco del gruppo. Recuperarli richiede 10 minuti.\nCome si usa: Azione di Utilizzo per spargerli. Triboli: coprono 1,5 metri quadrati entro 1,5 metri; chi entra nell'area per la prima volta in un turno supera un tiro salvezza su Destrezza CD 15 o subisce 1 danno perforante e la sua velocità scende a 0 fino all'inizio del suo turno successivo. Sfere metalliche: coprono 3 metri quadrati entro 3 metri; tiro salvezza su Destrezza CD 10 o la creatura cade prona.\nPeso 1 kg · valore di listino 1 mo (ciascun tipo)"
+   }
+  ],
+  "languages": "Draconico, Comune, Segni",
+  "level": 5,
+  "levelNews": null,
+  "magicItems": [],
+  "name": "Irath il distratto",
+  "passivePerception": 9,
+  "preparedSpells": [
+   "Benedizione",
+   "Cura ferite",
+   "Eroismo",
+   "Favore divino",
+   "Preghiera di guarigione",
+   "Ristorare inferiore"
+  ],
+  "proficiencyBonus": 3,
+  "resistances": [
+   {
+    "detail": "medaglione",
+    "equipped": false,
+    "extra": "",
+    "id": "r1",
+    "name": "Resistenza al fuoco"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "r2",
+    "name": "Resistenza a veleno e acido"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "r3",
+    "name": "Immunità a paura e affascinato"
+   }
+  ],
+  "saveProficiencies": [
+   "wis",
+   "cha"
+  ],
+  "size": "Media",
+  "skillProficiencies": [
+   "Atletica",
+   "Storia",
+   "Religione",
+   "Intimidire"
+  ],
+  "smiteFreeUsed": false,
+  "species": "Draconide",
+  "speed": "9 m",
+  "spellAbility": "Carisma",
+  "spellAttackBonus": 6,
+  "spellSaveDc": 13,
+  "subclass": "Giuramento di Devozione",
+  "title": {
+   "description": "",
+   "full": "Irath, Occhiosole di Lendys",
+   "history": [],
+   "prefix": "Occhiosole",
+   "prefixEffect": "Bonus permanente: riduzione di 5 al danno radioso subito. La gemma solare nell'orbita assorbe e canalizza parte della luce divina senza lasciarlo accecato.",
+   "suffix": "di Lendys",
+   "suffixEffect": "Malus permanente: +5 al danno necrotico/oscuro subito. Il legame rigido e luminoso con la bilancia del culto espone le sue difese quando l'oscurità non è giudicata, ma corrompe."
+  },
+  "trainingProficiencies": [
+   "Armature leggere",
+   "Armature medie",
+   "Armature pesanti",
+   "Scudi",
+   "Armi semplici",
+   "Armi da guerra"
+  ],
+  "traits": [
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "t1",
+    "name": "Scurovisione"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "t2",
+    "name": "Discendenza Draconica"
+   },
+   {
+    "detail": "2 per riposo lungo",
+    "equipped": false,
+    "extra": "",
+    "id": "t3",
+    "name": "Arma a Soffio"
+   },
+   {
+    "detail": "10 minuti, 1 uso per riposo lungo",
+    "equipped": false,
+    "extra": "",
+    "id": "t4",
+    "name": "Volo Draconico"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "t5",
+    "name": "Paura Draconica"
+   },
+   {
+    "detail": "",
+    "equipped": false,
+    "extra": "",
+    "id": "t6",
+    "name": "Pelle di Drago"
+   },
+   {
+    "detail": "Vantaggio alle prove di presenza fisica",
+    "equipped": false,
+    "extra": "Ali recise dal collasso del portale di Valerius. Nota: in tensione con Volo Draconico, da chiarire col DM.",
+    "id": "t-drago-senza-ali",
+    "name": "Drago senza Ali"
+   },
+   {
+    "id": "tratto-occhiosole-lendys",
+    "name": "Occhiosole di Lendys",
+    "detail": "Gemma solare nell'orbita dell'occhio perduto. Coprendo l'occhio con un velo, Irath vede automaticamente la giustizia e le falsità celate nel mondo e può parlare con Lendys ogni volta che ne ha necessità.",
+    "extra": "Dono di Lendys · notte in mongolfiera, 29 dicembre 2026",
+    "equipped": false
+   }
+  ],
+  "weapons": [
+   {
+    "detail": "+9 (Forza +6 + competenza +3)",
+    "equipped": false,
+    "extra": "Danno 1d10 + 1d4 · -2 ai tiri di vista; nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo",
+    "id": "w1",
+    "name": "Bastione del Sacrificio Eterno"
+   },
+   {
+    "detail": "+9 (Forza +6 + competenza +3)",
+    "equipped": false,
+    "extra": "Danno 1d8 + 1d6 freddo · Punizione Divina convertibile in freddo (velocità -3 m); Rancore di Shurruth 1/riposo breve",
+    "id": "w2",
+    "name": "L'Astro di Ghiaccio Ardente"
+   },
+   {
+    "detail": "+9 (Forza +6 + competenza +3)",
+    "equipped": false,
+    "extra": "Danno 1d4 taglienti",
+    "id": "w3",
+    "name": "Artigli retrattili"
+   },
+   {
+    "detail": "Tiro salvezza Destrezza (CD 8 + competenza + Costituzione)",
+    "equipped": false,
+    "extra": "2d10 acido · Linea 9 m × 1,5 m",
+    "id": "w4",
+    "name": "Soffio d'Acido"
+   },
+   {
+    "detail": "+10 (+1 magico, Forza +6 + competenza +3)",
+    "equipped": false,
+    "extra": "Danno 2d6 contundenti +1 · Pesante, due mani; critico: TS Forza CD 14 o Prono entro 1,5 m; a due mani +1 CA",
+    "id": "w-spezzamontagne",
+    "name": "Spezzamontagne di Granito Primordiale"
+   }
+  ],
+  "backupAlignedAt": "2026-12-27",
+  "deity": "Lendys, la Scaglia della Giustizia (le preghiere non andavano a Io: le ha raccolte Lendys)",
+  "skillOverrides": {},
+  "saveOverrides": {},
+  "podcasts": [
+   {
+    "id": "pod-campagna-notte-mongolfiera",
+    "series": "campagna",
+    "title": "Irath: la notte in mongolfiera",
+    "dateText": "2026-12-29",
+    "description": "Dal punto di vista di Irath: stella cadente nell'orbita vuota, gemma solare, Lendys e titolo Occhiosole di Lendys, dopo Oros Vulk. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.",
+    "audioUrl": "https://muse.ai/files/705922999279061/1240620312256171/8p5bqsx6tswd10k83gy8rbfp/irath-la-notte-in-mongolfiera-2026-12-29.mp3"
+   },
+   {
+    "id": "pod-campagna-dove-eravamo-rimasti",
+    "series": "campagna",
+    "title": "Irath: dove eravamo rimasti",
+    "dateText": "2026-12-29",
+    "description": "Recap della campagna dal punto di vista di Irath, fino a Oros Vulk: la statuetta di Fiona agitata, la Sfera della Luce Perenne e i fili di Vanthraxx. Da ascoltare prima della prossima sessione; i prossimi recap arriveranno dopo ogni sessione. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.",
+    "audioUrl": "https://muse.ai/files/705922999279061/3677733362395449/6rg549p532d1cksgluo06slu/irath-dove-eravamo-rimasti-2026-12-29.mp3"
+   },
+   {
+    "id": "pod-personale-equipaggiamento",
+    "series": "personale",
+    "title": "Irath: equipaggiamento e scheda",
+    "dateText": "2026-12-29",
+    "description": "Scheda livello 5, CA 21, PF 60/60, 11.410 PE dal backup aggiornato, armi, oggetti magici, preparati 6/6, Fido Destriero, titolo. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.",
+    "audioUrl": "https://muse.ai/files/705922999279061/1661333211814954/jo0aatz3nstztxiyam2wj1ck/irath-equipaggiamento-e-scheda-2026-12-29.mp3"
+   }
+  ],
+  "lendysEventAt": "2026-12-29"
+ },
+ "entries": [
+  {
+   "body": "Fidato compagno di Loki, rivelato sicario in incognito del clan dei Ratti della Piaga: ha sequestrato Enel attraverso il portale di Tesla.",
+   "createdAt": "2026-12-27T11:14:19.060Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 68,
+   "kind": "lore",
+   "title": "Relic Naso d'Oro",
+   "updatedAt": "2026-12-27T11:14:19.060Z"
+  },
+  {
+   "body": "Creatore di portali interdimensionali, che ancora non ne controlla perfettamente l'uso.",
+   "createdAt": "2026-12-27T11:14:19.045Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 67,
+   "kind": "lore",
+   "title": "Tesla",
+   "updatedAt": "2026-12-27T11:14:19.045Z"
+  },
+  {
+   "body": "Nome pronunciato da Otto al risveglio, con terrore negli occhi di Fiona: segreti che potrebbero incrinare il party.",
+   "createdAt": "2026-12-27T11:14:19.033Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 66,
+   "kind": "lore",
+   "title": "Bael",
+   "updatedAt": "2026-12-27T11:14:19.033Z"
+  },
+  {
+   "body": "Gran Visir di Zahar: traeva potere da un patto con un diavolo minore, Hazram l'Arido. Ucciso dal colpo finale di Zarak.",
+   "createdAt": "2026-12-27T11:14:19.021Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 65,
+   "kind": "lore",
+   "title": "Gran Visir Malik",
+   "updatedAt": "2026-12-27T11:14:19.021Z"
+  },
+  {
+   "body": "Erede regnante di Zahar dopo la caduta di Malik: ha concesso il lasciapassare per lo scavo e donato due mongolfiere.",
+   "createdAt": "2026-12-27T11:14:19.006Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 64,
+   "kind": "lore",
+   "title": "Regina Zulma",
+   "updatedAt": "2026-12-27T11:14:19.006Z"
+  },
+  {
+   "body": "A Veridiana sa più di quanto voglia far apparire.",
+   "createdAt": "2026-12-27T11:14:18.993Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 63,
+   "kind": "lore",
+   "title": "Magister Thaladar",
+   "updatedAt": "2026-12-27T11:14:18.993Z"
+  },
+  {
+   "body": "Giullare di corte di Skryfall ingannato da Vanthraxx; la sua vera essenza è Vorath, Divoratore degli Echi, ridotto in polvere da Irath e Thordak.",
+   "createdAt": "2026-12-27T11:14:18.981Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 62,
+   "kind": "lore",
+   "title": "Giullare / Vorath",
+   "updatedAt": "2026-12-27T11:14:18.981Z"
+  },
+  {
+   "body": "Halfling infido dalle merci strane, poi rivelato burattino di una viverna psichica; il Djinn Thistle è un nemico invisibile e insidioso.",
+   "createdAt": "2026-12-27T11:14:18.968Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 61,
+   "kind": "lore",
+   "title": "Thistle",
+   "updatedAt": "2026-12-27T11:14:18.968Z"
+  },
+  {
+   "body": "Braccio destro di Vanthraxx; il suo portale collassato ha catapultato il gruppo sulle Vette di Aethelgard e reciso le ali di Irath. Il suo Sancta Sanctorum è pieno di alambicchi e librerie.",
+   "createdAt": "2026-12-27T11:14:18.953Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 60,
+   "kind": "lore",
+   "title": "Valerius",
+   "updatedAt": "2026-12-27T11:14:18.953Z"
+  },
+  {
+   "body": "Alto drago rosso: un suo artiglio è stato ritrovato dopo l'orsogufo; dato per disperso, rivive sotto l'isola di Sonno del Drago.",
+   "createdAt": "2026-12-27T11:14:18.941Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 59,
+   "kind": "lore",
+   "title": "Shurruth",
+   "updatedAt": "2026-12-27T11:14:18.941Z"
+  },
+  {
+   "body": "In veste reale a Sonno del Drago: ha indicato la Fonte delle Acque Sorgive e la strada verso la conoscenza del male. I suoi veri piani per il gruppo restano una domanda aperta.",
+   "createdAt": "2026-12-27T11:14:18.928Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 58,
+   "kind": "lore",
+   "title": "Runara",
+   "updatedAt": "2026-12-27T11:14:18.928Z"
+  },
+  {
+   "body": "L'oscuro signore: voleva il potere di Shurruth, ha soggiogato un drago elementale e muove eserciti, mercenari e maghi su più fronti.",
+   "createdAt": "2026-12-27T11:14:18.916Z",
+   "dateText": "",
+   "extra": "Figura",
+   "id": 57,
+   "kind": "lore",
+   "title": "Vanthraxx",
+   "updatedAt": "2026-12-27T11:14:18.916Z"
+  },
+  {
+   "body": "Isola della Distesa di Glacis: gola con raptor modificati e foresta primordiale. La statuetta di Fiona è agitata.",
+   "createdAt": "2026-12-27T11:14:18.901Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 56,
+   "kind": "lore",
+   "title": "Isola di Oros Vulk",
+   "updatedAt": "2026-12-27T11:14:18.901Z"
+  },
+  {
+   "body": "Distesa di ghiaccio perenne raggiunta in mongolfiera: permafrost fangosi, geyser velenosi e storie raccapriccianti.",
+   "createdAt": "2026-12-27T11:14:18.886Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 55,
+   "kind": "lore",
+   "title": "Distesa di Glacis",
+   "updatedAt": "2026-12-27T11:14:18.886Z"
+  },
+  {
+   "body": "Grande città del deserto: coprifuoco, fogne, palazzo reale e Tempio Dimenticato. Ora regna Zulma, dopo la caduta del Gran Visir Malik.",
+   "createdAt": "2026-12-27T11:14:18.873Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 54,
+   "kind": "lore",
+   "title": "Zahar",
+   "updatedAt": "2026-12-27T11:14:18.873Z"
+  },
+  {
+   "body": "Villaggio goblin creato dentro lo scheletro di una creatura primordiale colossale; capo tribù Krix-Krix.",
+   "createdAt": "2026-12-27T11:14:18.861Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 53,
+   "kind": "lore",
+   "title": "Silt-Glow",
+   "updatedAt": "2026-12-27T11:14:18.861Z"
+  },
+  {
+   "body": "Dune e vento sferzante: scorpioni delle dune, oasi di Morrigan e uno scavo antico che potrebbe racchiudere verità scottanti.",
+   "createdAt": "2026-12-27T11:14:18.849Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 52,
+   "kind": "lore",
+   "title": "Deserto di Solis",
+   "updatedAt": "2026-12-27T11:14:18.849Z"
+  },
+  {
+   "body": "Meta cercata negli Archivi Proibiti di Veridiana: la mappa era nel tomo proibito.",
+   "createdAt": "2026-12-27T11:14:18.837Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 51,
+   "kind": "lore",
+   "title": "Vilfronda",
+   "updatedAt": "2026-12-27T11:14:18.837Z"
+  },
+  {
+   "body": "Capitale della Foresta di Smeraldo: Fondaco del Lamento, bassifondi, Archivi Proibiti e Casa d'Aste corrotta. Battaglia finale per la foresta contro l'esercito di Vanthraxx.",
+   "createdAt": "2026-12-27T11:14:18.825Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 50,
+   "kind": "lore",
+   "title": "Veridiana e Foresta di Smeraldo",
+   "updatedAt": "2026-12-27T11:14:18.825Z"
+  },
+  {
+   "body": "Profondità oltre la porta di Ossidiana, dal Cammino di Narfam: Khaz-Mud il FangoForgia ne guardava l'entrata.",
+   "createdAt": "2026-12-27T11:14:18.813Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 49,
+   "kind": "lore",
+   "title": "Cuore della Montagna",
+   "updatedAt": "2026-12-27T11:14:18.813Z"
+  },
+  {
+   "body": "Regno del re Skryfall; il castello della Guglia del Tuono Eterno custodisce atrio dei trofei, biblioteche, sala del trono del Giullare e segrete.",
+   "createdAt": "2026-12-27T11:14:18.801Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 48,
+   "kind": "lore",
+   "title": "Skyfall/Skryfall e Guglia del Tuono Eterno",
+   "updatedAt": "2026-12-27T11:14:18.801Z"
+  },
+  {
+   "body": "Montagne ostili raggiunte dopo il portale di Valerius: Segugi Ombra, Api Regine ammaliatrici, formiche corazzate, vespe giganti.",
+   "createdAt": "2026-12-27T11:14:18.789Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 47,
+   "kind": "lore",
+   "title": "Vette di Aethelgard",
+   "updatedAt": "2026-12-27T11:14:18.789Z"
+  },
+  {
+   "body": "Nave scenario di un rituale oscuro di una setta draconica: tracciamento e sottomissione draconica, spiriti della ciurma, ponte inferiore allagato.",
+   "createdAt": "2026-12-27T11:14:18.778Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 46,
+   "kind": "lore",
+   "title": "Soffio del Vento",
+   "updatedAt": "2026-12-27T11:14:18.778Z"
+  },
+  {
+   "body": "Mondo arcano e maledetto: funghi viola, cristalli neri e una nave incagliata sulla costa vicina.",
+   "createdAt": "2026-12-27T11:14:18.766Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 45,
+   "kind": "lore",
+   "title": "Grotte di Micosina",
+   "updatedAt": "2026-12-27T11:14:18.766Z"
+  },
+  {
+   "body": "Città assediata dall'esercito di non morti: i coboldi sono grati per essere stati salvati. Shurruth rivive sotto l'isola.",
+   "createdAt": "2026-12-27T11:14:18.754Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 44,
+   "kind": "lore",
+   "title": "Sonno del Drago",
+   "updatedAt": "2026-12-27T11:14:18.754Z"
+  },
+  {
+   "body": "L'isola di Sonno del Drago, attanagliata dal male che Runara indica come minaccia per tutti i Reami Dimenticati.",
+   "createdAt": "2026-12-27T11:14:18.742Z",
+   "dateText": "",
+   "extra": "Luogo",
+   "id": 43,
+   "kind": "lore",
+   "title": "Isola dei Draghi delle Tempeste",
+   "updatedAt": "2026-12-27T11:14:18.742Z"
+  },
+  {
+   "body": "Maestoso draconide bianco corazzato, generale della Confederazione dei regni del Nord, da Picco d'Inverno. Presentato dalla Regina Zulma, ha chiesto di continuare a seguire il gruppo in nome del regno di Zahar.",
+   "createdAt": "2026-12-27T11:14:18.730Z",
+   "dateText": "",
+   "extra": "Alleato del gruppo",
+   "id": 42,
+   "kind": "party",
+   "title": "Boreas, la Lancia d'Alabastro",
+   "updatedAt": "2026-12-27T11:14:18.730Z"
+  },
+  {
+   "body": "Druida incontrata a Veridiana: ha aiutato il gruppo ad accedere al piano commerciale e borghese, tenuto per sé il Condotto dei Sospiri e ucciso la viverna psichica col randello incantato, ottenendo premio/maledizione.",
+   "createdAt": "2026-12-27T11:14:18.718Z",
+   "dateText": "",
+   "extra": "Alleata del gruppo · Druida",
+   "id": 41,
+   "kind": "party",
+   "title": "Hiril",
+   "updatedAt": "2026-12-27T11:14:18.718Z"
+  },
+  {
+   "body": "Warlock: ha distrutto Vaelin, potenziato la Scheggia del Vuoto e ottenuto i Guanti della Tarasca Astrale dal suo Patrono, un diavolo di Azmodan. Si è risvegliato pronunciando il nome Bael. La sua pietra nasconde un'entità oltre il pensabile.",
+   "createdAt": "2026-12-27T11:14:18.706Z",
+   "dateText": "",
+   "extra": "Compagnia dei Sette · Warlock",
+   "id": 40,
+   "kind": "party",
+   "title": "Otto",
+   "updatedAt": "2026-12-27T11:14:18.706Z"
+  },
+  {
+   "body": "Figlio di un semidio: Lolth contrasta Shar, che vorrebbe il suo sangue per Vanthraxx. Il suo sifone dell'anima ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi; è uscito dalla Torre con una spada ancestrale. Ha dato il colpo finale a Malik.",
+   "createdAt": "2026-12-27T11:14:18.695Z",
+   "dateText": "",
+   "extra": "Compagnia dei Sette",
+   "id": 39,
+   "kind": "party",
+   "title": "Zarak",
+   "updatedAt": "2026-12-27T11:14:18.695Z"
+  },
+  {
+   "body": "Attirata da un relitto con scrigno oscuro; ha recuperato un pezzo del Crogiolo dei Sette Fuochi e rimontato l'Alambicco delle Ere con il Cuore di Aethelgard. Ha estratto la Sfera della Luce Perenne da Auromsol. La sua statuetta è inspiegabilmente agitata a Oros Vulk.",
+   "createdAt": "2026-12-27T11:14:18.683Z",
+   "dateText": "",
+   "extra": "Compagnia dei Sette",
+   "id": 38,
+   "kind": "party",
+   "title": "Fiona",
+   "updatedAt": "2026-12-27T11:14:18.682Z"
+  },
+  {
+   "body": "Ha trovato la via di fuga dal Soffio del Vento, stritolato Arthas con le radici e ucciso un capitano corrotto a Veridiana diventando un eroe popolare. Suo fratello è morto lasciandogli un messaggio criptico. Sequestrato da Relic attraverso il portale di Tesla.",
+   "createdAt": "2026-12-27T11:14:18.670Z",
+   "dateText": "",
+   "extra": "Compagnia dei Sette",
+   "id": 37,
+   "kind": "party",
+   "title": "Enel",
+   "updatedAt": "2026-12-27T11:14:18.670Z"
+  },
+  {
+   "body": "Un tempo aasimar, ora demoniaco nello spirito e nella forma; chi è davvero e perché è così temuto resta una domanda aperta. Ha fatto esplodere il Mastro Bibliotecario con la ferocia necrotica e decapitato Vrakov. Il suo fidato Relic si è rivelato un sicario.",
+   "createdAt": "2026-12-27T11:14:18.655Z",
+   "dateText": "",
+   "extra": "Compagnia dei Sette",
+   "id": 36,
+   "kind": "party",
+   "title": "Loki",
+   "updatedAt": "2026-12-27T11:14:18.655Z"
+  },
+  {
+   "body": "La sua famiglia nascondeva da generazioni l'omicidio dell'Alto Elfo Narfam; ha sacrificato l'elsa di Narfam per ridurre Vorath in polvere. Runara doveva curarlo. Dopo il portale di Valerius si è coperto con un sacco di iuta.",
+   "createdAt": "2026-12-27T11:14:18.643Z",
+   "dateText": "",
+   "extra": "Compagnia dei Sette",
+   "id": 35,
+   "kind": "party",
+   "title": "Thordak",
+   "updatedAt": "2026-12-27T11:14:18.643Z"
+  },
+  {
+   "body": "Paladino draconide, Giuramento di Devozione. Ha perso le ali nel collasso del portale di Valerius (Drago senza Ali) e porta la gemma solare nell'orbita: Occhiosole di Lendys. Ha aperto con la chiave del suo castello in fiamme lo scrigno di famiglia con l'amuleto della sacra stirpe dei Draghi Spinati.",
+   "createdAt": "2026-12-27T11:14:18.631Z",
+   "dateText": "",
+   "extra": "Compagnia dei Sette · Paladino draconide",
+   "id": 34,
+   "kind": "party",
+   "title": "Irath, Occhiosole di Lendys",
+   "updatedAt": "2026-12-27T11:14:18.631Z"
+  },
+  {
+   "body": "Le mongolfiere si sgonfiano sulla Distesa di Glacis; raptor modificati tendono una trappola nella gola dell'isola di Oros Vulk, tra frecce, alabarde e geyser velenosi. I raptor giacciono esanimi davanti alla foresta primordiale. La statuetta di Fiona è inspiegabilmente agitata.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.619Z",
+   "dateText": "2026-12-23",
+   "extra": "",
+   "id": 33,
+   "kind": "session",
+   "title": "Isola di Oros Vulk",
+   "updatedAt": "2026-12-27T11:14:18.619Z"
+  },
+  {
+   "body": "Stanza congelata con il cubo Auromsol, che inglobò la Sfera della Luce Perenne. Maghi di Vanthraxx in ritirata risvegliano Auromsol, che ingloba Enel e Otto e spruzza acido. Fiona estrae la Sfera; Auromsol ridotto in poltiglia. La Sfera si protegge con uno scudo di ghiaccio magico perenne, apribile solo con una formula alchemica dei tempi morti. Zulma ringrazia, rifornimento al Suq e dono di due mongolfiere. Boreas segue il gruppo verso la Distesa di Glacis: dieci giorni e dieci notti di volo.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.607Z",
+   "dateText": "2026-12-16",
+   "extra": "",
+   "id": 32,
+   "kind": "session",
+   "title": "Auromsol e Sfera della Luce Perenne",
+   "updatedAt": "2026-12-27T11:14:18.607Z"
+  },
+  {
+   "body": "Statua di dea sconosciuta, spettri, e il tradimento di Relic, sicario del clan dei Ratti della Piaga, che sequestra Enel attraverso il portale di Tesla. Mefit ed elementali della terra fino alla stanza del giudizio dell'Homunculus: sacrificio, preghiera e doni permettono il passaggio.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.594Z",
+   "dateText": "2026-12-04",
+   "extra": "",
+   "id": 31,
+   "kind": "session",
+   "title": "Tradimento di Relic",
+   "updatedAt": "2026-12-27T11:14:18.594Z"
+  },
+  {
+   "body": "Boreas, draconide bianco corazzato, segue il gruppo. L'accampamento dello scavo è conquistato dalle forze di Vanthraxx; il generale orco Vrakov li scopre. Battaglia snervante, Loki decapita Vrakov. Nello scavo: sale di traduzione glifi, ponti su pece bollente, lame di pietra, Specchi di luce lunare, statua di divinità sconosciuta e monito criptico. Zarak e Loki pagano gli errori.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.582Z",
+   "dateText": "2026-11-18",
+   "extra": "",
+   "id": 30,
+   "kind": "session",
+   "title": "Accampamento dello scavo e Vrakov",
+   "updatedAt": "2026-12-27T11:14:18.582Z"
+  },
+  {
+   "body": "Ingresso al palazzo con parola d'ordine, pergamena e sigillo reale. Malik trae potere da un patto con un diavolo minore; il Warlock sacrifica il corpo liberando Hazram l'Arido. Colpo finale di Zarak. Zulma diventa regina di Zahar, settimane di festeggiamenti, emissari e Boreas la Lancia d'Alabastro da Picco d'Inverno. Lasciapassare per lo scavo: da settimane nessuna notizia dall'accampamento.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.570Z",
+   "dateText": "2026-11-11",
+   "extra": "",
+   "id": 29,
+   "kind": "session",
+   "title": "Gran Visir Malik e Regina Zulma",
+   "updatedAt": "2026-12-27T11:14:18.570Z"
+  },
+  {
+   "body": "Irath e Otto ottengono la parola d'ordine del palazzo; Loki, Enel e Fiona salvano gli Accademici e ottengono la pergamena contro le difese necrotiche di Malik; Hiril e Loki rubano l'effige reale nel mausoleo. Riposo prima dell'assalto al palazzo.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.557Z",
+   "dateText": "2026-11-09",
+   "extra": "",
+   "id": 28,
+   "kind": "session",
+   "title": "Tre attacchi simultanei",
+   "updatedAt": "2026-12-27T11:14:18.557Z"
+  },
+  {
+   "body": "Re Elthandio mette alla prova gli eroi; Loki risucchiato in un anello maledetto a forma di teschio. Colosso sconfitto, reliquia purificata, imboscata delle Guardie di Sabbia e Capitano troppo potente; Otto ribalta la situazione. Riposo nell'accampamento della resistenza di Zulma: la spia ha tre incarichi.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.546Z",
+   "dateText": "2026-10-28",
+   "extra": "",
+   "id": 27,
+   "kind": "session",
+   "title": "Re Elthandio e resistenza di Zulma",
+   "updatedAt": "2026-12-27T11:14:18.546Z"
+  },
+  {
+   "body": "Otto si risveglia diavolesco e pronuncia il nome Bael; terrore negli occhi di Fiona. Segreti che potrebbero incrinare il party. Nella sala del trono qualcosa di enorme li mette alla prova.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.532Z",
+   "dateText": "2026-10-23",
+   "extra": "",
+   "id": 26,
+   "kind": "session",
+   "title": "Bael",
+   "updatedAt": "2026-12-27T11:14:18.532Z"
+  },
+  {
+   "body": "Fiona torna integra nel corpo ma devastata nella mente; spettri e corvi sconfitti, esplosione necrotica e caduta nel Tempio Dimenticato. Reliquia di Zulma da purificare; cappella chiusa da serratura a tre chiavi, costrutti sconfitti, gruppo diviso: Loki e Irath con brocche d'acqua benedetta, Enel e Fiona tra spezie, Zarak e Hiril col libro. Chiavi trovate, sorprese in arrivo. Otto incosciente trasportato da Irath.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.520Z",
+   "dateText": "2026-10-14",
+   "extra": "",
+   "id": 25,
+   "kind": "session",
+   "title": "Tempio Dimenticato",
+   "updatedAt": "2026-12-27T11:14:18.520Z"
+  },
+  {
+   "body": "Topi fantasma, spezierie sigillate dalla necromanzia, bische clandestine e colossi zuccosi a Zahar. Codici dei depositi inferiori del palazzo reale; sigillo necromantico del Gran Visir in un antico tempio; Wraith e il risveglio del Signore dei Corvi. Fiona è sparita.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.507Z",
+   "dateText": "2026-10-09",
+   "extra": "",
+   "id": 24,
+   "kind": "session",
+   "title": "Codici e Signore dei Corvi",
+   "updatedAt": "2026-12-27T11:14:18.507Z"
+  },
+  {
+   "body": "Otto conquista in parte la fiducia del Patrono, un diavolo di Azmodan, e ottiene i Guanti della Tarasca Astrale. Riposo e rifornimenti da Zik-Zat. A Zahar, da una taverna alle fogne: lucertoloni, quasi morte, botola d'uscita e coprifuoco da eludere.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.496Z",
+   "dateText": "2026-10-01",
+   "extra": "",
+   "id": 23,
+   "kind": "session",
+   "title": "Zahar e coprifuoco",
+   "updatedAt": "2026-12-27T11:14:18.496Z"
+  },
+  {
+   "body": "Verso Zahar, grande città del deserto. Oasi lussureggiante e oscura: bagno per Fiona, Zarak e Otto, Irath cerca di togliersi il marchio maledetto. Svelato il miraggio: sciacalli e Bestie Distorcenti, poi Morrigan, sacerdotessa necromante millenaria. Irath, Loki e Zarak pongono fine al suo regno psicologico. La pietra di Otto nasconde un'entità oltre il pensabile; l'altare si muove al comando del suo Patrono.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.484Z",
+   "dateText": "2026-09-24",
+   "extra": "",
+   "id": 22,
+   "kind": "session",
+   "title": "Oasi di Morrigan",
+   "updatedAt": "2026-12-27T11:14:18.484Z"
+  },
+  {
+   "body": "Loki torna ferito ma ha salvato Relic; il Djinn Thistle è un nemico invisibile. Scorpioni delle dune e capo branco Skarabak fatti esplodere. Scout goblin catturato, torturato e ucciso da Irath. Villaggio Silt-Glow in uno scheletro primordiale; capo tribù Krix-Krix, cieco dai poteri psichici, sconfitto; mappa recuperata e anello ancestrale donato a Irath. Fuga inseguita dall'élite goblin dopo il ritardo di Hiril.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.472Z",
+   "dateText": "2026-09-18",
+   "extra": "",
+   "id": 21,
+   "kind": "session",
+   "title": "Deserto di Solis e Silt-Glow",
+   "updatedAt": "2026-12-27T11:14:18.472Z"
+  },
+  {
+   "body": "Albero gigantesco, folletti agguerriti, esercito di Vanthraxx con cisterne magiche. Battaglia estenuante con alleati improbabili e ritorni in vita; la speranza vince. Vanthraxx è attivo su più fronti: uno scavo nel Deserto di Solis può nascondere verità scottanti. Loki è sparito.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.458Z",
+   "dateText": "2026-09-14",
+   "extra": "",
+   "id": 20,
+   "kind": "session",
+   "title": "Battaglia per la Foresta di Smeraldo",
+   "updatedAt": "2026-12-27T11:14:18.458Z"
+  },
+  {
+   "body": "Comodità di Zuk-Zut alle spalle; foresta oscura corrotta da Talona, quasit invisibili sconfitti da Loki e Otto. Caverna della viverna psichica che usava Thistle come burattino; Hiril la uccide col randello incantato e ottiene premio/maledizione. Otto vede i compagni pietrificati e una bacchetta che lo chiama. Caverna in crollo, Thistle sulle spalle di Irath, Otto vorrebbe disintegrarlo.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.446Z",
+   "dateText": "2026-09-02",
+   "extra": "",
+   "id": 19,
+   "kind": "session",
+   "title": "Foresta corrotta e viverna psichica",
+   "updatedAt": "2026-12-27T11:14:18.446Z"
+  },
+  {
+   "body": "Fuga dalle prigioni, Zarak sembrava perduto, Fiona torna con armatura ancestrale, Loki alleggerisce Zarak. Negli Archivi Proibiti si cerca di salvare Hiril dal Guardiano Errante e trovare Vilfronda; Irath prende a pugni gli scaffali. Nel tomo proibito una mappa e qualcosa rinchiuso da tempo. Zarak scopre di essere figlio di un semidio: Lolth contrasta Shar, che vuole il suo sangue per Vanthraxx. Zarak vince ed esce con una spada ancestrale. Fuga dal condotto di scarico; fuori città un goblin su mulo a sei zampe che rutta bolle di sapone va ascoltato.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.434Z",
+   "dateText": "2026-08-28",
+   "extra": "",
+   "id": 18,
+   "kind": "session",
+   "title": "Archivi Proibiti e fuga dalla Torre",
+   "updatedAt": "2026-12-27T11:14:18.434Z"
+  },
+  {
+   "body": "Irath gioca al gatto e al topo con le guardie per aver risparmiato una vita; Hiril tiene per sé il Condotto dei Sospiri; Zarak scopre traffici loschi e muore; Loki e Otto, allucinati dall'oro, non vedono la corruzione della Casa d'Aste; Enel diventa eroe popolare uccidendo un capitano corrotto.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.423Z",
+   "dateText": "2026-08-14",
+   "extra": "",
+   "id": 17,
+   "kind": "session",
+   "title": "Conseguenze a Veridiana",
+   "updatedAt": "2026-12-27T11:14:18.423Z"
+  },
+  {
+   "body": "Veridiana, capitale della Foresta di Smeraldo: Fondaco del Lamento, bassifondi criminali, aiuto della druida Hiril per accedere al piano commerciale e borghese. Dove non c'è furto e forza bruta ci saranno astuzia, inganno e perfidia. Magister Thaladar sa più di quanto mostra.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.410Z",
+   "dateText": "2026-08-07",
+   "extra": "",
+   "id": 16,
+   "kind": "session",
+   "title": "Veridiana e Magister Thaladar",
+   "updatedAt": "2026-12-27T11:14:18.410Z"
+  },
+  {
+   "body": "La famiglia di Thordak nascondeva l'omicidio dell'Alto Elfo Narfam; Otto, Loki e Thordak spezzano la maledizione e liberano Narfam. Nella fuga dal crollo, Bram e Relic restano indietro. Il Giullare rivela la sua essenza: Vorath, Divoratore degli Echi. Irath sfoga la rabbia e Thordak sacrifica l'elsa di Narfam: Vorath ridotta in polvere. Lance runiche e un ufficiale scortano il gruppo a Veridiana, nei quartieri malfamati; storie parallele verso l'Arcanista Anziano e Vilfronda.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.396Z",
+   "dateText": "2026-07-31",
+   "extra": "",
+   "id": 15,
+   "kind": "session",
+   "title": "Cuore di Narfam e Vorath",
+   "updatedAt": "2026-12-27T11:14:18.396Z"
+  },
+  {
+   "body": "Golem colossale, Custodi di Ferro e Giullare che rapisce Thordak; autodistruzione del golem e varco acido. Cripta Solenne di entità forse superiori agli dei: tributi, addii e trasformazioni. Vaelin, consigliere traditore di Skryfall, viene distrutto dal warlock Otto, premiato con un oggetto magico unico e un'informazione: prossima destinazione Veridiana, capitale della Foresta di Smeraldo, attraverso il Cammino di Narfam. Guida il minatore Bram, luce dell'elsa della spada di Narfam; Vermi della Terra e Falene della Morte fino alla porta di Ossidiana del Cuore della Montagna, guardata da Khaz-Mud il FangoForgia, sconfitto da Loki ora demoniaco. Rumori nella roccia: qualcuno li segue.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.379Z",
+   "dateText": "2026-07-16",
+   "extra": "",
+   "id": 14,
+   "kind": "session",
+   "title": "Golem, Cripta Solenne e Veridiana",
+   "updatedAt": "2026-12-27T11:14:18.379Z"
+  },
+  {
+   "body": "Scala a chiocciola, bernoccoli e scambi d'abiti; corridoi presidiati dalle truppe di Vanthraxx. Camera della tortura con ragni d'ombra, scheletro ingabbiato amico di Otto, botola in un cunicolo. Laboratorio di Vane, alchimista di corte maledetto a cercare la pozione del Cuore di Aethelgard; in pace, regala il Cuore a Fiona per rimontare l'Alambicco delle Ere. Poi due camere, tre colossi non morti e un golem gigantesco su piastra a pressione con liquido verde. Enel rompe la valvola del boiler: pressione alle stelle, il golem si muove.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.364Z",
+   "dateText": "2026-07-10",
+   "extra": "",
+   "id": 13,
+   "kind": "session",
+   "title": "Sotterranei e Vane l'Alchimista",
+   "updatedAt": "2026-12-27T11:14:18.361Z"
+  },
+  {
+   "body": "Lotta contro incubi e nemesi; il Giullare, battuto ma non sconfitto, scompare nelle segrete della Guglia del Tuono Eterno e già pregusta la vendetta. Gli eroi si catapultano nell'oscurità per salvare Skryfall.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.344Z",
+   "dateText": "2026-07-06",
+   "extra": "",
+   "id": 12,
+   "kind": "session",
+   "title": "Il Giullare",
+   "updatedAt": "2026-12-27T11:14:18.344Z"
+  },
+  {
+   "body": "Atrio dei trofei vandalizzato dai mercenari di Vanthraxx; passaggio dimensionale nel mosaico non sigillato. Nella sala delle biblioteche ci si fida solo di chi è accanto; prove, battaglie ed enigmi fino al Mastro Bibliotecario, megacostrutto di inchiostro, pagine e ingranaggi, esploso grazie alla ferocia necrotica di Loki. Sala del trono custodita dal Giullare di corte, ingannato da Vanthraxx, che svela paure e nemesi degli eroi.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.328Z",
+   "dateText": "2026-06-24",
+   "extra": "",
+   "id": 11,
+   "kind": "session",
+   "title": "Castello della Guglia del Tuono Eterno",
+   "updatedAt": "2026-12-27T11:14:18.327Z"
+  },
+  {
+   "body": "Il tubo di Zarak è un sifone dell'anima: ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi. Irath apre con la chiave del suo castello in fiamme uno scrigno di famiglia: amuleto della sacra stirpe dei Draghi Spinati. Otto potenzia la Scheggia del Vuoto in un circolo mistico. Enel scopre che il fratello è morto lasciando un messaggio criptico. Loki ritrova Relic Naso d'Oro.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.309Z",
+   "dateText": "2026-06-24",
+   "extra": "",
+   "id": 10,
+   "kind": "session",
+   "title": "Sifone dell'anima e amuleto",
+   "updatedAt": "2026-12-27T11:14:18.309Z"
+  },
+  {
+   "body": "Salvataggio del re Skryfall: assemblamento e contenimento della Bobina. Un'entità oscura cerca una nuova casa e il sospetto di tradimento incrina la fiducia. Il Guardiano del Ponte, Golem di Pietra Runica Nanica, sbarra il passaggio verso la Guglia del Tuono Eterno. Un'esplosione porta nel Sancta Sanctorum di Valerius, braccio destro di Vanthraxx; Tesla crea portali interdimensionali senza controllarli del tutto. Arthas l'Eterno, generale dei Recisi corrotto dal vuoto, mette alla prova il gruppo; Enel lo stritola con le radici. Statua leonina, lapide, scrigno, cerchio alchemico e il corpo di Arthas restano un enigma.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.295Z",
+   "dateText": "2026-06-19",
+   "extra": "",
+   "id": 9,
+   "kind": "session",
+   "title": "Skryfall, il Guardiano del Ponte e Arthas",
+   "updatedAt": "2026-12-27T11:14:18.295Z"
+  },
+  {
+   "body": "Nottata agitata all'accampamento; grotta psichica e lotta contro se stessi. Sconfitto il Tessitore, Thordak subisce le conseguenze del contratto di Thistle e grazie a Sibilus avrà una spada magica. Fiona è attirata da un relitto con scrigno oscuro. Un pezzo del Crogiolo dei Sette Fuochi, manufatto Thay creduto perduto, viene recuperato da Kaelen. Thistle sparisce cancellando la sua presenza con un incantesimo mnemonico. Si prospetta la porta verso il regno di Skyfall.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.283Z",
+   "dateText": "2026-06-05",
+   "extra": "",
+   "id": 8,
+   "kind": "session",
+   "title": "Grotta psichica e Crogiolo dei Sette Fuochi",
+   "updatedAt": "2026-12-27T11:14:18.283Z"
+  },
+  {
+   "body": "Conseguenze del portale: Thordak si copre con un sacco di iuta, Irath perde parte del lignaggio ma ne esce più forte. Segugi Ombra, Api Regine ammaliatrici, formiche corazzate e vespe giganti sulle Vette di Aethelgard. Arriva il Capitano Kaelen con una missione suicida, poi Thistle, halfling infido che vende merci strane. Zarak fa tiro a bersaglio con Irath che russa.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.266Z",
+   "dateText": "2026-05-22",
+   "extra": "",
+   "id": 7,
+   "kind": "session",
+   "title": "Vette di Aethelgard",
+   "updatedAt": "2026-12-27T11:14:18.265Z"
+  },
+  {
+   "body": "Il nome Vanthraxx risuona nelle menti: chi o cosa è, perché voleva il potere di Shurruth, come ha soggiogato un drago elementale? Shugar e Valerius erano burattini di qualcosa di più grande. Il portale collassato di Valerius catapulta il gruppo in un luogo ostile e ignoto a tutti tranne uno, che lo conosce perché lì sono nati i suoi poteri.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.252Z",
+   "dateText": "2026-04-24",
+   "extra": "",
+   "id": 6,
+   "kind": "session",
+   "title": "Vanthraxx",
+   "updatedAt": "2026-12-27T11:14:18.252Z"
+  },
+  {
+   "body": "Acqua fino alla vita e corpi putridi; trovata la chiave, distrutti scheletri e spettri, il gruppo raggiunge il centro del rituale. Irath comprende la natura del rituale grazie alle origini draconiche; risolto l'enigma delle ampolle e spezzato il sigillo, un antico negromante difende l'oggetto principale del rituale. Quasi sconfitto, apre un portale e fa sparire la cassa. L'acqua sospesa dalla Stasi idrica travolge il gruppo; Enel trova la fuga. Riposo breve ai piedi dell'osservatorio sulla scogliera; visione di un Drago Minore reietto. Bisogna fermare il rituale.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.187Z",
+   "dateText": "2026-04-15",
+   "extra": "",
+   "id": 5,
+   "kind": "session",
+   "title": "Ponte inferiore e negromante",
+   "updatedAt": "2026-12-27T11:14:18.186Z"
+  },
+  {
+   "body": "La nave è lo scenario di un rituale oscuro di una setta draconica sconosciuta. Superate trappole e Mimic, sul ponte principale resti di un rituale di tracciamento e sottomissione draconica; spiriti non aggressivi della ciurma, calici di sangue, candele gelide, ombre draconiche, formule arcane. Sala da pranzo con trappola velenosa, alloggi e botola per il ponte inferiore.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.172Z",
+   "dateText": "2026-04-10",
+   "extra": "",
+   "id": 4,
+   "kind": "session",
+   "title": "Soffio del Vento: il rituale",
+   "updatedAt": "2026-12-27T11:14:18.171Z"
+  },
+  {
+   "body": "Assedio estenuante e sanguinoso; i coboldi sono grati per essere stati salvati. Varnoth è sconvolta dai suoi vecchi soldati risorti che hanno attaccato la città; Tarak piange l'orto di piante magiche distrutto dall'esercito di non morti. Runara, in veste reale, indica la strada verso la conoscenza del male che attanaglia l'Isola dei Draghi delle Tempeste e i Reami Dimenticati. La nave Soffio del Vento nasconde più di quanto sembri.\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.153Z",
+   "dateText": "2026-04-03",
+   "extra": "",
+   "id": 3,
+   "kind": "session",
+   "title": "Assedio di Sonno del Drago",
+   "updatedAt": "2026-12-27T11:14:18.153Z"
+  },
+  {
+   "body": "La scoperta delle Grotte di Micosina ha aperto un mondo arcano e maledetto. Shurruth, dato per disperso, rivive sotto l'isola di Sonno del Drago. A chi apparteneva la nave incagliata vicino alle grotte? Cosa collegava maledizione dei funghi viola, cristalli neri e nave? Perché Runara ha sconsigliato la strada maestra e chi ha attaccato l'aasimar Loki?\n\n— Riassunto di VARYANON",
+   "createdAt": "2026-12-27T11:14:18.140Z",
+   "dateText": "2026-03-25",
+   "extra": "",
+   "id": 2,
+   "kind": "session",
+   "title": "Le Grotte di Micosina",
+   "updatedAt": "2026-12-27T11:14:18.140Z"
+  },
+  {
+   "body": "Runara, Varnhox e Tarak: chi sarà l'intruso? Da dove arrivano gli zombi marinai e chi ha attirato la loro aura maledetta? Chi è davvero Loki e perché è così temuto? Cosa nasconde la Fonte delle Acque Sorgive che Runara ha detto di cercare? L'incontro con l'orsogufo ha portato al ritrovamento di un ninnolo arcano potente: un artiglio dell'alto drago rosso Shurruth. Runara aveva previsto l'arrivo alle sorgenti curative per spingere il gruppo a eliminare la maledizione sull'artiglio? Shurruth è ancora vivo, e dov'è? Runara avrà curato Thordak e parlato con Loki delle sue origini? Dove condurranno le centinaia di caverne in riva al laghetto? Quali sono i veri piani di Runara per il gruppo?",
+   "createdAt": "2026-12-27T11:14:18.115Z",
+   "dateText": "",
+   "extra": "",
+   "id": 1,
+   "kind": "session",
+   "title": "Domande aperte: Runara, Loki e la Fonte",
+   "updatedAt": "2026-12-27T11:14:18.114Z"
+  },
+  {
+   "id": 69,
+   "kind": "session",
+   "title": "La notte in mongolfiera — Lendys",
+   "dateText": "2026-12-29",
+   "body": "La notte è immobile sopra il cielo aperto, interrotta soltanto dal fruscio grave e regolare del bruciatore che tiene in quota la mongolfiera. Le nuvole scorrono sotto di voi come un mare d’argento pallido, mentre sopra le vostre teste la volta celeste si distende limpida, carica di stelle fredde e silenziose.\nDalla battaglia allo scavo archeologico qualcosa in te è cambiato per sempre. Quel giorno hai scelto di legare il tuo braccio, il tuo scudo e il tuo giuramento a un’entità superiore, rivolgendo ogni tua preghiera al Supremo Drago, Io, il Creatore di tutte le stirpi draconiche. Ogni colpo sferrato con furia sacra, ogni ferita incassata per proteggere i tuoi compagni, ogni vittoria strappata con le unghie e con i denti l’hai offerta a lui, convinto che quel fuoco che ti arde dentro fosse la risposta del Padre dei Draghi.\nMa Io tace da decenni. Il suo sguardo è remoto, distante dal sangue e dalla polvere dei mortali.\nA raccogliere le tue invocazioni, silenzioso e implacabile come una bilancia che non concede sconti, è stato qualcun altro: Lendys, la Scaglia della Giustizia, l’Equilibratore, Colui che Pesa le Vite. Dalle geometrie perfette di Mechanus, il giudice severo della stirpe draconica ha osservato il tuo cammino. Non ha visto un semplice guerriero devoto: ha visto un arbitro nato, qualcuno disposto a farsi scudo per gli innocenti ma anche lama per chi spezza l’ordine e l’equilibrio.\nTi affacci oltre il bordo della cesta di vimini, lasciando che l’aria gelida dell’alta quota ti sfiori le scaglie nere. Alzi lo sguardo verso il firmamento... e la noti.\nUna stella cadente solca l’oscurità. All’inizio sembra una scia sottile come tante, ma in un battito di ciglia ti accorgi che non sta attraversando il cielo: sta puntando dritta verso di te, precipitando a una velocità innaturale, silenziosa come una sentenza già scritta.\nNon hai neppure il tempo di alzare un braccio o di gridare.\nUn impatto secco, rovente eppure preciso ti colpisce in pieno volto — esattamente nell’orbita vuota dell’occhio mancante. La forza dell’urto ti solleva di peso e ti scaraventa dall’altra parte della cesta, facendoti crollare pesantemente seduto sul pavimento di legno, mentre la mongolfiera oscilla appena nel vento notturno.\nSconcertato, con il cuore che martella contro le costole e un ronzio metallico nelle orecchie, sbatti le palpebre. Qualcosa non torna. La vista è doppia, strana, quasi abbagliante, e per un istante il tuo cervello fatica a comprendere ciò che sta succedendo.\nPoi lo capisci. Stai vedendo anche dall’occhio che avevi perduto.\nCon la mano tremante ti porti le dita al volto. Dove prima sentivi soltanto il bordo scavato e vuoto della cicatrice, ora le tue artigliate sfiorano una superficie dura, liscia e coriacea, incassata nell’orbita come se fosse sempre stata lì. Senza fiatare, sfili di qualche centimetro la lama della tua spada per sfruttarne il riflesso lucido sotto la luce delle stelle.\nCiò che ti guarda indietro dall’acciaio ti mozza il fiato: al posto del vuoto ora brilla una pietra sfaccettata, luminosa e gialla come un frammento di sole, immobile e viva nella tua orbita.\nNon conosci il potere né il prezzo di ciò che ti ha appena marchiato. Colto dall’istinto di proteggere te stesso e i tuoi compagni da un’energia che non controlli, afferri una benda e la stringi attorno al capo, coprendo completamente la gemma dorata.\nNel preciso istante in cui l’oscurità cala su quell’occhio, il rumore del vento e del bruciatore sembra svanire. Accanto a te, immobile nello spazio stretto della cesta, si materializza la figura traslucida di un draconide dalle scaglie d’argento antico, opaco e segnato dal tempo. Non porta ornamenti vani, ma l’aura solenne di chi pesa ogni respiro e ogni colpa.\nSolleva un dito davanti al muso, facendoti segno di restare calmo e in silenzio, poi si china verso di te. La sua voce non risuona nell’aria, ma direttamente dentro le tue ossa, fredda e limpida come una lama in equilibrio sulla punta di un ago:\n\"Le tue preghiere sono giunte a me. Il tuo senso di giustizia è giunto a me. La tua determinazione nel salvare gli innocenti è giunta a me.\"\n\"Io non sono colui che credevi di invocare, Irath. Ma ho pesato le tue azioni, e la bilancia non mente. Ora, se accetti di diventare il mio più fedele servitore, ti garantisco che avrai le armi per ottemperare a tutto questo — partendo dal tuo stesso sguardo.\"\n\"Ogni qual volta coprirai quell’occhio con un velo, esso ti permetterà di vedere automaticamente la giustizia e le falsità celate nel mondo, così come ti concederà di parlare con il tuo Dio ogni volta che ne avrai necessità.\"\n\"Accetta, e rimarrò. Rifiuta, e scomparirò.\"\n\nRisposta di Irath: «Accetto Se questo è il prezzo per proteggere chi non può difendersi, lo prendo Fa' che il mio sguardo veda ciò che va protetto e ciò che va spezzato»\n\nDopo la risposta ha ricevuto il titolo: Irath, Occhiosole di Lendys.",
+   "extra": "«Accetto. Se questo è il prezzo per proteggere chi non può difendersi, lo prendo.» La gemma solare nell'orbita, il velo sull'occhio e il titolo Occhiosole di Lendys.",
+   "mapDataUrl": "",
+   "createdAt": "",
+   "updatedAt": ""
+  },
+  {
+   "id": 70,
+   "kind": "lore",
+   "title": "Lendys, la Scaglia della Giustizia",
+   "dateText": "",
+   "body": "Lendys è la Scaglia della Giustizia, l'Equilibratore, Colui che Pesa le Vite: il giudice severo della stirpe draconica, dalle geometrie perfette di Mechanus.\n\nIrath rivolgeva le sue preghiere a Io, il Supremo Drago, ma Io tace da decenni: a raccoglierle, in silenzio, è stato Lendys. Nella notte in mongolfiera prima della prossima sessione, una stella cadente ha colpito Irath nell'orbita vuota dell'occhio perduto, lasciandovi una gemma sfaccettata e luminosa come un frammento di sole. Coprendo l'occhio con un velo, Irath vede automaticamente la giustizia e le falsità celate nel mondo e può parlare con Lendys ogni volta che ne ha necessità.\n\nIrath ha accettato di diventare il suo più fedele servitore — «Fa' che il mio sguardo veda ciò che va protetto e ciò che va spezzato» — e ha ricevuto il titolo di Occhiosole di Lendys.",
+   "extra": "Figura · Divinità draconica — Mechanus",
+   "mapDataUrl": "",
+   "createdAt": "",
+   "updatedAt": ""
   }
+ ],
+ "state": {
+  "channelDivinity": 2,
+  "hpCurrent": 60,
+  "hpMax": 60,
+  "hpTemp": 0,
+  "layOnHands": 25,
+  "sketchJson": "[]",
+  "slots1": 4,
+  "slots2": 2,
+  "slots3": 0,
+  "slots4": 0,
+  "slots5": 0,
+  "theme": "pergamena"
+ }
 }
