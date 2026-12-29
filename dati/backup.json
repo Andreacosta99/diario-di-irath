@@ -460,7 +460,8 @@
     "size": "Media",
     "skillProficiencies": [],
     "skillProficiencyExceptions": [
-      "Addestrare animali"
+      "Addestrare animali",
+      "Inganno"
     ],
     "smiteFreeUsed": false,
     "species": "Draconide",
@@ -1435,5 +1436,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:24:01.670Z"
+  "savedAt": "2026-12-29T15:24:25.221Z"
 }
