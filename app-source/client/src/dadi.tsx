@@ -273,28 +273,28 @@ export function DicePage({
           <h1 className="ddb-cond flex items-center justify-center gap-2 text-[21px] font-bold tracking-[0.06em] uppercase">
             <Dices size={22} aria-hidden className="text-[#b42318]" /> Dadi digitali
           </h1>
-          <p className="mx-auto mt-1 max-w-md text-[14px] text-[#6b6b6b]">
+          <p className="mx-auto mt-0.5 max-w-md text-[13.5px] text-[#6b6b6b]">
             Scegli quanti dadi di ogni forma, aggiungi il modificatore e lanciali tutti insieme
             sulla pagina: es. 2d10 + 1d4.
           </p>
         </div>
       )}
 
-      <div className={`${embedded ? "" : "mt-4 "}grid items-start gap-3 min-[768px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]`}>
+      <div className={`${embedded ? "" : "mt-3 "}grid items-start gap-3 min-[1024px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]`}>
         {/* Unica area di lancio */}
         <section aria-label="Lancia i dadi" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
           <p className="ddb-label !text-[11px]">Dadi da lanciare — forme diverse insieme</p>
-          <div className="mt-2 grid grid-cols-2 gap-1.5 min-[480px]:grid-cols-4">
+          <div className="mt-2 grid grid-cols-4 gap-1.5 min-[768px]:grid-cols-7">
             {DICE.map((d) => (
               <div
                 key={d}
-                className={`flex items-center justify-between gap-1 rounded border px-1.5 py-1.5 ${
-                  pool[d] > 0 ? "border-[#b42318] bg-[#faf0ef]" : "border-[#dedede] bg-white"
+                className={`flex flex-col items-center gap-0.5 rounded border px-0.5 py-1.5 min-[480px]:gap-1 min-[480px]:px-1 min-[480px]:py-2 ${
+                  pool[d] > 0 ? "border-[#b42318] bg-[#faf0ef] shadow-[inset_0_0_0_1px_#b42318]" : "border-[#dedede] bg-white"
                 }`}
               >
-                <span className="flex items-center gap-1">
-                  <DieShape die={d} active={pool[d] > 0} size={36} />
-                  <span className="ddb-cond text-[13px] font-bold">d{d}</span>
+                <span className="flex flex-col items-center gap-0.5">
+                  <span className="[&>svg]:h-8 [&>svg]:w-8 min-[480px]:[&>svg]:h-11 min-[480px]:[&>svg]:w-11"><DieShape die={d} active={pool[d] > 0} size={44} /></span>
+                  <span className={`ddb-cond text-[13px] font-bold ${pool[d] > 0 ? "text-[#b42318]" : ""}`}>d{d}</span>
                 </span>
                 <span className="flex items-center gap-1">
                   <button
@@ -302,11 +302,11 @@ export function DicePage({
                     aria-label={`Un d${d} in meno`}
                     disabled={pool[d] <= 0}
                     onClick={() => setPool({ ...pool, [d]: Math.max(0, pool[d] - 1) })}
-                    className="flex h-10 w-8 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
+                    className="flex h-9 w-7 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40 min-[480px]:h-11 min-[480px]:w-8"
                   >
                     <Minus size={15} aria-hidden />
                   </button>
-                  <span aria-label={`d${d} da lanciare: ${pool[d]}`} className="min-w-6 text-center text-[17px] font-bold">
+                  <span aria-label={`d${d} da lanciare: ${pool[d]}`} className="min-w-4 text-center text-[15px] font-bold min-[480px]:min-w-5 min-[480px]:text-[17px]">
                     {pool[d]}
                   </span>
                   <button
@@ -314,19 +314,19 @@ export function DicePage({
                     aria-label={`Un d${d} in più`}
                     disabled={poolTotal >= POOL_MAX}
                     onClick={() => setPool({ ...pool, [d]: pool[d] + 1 })}
-                    className="flex h-10 w-8 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
+                    className="flex h-9 w-7 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40 min-[480px]:h-11 min-[480px]:w-8"
                   >
                     <Plus size={15} aria-hidden />
                   </button>
                 </span>
               </div>
             ))}
-            <div className="flex items-center justify-center rounded border border-dashed border-[#dedede] px-1.5 py-1.5 text-center">
+            <div className="flex items-center justify-center rounded border border-dashed border-[#dedede] px-1.5 py-1.5 text-center min-[768px]:col-span-7 min-[768px]:py-1">
               <span className="text-[12px] leading-tight text-[#6b6b6b]">{poolTotal}/{POOL_MAX} dadi</span>
             </div>
           </div>
 
-          <p aria-live="polite" className="mt-2.5 text-center text-[16px]">
+          <p aria-live="polite" className="mt-2 text-center text-[19px]">
             {poolTotal === 0 ? (
               <span className="text-[#6b6b6b]">Aggiungi i dadi con i + : es. 2d10 + 1d4.</span>
             ) : (
@@ -342,7 +342,7 @@ export function DicePage({
             </p>
           )}
 
-          <div className="mt-3 grid gap-3 min-[480px]:grid-cols-2">
+          <div className="mt-2.5 grid gap-3 min-[560px]:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
             <div>
               <label htmlFor="dice-modifier" className="ddb-label block !text-[11px]">
                 Modificatore
@@ -447,7 +447,7 @@ export function DicePage({
           {/* Unico risultato */}
           <div
             aria-live="polite"
-            className={`mt-3 rounded border px-3 py-3 text-center ${
+            className={`mt-2.5 rounded border px-3 py-2.5 text-center ${
               nat20
                 ? "border-[#7ba05b] bg-[#eef5e6]"
                 : nat1
@@ -465,7 +465,7 @@ export function DicePage({
             ) : result ? (
               <>
                 <p className="text-[13.5px] text-[#555]">
-                  <span className="font-semibold text-[#242424]">{result.label}</span> · {result.formula} · {result.time}
+                  <span className="font-semibold text-[#242424]">{result.label}</span> · {result.time}
                 </p>
                 <p className={`text-[52px] leading-none font-bold ${nat20 ? "text-[#4c7a34]" : nat1 ? "text-[#b42318]" : ""}`}>
                   {result.total}
@@ -480,7 +480,7 @@ export function DicePage({
                       <span
                         key={i}
                         title={discarded ? "Dado scartato" : undefined}
-                        className={`flex h-11 min-w-11 flex-col items-center justify-center rounded border px-1.5 text-[19px] leading-none font-bold ${
+                        className={`flex h-16 min-w-14 flex-col items-center justify-center gap-1 rounded border px-2 pt-1 text-[23px] leading-none font-bold ${
                           discarded
                             ? "border-[#dedede] bg-white text-[#b5b5b5] line-through"
                             : isNat && value === 20
@@ -491,7 +491,7 @@ export function DicePage({
                         }`}
                       >
                         {value}
-                        <span className="text-[9px] font-bold tracking-wide text-[#c9a24d] uppercase">
+                        <span className="pb-0.5 text-[11px] font-bold tracking-wide text-[#c9a24d] uppercase">
                           d{sides}
                         </span>
                       </span>
@@ -541,7 +541,7 @@ export function DicePage({
                   title={q.hint || undefined}
                   disabled={rolling}
                   onClick={() => quickRoll(q.label, q.bonus, q.mode ?? mode)}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded border border-[#dedede] bg-white px-2.5 py-1.5 text-left hover:border-[#b42318] disabled:opacity-50"
+                  className="flex min-h-10 items-center justify-between gap-2 rounded border border-[#dedede] bg-white px-2.5 py-1 text-left hover:border-[#b42318] disabled:opacity-50"
                 >
                   <span className="min-w-0 text-[13.5px] leading-tight font-medium">{q.label}</span>
                   <span className="shrink-0 rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-0.5 text-[15px] font-bold text-[#8f1d14]">
@@ -577,7 +577,7 @@ export function DicePage({
                   const entryNat1 =
                     entry.die === 20 && entry.kept.length === 1 && entry.kept[0] === 1;
                   return (
-                    <li key={`${entry.time}-${i}`} className="flex items-center gap-2.5 py-1.5">
+                    <li key={`${entry.time}-${i}`} className="flex items-center gap-2.5 py-1">
                       <span
                         className={`flex h-10 min-w-10 shrink-0 items-center justify-center rounded border px-1 text-[17px] font-bold ${
                           entryNat20

@@ -6313,7 +6313,7 @@ function throwLaunch(specs, mod, mode, label) {
       discarded = [keptIndex === 0 ? 1 : 0];
     }
     const entry = {
-      label: label || formula + (mod ? " " + signed(mod) : ""),
+      label: label || "Tiro libero",
       sides: specs.length === 1 ? specs[0].sides : 0,
       rolls, mod, kept, keptIndex, discarded, mode: useMode,
       total: kept + mod, pool,
