@@ -1862,7 +1862,7 @@
   ],
   "state": {
     "channelDivinity": 2,
-    "hpCurrent": 60,
+    "hpCurrent": 56,
     "hpMax": 60,
     "hpTemp": 0,
     "layOnHands": 23,
@@ -1874,5 +1874,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T21:50:45.704Z"
+  "savedAt": "2026-12-29T21:58:36.136Z"
 }
