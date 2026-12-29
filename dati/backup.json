@@ -611,7 +611,14 @@
       }
     ],
     "lendysEventAt": "2026-12-29",
-    "saveExtraBonus": {},
+    "saveExtraBonus": {
+      "str": 2,
+      "dex": 2,
+      "con": 2,
+      "int": 2,
+      "wis": 2,
+      "cha": 2
+    },
     "skillRollModes": {},
     "dotsSyncedAt": "2026-12-29",
     "familiar": {
@@ -1427,5 +1434,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:00:01.027Z"
+  "savedAt": "2026-12-29T15:00:22.571Z"
 }
