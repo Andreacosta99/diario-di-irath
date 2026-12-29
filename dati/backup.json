@@ -1,12 +1,12 @@
 {
   "character": {
     "abilities": {
-      "cha": 16,
-      "con": 14,
-      "dex": 12,
-      "int": 8,
       "str": 22,
-      "wis": 8
+      "dex": 12,
+      "con": 14,
+      "int": 8,
+      "wis": 8,
+      "cha": 16
     },
     "alignment": "Caotico Vanaglorioso",
     "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno.",
@@ -1363,5 +1363,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T13:53:26.490Z"
+  "savedAt": "2026-12-29T14:13:21.124Z"
 }
