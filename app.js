@@ -317,6 +317,76 @@ function updatePartyEntries(entries, character) {
   });
   character.partySchedeAt = "2026-12-29";
 }
+/* Foto party fornite da Andrea il 2026-12-29 (Zarak, Thordak, Fiona, Enel,
+   Loki, Otto, Hiril, Boreas): party-photos.js contiene JPEG ridimensionate
+   con lato lungo massimo 1200px, senza ritaglio. Inserimento una tantum in
+   normalizeState (marcatore partyPhotosAt): photoDataUrl viene salvata nel
+   browser e inclusa nel backup JSON/GitHub; una foto già caricata da Andrea
+   non viene sovrascritta e, dopo l'inserimento, cambi/rimozioni restano. */
+function insertPartyPhotos(entries, character) {
+  if (character.partyPhotosAt) return;
+  const photos = Array.isArray(window.IRATH_PARTY_PHOTOS)
+    ? window.IRATH_PARTY_PHOTOS.filter((photo) => photo && photo.title &&
+      typeof photo.photoDataUrl === "string" &&
+      photo.photoDataUrl.startsWith("data:image/"))
+    : [];
+  if (!photos.length) return;
+  let missing = 0;
+  photos.forEach((photo) => {
+    let entry = entries.find((e) =>
+      e.kind === "party" &&
+      (normalizeKey(e.title) === normalizeKey(photo.title) ||
+        normalizeKey(e.title).startsWith(normalizeKey(photo.title).split(" ")[0] + " ")));
+    if (!entry) {
+      const update = PARTY_UPDATES.find((item) =>
+        normalizeKey(item.title) === normalizeKey(photo.title));
+      if (!update) { missing += 1; return; }
+      entry = { id: entries.reduce((max, e) => Math.max(max, e.id || 0), 0) + 1,
+        kind: "party", title: update.title, dateText: "", body: update.body,
+        extra: update.extra, mapDataUrl: "", photoDataUrl: "",
+        createdAt: "", updatedAt: "" };
+      entries.push(entry);
+    }
+    if (!entry.photoDataUrl) {
+      entry.photoDataUrl = photo.photoDataUrl;
+      entry.updatedAt = new Date().toISOString();
+    }
+  });
+  if (!missing) character.partyPhotosAt = "2026-12-29";
+}
+/* Pulizia una tantum dei duplicati esatti (2026-12-29): stesso tipo, titolo,
+   data, testo e campo extra. Conserva la copia con foto/mappa; se le copie
+   hanno foto o mappe diverse non cancella nulla. Voci con lo stesso titolo ma
+   contenuto diverso restano tutte e vengono solo segnalate in interfaccia. */
+function dedupeExactEntries(entries, character) {
+  if (character.entriesDedupeAt) return entries;
+  const groups = new Map();
+  entries.forEach((entry) => {
+    const key = JSON.stringify([
+      entry.kind,
+      String(entry.title || "").trim().toLowerCase(),
+      String(entry.dateText || "").trim(),
+      String(entry.body || "").trim(),
+      String(entry.extra || "").trim(),
+    ]);
+    groups.set(key, (groups.get(key) || []).concat([entry]));
+  });
+  const removeIds = new Set();
+  groups.forEach((group) => {
+    if (group.length < 2) return;
+    const mapUrls = new Set(group.map((e) => e.mapDataUrl).filter(Boolean));
+    const photoUrls = new Set(group.map((e) => e.photoDataUrl).filter(Boolean));
+    if (mapUrls.size > 1 || photoUrls.size > 1) return;
+    const keeper = group.slice().sort((a, b) => {
+      const mediaA = (a.mapDataUrl ? 1 : 0) + (a.photoDataUrl ? 1 : 0);
+      const mediaB = (b.mapDataUrl ? 1 : 0) + (b.photoDataUrl ? 1 : 0);
+      return mediaB - mediaA || a.id - b.id;
+    })[0];
+    group.forEach((entry) => { if (entry.id !== keeper.id) removeIds.add(entry.id); });
+  });
+  character.entriesDedupeAt = "2026-12-29";
+  return entries.filter((entry) => !removeIds.has(entry.id));
+}
 function insertDiscordLore(entries, character) {
   if (character.loreDiscordAt) return;
   const hasEntry = (title) => entries.some((e) =>
@@ -345,8 +415,10 @@ function normalizeState(raw) {
   if (!seed.character.familiar) seed.character.familiar = defaultFamiliar();
   const base = { character: seed.character, entries: seed.entries, state: seed.state };
   if (!raw || typeof raw !== "object" || !raw.character || !Array.isArray(raw.entries)) {
+    base.entries = dedupeExactEntries(base.entries, base.character);
     insertDiscordLore(base.entries, base.character);
     updatePartyEntries(base.entries, base.character);
+    insertPartyPhotos(base.entries, base.character);
     return base;
   }
   const character = Object.assign({}, seed.character, raw.character);
@@ -436,6 +508,10 @@ function normalizeState(raw) {
     ? raw.character.loreDiscordAt : "";
   character.partySchedeAt = typeof raw.character.partySchedeAt === "string"
     ? raw.character.partySchedeAt : "";
+  character.partyPhotosAt = typeof raw.character.partyPhotosAt === "string"
+    ? raw.character.partyPhotosAt : "";
+  character.entriesDedupeAt = typeof raw.character.entriesDedupeAt === "string"
+    ? raw.character.entriesDedupeAt : "";
   character.podcasts = character.podcasts
     .filter((e) => e && typeof e === "object" && e.title)
     .map((e, i) => ({
@@ -475,7 +551,7 @@ function normalizeState(raw) {
       resources[k] = raw[k];
     }
   });
-  const entries = raw.entries.map((e, i) => ({
+  let entries = raw.entries.map((e, i) => ({
     id: typeof e.id === "number" ? e.id : i + 1,
     kind: ["session", "lore", "party", "note"].includes(e.kind) ? e.kind : "note",
     title: String(e.title || ""), dateText: String(e.dateText || ""),
@@ -486,6 +562,7 @@ function normalizeState(raw) {
       e.photoDataUrl.startsWith("data:image/") ? e.photoDataUrl : "",
     createdAt: e.createdAt || "", updatedAt: e.updatedAt || "",
   }));
+  entries = dedupeExactEntries(entries, character);
   /* Evento Lendys (2026-12-29): inserito una sola volta (marcatore
      lendysEventAt) — voce speciale in Diario → Sessioni, lore, tratto,
      divinità, gemma nell'aspetto e PE del backup aggiornato (11.410, solo
@@ -517,6 +594,7 @@ function normalizeState(raw) {
   }
   insertDiscordLore(entries, character);
   updatePartyEntries(entries, character);
+  insertPartyPhotos(entries, character);
   return { character, entries, state: resources };
 }
 function loadState() {
@@ -562,6 +640,8 @@ const ui = {
   listEditing: null, listDraft: null, listError: "",
   listConfirmDelete: null, titleConfirmDelete: null,
   entryQuery: { session: "", lore: "", party: "", note: "" }, entryEditing: null, entryDraft: null, entryError: "", entryConfirmDelete: null,
+  entrySort: { lore: "consigliato", party: "consigliato", note: "consigliato" },
+  partyFilter: "", noteTag: "", entryExpanded: {},
   notesTab: "note", sketchTool: "pen", sketchColor: "#2b2016", sketchWidth: 4,
   sketchStrokes: null, sketchStatus: "", sketchConfirmClear: false,
   manualQuery: "", manualQueryApplied: "", manualPage: 14, manualPageDraft: "14",
@@ -3572,7 +3652,8 @@ const ENTRY_CONFIG = {
   note: { emptyTitle: "Nessuna nota ancora",
     emptyText: "Scrivi qui idee, indizi, nomi da ricordare e tutto ciò che non deve andare perduto tra una sessione e l'altra.",
     addLabel: "Scrivi la prima nota", titleLabel: "Titolo della nota",
-    titlePlaceholder: "Es. Indizi sulla cripta", bodyLabel: "Nota", bodyPlaceholder: "Scrivi liberamente…" },
+    titlePlaceholder: "Es. Indizi sulla cripta", extraLabel: "Categoria o tag",
+    extraPlaceholder: "Es. Indizi, Da fare, Nomi…", bodyLabel: "Nota", bodyPlaceholder: "Scrivi liberamente…" },
 };
 function formatEntryDate(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
@@ -3584,6 +3665,65 @@ function formatEntryDate(value) {
 function loreParts(entry) {
   const parts = String(entry.extra || "").split(/[·|]/).map((x) => x.trim()).filter(Boolean);
   return { type: parts[0] || "", area: parts.slice(1).join(" · ") };
+}
+/* Ottimizzazione Diario (2026-12-29): ricerca senza accenti e multi-parola,
+   ordine consigliato con gruppi, filtri party/note, testi lunghi espandibili
+   e segnalazione dei possibili duplicati senza cancellare contenuti diversi. */
+function entryMatchesQuery(entry, query) {
+  const terms = normalizeKey(query).split(" ").filter(Boolean);
+  if (!terms.length) return true;
+  const haystack = normalizeKey(
+    entry.title + " " + entry.extra + " " + entry.body + " " + entry.dateText);
+  return terms.every((term) => haystack.includes(term));
+}
+function entryUpdatedTime(entry) {
+  const time = Date.parse(entry.updatedAt || entry.createdAt || "");
+  return Number.isFinite(time) ? time : 0;
+}
+function partyRank(entry) {
+  const title = normalizeKey(entry.title);
+  const extra = normalizeKey(entry.extra);
+  if (title.startsWith("irath")) return 0;
+  const known = { thordak: 1, loki: 2, enel: 3, fiona: 4, zarak: 5, otto: 6, hiril: 7 };
+  const first = title.split(" ")[0] || "";
+  if (known[first] !== undefined) return known[first];
+  if (title.startsWith("boreas")) return 90;
+  if (extra.includes("compagnia dei sette")) return 20;
+  if (extra.includes("alleat")) return 80;
+  return 50;
+}
+function isCompagniaEntry(entry) { return partyRank(entry) <= 20; }
+function loreTypeRank(type) {
+  const key = normalizeKey(type);
+  if (key.startsWith("luog")) return 0;
+  if (key.startsWith("figur")) return 1;
+  if (key.startsWith("event")) return 2;
+  if (key.startsWith("oggett")) return 3;
+  if (key.startsWith("fazion")) return 4;
+  if (key.startsWith("titol")) return 5;
+  return type ? 6 : 7;
+}
+function loreGroupLabel(type) {
+  const key = normalizeKey(type);
+  if (key.startsWith("luog")) return "Luoghi";
+  if (key.startsWith("figur")) return "Figure";
+  if (key.startsWith("event")) return "Eventi";
+  if (key.startsWith("oggett")) return "Oggetti";
+  if (key.startsWith("fazion")) return "Fazioni";
+  if (key.startsWith("titol")) return "Titoli";
+  return type || "Altre voci";
+}
+function noteTags(entry) {
+  return String(entry.extra || "").split(/[,;]/).map((tag) => tag.trim()).filter(Boolean);
+}
+function entryBodyPreview(body) {
+  const text = String(body || "");
+  if (text.length <= 760) return text;
+  const cut = text.slice(0, 620);
+  const paragraph = cut.lastIndexOf("\n\n");
+  const space = cut.lastIndexOf(" ");
+  const end = paragraph > 320 ? paragraph : space > 320 ? space : 620;
+  return cut.slice(0, end).trim() + "…";
 }
 /* Mappe illustrate originali per i luoghi chiave (2026-12-27): mostrate finché
    Andrea non carica una sua mappa, che ha sempre precedenza. */
@@ -3657,62 +3797,182 @@ function entrySection(kind, withHeading) {
   const cfg = ENTRY_CONFIG[kind];
   const entries = state.entries.filter((e) => e.kind === kind);
   const query = ui.entryQuery[kind] || "";
-  const q = query.trim().toLowerCase();
-  let visible = q
-    ? entries.filter((e) => (e.title + " " + e.body + " " + e.extra + " " + e.dateText).toLowerCase().includes(q))
-    : entries.slice();
-  const loreTypes = kind === "lore"
-    ? Array.from(new Set(entries.map((e) => loreParts(e).type).filter(Boolean))).sort((a, b) => a.localeCompare(b, "it"))
-    : [];
-  const loreAreas = kind === "lore"
-    ? Array.from(new Set(entries.map((e) => loreParts(e).area).filter(Boolean))).sort((a, b) => a.localeCompare(b, "it"))
-    : [];
+  const sort = kind === "session" ? "consigliato" : (ui.entrySort[kind] || "consigliato");
+  const countBy = (values) => {
+    const counts = new Map();
+    values.filter(Boolean).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1));
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], "it"));
+  };
+  const loreTypes = kind === "lore" ? countBy(entries.map((e) => loreParts(e).type)) : [];
+  const loreAreas = kind === "lore" ? countBy(entries.map((e) => loreParts(e).area)) : [];
+  const noteTagOptions = kind === "note"
+    ? countBy(entries.flatMap((e) => noteTags(e))) : [];
+  const duplicateTitleCounts = new Map();
+  entries.forEach((entry) => {
+    const key = normalizeKey(entry.title);
+    if (key) duplicateTitleCounts.set(key, (duplicateTitleCounts.get(key) || 0) + 1);
+  });
+  const duplicateTitles = Array.from(duplicateTitleCounts.entries())
+    .filter(([, count]) => count > 1)
+    .map(([key, count]) => ({
+      title: (entries.find((e) => normalizeKey(e.title) === key) || {}).title || key,
+      count,
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title, "it"));
+  const isDuplicateTitle = (entry) =>
+    (duplicateTitleCounts.get(normalizeKey(entry.title)) || 0) > 1;
+
+  let visible = entries.filter((e) => entryMatchesQuery(e, query));
   if (kind === "lore") {
     if (ui.loreType) visible = visible.filter((e) => loreParts(e).type === ui.loreType);
     if (ui.loreArea) visible = visible.filter((e) => loreParts(e).area === ui.loreArea);
     if (ui.loreOnlyMaps) visible = visible.filter((e) => e.mapDataUrl || bundledMapFor(e.title));
   }
-  if (cfg.chronological) {
-    visible.sort((a, b) => {
+  if (kind === "party") {
+    if (ui.partyFilter === "compagnia") visible = visible.filter(isCompagniaEntry);
+    if (ui.partyFilter === "alleati") visible = visible.filter((e) => !isCompagniaEntry(e));
+    if (ui.partyFilter === "foto") visible = visible.filter((e) => e.photoDataUrl);
+    if (ui.partyFilter === "senza-foto") visible = visible.filter((e) => !e.photoDataUrl);
+  }
+  if (kind === "note" && ui.noteTag) {
+    visible = visible.filter((e) => noteTags(e).some((tag) =>
+      normalizeKey(tag) === normalizeKey(ui.noteTag)));
+  }
+  visible = visible.slice().sort((a, b) => {
+    if (cfg.chronological) {
       const ka = /^\d{4}-\d{2}-\d{2}$/.test(a.dateText) ? a.dateText : "";
       const kb = /^\d{4}-\d{2}-\d{2}$/.test(b.dateText) ? b.dateText : "";
       return ka.localeCompare(kb) || a.id - b.id;
+    }
+    if (sort === "titolo") return a.title.localeCompare(b.title, "it") || a.id - b.id;
+    if (sort === "recenti") return entryUpdatedTime(b) - entryUpdatedTime(a) || b.id - a.id;
+    if (sort === "vecchie") return entryUpdatedTime(a) - entryUpdatedTime(b) || a.id - b.id;
+    if (kind === "lore") {
+      const typeA = loreParts(a).type;
+      const typeB = loreParts(b).type;
+      return loreTypeRank(typeA) - loreTypeRank(typeB) ||
+        typeA.localeCompare(typeB, "it") ||
+        a.title.localeCompare(b.title, "it") || a.id - b.id;
+    }
+    if (kind === "party") {
+      return partyRank(a) - partyRank(b) ||
+        a.title.localeCompare(b.title, "it") || a.id - b.id;
+    }
+    if (kind === "note") {
+      const tagA = noteTags(a)[0] || "";
+      const tagB = noteTags(b)[0] || "";
+      return (tagA ? 0 : 1) - (tagB ? 0 : 1) ||
+        tagA.localeCompare(tagB, "it") ||
+        entryUpdatedTime(b) - entryUpdatedTime(a) || b.id - a.id;
+    }
+    return a.id - b.id;
+  });
+  const grouped = (() => {
+    if (cfg.chronological || sort !== "consigliato" || kind === "session") {
+      return [{ label: "", entries: visible }];
+    }
+    const groups = new Map();
+    visible.forEach((entry) => {
+      const label = kind === "lore"
+        ? loreGroupLabel(loreParts(entry).type)
+        : kind === "party"
+          ? (isCompagniaEntry(entry) ? "Compagnia dei Sette" : "Alleati e altri personaggi")
+          : (noteTags(entry)[0] || "Senza categoria");
+      groups.set(label, (groups.get(label) || []).concat([entry]));
     });
-  }
+    const result = Array.from(groups.entries()).map(([label, groupEntries]) =>
+      ({ label, entries: groupEntries }));
+    if (kind === "note" && result.length === 1 && result[0].label === "Senza categoria") {
+      return [{ label: "", entries: visible }];
+    }
+    return result;
+  })();
+  const hasActiveFilters = Boolean(query.trim() || ui.loreType || ui.loreArea ||
+    ui.loreOnlyMaps || ui.partyFilter || ui.noteTag || sort !== "consigliato");
   const editing = ui.entryEditing && ui.entryEditing.kind === kind ? ui.entryEditing : null;
   let h = "<div>";
   if (withHeading && cfg.heading) h += chapterHeading(cfg.heading, cfg.intro);
-  if ((entries.length > 3 || kind === "lore") && !editing) {
-    h += '<div class="entry-search' + (kind === "lore" ? " lore-filters" : "") + '"><label class="search-wrap">' + icon("search", 16) +
+  if ((kind === "session" ? entries.length > 3 : entries.length > 0) && !editing) {
+    h += '<div class="entry-search' + (kind !== "session" ? " lore-filters" : "") +
+      '"><label class="search-wrap">' + icon("search", 16) +
       '<input class="search-input" type="search" aria-label="' +
-      (kind === "session" ? "Cerca nei riassunti delle sessioni" : kind === "lore" ? "Cerca in lore e luoghi" : "Cerca in questa sezione") +
-      '" placeholder="' + (kind === "session" ? "Cerca nei riassunti (luogo, nome, evento)…" : kind === "lore" ? "Cerca un luogo, una figura, un evento…" : "Cerca in questa sezione…") +
+      (kind === "session" ? "Cerca nei riassunti delle sessioni" :
+        kind === "lore" ? "Cerca in lore e luoghi" :
+        kind === "party" ? "Cerca nei personaggi e party" : "Cerca nelle note") +
+      '" placeholder="' +
+      (kind === "session" ? "Cerca nei riassunti (luogo, nome, evento)…" :
+        kind === "lore" ? "Cerca un luogo, una figura, un evento…" :
+        kind === "party" ? "Cerca un compagno, ruolo, oggetto…" :
+        "Cerca nelle note (titolo, categoria, testo)…") +
       '" value="' + esc(query) + '" data-search="entryQuery.' + kind + '"></label>';
-    if (kind === "lore") {
-      h += '<div class="lore-filter-row">' +
-        '<label class="lore-filter">Tipo <select aria-label="Filtra per tipo" data-lore-filter="loreType">' +
-        '<option value="">Tutti i tipi</option>' +
-        loreTypes.map((t) => '<option value="' + esc(t) + '"' + (ui.loreType === t ? " selected" : "") + ">" + esc(t) + "</option>").join("") +
+    if (kind !== "session") {
+      h += '<div class="lore-filter-row">';
+      if (kind === "lore") {
+        h += '<label class="lore-filter">Tipo <select aria-label="Filtra per tipo" data-lore-filter="loreType">' +
+          '<option value="">Tutti i tipi (' + entries.length + ')</option>' +
+          loreTypes.map(([t, count]) => '<option value="' + esc(t) + '"' +
+            (ui.loreType === t ? " selected" : "") + ">" + esc(t) + " (" + count + ")</option>").join("") +
+          "</select></label>" +
+          (loreAreas.length
+            ? '<label class="lore-filter">Area <select aria-label="Filtra per area o regione" data-lore-filter="loreArea">' +
+              '<option value="">Tutte le aree</option>' +
+              loreAreas.map(([a, count]) => '<option value="' + esc(a) + '"' +
+                (ui.loreArea === a ? " selected" : "") + ">" + esc(a) + " (" + count + ")</option>").join("") +
+              "</select></label>"
+            : "") +
+          '<label class="lore-filter lore-check"><input type="checkbox" data-lore-filter="loreOnlyMaps"' +
+          (ui.loreOnlyMaps ? " checked" : "") + "> Solo con mappa</label>";
+      }
+      if (kind === "party") {
+        h += '<label class="lore-filter">Gruppo <select aria-label="Filtra personaggi per gruppo" data-entry-filter="party:partyFilter">' +
+          '<option value=""' + (!ui.partyFilter ? " selected" : "") + ">Tutti (" + entries.length + ")</option>" +
+          '<option value="compagnia"' + (ui.partyFilter === "compagnia" ? " selected" : "") +
+            ">Compagnia dei Sette (" + entries.filter(isCompagniaEntry).length + ")</option>" +
+          '<option value="alleati"' + (ui.partyFilter === "alleati" ? " selected" : "") +
+            ">Alleati e altri (" + entries.filter((e) => !isCompagniaEntry(e)).length + ")</option>" +
+          '<option value="foto"' + (ui.partyFilter === "foto" ? " selected" : "") +
+            ">Con foto (" + entries.filter((e) => e.photoDataUrl).length + ")</option>" +
+          '<option value="senza-foto"' + (ui.partyFilter === "senza-foto" ? " selected" : "") +
+            ">Senza foto (" + entries.filter((e) => !e.photoDataUrl).length + ")</option>" +
+          "</select></label>";
+      }
+      if (kind === "note" && noteTagOptions.length) {
+        h += '<label class="lore-filter">Categoria <select aria-label="Filtra note per categoria o tag" data-entry-filter="note:noteTag">' +
+          '<option value=""' + (!ui.noteTag ? " selected" : "") + ">Tutte (" + entries.length + ")</option>" +
+          noteTagOptions.map(([tag, count]) => '<option value="' + esc(tag) + '"' +
+            (ui.noteTag === tag ? " selected" : "") + ">" + esc(tag) + " (" + count + ")</option>").join("") +
+          "</select></label>";
+      }
+      h += '<label class="lore-filter">Ordine <select aria-label="Ordina le voci" data-entry-filter="' +
+        kind + ':sort">' +
+        [["consigliato", "Consigliato"], ["titolo", "Titolo A–Z"],
+         ["recenti", "Più recenti"], ["vecchie", "Più vecchie"]]
+          .map(([value, label]) => '<option value="' + value + '"' +
+            (sort === value ? " selected" : "") + ">" + label + "</option>").join("") +
         "</select></label>" +
-        (loreAreas.length
-          ? '<label class="lore-filter">Area <select aria-label="Filtra per area o regione" data-lore-filter="loreArea">' +
-            '<option value="">Tutte le aree</option>' +
-            loreAreas.map((a) => '<option value="' + esc(a) + '"' + (ui.loreArea === a ? " selected" : "") + ">" + esc(a) + "</option>").join("") +
-            "</select></label>"
-          : "") +
-        '<label class="lore-filter lore-check"><input type="checkbox" data-lore-filter="loreOnlyMaps"' +
-        (ui.loreOnlyMaps ? " checked" : "") + "> Solo con mappa</label>" +
-        ((ui.loreType || ui.loreArea || ui.loreOnlyMaps || query.trim())
-          ? '<button type="button" class="btn" data-act="lore-filters-reset">Azzera filtri</button>'
+        (hasActiveFilters
+          ? '<button type="button" class="btn" data-act="entry-filters-reset" data-arg="' +
+            kind + '">Azzera filtri</button>'
           : "") +
         "</div>";
     }
-    h += '<p class="count" role="status">' + visible.length + (visible.length === 1 ? " voce" : " voci") +
+    h += '<p class="count" role="status">' + visible.length +
+      (visible.length === 1 ? " voce" : " voci") +
+      (visible.length !== entries.length ? " su " + entries.length : "") +
       (cfg.chronological ? " in ordine cronologico" : "") +
       (query.trim() ? " per «" + esc(query.trim()) + "»" : "") +
       (kind === "lore" && ui.loreType ? " · tipo " + esc(ui.loreType) : "") +
       (kind === "lore" && ui.loreArea ? " · area " + esc(ui.loreArea) : "") +
-      (kind === "lore" && ui.loreOnlyMaps ? " · solo con mappa" : "") + "</p></div>";
+      (kind === "lore" && ui.loreOnlyMaps ? " · solo con mappa" : "") +
+      (kind === "party" && ui.partyFilter ? " · filtro " + esc(ui.partyFilter) : "") +
+      (kind === "note" && ui.noteTag ? " · categoria " + esc(ui.noteTag) : "") +
+      "</p>";
+    if (duplicateTitles.length) {
+      h += '<p class="duplicate-warning" role="status">Possibili duplicati: ' +
+        duplicateTitles.map((d) => esc(d.title) + " (" + d.count + " voci)").join(", ") +
+        ". Non ho cancellato nulla: confronta le voci con lo stesso titolo ed elimina solo quella in più, se serve.</p>";
+    }
+    h += "</div>";
   }
   if (!editing) {
     h += '<div class="add-entry"><button type="button" class="btn btn-red btn-big" data-act="entry-add" data-arg="' +
@@ -3756,22 +4016,39 @@ function entrySection(kind, withHeading) {
       esc(cfg.emptyText) + "</p></div>";
   }
   if (entries.length > 0 && visible.length === 0 && !editing) {
-    h += '<p class="center muted" style="padding:24px 0;font-size:15px">Nessuna voce corrisponde alla ricerca «' +
-      esc(query.trim()) + "».</p>";
+    h += '<p class="center muted" style="padding:24px 0;font-size:15px">' +
+      "Nessuna voce corrisponde a ricerca e filtri.</p>";
   }
-  h += '<div class="entries">' + visible.map((entry) => {
+  const articleHtml = (entry) => {
+    const updated = kind === "note" && entryUpdatedTime(entry)
+      ? "Aggiornata il " + new Date(entryUpdatedTime(entry)).toLocaleDateString("it-IT",
+          { day: "numeric", month: "long", year: "numeric" })
+      : "";
     const metaParts = [
       entry.dateText ? formatEntryDate(entry.dateText) : cfg.chronological ? "Prima del 25 marzo 2026" : "",
       entry.extra && !cfg.extraAsBlock ? entry.extra : "",
+      updated,
     ].filter(Boolean);
+    const expanded = Boolean(ui.entryExpanded[entry.id]);
+    const bodyHtml = entry.body
+      ? '<p class="body">' + esc(expanded || query.trim() ? entry.body : entryBodyPreview(entry.body)) + "</p>" +
+        (entry.body.length > 760 && !query.trim()
+          ? '<button type="button" class="btn entry-read-more" aria-expanded="' + expanded +
+            '" aria-label="' + (expanded ? "Mostra meno" : "Leggi tutto") + ": " + esc(entry.title) +
+            '" data-act="entry-toggle-body" data-arg="' + entry.id + '">' +
+            (expanded ? "Mostra meno" : "Leggi tutto") + "</button>"
+          : "")
+      : "";
     return '<article class="entry"><h2>' +
       (kind === "party" && /^irath/i.test(entry.title) && !entry.photoDataUrl
         ? '<button type="button" class="party-avatar-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath"><img src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di Irath"></button>'
         : "") +
-      "<span>" + esc(entry.title) + "</span></h2>" +
+      "<span>" + esc(entry.title) + "</span>" +
+      (isDuplicateTitle(entry) ? '<span class="duplicate-badge">Possibile duplicato</span>' : "") +
+      "</h2>" +
       (metaParts.length ? '<p class="meta">' + esc(metaParts.join(" · ")) + "</p>" : "") +
       (kind === "party" ? partyPhotoHtml(entry) : "") +
-      (entry.body ? '<p class="body">' + esc(entry.body) + "</p>" : "") +
+      bodyHtml +
       (entry.extra && cfg.extraAsBlock
         ? '<div class="moments"><h3>Momenti memorabili</h3><p>' + esc(entry.extra) + "</p></div>"
         : "") +
@@ -3785,7 +4062,17 @@ function entrySection(kind, withHeading) {
         : '<button type="button" class="btn" data-act="entry-delete" data-arg="' + entry.id + '">' +
           icon("trash", 14) + " Elimina</button>") +
       "</div></article>";
-  }).join("") + "</div></div>";
+  };
+  h += '<div class="entry-groups">' + grouped.map((group) =>
+    '<section class="entry-group"' +
+    (group.label ? ' aria-label="' + esc(group.label) + '"' : "") + ">" +
+    (group.label
+      ? '<h3 class="entry-group-title">' + esc(group.label) +
+        ' <span>' + group.entries.length + (group.entries.length === 1 ? " voce" : " voci") +
+        "</span></h3>"
+      : "") +
+    '<div class="entries">' + group.entries.map(articleHtml).join("") + "</div></section>"
+  ).join("") + "</div></div>";
   return h;
 }
 function sketchSection() {
@@ -4912,8 +5199,18 @@ function handleAction(act, arg, el) {
     render();
   }
   else if (act === "extra-section") { ui.extraSection = arg; render(); }
-  else if (act === "lore-filters-reset") {
-    ui.loreType = ""; ui.loreArea = ""; ui.loreOnlyMaps = false; ui.entryQuery.lore = "";
+  else if (act === "lore-filters-reset" || act === "entry-filters-reset") {
+    const kind = act === "entry-filters-reset" ? arg : "lore";
+    ui.entryQuery[kind] = "";
+    if (kind === "lore") { ui.loreType = ""; ui.loreArea = ""; ui.loreOnlyMaps = false; }
+    if (kind === "party") ui.partyFilter = "";
+    if (kind === "note") ui.noteTag = "";
+    if (ui.entrySort[kind]) ui.entrySort[kind] = "consigliato";
+    render();
+  }
+  else if (act === "entry-toggle-body") {
+    const id = Number(arg);
+    ui.entryExpanded[id] = !ui.entryExpanded[id];
     render();
   }
   else if (act === "map-open") { ui.mapViewer = { id: Number(arg), scale: 1, x: 0, y: 0 }; render(); }
@@ -5579,6 +5876,17 @@ function handleForm(form, arg) {
   } else if (form === "entry") {
     const d = ui.entryDraft;
     if (!d || !d.title.trim()) { ui.entryError = "Serve un titolo."; render(); return; }
+    const editingId = ui.entryEditing && ui.entryEditing.id !== null ? ui.entryEditing.id : null;
+    const originalEntry = editingId === null ? null :
+      state.entries.find((e) => e.id === editingId);
+    if ((arg === "lore" || arg === "party") &&
+        normalizeKey(d.title) !== normalizeKey(originalEntry ? originalEntry.title : "") &&
+        state.entries.some((e) => e.kind === arg && e.id !== editingId &&
+          normalizeKey(e.title) === normalizeKey(d.title))) {
+      ui.entryError = "Esiste già una voce «" + d.title.trim() +
+        "» in questa sezione: modifica quella oppure cambia titolo, così non creiamo duplicati.";
+      render(); return;
+    }
     if (arg === "session" && sessionContentIsEmpty(d.body, d.extra)) {
       ui.entryError = "Il recap è ancora vuoto: scrivi almeno qualcosa (luoghi, eventi, bottino…) oppure premi Annulla: nessuna sessione vuota verrà salvata.";
       render(); return;
@@ -5638,6 +5946,14 @@ document.addEventListener("change", (event) => {
   if (el.dataset && el.dataset.loreFilter) {
     const key = el.dataset.loreFilter;
     ui[key] = el.type === "checkbox" ? el.checked : el.value;
+    render();
+    return;
+  }
+  if (el.dataset && el.dataset.entryFilter) {
+    const parts = String(el.dataset.entryFilter).split(":");
+    const kind = parts[0], key = parts[1];
+    if (key === "sort") ui.entrySort[kind] = el.value;
+    else ui[key] = el.value;
     render();
     return;
   }
@@ -5702,6 +6018,18 @@ document.addEventListener("keydown", (event) => {
 });
 
 /* ---------- Avvio ---------- */
+/* Se le foto party sono appena state inserite nei dati in memoria, salvale
+   subito nel browser: così entrano anche nel backup automatico GitHub e il
+   controllo di sincronizzazione non le scambia per un backup più recente. */
+try {
+  const savedRaw = JSON.parse(localStorage.getItem(KEY) || "null");
+  if ((state.character.partyPhotosAt &&
+      !(savedRaw && savedRaw.character && savedRaw.character.partyPhotosAt)) ||
+      (state.character.entriesDedupeAt &&
+      !(savedRaw && savedRaw.character && savedRaw.character.entriesDedupeAt))) {
+    persist();
+  }
+} catch (e) { /* le foto restano visibili e si salvano alla prossima modifica */ }
 render();
 window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {

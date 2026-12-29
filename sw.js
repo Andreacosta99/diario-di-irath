@@ -1,4 +1,15 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v26: foto party fornite da Andrea inserite nelle schede di Zarak, Thordak,
+   Fiona, Enel, Loki, Otto, Hiril e Boreas (party-photos.js, JPEG ridimensionate
+   lato lungo max 1200px senza ritaglio; inserimento una tantum come
+   photoDataUrl salvata nel browser e nel backup JSON/GitHub, anteprima intera,
+   cambi/rimozioni di Andrea rispettati). Stesso round: Diario ottimizzato
+   (lore raggruppata Luoghi/Figure/Eventi/Oggetti/Fazioni/Titoli, party con
+   Irath e Compagnia dei Sette prima e Boreas/alleati dopo, note per categoria
+   o tag, ricerca senza accenti e multi-parola, filtri con conteggi, ordine
+   Consigliato/Titolo/Più recenti/Più vecchie, testi lunghi con Leggi tutto,
+   duplicati esatti rimossi una sola volta e possibili duplicati segnalati
+   senza cancellare contenuti diversi).
    v25: schede party aggiornate (Hiril compagna della Compagnia e altri sette
    con dati noti, senza inventare) e foto caricabili per ogni scheda party
    (upload/cambia/rimuovi, anteprima intera senza ritaglio forzato, salvata
@@ -45,9 +56,9 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v25";
+const CACHE = "diario-irath-v26";
 const ASSETS = [
-  ".", "index.html", "styles.css", "app.js", "data.js",
+  ".", "index.html", "styles.css", "app.js", "data.js", "party-photos.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",
 ];
 /* Il manuale SRD è collegato alla copia ufficiale D&D Beyond e richiede rete. */
