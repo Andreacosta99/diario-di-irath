@@ -460,7 +460,8 @@
     "size": "Media",
     "skillProficiencies": [
       "Storia",
-      "Religione"
+      "Religione",
+      "Atletica"
     ],
     "skillProficiencyExceptions": [
       "Addestrare animali",
@@ -1445,5 +1446,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:34:28.507Z"
+  "savedAt": "2026-12-29T15:34:43.605Z"
 }
