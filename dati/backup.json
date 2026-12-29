@@ -1,15 +1,15 @@
 {
   "character": {
     "abilities": {
-      "str": 22,
-      "dex": 12,
+      "cha": 16,
       "con": 14,
+      "dex": 12,
       "int": 8,
-      "wis": 8,
-      "cha": 16
+      "str": 22,
+      "wis": 8
     },
     "alignment": "Caotico Vanaglorioso",
-    "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno.",
+    "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno. Nell'orbita dell'occhio perduto brilla ora una gemma sfaccettata, gialla come un frammento di sole: la tiene coperta con un velo.",
     "armorClass": 21,
     "armorNote": "con scudo",
     "background": "Nobile",
@@ -532,6 +532,13 @@
         "extra": "Ali recise dal collasso del portale di Valerius. Nota: in tensione con Volo Draconico, da chiarire col DM.",
         "id": "t-drago-senza-ali",
         "name": "Drago senza Ali"
+      },
+      {
+        "id": "tratto-occhiosole-lendys",
+        "name": "Occhiosole di Lendys",
+        "detail": "Gemma solare nell'orbita dell'occhio perduto. Coprendo l'occhio con un velo, Irath vede automaticamente la giustizia e le falsità celate nel mondo e può parlare con Lendys ogni volta che ne ha necessità.",
+        "extra": "Dono di Lendys · notte in mongolfiera, 29 dicembre 2026",
+        "equipped": false
       }
     ],
     "weapons": [
@@ -572,6 +579,39 @@
       }
     ],
     "backupAlignedAt": "2026-12-27",
+    "deity": "Lendys, la Scaglia della Giustizia (le preghiere non andavano a Io: le ha raccolte Lendys)",
+    "skillOverrides": {
+      "Acrobazia": 2,
+      "Addestrare animali": -5
+    },
+    "saveOverrides": {},
+    "podcasts": [
+      {
+        "id": "pod-campagna-notte-mongolfiera",
+        "series": "campagna",
+        "title": "Irath: la notte in mongolfiera",
+        "dateText": "2026-12-29",
+        "description": "Dal punto di vista di Irath: stella cadente nell'orbita vuota, gemma solare, Lendys e titolo Occhiosole di Lendys, dopo Oros Vulk. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.",
+        "audioUrl": "https://muse.ai/files/705922999279061/1240620312256171/8p5bqsx6tswd10k83gy8rbfp/irath-la-notte-in-mongolfiera-2026-12-29.mp3"
+      },
+      {
+        "id": "pod-campagna-dove-eravamo-rimasti",
+        "series": "campagna",
+        "title": "Irath: dove eravamo rimasti",
+        "dateText": "2026-12-29",
+        "description": "Recap della campagna dal punto di vista di Irath, fino a Oros Vulk: la statuetta di Fiona agitata, la Sfera della Luce Perenne e i fili di Vanthraxx. Da ascoltare prima della prossima sessione; i prossimi recap arriveranno dopo ogni sessione. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.",
+        "audioUrl": "https://muse.ai/files/705922999279061/3677733362395449/6rg549p532d1cksgluo06slu/irath-dove-eravamo-rimasti-2026-12-29.mp3"
+      },
+      {
+        "id": "pod-personale-equipaggiamento",
+        "series": "personale",
+        "title": "Irath: equipaggiamento e scheda",
+        "dateText": "2026-12-29",
+        "description": "Scheda livello 5, CA 21, PF 60/60, 11.410 PE dal backup aggiornato, armi, oggetti magici, preparati 6/6, Fido Destriero, titolo. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.",
+        "audioUrl": "https://muse.ai/files/705922999279061/1661333211814954/jo0aatz3nstztxiyam2wj1ck/irath-equipaggiamento-e-scheda-2026-12-29.mp3"
+      }
+    ],
+    "lendysEventAt": "2026-12-29",
     "familiar": {
       "name": "",
       "form": "",
@@ -1347,6 +1387,28 @@
       "mapDataUrl": "",
       "createdAt": "2026-12-27T11:14:18.115Z",
       "updatedAt": "2026-12-27T11:14:18.114Z"
+    },
+    {
+      "id": 69,
+      "kind": "session",
+      "title": "La notte in mongolfiera — Lendys",
+      "dateText": "2026-12-29",
+      "body": "La notte è immobile sopra il cielo aperto, interrotta soltanto dal fruscio grave e regolare del bruciatore che tiene in quota la mongolfiera. Le nuvole scorrono sotto di voi come un mare d’argento pallido, mentre sopra le vostre teste la volta celeste si distende limpida, carica di stelle fredde e silenziose.\nDalla battaglia allo scavo archeologico qualcosa in te è cambiato per sempre. Quel giorno hai scelto di legare il tuo braccio, il tuo scudo e il tuo giuramento a un’entità superiore, rivolgendo ogni tua preghiera al Supremo Drago, Io, il Creatore di tutte le stirpi draconiche. Ogni colpo sferrato con furia sacra, ogni ferita incassata per proteggere i tuoi compagni, ogni vittoria strappata con le unghie e con i denti l’hai offerta a lui, convinto che quel fuoco che ti arde dentro fosse la risposta del Padre dei Draghi.\nMa Io tace da decenni. Il suo sguardo è remoto, distante dal sangue e dalla polvere dei mortali.\nA raccogliere le tue invocazioni, silenzioso e implacabile come una bilancia che non concede sconti, è stato qualcun altro: Lendys, la Scaglia della Giustizia, l’Equilibratore, Colui che Pesa le Vite. Dalle geometrie perfette di Mechanus, il giudice severo della stirpe draconica ha osservato il tuo cammino. Non ha visto un semplice guerriero devoto: ha visto un arbitro nato, qualcuno disposto a farsi scudo per gli innocenti ma anche lama per chi spezza l’ordine e l’equilibrio.\nTi affacci oltre il bordo della cesta di vimini, lasciando che l’aria gelida dell’alta quota ti sfiori le scaglie nere. Alzi lo sguardo verso il firmamento... e la noti.\nUna stella cadente solca l’oscurità. All’inizio sembra una scia sottile come tante, ma in un battito di ciglia ti accorgi che non sta attraversando il cielo: sta puntando dritta verso di te, precipitando a una velocità innaturale, silenziosa come una sentenza già scritta.\nNon hai neppure il tempo di alzare un braccio o di gridare.\nUn impatto secco, rovente eppure preciso ti colpisce in pieno volto — esattamente nell’orbita vuota dell’occhio mancante. La forza dell’urto ti solleva di peso e ti scaraventa dall’altra parte della cesta, facendoti crollare pesantemente seduto sul pavimento di legno, mentre la mongolfiera oscilla appena nel vento notturno.\nSconcertato, con il cuore che martella contro le costole e un ronzio metallico nelle orecchie, sbatti le palpebre. Qualcosa non torna. La vista è doppia, strana, quasi abbagliante, e per un istante il tuo cervello fatica a comprendere ciò che sta succedendo.\nPoi lo capisci. Stai vedendo anche dall’occhio che avevi perduto.\nCon la mano tremante ti porti le dita al volto. Dove prima sentivi soltanto il bordo scavato e vuoto della cicatrice, ora le tue artigliate sfiorano una superficie dura, liscia e coriacea, incassata nell’orbita come se fosse sempre stata lì. Senza fiatare, sfili di qualche centimetro la lama della tua spada per sfruttarne il riflesso lucido sotto la luce delle stelle.\nCiò che ti guarda indietro dall’acciaio ti mozza il fiato: al posto del vuoto ora brilla una pietra sfaccettata, luminosa e gialla come un frammento di sole, immobile e viva nella tua orbita.\nNon conosci il potere né il prezzo di ciò che ti ha appena marchiato. Colto dall’istinto di proteggere te stesso e i tuoi compagni da un’energia che non controlli, afferri una benda e la stringi attorno al capo, coprendo completamente la gemma dorata.\nNel preciso istante in cui l’oscurità cala su quell’occhio, il rumore del vento e del bruciatore sembra svanire. Accanto a te, immobile nello spazio stretto della cesta, si materializza la figura traslucida di un draconide dalle scaglie d’argento antico, opaco e segnato dal tempo. Non porta ornamenti vani, ma l’aura solenne di chi pesa ogni respiro e ogni colpa.\nSolleva un dito davanti al muso, facendoti segno di restare calmo e in silenzio, poi si china verso di te. La sua voce non risuona nell’aria, ma direttamente dentro le tue ossa, fredda e limpida come una lama in equilibrio sulla punta di un ago:\n\"Le tue preghiere sono giunte a me. Il tuo senso di giustizia è giunto a me. La tua determinazione nel salvare gli innocenti è giunta a me.\"\n\"Io non sono colui che credevi di invocare, Irath. Ma ho pesato le tue azioni, e la bilancia non mente. Ora, se accetti di diventare il mio più fedele servitore, ti garantisco che avrai le armi per ottemperare a tutto questo — partendo dal tuo stesso sguardo.\"\n\"Ogni qual volta coprirai quell’occhio con un velo, esso ti permetterà di vedere automaticamente la giustizia e le falsità celate nel mondo, così come ti concederà di parlare con il tuo Dio ogni volta che ne avrai necessità.\"\n\"Accetta, e rimarrò. Rifiuta, e scomparirò.\"\n\nRisposta di Irath: «Accetto Se questo è il prezzo per proteggere chi non può difendersi, lo prendo Fa' che il mio sguardo veda ciò che va protetto e ciò che va spezzato»\n\nDopo la risposta ha ricevuto il titolo: Irath, Occhiosole di Lendys.",
+      "extra": "«Accetto. Se questo è il prezzo per proteggere chi non può difendersi, lo prendo.» La gemma solare nell'orbita, il velo sull'occhio e il titolo Occhiosole di Lendys.",
+      "mapDataUrl": "",
+      "createdAt": "",
+      "updatedAt": ""
+    },
+    {
+      "id": 70,
+      "kind": "lore",
+      "title": "Lendys, la Scaglia della Giustizia",
+      "dateText": "",
+      "body": "Lendys è la Scaglia della Giustizia, l'Equilibratore, Colui che Pesa le Vite: il giudice severo della stirpe draconica, dalle geometrie perfette di Mechanus.\n\nIrath rivolgeva le sue preghiere a Io, il Supremo Drago, ma Io tace da decenni: a raccoglierle, in silenzio, è stato Lendys. Nella notte in mongolfiera prima della prossima sessione, una stella cadente ha colpito Irath nell'orbita vuota dell'occhio perduto, lasciandovi una gemma sfaccettata e luminosa come un frammento di sole. Coprendo l'occhio con un velo, Irath vede automaticamente la giustizia e le falsità celate nel mondo e può parlare con Lendys ogni volta che ne ha necessità.\n\nIrath ha accettato di diventare il suo più fedele servitore — «Fa' che il mio sguardo veda ciò che va protetto e ciò che va spezzato» — e ha ricevuto il titolo di Occhiosole di Lendys.",
+      "extra": "Figura · Divinità draconica — Mechanus",
+      "mapDataUrl": "",
+      "createdAt": "",
+      "updatedAt": ""
     }
   ],
   "state": {
@@ -1363,5 +1425,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T14:20:35.107Z"
+  "savedAt": "2026-12-29T14:37:46.399Z"
 }
