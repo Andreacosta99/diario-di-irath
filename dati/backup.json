@@ -468,7 +468,8 @@
       "Intrattenere",
       "Persuasione",
       "Sopravvivenza",
-      "Percezione"
+      "Percezione",
+      "Medicina"
     ],
     "smiteFreeUsed": false,
     "species": "Draconide",
@@ -1449,5 +1450,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:28:43.456Z"
+  "savedAt": "2026-12-29T15:28:52.567Z"
 }
