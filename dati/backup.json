@@ -582,7 +582,7 @@
     "deity": "Lendys, la Scaglia della Giustizia (le preghiere non andavano a Io: le ha raccolte Lendys)",
     "skillOverrides": {
       "Acrobazia": 2,
-      "Addestrare animali": -5
+      "Addestrare animali": 5
     },
     "saveOverrides": {},
     "podcasts": [
@@ -1425,5 +1425,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T14:37:46.399Z"
+  "savedAt": "2026-12-29T14:37:51.415Z"
 }
