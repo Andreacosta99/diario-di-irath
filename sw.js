@@ -1,4 +1,10 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v30: competenza inclusa nel colpire con le armi (Bastione/Astro/Artigli
+   +9 = Forza +6 + competenza +3, Spezzamontagne +10 col +1 magico, danni
+   senza competenza), scomposizione trasparente in Scheda → Azioni;
+   tiri rapidi Dadi completi: armi, abilità con badge V/S, tiri salvezza
+   con anello solo sui TS. Correzione una tantum marcatore
+   weaponsProficiencyAt, idempotente anche dopo ripristino backup vecchio.
    v29: riparato il ripristino da GitHub («Unexpected end of JSON input»):
    sopra 1 MB l'API Contents restituisce content vuoto (backup ~1,6 MB con
    storia e foto party); ora il backup si legge grezzo (Accept raw) con
@@ -72,7 +78,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v29";
+const CACHE = "diario-irath-v30";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js", "party-photos.js", "storia.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",
