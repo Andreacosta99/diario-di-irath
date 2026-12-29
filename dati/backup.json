@@ -10,7 +10,7 @@
     },
     "alignment": "Caotico Vanaglorioso",
     "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno. Nell'orbita dell'occhio perduto brilla ora una gemma sfaccettata, gialla come un frammento di sole: la tiene coperta con un velo.",
-    "armorClass": 22,
+    "armorClass": 21,
     "armorNote": "con scudo",
     "background": "Nobile",
     "breathUses": 2,
@@ -420,7 +420,7 @@
     "levelNews": null,
     "magicItems": [],
     "name": "Irath il distratto",
-    "passivePerception": 12,
+    "passivePerception": 9,
     "preparedSpells": [
       "Benedizione",
       "Cura ferite",
@@ -453,21 +453,10 @@
         "name": "Immunità a paura e affascinato"
       }
     ],
-    "saveProficiencies": [
-      "cha",
-      "wis"
-    ],
+    "saveProficiencies": [],
     "size": "Media",
-    "skillProficiencies": [
-      "Storia",
-      "Religione"
-    ],
-    "skillProficiencyExceptions": [
-      "Inganno",
-      "Intrattenere",
-      "Persuasione",
-      "Sopravvivenza"
-    ],
+    "skillProficiencies": [],
+    "skillProficiencyExceptions": [],
     "smiteFreeUsed": false,
     "species": "Draconide",
     "speed": "9 m",
@@ -589,9 +578,7 @@
     ],
     "backupAlignedAt": "2026-12-27",
     "deity": "Lendys, la Scaglia della Giustizia (le preghiere non andavano a Io: le ha raccolte Lendys)",
-    "skillOverrides": {
-      "Rapidità di mano": 2
-    },
+    "skillOverrides": {},
     "saveOverrides": {},
     "podcasts": [
       {
@@ -628,11 +615,7 @@
       "wis": 2,
       "cha": 2
     },
-    "skillRollModes": {
-      "Atletica": "vantaggio",
-      "Persuasione": "svantaggio",
-      "Inganno": "svantaggio"
-    },
+    "skillRollModes": {},
     "dotsSyncedAt": "2026-12-29",
     "familiar": {
       "name": "",
@@ -1447,5 +1430,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:29:14.962Z"
+  "savedAt": "2026-12-29T15:32:51.066Z"
 }
