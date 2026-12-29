@@ -35,7 +35,7 @@ const CONDITION_SUGGESTIONS = [
   "Spaventato", "Stordito", "Trattenuto", "Svenuto",
 ];
 /* Le 5 sezioni dell'indice. Copertina e Indice sono pagine di servizio:
-   sessioni/lore/party/note stanno in Diario, progressione e backup in Extra,
+   sessioni/lore/party/note/podcast in Diario, progressione e backup in Extra,
    incantesimi/inventario/famiglio sono schede (tab) della Scheda. */
 const PAGES = [
   { id: "diario", title: "Diario" }, { id: "irath", title: "Scheda" },
@@ -187,7 +187,7 @@ function defaultFamiliar() {
 /* ---------- Evento Lendys e podcast (2026-12-29) ----------
    Stessi contenuti dello Space: evento fornito da Andrea, inserito una sola
    volta in normalizeState (marcatore lendysEventAt), e le due serie podcast
-   in Extra. I link audio sono quelli condivisibili forniti da Andrea
+   in Diario. I link audio sono quelli condivisibili forniti da Andrea
    (scadono il 31/12/2026); nessun link inventato. */
 const LENDYS_SESSION = {
   title: "La notte in mongolfiera — Lendys",
@@ -1436,7 +1436,8 @@ function leftColumn() {
       'salvezza (es. anello +2). Il valore in pillola, se corretto a mano, vince sul calcolato.</p>' +
       abilityExtraEditor() + "</div>";
   }
-  h += '<p class="side-note formula-note">Formula da manuale: tiro salvezza = d20 + modificatore di ' +
+  /* Spiegazione/formula nascosta di default: si vede solo con la matita. */
+  if (ui.editingSaves) h += '<p class="side-note formula-note">Formula da manuale: tiro salvezza = d20 + modificatore di ' +
     'caratteristica + bonus di competenza (se competente) + altri bonus/malus.' +
     '<span>Es. Carisma: ' + chaSaveExample() +
     (saveOverrideCount > 0
@@ -1451,7 +1452,7 @@ function leftColumn() {
   h += '<h2 class="panel-title">Tiri salvezza ' +
     '<button type="button" class="pencil-btn' + (ui.editingSaves ? " on" : "") +
     '" aria-expanded="' + ui.editingSaves + '" aria-label="' +
-    (ui.editingSaves ? "Chiudi la modifica dei valori dei tiri salvezza" : "Modifica i valori dei tiri salvezza con la matita") +
+    (ui.editingSaves ? "Chiudi la modifica dei valori dei tiri salvezza" : "Modifica i valori dei tiri salvezza con la matita e mostra la spiegazione") +
     '" title="' + (ui.editingSaves ? "Fatto" : "Modifica i valori a mano") +
     '" data-act="saves-edit">' + icon("pencil", 13) + "</button></h2></section>";
   const senseRow = (label, inner) =>
@@ -1547,7 +1548,8 @@ function skillsColumn() {
     }
     h += "</li>";
   });
-  h += '</ul><p class="side-note formula-note">Formula da manuale: prova = d20 + modificatore di ' +
+  h += "</ul>";
+  if (ui.editingSkills) h += '<p class="side-note formula-note">Formula da manuale: prova = d20 + modificatore di ' +
     'caratteristica + bonus di competenza (se competente) + altri bonus/malus; competenza ' +
     'doppia/maestria, se prevista: bonus di competenza ×2.' +
     '<span>Es. Inganno (Carisma): ' + ingannoExample() + " · bonus di competenza " +
@@ -1558,8 +1560,9 @@ function skillsColumn() {
     '<span>Pallino nero su una caratteristica ⇄ sue abilità competenti: accendere un\'abilità ' +
     'accende anche il pallino della caratteristica in Tiri salvezza; una singola abilità si può ' +
     'spegnere come eccezione.' +
-    (ui.editingSkills ? " Matita: il valore scritto vince sul calcolato; V/S = vantaggio/svantaggio." : "") +
-    "</span></p>" + (ui.editingSkills ? abilityExtraEditor() : "");
+    " Matita: il valore scritto vince sul calcolato; V/S = vantaggio/svantaggio." +
+    "</span></p>";
+  if (ui.editingSkills) h += abilityExtraEditor();
   if (ui.editingSkills && skillOverrideCount > 0) {
     h += '<div class="override-reset-all"><button type="button" class="btn" data-act="skill-overrides-reset-all">' +
       icon("rotate", 12) + " Ripristina tutti i valori calcolati</button></div>";
@@ -1567,7 +1570,7 @@ function skillsColumn() {
   h += '<h2 class="panel-title">Competenze ' +
     '<button type="button" class="pencil-btn' + (ui.editingSkills ? " on" : "") +
     '" aria-expanded="' + ui.editingSkills + '" aria-label="' +
-    (ui.editingSkills ? "Chiudi la modifica dei valori delle competenze" : "Modifica i valori delle competenze con la matita") +
+    (ui.editingSkills ? "Chiudi la modifica dei valori delle competenze" : "Modifica i valori delle competenze con la matita e mostra la spiegazione") +
     '" title="' + (ui.editingSkills ? "Fatto" : "Modifica i valori a mano") +
     '" data-act="skills-edit">' + icon("pencil", 13) + "</button></h2></section>";
   return h;
@@ -3239,7 +3242,7 @@ function indexPage() {
     { page: "diario", title: "Diario",
       detail: "Sessioni e recap (" + count("session") + "), lore e luoghi (" + count("lore") +
         (maps ? ", " + maps + " con mappa" : "") + "), personaggi e party (" + count("party") +
-        "), note e schizzi (" + count("note") + ")" },
+        "), note e schizzi (" + count("note") + "), podcast della campagna e di equipaggiamento" },
     { page: "irath", title: "Scheda",
       detail: c.title.full + " · " + c.name + " · " + c.species + " · " + c.className +
         " di " + c.level + "° livello — azioni, incantesimi, inventario, famiglio, tratti, background, note ed extra" },
@@ -3248,7 +3251,7 @@ function indexPage() {
     { page: "dadi", title: "Dadi",
       detail: "Dadi digitali d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
     { page: "extra", title: "Extra",
-      detail: "Podcast della campagna e di equipaggiamento, progressione del paladino 1–20 (ora livello " + c.level + "), contenuti extra, backup JSON e backup GitHub" },
+      detail: "Progressione del paladino 1–20 (ora livello " + c.level + "), contenuti extra, backup JSON e backup GitHub" },
   ];
   const roman = ["I", "II", "III", "IV", "V"];
   const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5]
@@ -3289,19 +3292,20 @@ function diarioPage() {
   if (ui.diarioSection === "lore") body = entrySection("lore", false);
   else if (ui.diarioSection === "party") body = entrySection("party", false);
   else if (ui.diarioSection === "note") body = notesSection();
+  else if (ui.diarioSection === "podcast") body = podcastSection();
   else body = entrySection("session", false);
   const quick = ui.diarioSection === "sessioni"
     ? '<div class="sessione-actions"><button type="button" class="btn btn-red" data-act="new-session">' +
       icon("notebook", 15) + ' Nuova sessione</button></div>' +
       '<p class="small muted" style="text-align:center">Apre il recap di oggi con il modello (luoghi, eventi, bottino, PE, domande aperte): si salva nel diario solo quando scrivi e premi «Salva nel diario». Se annulli, nessuna sessione vuota resta nel diario.</p>'
     : "";
-  return "<div>" + chapterHeading("Diario", "Cronache, lore, compagni e appunti della campagna.") +
+  return "<div>" + chapterHeading("Diario", "Cronache, lore, compagni, appunti e podcast della campagna.") +
     sectionTabs("diario-section", "Sezioni del diario", ui.diarioSection, [
       ["sessioni", "Sessioni e recap"], ["lore", "Lore e luoghi"],
-      ["party", "Personaggi e party"], ["note", "Note e schizzi"],
+      ["party", "Personaggi e party"], ["note", "Note e schizzi"], ["podcast", "Podcast"],
     ]) + quick + body + "</div>";
 }
-/* ---------- Podcast in Extra: due serie, episodi modificabili ---------- */
+/* ---------- Podcast in Diario: due serie, episodi modificabili ---------- */
 function podcastPlayable(url) { return /^https?:\/\/\S+$/i.test(String(url || "").trim()); }
 function podcastFormHtml() {
   const d = ui.podcastDraft;
@@ -3396,16 +3400,15 @@ function podcastSection() {
   return h + "</div>";
 }
 function extraPage() {
-  const body = ui.extraSection === "podcast" ? podcastSection()
-    : ui.extraSection === "backup"
+  const body = ui.extraSection === "backup"
     ? "<div>" + backupPanel() +
       '<div class="sessione-actions" style="margin-top:12px">' +
       '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 14) + ' Nuova sessione</button>' +
       '<button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></div></div>'
     : progressionPage();
-  return "<div>" + chapterHeading("Extra", "Podcast, progressione del paladino, contenuti extra e backup.") +
+  return "<div>" + chapterHeading("Extra", "Progressione del paladino, contenuti extra e backup.") +
     sectionTabs("extra-section", "Sezioni extra", ui.extraSection, [
-      ["podcast", "Podcast"], ["progressione", "Progressione del Paladino"],
+      ["progressione", "Progressione del Paladino"],
       ["backup", "Contenuti extra e backup"],
     ]) + body + "</div>";
 }
@@ -3894,24 +3897,38 @@ function progressionPage() {
   const c = C();
   return "<div>" +
     chapterHeading("Progressione del Paladino",
-      "Privilegi, slot e incantesimi dal livello 1 al 20. La riga evidenziata è il livello attuale di Irath (" +
-      c.level + "); quelle future sono più scure.") +
-    '<div class="table-scroll"><table class="progression-table"><caption class="sr-only">Progressione del paladino dal livello 1 al 20</caption>' +
-    "<thead><tr>" +
-    ["Liv.", "PE", "Compet.", "Preparati", "Slot 1°", "Slot 2°", "Slot 3°", "Slot 4°", "Slot 5°",
-     "Incanalare", "Privilegi", "Imposizione"].map((h) => "<th>" + esc(h) + "</th>").join("") +
-    "</tr></thead><tbody>" +
+      "Privilegi, slot e incantesimi preparati dal livello 1 al 20, con il Giuramento di " +
+      "Devozione. Irath è al livello " + c.level + ": la riga è evidenziata, i livelli " +
+      "futuri restano visibili in grigio.") +
+    '<table class="prog-table" aria-label="Progressione del paladino dal livello 1 al 20">' +
+    "<colgroup>" +
+    [7, 10, 9, 9, 17, 9, 39].map((w) => '<col style="width:' + w + '%">').join("") +
+    "</colgroup><thead><tr>" +
+    [["Liv.", "Liv."], ["PE richiesti", "PE"], ["Competenza", "Comp."],
+     ["Preparati", "Prep."], ["Slot 1°–5°", "Slot"], ["Incanalare", "Incan."]]
+      .map(([full, short]) => '<th scope="col"><span class="prog-h-full">' + esc(full) +
+        '</span><span class="prog-h-short">' + esc(short) + "</span></th>").join("") +
+    '<th scope="col" class="prog-feats-head">Privilegi</th></tr></thead><tbody>' +
     PROGRESSION.map((row) => {
       const current = row.level === c.level, future = row.level > c.level;
-      return '<tr class="' + (current ? "current" : future ? "future" : "") + '">' +
-        '<td class="lvl">' + row.level + (current ? '<span class="tag">Irath</span>' : "") + "</td>" +
-        "<td>" + fmt(row.xp) + "</td><td>" + signed(row.proficiency) + "</td><td>" + row.prepared + "</td>" +
-        row.slots.map((s) => "<td>" + (s || "—") + "</td>").join("") +
-        "<td>" + (row.channelDivinity || "—") + "</td>" +
-        '<td class="feats">' + esc(row.features.join(" · ") || "—") + "</td>" +
-        "<td>" + 5 * row.level + " PF</td></tr>";
-    }).join("") + "</tbody></table></div>" +
-    '<p class="small muted" style="margin-top:12px">Alzando il livello dalla scheda (campo Livello nella sezione Punti Esperienza, o da Gestisci) si aggiornano da soli competenza, slot, risorse e incantesimi sbloccati, e compare la sezione «Novità del livello» con le scelte da fare.</p></div>';
+      const feats = row.features.concat(row.level > 1
+        ? ["Imposizione delle Mani: riserva di " + 5 * row.level + " punti"] : []);
+      return '<tr class="' + (current ? "prog-current" : future ? "prog-locked" : "") + '"' +
+        (current ? ' aria-current="true"' : "") + ">" +
+        '<td class="prog-lvl">' + row.level +
+        (current ? '<span class="prog-tag">attuale</span>' : "") + "</td>" +
+        "<td>" + fmt(xpForLevel(row.level)) + "</td>" +
+        "<td>" + signed(row.proficiency) + "</td><td>" + row.prepared + "</td>" +
+        '<td class="prog-slots">' +
+        row.slots.map((s) => (s === 0 ? "—" : s)).join("/") + "</td>" +
+        "<td>" + (row.channel === 0 ? "—" : row.channel + " usi") + "</td>" +
+        '<td class="prog-feats"><ul>' +
+        feats.map((f) => "<li>" + esc(f) + "</li>").join("") +
+        "</ul></td></tr>";
+    }).join("") + "</tbody></table>" +
+    '<p class="small muted" style="margin-top:12px;text-align:center;font-style:italic">' +
+    "Per cambiare livello tocca il numero del livello sulla scheda di Irath: " +
+    "sblocchi, slot e preparati si aggiornano da soli.</p></div>";
 }
 
 /* ---------- Pagina Dadi digitali ---------- */

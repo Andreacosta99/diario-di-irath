@@ -823,40 +823,36 @@ input.inline::-webkit-outer-spin-button,input.inline::-webkit-inner-spin-button{
 .manual-footer p+p{margin-top:6px}
 .manual-footer a{font-weight:600;color:var(--red)}
 
-/* Progressione */
-.progression h1{font-family:"Roboto Condensed",sans-serif;margin:0;text-align:center;font-size:13px;
-  font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#555}
-.progression .intro{margin:4px auto 0;max-width:576px;text-align:center;font-size:15px;color:#555}
-.prog-head{display:none}
-@media(min-width:768px){
-  .prog-head{margin-top:12px;display:grid;grid-template-columns:3.4rem 5.2rem 4.6rem 4.6rem 6.5rem 5.5rem 1fr;
-    gap:8px;border-bottom:1px solid var(--red);padding-bottom:4px}
-  .prog-head .label{text-align:center}
-  .prog-head .label.left{text-align:left}
+/* Progressione del Paladino: vera tabella a larghezza piena, colonne
+   proporzionali, intera e allineata su desktop/tablet/telefono senza
+   slide orizzontale; riga del livello attuale evidenziata. */
+.prog-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:12px;
+  font-size:clamp(11.5px,2.4vw,15px);line-height:1.35}
+.prog-table th{font-family:"Roboto Condensed",sans-serif;font-size:clamp(9px,1.9vw,11.5px);
+  font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#666;text-align:center;
+  vertical-align:bottom;padding:4px 2px 6px;border-bottom:1.5px solid var(--red);
+  overflow-wrap:break-word}
+.prog-table th.prog-feats-head{text-align:left;padding-left:8px}
+.prog-table td{text-align:center;vertical-align:top;padding:6px 2px;
+  border-bottom:1px solid #e7e7e7;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.prog-table td.prog-lvl{font-size:clamp(15px,3.4vw,20px);font-weight:600;line-height:1.15}
+.prog-table .prog-tag{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--red)}
+.prog-table td.prog-slots{white-space:nowrap;font-weight:600}
+.prog-table td.prog-feats{text-align:left;padding-left:8px}
+.prog-table td.prog-feats ul{list-style:none;margin:0;padding:0}
+.prog-table td.prog-feats li+li{margin-top:2px}
+.prog-table tr.prog-locked{color:#9a9a9a}
+.prog-table tr.prog-current{background:#faf0ef}
+.prog-table tr.prog-current td.prog-lvl{color:var(--red)}
+.prog-table .prog-h-short{display:none}
+@media(max-width:639px){
+  .prog-table .prog-h-full{display:none}
+  .prog-table .prog-h-short{display:inline}
+  .prog-table th{white-space:nowrap;letter-spacing:0;font-size:9.5px;padding-inline:0}
+  .prog-table td.prog-slots{font-size:10.5px;letter-spacing:-.04em;padding-inline:0}
+  .prog-table td.prog-feats{padding-left:5px}
 }
-.prog-list{list-style:none;margin:0;padding:0}
-.prog-row{display:grid;grid-template-columns:3.4rem 1fr;column-gap:8px;
-  border-bottom:1px solid var(--line-soft);padding:6px 0}
-@media(min-width:768px){
-  .prog-row{grid-template-columns:3.4rem 5.2rem 4.6rem 4.6rem 6.5rem 5.5rem 1fr;align-items:baseline}
-}
-.prog-row.locked{color:#9a9a9a}
-.prog-row.current{background:#faf0ef}
-.prog-row .lvl{text-align:center;margin:0}
-.prog-row .lvl .n{font-size:24px;line-height:1;font-weight:500}
-.prog-row.current .lvl .n{color:var(--red)}
-.prog-row .lvl .tag{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.prog-row.current .lvl .tag{color:var(--red)}
-.prog-row .mobile-summary{margin:0;font-size:14.5px}
-@media(min-width:768px){.prog-row .mobile-summary{display:none}}
-.prog-row .cell{display:none}
-@media(min-width:768px){
-  .prog-row .cell{display:block;text-align:center;font-size:16px;font-weight:600;margin:0}
-  .prog-row .cell.xp{font-size:15px}
-}
-.prog-row ul{grid-column:2;list-style:none;margin:0;padding:0;font-size:15px;line-height:1.4}
-@media(min-width:768px){.prog-row ul{grid-column:auto}}
-.progression .foot{margin:12px 0 0;text-align:center;font-size:14px;font-style:italic;color:#555}
 
 /* Dadi digitali */
 .dice-head{text-align:center}

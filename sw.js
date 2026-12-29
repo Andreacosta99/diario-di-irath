@@ -1,4 +1,8 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v20: scritte di spiegazione/formule di Tiri salvezza e Competenze nascoste
+   di default (box compatti), visibili premendo la matita; Podcast spostati
+   da Extra a Diario; tabella Progressione del Paladino rifatta allineata
+   senza slide orizzontale (PE/Incanalare corretti, riga attuale evidenziata).
    v19: sincronizzazione bidirezionale tiri salvezza <-> competenze (pallino
    caratteristica e abilita si accendono a vicenda, eccezione singola
    spegnibile a mano resta), extra di caratteristica condiviso tra tiro
@@ -32,7 +36,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v19";
+const CACHE = "diario-irath-v20";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "assets/icon.svg",
