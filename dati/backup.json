@@ -461,6 +461,7 @@
     "skillProficiencies": [
       "Addestrare animali"
     ],
+    "skillProficiencyExceptions": [],
     "smiteFreeUsed": false,
     "species": "Draconide",
     "speed": "9 m",
@@ -611,14 +612,7 @@
       }
     ],
     "lendysEventAt": "2026-12-29",
-    "saveExtraBonus": {
-      "str": 2,
-      "dex": 2,
-      "con": 2,
-      "int": 2,
-      "wis": 2,
-      "cha": 2
-    },
+    "saveExtraBonus": {},
     "skillRollModes": {},
     "dotsSyncedAt": "2026-12-29",
     "familiar": {
@@ -1434,5 +1428,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:00:22.571Z"
+  "savedAt": "2026-12-29T15:14:12.989Z"
 }
