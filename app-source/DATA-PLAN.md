@@ -576,3 +576,41 @@
   parent; link con ?v=31, controllo: Scheda → Atletica (V) o un'arma,
   dadi neri sulla scheda senza uscire dai bordi e alert come prima;
   Azioni → tocca i danni di un'arma; Dadi → d100.
+
+## Round 2026-12-29 (SW v32): dadi leggibili, faccia sopra evidenziata
+
+Feedback di Andrea da telefono sulla v31: «I dadi però sono illeggibili non si
+capisce la faccia che se su nessuno». Backup completo prima:
+`~/workspace/dnd-irath/rollback-2026-12-29-2329-v31-pre-leggibilita/`
+(sorgenti Space + web app v31).
+
+Correzioni in `client/src/dadi3d.ts` (motore identico specchiato in `app.js`):
+
+- Dadi sensibilmente più grandi: diametro base `clamp(min(visW,visH)*0.27, 86, 152)`
+  (telefono ~105px invece di ~78), tetti `visW*0.42` / `visH*0.36`, pareti interne
+  invariate: restano dentro la scheda.
+- Vista più dall'alto: proiezione `sy = z - y*0.58` (era 0.88), luce di conseguenza.
+- Numeri molto più grandi e grassi: peso 800, cifra singola 0.60 cella, doppia 0.47
+  (d4 ai vertici 0.34), sempre bianchi incisi nelle facce.
+- Pattern draconico molto più tenue (scaglie 0.08, venature 0.045) e velo scuro
+  centrale più forte e largo: centro faccia pulito, scaglie soprattutto ai bordi.
+- A riposo la faccia sopra è inequivocabile: contorno luminoso oro della faccia
+  superiore (canvas 2D sopra il WebGL; d4 cerchio sull'apice), facce laterali
+  attenuate a 0.42 (uniform `uSettled`, escluso d4), ingrandimento dolce del dado
+  a 1.16 restando dentro i bordi, numero superiore già raddrizzato verso chi guarda
+  dalla rotazione attorno all'asse verticale in `settleQuat` (v31, invariata).
+- Alert esistenti invariati, fisica reale invariata, fallback invariato.
+
+Verifica telefono (probe, Atletica vantaggio): dadi fermi con facce sopra 20 e 13
+contornate in oro, dritte e leggibili a colpo d'occhio senza alert; alert invariato
+«Atletica 2d20 (20, 13) con vantaggio, tieni 20 +9 = 29 Critico!»; dadi dentro la
+scheda. Audit pulito, nessun overflow mobile.
+
+Web app: motore rigenerato in `app.js` (attenzione: `bun build` senza export
+elimina le funzioni per tree-shaking; generare con export e rimuoverlo),
+`sw.js` cache `diario-irath-v32`, README aggiornato,
+`app-source/client/src/dadi3d.ts` e `app-source/DATA-PLAN.md` copiati.
+File da ricaricare su GitHub: `app.js`, `sw.js`, `README.md`, `app-source/`
+(mai `assets.js` né `dati/backup.json`). Controllo per Andrea:
+`https://andreacosta99.github.io/diario-di-irath/?v=32` → Scheda → Atletica:
+la faccia sopra deve leggersi subito, contornata in oro.

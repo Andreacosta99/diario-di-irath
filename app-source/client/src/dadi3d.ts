@@ -277,15 +277,15 @@ function drawScalePattern(ctx: CanvasRenderingContext2D, size: number) {
       const cy = row * stepY;
       ctx.beginPath();
       ctx.arc(cx, cy, r, Math.PI * 0.08, Math.PI * 0.92);
-      ctx.strokeStyle = "rgba(148,152,168,0.20)";
+      ctx.strokeStyle = "rgba(148,152,168,0.08)";
       ctx.lineWidth = size * 0.035;
-      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowColor = "rgba(0,0,0,0.40)";
       ctx.shadowBlur = size * 0.03;
       ctx.shadowOffsetY = size * 0.012;
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(cx, cy, r * 0.94, Math.PI * 0.14, Math.PI * 0.86);
-      ctx.strokeStyle = "rgba(255,255,255,0.055)";
+      ctx.strokeStyle = "rgba(255,255,255,0.025)";
       ctx.lineWidth = size * 0.012;
       ctx.shadowBlur = size * 0.018;
       ctx.shadowOffsetY = 0;
@@ -295,7 +295,7 @@ function drawScalePattern(ctx: CanvasRenderingContext2D, size: number) {
   ctx.restore();
   // Venature sottili e morbide, appena visibili.
   ctx.save();
-  ctx.strokeStyle = "rgba(176,116,72,0.10)";
+  ctx.strokeStyle = "rgba(176,116,72,0.045)";
   ctx.lineWidth = size * 0.008;
   ctx.shadowColor = "rgba(176,116,72,0.25)";
   ctx.shadowBlur = size * 0.02;
@@ -320,7 +320,7 @@ function drawNumber(
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.font = `700 ${fontPx}px "Roboto Condensed", "Arial Narrow", Arial, sans-serif`;
+  ctx.font = `800 ${fontPx}px "Roboto Condensed", "Arial Narrow", Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   // Incisione: ombra scura sotto, bianco pieno sopra.
@@ -364,8 +364,9 @@ function buildAtlas(geo: DieGeometry): Atlas {
     ctx.clip();
     drawScalePattern(ctx, cell);
     // Velo scuro centrale: il numero resta leggibile sopra le scaglie.
-    const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.34);
-    veil.addColorStop(0, "rgba(0,0,0,0.52)");
+    const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
+    veil.addColorStop(0, "rgba(0,0,0,0.84)");
+    veil.addColorStop(0.62, "rgba(0,0,0,0.72)");
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, cell, cell);
@@ -377,10 +378,10 @@ function buildAtlas(geo: DieGeometry): Atlas {
         const x = cell * (0.5 + (p[0] - 0.5) * 0.58);
         const y = cell * (0.5 + (p[1] - 0.5) * 0.58);
         const angle = Math.atan2(y - cell / 2, x - cell / 2) + Math.PI / 2;
-        drawNumber(ctx, String(geo.vertexValues[vi] ?? 1), x, y, cell * 0.30, angle);
+        drawNumber(ctx, String(geo.vertexValues[vi] ?? 1), x, y, cell * 0.34, angle);
       });
     } else {
-      const fontPx = face.label.length > 1 ? cell * 0.40 : cell * 0.48;
+      const fontPx = face.label.length > 1 ? cell * 0.47 : cell * 0.60;
       drawNumber(ctx, face.label, cell / 2, cell / 2, fontPx);
     }
     ctx.restore();
@@ -424,7 +425,7 @@ void main() {
   vNormal = qrot(uQuat, aNormal);
   vUv = aUv;
   float sx = world.x;
-  float sy = world.z - world.y * 0.88;
+  float sy = world.z - world.y * 0.58;
   float persp = 1.0 + ((world.z - uRect.y * 0.5) * 0.10 + world.y * 0.20) / max(uRect.y, 420.0);
   sx = uRect.x * 0.5 + (sx - uRect.x * 0.5) * persp;
   sy = uRect.y * 0.5 + (sy - uRect.y * 0.5) * persp;
@@ -437,6 +438,7 @@ uniform sampler2D uTex;
 uniform float uAlpha;
 uniform float uFlat;
 uniform vec3 uFlatColor;
+uniform float uSettled;
 varying vec3 vNormal;
 varying vec2 vUv;
 void main() {
@@ -448,11 +450,14 @@ void main() {
   vec3 n = normalize(vNormal);
   vec3 lightDir = normalize(vec3(-0.45, 0.85, 0.38));
   float diff = max(dot(n, lightDir), 0.0);
-  vec3 viewDir = normalize(vec3(0.0, 0.75, 0.66));
+  vec3 viewDir = normalize(vec3(0.0, 0.86, 0.50));
   vec3 halfDir = normalize(lightDir + viewDir);
   float spec = pow(max(dot(n, halfDir), 0.0), 42.0) * 0.38;
   float light = 0.42 + diff * 0.72;
   vec3 color = tex.rgb * light + spec;
+  // A riposo la faccia sopra resta piena e luminosa, le altre si attenuano:
+  // si capisce a colpo d'occhio quale numero e uscito.
+  if (uSettled > 0.5 && n.y < 0.85) color *= 0.42;
   gl_FragColor = vec4(color, tex.a * uAlpha);
 }`;
 
@@ -514,7 +519,7 @@ class Renderer {
       aUv: gl.getAttribLocation(program, "aUv"),
     };
     this.uni = {};
-    for (const name of ["uRect", "uOffset", "uQuat", "uScale", "uTex", "uAlpha", "uFlat", "uFlatColor"]) {
+    for (const name of ["uRect", "uOffset", "uQuat", "uScale", "uTex", "uAlpha", "uFlat", "uFlatColor", "uSettled"]) {
       this.uni[name] = gl.getUniformLocation(program, name);
     }
     // Ombra morbida sul foglio.
@@ -633,6 +638,7 @@ class Renderer {
     rectW: number,
     rectH: number,
     alpha: number,
+    settled = false,
   ) {
     const gl = this.gl;
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
@@ -641,6 +647,7 @@ class Renderer {
     gl.useProgram(this.program);
     gl.uniform2f(this.uni.uRect as WebGLUniformLocation, rectW, rectH);
     gl.uniform1i(this.uni.uTex as WebGLUniformLocation, 0);
+    gl.uniform1f(this.uni.uSettled as WebGLUniformLocation, 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     // Ombre sul foglio, sotto i dadi.
@@ -659,7 +666,7 @@ class Renderer {
         body.pos[2] + body.pos[1] * 0.10,
       );
       gl.uniform4f(this.uni.uQuat as WebGLUniformLocation, 0, 0, 0, 1);
-      gl.uniform1f(this.uni.uScale as WebGLUniformLocation, body.radius * (1.12 + h * 0.35));
+      gl.uniform1f(this.uni.uScale as WebGLUniformLocation, body.radius * body.displayScale * (1.12 + h * 0.35));
       gl.uniform1f(this.uni.uAlpha as WebGLUniformLocation, alpha * (1 - h * 0.55));
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
@@ -676,13 +683,18 @@ class Renderer {
         this.uni.uQuat as WebGLUniformLocation,
         body.quat[0], body.quat[1], body.quat[2], body.quat[3],
       );
-      gl.uniform1f(this.uni.uScale as WebGLUniformLocation, body.radius);
+      gl.uniform1f(this.uni.uScale as WebGLUniformLocation, body.radius * body.displayScale);
       gl.uniform1f(this.uni.uAlpha as WebGLUniformLocation, alpha);
       gl.uniform1f(this.uni.uFlat as WebGLUniformLocation, 0);
+      gl.uniform1f(
+        this.uni.uSettled as WebGLUniformLocation,
+        settled && die.geo.sides !== 4 ? 1 : 0,
+      );
       gl.bindTexture(gl.TEXTURE_2D, die.texture);
       this.bindAttribs(die.posBuf, die.normBuf, die.uvBuf);
       gl.drawArrays(gl.TRIANGLES, 0, die.vertCount);
       // Spigoli definiti ma morbidi: filo dorato tenue.
+      gl.uniform1f(this.uni.uSettled as WebGLUniformLocation, 0);
       gl.uniform1f(this.uni.uFlat as WebGLUniformLocation, 1);
       gl.uniform3f(this.uni.uFlatColor as WebGLUniformLocation, 0.78, 0.66, 0.42);
       gl.uniform1f(this.uni.uAlpha as WebGLUniformLocation, alpha * 0.5);
@@ -720,6 +732,8 @@ type Body = {
   angVel: Vec3;
   settledFor: number;
   value: number;
+  /** Ingrandimento dolce a riposo (1 = misura di tiro). */
+  displayScale: number;
 };
 
 type Arena = {
@@ -863,7 +877,7 @@ function stepBody(body: Body, dt: number, arena: Arena) {
     }
   }
   // Il dado in volo non supera il bordo superiore visibile della scheda.
-  const maxY = (body.pos[2] - arena.topLocal - 8 - body.radius * 1.1) / 0.88;
+  const maxY = (body.pos[2] - arena.topLocal - 8 - body.radius * 1.1) / 0.58;
   if (body.pos[1] > maxY) {
     body.pos[1] = Math.max(restHeight(body), maxY);
     if (body.vel[1] > 0) body.vel[1] = 0;
@@ -987,6 +1001,75 @@ function valuesOf(bodies: Body[], groupCount: number): number[] {
   return values.map((v) => (v === 0 ? 100 : v));
 }
 
+/** Contorno luminoso della faccia sopra (d4: cerchio sull'apice). */
+function drawTopHighlight(
+  ring: HTMLCanvasElement,
+  bodies: Body[],
+  rectW: number,
+  rectH: number,
+  dpr: number,
+  alpha: number,
+) {
+  const ctx = ring.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rectW, rectH);
+  if (alpha <= 0) return;
+  const project = (p: Vec3): [number, number] => {
+    let sx = p[0];
+    let sy = p[2] - p[1] * 0.58;
+    const persp = 1 + ((p[2] - rectH * 0.5) * 0.10 + p[1] * 0.20) / Math.max(rectH, 420);
+    sx = rectW * 0.5 + (sx - rectW * 0.5) * persp;
+    sy = rectH * 0.5 + (sy - rectH * 0.5) * persp;
+    return [sx, sy];
+  };
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineJoin = "round";
+  for (const body of bodies) {
+    const geo = body.glDie.geo;
+    const scale = body.radius * body.displayScale;
+    ctx.beginPath();
+    if (geo.sides === 4) {
+      let apex: Vec3 = geo.vertices[0] as Vec3;
+      let bestY = -Infinity;
+      for (const v of geo.vertices) {
+        const y = qRotate(body.quat, v)[1];
+        if (y > bestY) {
+          bestY = y;
+          apex = v;
+        }
+      }
+      const c = project(vAdd(body.pos, vScale(qRotate(body.quat, apex), scale)));
+      ctx.arc(c[0], c[1], scale * 0.52, 0, Math.PI * 2);
+    } else {
+      const { face } = topFace(body);
+      face.verts.forEach((vi, k) => {
+        const world = vAdd(
+          body.pos,
+          vScale(qRotate(body.quat, geo.vertices[vi] as Vec3), scale),
+        );
+        const [x, y] = project(world);
+        if (k === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+    }
+    ctx.fillStyle = "rgba(255,214,110,0.14)";
+    ctx.fill();
+    ctx.shadowColor = "rgba(245,197,66,0.95)";
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = "#f5c542";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void) {
   const { rect, headerBottom } = sheetRect();
   const visLeft = clamp(rect.left, 0, window.innerWidth);
@@ -1022,9 +1105,9 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
   const groupCount = group;
 
   // Dadi grandi e leggibili, ridotti solo se sono tanti o lo spazio è poco.
-  let diameter = clamp(Math.min(visW, visH) * 0.20, 64, 118);
-  if (planned.length > 4) diameter *= Math.max(0.5, Math.sqrt(4 / planned.length));
-  diameter = Math.min(diameter, visW * 0.34, visH * 0.30);
+  let diameter = clamp(Math.min(visW, visH) * 0.27, 86, 152);
+  if (planned.length > 4) diameter *= Math.max(0.55, Math.sqrt(4 / planned.length));
+  diameter = Math.min(diameter, visW * 0.42, visH * 0.36);
   const radius = diameter / 2;
   const margin = 12;
 
@@ -1060,6 +1143,12 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
   canvas.height = Math.round(rect.height * dpr);
   canvas.style.cssText = `display:block;width:${rect.width}px;height:${rect.height}px;`;
   container.appendChild(canvas);
+  const ring = document.createElement("canvas");
+  ring.width = Math.round(rect.width * dpr);
+  ring.height = Math.round(rect.height * dpr);
+  ring.style.cssText =
+    `position:absolute;left:0;top:0;display:block;width:${rect.width}px;height:${rect.height}px;`;
+  container.appendChild(ring);
   document.body.appendChild(container);
 
   let renderer: Renderer;
@@ -1099,6 +1188,7 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
       angVel: [rand(-11, 11), rand(-7, 7), rand(-11, 11)],
       settledFor: 0,
       value: 0,
+      displayScale: 1,
     };
     return body;
   });
@@ -1179,7 +1269,18 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
       }
     }
     container.style.opacity = String(alpha);
-    renderer.draw(bodies, rect.width, rect.height, 1);
+    if (resolved) {
+      // Ingrandimento dolce a riposo, restando dentro i bordi della scheda.
+      for (const body of bodies) {
+        body.displayScale += (1.16 - body.displayScale) * clamp(dt * 6, 0, 1);
+        const r = body.radius * body.displayScale * 1.02;
+        body.pos[0] = clamp(body.pos[0], arena.minX + r, arena.maxX - r);
+        body.pos[2] = clamp(body.pos[2], arena.minZ + r, arena.maxZ - r);
+        body.pos[1] = restHeight(body) * body.displayScale;
+      }
+    }
+    renderer.draw(bodies, rect.width, rect.height, 1, resolved);
+    drawTopHighlight(ring, bodies, rect.width, rect.height, dpr, resolved ? alpha : 0);
   };
   raf = requestAnimationFrame(frame);
 }
