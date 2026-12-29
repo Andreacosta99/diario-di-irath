@@ -841,6 +841,7 @@ function patchResources(patch) {
    interne (i dadi non escono dalla scheda), dadi neri con pattern
    draconico a scaglie morbide e numeri bianchi incisi nelle facce.
    v32: dadi piu grandi, vista dall'alto, faccia sopra evidenziata in oro.
+   v33: forme da set vero (d10 trapezoedro), spigoli smussati, pattern visibile.
    Il risultato e la faccia che resta sopra e alimenta gli alert esistenti,
    invariati. Nessuna libreria esterna: WebGL e fisica propri, offline ok.
    Senza WebGL o con "riduci movimento" restituisce null: tiro immediato. */
@@ -960,13 +961,14 @@ function baseVertices(sides) {
         raw.push([s2 * PHI, 0, s1]);
       }
   } else if (sides === 10) {
-    raw.push([0, 1.08, 0], [0, -1.08, 0]);
+    raw.push([0, 1.18, 0], [0, -1.18, 0]);
     for (let i = 0;i < 10; i++) {
       const a = i * Math.PI / 5;
-      raw.push([Math.cos(a), i % 2 === 0 ? 0.16 : -0.16, Math.sin(a)]);
+      raw.push([Math.cos(a), i % 2 === 0 ? 0.1246 : -0.1246, Math.sin(a)]);
     }
   }
-  return raw.map(vNorm);
+  const maxR = Math.max(...raw.map((v) => vLen(v)), 0.0001);
+  return raw.map((v) => vScale(v, 1 / maxR));
 }
 function faceDirections(sides) {
   if (sides === 4)
@@ -981,11 +983,11 @@ function faceDirections(sides) {
     return baseVertices(12);
   return [];
 }
-function makeFace(vertices, verts, normal) {
+function makeFace(vertices, verts, normal, upHint) {
   const n = vNorm(normal);
-  const ref = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
-  const uAxis = vNorm(vCross(ref, n));
-  const vAxis = vCross(n, uAxis);
+  const ref = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [0, 0, -1];
+  let uAxis = vNorm(vCross(ref, n));
+  let vAxis = vCross(n, uAxis);
   const centroid = verts.map((i) => vertices[i]).reduce((acc, p) => vAdd(acc, p), [0, 0, 0]);
   const c = vScale(centroid, 1 / verts.length);
   const sorted = [...verts].sort((ia, ib) => {
@@ -1005,7 +1007,18 @@ function makeFace(vertices, verts, normal) {
   }
   if (vDot(newell, n) < 0)
     sorted.reverse();
-  return { normal: n, verts: sorted, uAxis, vAxis, value: 0, label: "" };
+  const trueNormal = vLen(newell) > 0.0001 ? vNorm(newell) : n;
+  const nn = vDot(trueNormal, n) < 0 ? vScale(trueNormal, -1) : trueNormal;
+  const hint = upHint ?? ref;
+  const projected = vSub(hint, vScale(nn, vDot(hint, nn)));
+  if (vLen(projected) > 0.05) {
+    vAxis = vNorm(projected);
+    uAxis = vCross(vAxis, nn);
+  } else {
+    uAxis = vNorm(vCross(ref, nn));
+    vAxis = vCross(nn, uAxis);
+  }
+  return { normal: nn, verts: sorted, uAxis, vAxis, value: 0, label: "" };
 }
 function buildGeometry(sides, tens) {
   const vertices = baseVertices(sides);
@@ -1017,7 +1030,8 @@ function buildGeometry(sides, tens) {
       const lower = [1, ring(2 * k + 1), ring(2 * k + 2), ring(2 * k + 3)];
       for (const verts of [upper, lower]) {
         const c = verts.map((i) => vertices[i]).reduce((acc, p) => vAdd(acc, p), [0, 0, 0]);
-        faces.push(makeFace(vertices, verts, c));
+        const apex = vertices[verts[0]];
+        faces.push(makeFace(vertices, verts, c, apex));
       }
     }
   } else {
@@ -1085,7 +1099,7 @@ function drawScalePattern(ctx, size) {
       const cy = row * stepY;
       ctx.beginPath();
       ctx.arc(cx, cy, r, Math.PI * 0.08, Math.PI * 0.92);
-      ctx.strokeStyle = "rgba(148,152,168,0.08)";
+      ctx.strokeStyle = "rgba(155,160,178,0.15)";
       ctx.lineWidth = size * 0.035;
       ctx.shadowColor = "rgba(0,0,0,0.40)";
       ctx.shadowBlur = size * 0.03;
@@ -1093,7 +1107,7 @@ function drawScalePattern(ctx, size) {
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(cx, cy, r * 0.94, Math.PI * 0.14, Math.PI * 0.86);
-      ctx.strokeStyle = "rgba(255,255,255,0.025)";
+      ctx.strokeStyle = "rgba(255,255,255,0.05)";
       ctx.lineWidth = size * 0.012;
       ctx.shadowBlur = size * 0.018;
       ctx.shadowOffsetY = 0;
@@ -1102,7 +1116,7 @@ function drawScalePattern(ctx, size) {
   }
   ctx.restore();
   ctx.save();
-  ctx.strokeStyle = "rgba(176,116,72,0.045)";
+  ctx.strokeStyle = "rgba(176,116,72,0.07)";
   ctx.lineWidth = size * 0.008;
   ctx.shadowColor = "rgba(176,116,72,0.25)";
   ctx.shadowBlur = size * 0.02;
@@ -1160,7 +1174,7 @@ function buildAtlas(geo) {
     drawScalePattern(ctx, cell);
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
     veil.addColorStop(0, "rgba(0,0,0,0.84)");
-    veil.addColorStop(0.62, "rgba(0,0,0,0.72)");
+    veil.addColorStop(0.62, "rgba(0,0,0,0.66)");
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, cell, cell);
@@ -1168,10 +1182,10 @@ function buildAtlas(geo) {
       const pts = face.verts.map((vi) => faceUv(geo, face, vi));
       face.verts.forEach((vi, k) => {
         const p = pts[k];
-        const x = cell * (0.5 + (p[0] - 0.5) * 0.58);
-        const y = cell * (0.5 + (p[1] - 0.5) * 0.58);
+        const x = cell * (0.5 + (p[0] - 0.5) * 0.62);
+        const y = cell * (0.5 + (p[1] - 0.5) * 0.62);
         const angle = Math.atan2(y - cell / 2, x - cell / 2) + Math.PI / 2;
-        drawNumber(ctx, String(geo.vertexValues[vi] ?? 1), x, y, cell * 0.34, angle);
+        drawNumber(ctx, String(geo.vertexValues[vi] ?? 1), x, y, cell * 0.36, angle);
       });
     } else {
       const fontPx = face.label.length > 1 ? cell * 0.47 : cell * 0.6;
@@ -1356,26 +1370,86 @@ class Renderer {
     const normals = [];
     const uvs = [];
     const edges = [];
-    geo.faces.forEach((face, fi) => {
+    const inset = sides === 6 ? 0.9 : sides === 4 ? 0.93 : 0.94;
+    const corners = new Map;
+    const centroidOf = (face) => vScale(face.verts.map((i) => geo.vertices[i]).reduce((acc, v) => vAdd(acc, v), [0, 0, 0]), 1 / face.verts.length);
+    const cornerOf = (fi, vi) => {
+      const key = `${fi}:${vi}`;
+      const hit = corners.get(key);
+      if (hit)
+        return hit;
+      const face = geo.faces[fi];
+      const c = centroidOf(face);
+      const p = geo.vertices[vi];
+      const pos = vAdd(c, vScale(vSub(p, c), inset));
       const cellU = fi % atlas.cols / atlas.cols;
       const cellV = Math.floor(fi / atlas.cols) / atlas.rows;
-      const uvOf = (vi) => {
-        const [u, v] = faceUv(geo, face, vi);
-        return [cellU + u / atlas.cols, cellV + v / atlas.rows];
+      const [u, v] = faceUv(geo, face, vi);
+      const corner = {
+        pos,
+        uv: [cellU + u / atlas.cols, cellV + v / atlas.rows],
+        face
       };
+      corners.set(key, corner);
+      return corner;
+    };
+    const pushTri = (a, b, c, normal) => {
+      const cross = vCross(vSub(b.pos, a.pos), vSub(c.pos, a.pos));
+      const tri = vDot(cross, normal) < 0 ? [a, c, b] : [a, b, c];
+      for (const corner of tri) {
+        positions.push(corner.pos[0], corner.pos[1], corner.pos[2]);
+        normals.push(normal[0], normal[1], normal[2]);
+        uvs.push(corner.uv[0], corner.uv[1]);
+      }
+    };
+    geo.faces.forEach((face, fi) => {
       for (let k = 1;k + 1 < face.verts.length; k++) {
-        for (const vi of [face.verts[0], face.verts[k], face.verts[k + 1]]) {
-          const p = geo.vertices[vi];
-          positions.push(p[0], p[1], p[2]);
-          normals.push(face.normal[0], face.normal[1], face.normal[2]);
-          const [u, v] = uvOf(vi);
-          uvs.push(u, v);
-        }
+        pushTri(cornerOf(fi, face.verts[0]), cornerOf(fi, face.verts[k]), cornerOf(fi, face.verts[k + 1]), face.normal);
       }
       for (let k = 0;k < face.verts.length; k++) {
         const a = geo.vertices[face.verts[k]];
         const b = geo.vertices[face.verts[(k + 1) % face.verts.length]];
         edges.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      }
+    });
+    const edgeFaces = new Map;
+    geo.faces.forEach((face, fi) => {
+      for (let k = 0;k < face.verts.length; k++) {
+        const a = face.verts[k];
+        const b = face.verts[(k + 1) % face.verts.length];
+        const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+        const list = edgeFaces.get(key) ?? [];
+        list.push({ fi, a, b });
+        edgeFaces.set(key, list);
+      }
+    });
+    for (const list of edgeFaces.values()) {
+      if (list.length !== 2)
+        continue;
+      const [e1, e2] = list;
+      const a1 = cornerOf(e1.fi, e1.a);
+      const b1 = cornerOf(e1.fi, e1.b);
+      const a2 = cornerOf(e2.fi, e2.a);
+      const b2 = cornerOf(e2.fi, e2.b);
+      const n = vNorm(vAdd(a1.face.normal, a2.face.normal));
+      pushTri(a1, b1, b2, n);
+      pushTri(a1, b2, a2, n);
+    }
+    geo.vertices.forEach((vertex, vi) => {
+      const around = [];
+      geo.faces.forEach((face, fi) => {
+        if (face.verts.includes(vi))
+          around.push(cornerOf(fi, vi));
+      });
+      if (around.length < 3)
+        return;
+      const axis = vNorm(vertex);
+      const ref = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const u = vNorm(vCross(ref, axis));
+      const v = vCross(axis, u);
+      around.sort((p, q) => Math.atan2(vDot(vSub(p.pos, vertex), v), vDot(vSub(p.pos, vertex), u)) - Math.atan2(vDot(vSub(q.pos, vertex), v), vDot(vSub(q.pos, vertex), u)));
+      for (let k = 1;k + 1 < around.length; k++) {
+        pushTri(around[0], around[k], around[k + 1], axis);
       }
     });
     const die = {
@@ -1831,8 +1905,17 @@ function startRoll(specs, finish) {
     finish(null);
     return;
   }
+  const sizeFactor = {
+    4: 0.98,
+    6: 1.12,
+    8: 1,
+    10: 1,
+    12: 0.98,
+    20: 1.02
+  };
   const bodies = planned.map((plan, i) => {
     const glDie = renderer.dieFor(plan.sides, plan.tens);
+    const bodyRadius = radius * (sizeFactor[plan.sides] ?? 1);
     const cols = Math.ceil(Math.sqrt(planned.length));
     const col = i % cols;
     const row = Math.floor(i / cols);
@@ -1843,11 +1926,11 @@ function startRoll(specs, finish) {
       glDie,
       group: plan.group,
       tens: plan.tens,
-      radius,
+      radius: bodyRadius,
       pos: [
-        clamp(x, arena.minX + radius, arena.maxX - radius),
+        clamp(x, arena.minX + bodyRadius, arena.maxX - bodyRadius),
         diameter * rand(0.9, 1.35),
-        clamp(z, arena.minZ + radius, arena.maxZ - radius)
+        clamp(z, arena.minZ + bodyRadius, arena.maxZ - bodyRadius)
       ],
       vel: [
         rand(-190, 190) + ((arena.minX + arena.maxX) / 2 - x) * rand(0.4, 0.9),

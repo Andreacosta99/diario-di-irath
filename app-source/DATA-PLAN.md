@@ -614,3 +614,42 @@ File da ricaricare su GitHub: `app.js`, `sw.js`, `README.md`, `app-source/`
 (mai `assets.js` né `dati/backup.json`). Controllo per Andrea:
 `https://andreacosta99.github.io/diario-di-irath/?v=32` → Scheda → Atletica:
 la faccia sopra deve leggersi subito, contornata in oro.
+
+## Round 2026-12-29 (SW v33): forme dei dadi da set vero
+
+Andrea: «Gestisci meglio le forme dei dadi» + pattern draconico mantenuto e
+visibile su ogni faccia senza sacrificare la leggibilità. Backup prima:
+`~/workspace/dnd-irath/rollback-2026-12-29-2335-v32-pre-forme/`.
+
+In `client/src/dadi3d.ts` (motore identico specchiato in `app.js`):
+
+- d10 trapezoedro pentagonale vero: apici a +-1,18, anello r=1 con y=+-0,1246
+  alternati; facce ad aquilone perfettamente piane (verificato numericamente:
+  planarita ~4,5e-05, facce opposte antiparallele dot=-1, somme opposte 11),
+  altezza 1,18x la larghezza come il dado reale, numeri orientati verso l'apice.
+- Normalizzazione uniforme per raggio circoscritto (mai vertice per vertice,
+  che schiacciava il d10); normali di faccia vere (Newell).
+- Spigoli smussati su tutti i dadi: facce piane rientrate verso il centroide
+  (d6 0,90, d4 0,93, altri 0,94) e smussi con normale media lungo gli spigoli
+  e agli angoli, che prendono la luce come bordi lucidi. Fisica invariata sulla
+  geometria vera (altezza di riposo dai vertici reali, pareti interne).
+- Dimensioni bilanciate per tipo: fattori d4 0,98, d6 1,12, d8 1,00, d10 1,00,
+  d12 0,98, d20 1,02.
+- Pattern draconico piu visibile su ogni faccia (scaglie 0,15, riflesso 0,05,
+  venature 0,07) con velo scuro centrale mantenuto: numero bianco leggibile.
+- d4: numeri ai vertici piu grandi (0,36) e vicini alle punte; lettura apice
+  con cerchio oro, coerente con alert.
+
+Verifica telefono (sezione Dadi, ogni forma): d4 apice 4 cerchiato in oro,
+d6 cubo smussato faccia sopra 2 = risultato 2, d8 ottaedro 5, d10 aquilone
+allungato 0 (=10), d12 dodecaedro 4 = risultato 4, d20 icosaedro 18 contornato
+in oro, d100 due d10 60+8 = 68. Pattern visibile sulle facce, numeri bianchi
+leggibili, dadi dentro la pagina. Audit pulito, nessun overflow mobile.
+
+Web app: motore rigenerato in `app.js` (export temporaneo anti tree-shaking),
+`sw.js` cache `diario-irath-v33`, README aggiornato,
+`app-source/client/src/dadi3d.ts` e `app-source/DATA-PLAN.md` copiati.
+File da ricaricare su GitHub: `app.js`, `sw.js`, `README.md`, `app-source/`
+(mai `assets.js` né `dati/backup.json`). Controllo per Andrea:
+`https://andreacosta99.github.io/diario-di-irath/?v=33` → Dadi → prova
+d4, d10 e d100: forme da set vero, pattern sulle facce, faccia sopra in oro.

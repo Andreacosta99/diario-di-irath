@@ -141,14 +141,21 @@ function baseVertices(sides: number): Vec3[] {
       raw.push([s2 * PHI, 0, s1]);
     }
   } else if (sides === 10) {
-    // Trapezoedro pentagonale: due apici e anello di 10 vertici alternati.
-    raw.push([0, 1.08, 0], [0, -1.08, 0]);
+    // Trapezoedro pentagonale vero: due apici e anello di 10 vertici
+    // alternati, con le proporzioni del dado reale (altezza ~1,18x la
+    // larghezza) e facce ad aquilone perfettamente piane: con apice
+    // A=1,18 e anello r=1, y=+-0,1246 le 4 punte di ogni faccia sono
+    // complanari. La normalizzazione uniforme qui sotto conserva la forma.
+    raw.push([0, 1.18, 0], [0, -1.18, 0]);
     for (let i = 0; i < 10; i++) {
       const a = (i * Math.PI) / 5;
-      raw.push([Math.cos(a), i % 2 === 0 ? 0.16 : -0.16, Math.sin(a)]);
+      raw.push([Math.cos(a), i % 2 === 0 ? 0.1246 : -0.1246, Math.sin(a)]);
     }
   }
-  return raw.map(vNorm);
+  // Scala uniforme (raggio circoscritto = 1): mai normalizzare vertice per
+  // vertice, schiaccerebbe le forme non sferiche come il d10.
+  const maxR = Math.max(...raw.map((v) => vLen(v)), 0.0001);
+  return raw.map((v) => vScale(v, 1 / maxR));
 }
 
 function faceDirections(sides: number): Vec3[] {
@@ -160,12 +167,17 @@ function faceDirections(sides: number): Vec3[] {
   return [];
 }
 
-function makeFace(vertices: Vec3[], verts: number[], normal: Vec3): Face {
+function makeFace(
+  vertices: Vec3[],
+  verts: number[],
+  normal: Vec3,
+  upHint?: Vec3,
+): Face {
   const n = vNorm(normal);
   // Ordina i vertici attorno alla normale (senso antiorario da fuori).
-  const ref: Vec3 = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
-  const uAxis = vNorm(vCross(ref, n));
-  const vAxis = vCross(n, uAxis);
+  const ref: Vec3 = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [0, 0, -1];
+  let uAxis = vNorm(vCross(ref, n));
+  let vAxis = vCross(n, uAxis);
   const centroid = verts
     .map((i) => vertices[i] as Vec3)
     .reduce<Vec3>((acc, p) => vAdd(acc, p), [0, 0, 0]);
@@ -190,7 +202,21 @@ function makeFace(vertices: Vec3[], verts: number[], normal: Vec3): Face {
     ]);
   }
   if (vDot(newell, n) < 0) sorted.reverse();
-  return { normal: n, verts: sorted, uAxis, vAxis, value: 0, label: "" };
+  // Normale vera della faccia piana (Newell), non la direzione del centroide.
+  const trueNormal = vLen(newell) > 0.0001 ? vNorm(newell) : n;
+  const nn = vDot(trueNormal, n) < 0 ? vScale(trueNormal, -1) : trueNormal;
+  // Il numero guarda verso upHint (per il d10: l'apice della faccia ad
+  // aquilone, come sul dado vero); senza hint, verso l'alto locale.
+  const hint = upHint ?? ref;
+  const projected = vSub(hint, vScale(nn, vDot(hint, nn)));
+  if (vLen(projected) > 0.05) {
+    vAxis = vNorm(projected);
+    uAxis = vCross(vAxis, nn);
+  } else {
+    uAxis = vNorm(vCross(ref, nn));
+    vAxis = vCross(nn, uAxis);
+  }
+  return { normal: nn, verts: sorted, uAxis, vAxis, value: 0, label: "" };
 }
 
 function buildGeometry(sides: number, tens: boolean): DieGeometry {
@@ -205,7 +231,8 @@ function buildGeometry(sides: number, tens: boolean): DieGeometry {
         const c = verts
           .map((i) => vertices[i] as Vec3)
           .reduce<Vec3>((acc, p) => vAdd(acc, p), [0, 0, 0]);
-        faces.push(makeFace(vertices, verts, c));
+        const apex = vertices[verts[0] as number] as Vec3;
+        faces.push(makeFace(vertices, verts, c, apex));
       }
     }
   } else {
@@ -277,7 +304,7 @@ function drawScalePattern(ctx: CanvasRenderingContext2D, size: number) {
       const cy = row * stepY;
       ctx.beginPath();
       ctx.arc(cx, cy, r, Math.PI * 0.08, Math.PI * 0.92);
-      ctx.strokeStyle = "rgba(148,152,168,0.08)";
+      ctx.strokeStyle = "rgba(155,160,178,0.15)";
       ctx.lineWidth = size * 0.035;
       ctx.shadowColor = "rgba(0,0,0,0.40)";
       ctx.shadowBlur = size * 0.03;
@@ -285,7 +312,7 @@ function drawScalePattern(ctx: CanvasRenderingContext2D, size: number) {
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(cx, cy, r * 0.94, Math.PI * 0.14, Math.PI * 0.86);
-      ctx.strokeStyle = "rgba(255,255,255,0.025)";
+      ctx.strokeStyle = "rgba(255,255,255,0.05)";
       ctx.lineWidth = size * 0.012;
       ctx.shadowBlur = size * 0.018;
       ctx.shadowOffsetY = 0;
@@ -295,7 +322,7 @@ function drawScalePattern(ctx: CanvasRenderingContext2D, size: number) {
   ctx.restore();
   // Venature sottili e morbide, appena visibili.
   ctx.save();
-  ctx.strokeStyle = "rgba(176,116,72,0.045)";
+  ctx.strokeStyle = "rgba(176,116,72,0.07)";
   ctx.lineWidth = size * 0.008;
   ctx.shadowColor = "rgba(176,116,72,0.25)";
   ctx.shadowBlur = size * 0.02;
@@ -366,7 +393,7 @@ function buildAtlas(geo: DieGeometry): Atlas {
     // Velo scuro centrale: il numero resta leggibile sopra le scaglie.
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
     veil.addColorStop(0, "rgba(0,0,0,0.84)");
-    veil.addColorStop(0.62, "rgba(0,0,0,0.72)");
+    veil.addColorStop(0.62, "rgba(0,0,0,0.66)");
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, cell, cell);
@@ -375,10 +402,10 @@ function buildAtlas(geo: DieGeometry): Atlas {
       const pts = face.verts.map((vi) => faceUv(geo, face, vi));
       face.verts.forEach((vi, k) => {
         const p = pts[k] as [number, number];
-        const x = cell * (0.5 + (p[0] - 0.5) * 0.58);
-        const y = cell * (0.5 + (p[1] - 0.5) * 0.58);
+        const x = cell * (0.5 + (p[0] - 0.5) * 0.62);
+        const y = cell * (0.5 + (p[1] - 0.5) * 0.62);
         const angle = Math.atan2(y - cell / 2, x - cell / 2) + Math.PI / 2;
-        drawNumber(ctx, String(geo.vertexValues[vi] ?? 1), x, y, cell * 0.34, angle);
+        drawNumber(ctx, String(geo.vertexValues[vi] ?? 1), x, y, cell * 0.36, angle);
       });
     } else {
       const fontPx = face.label.length > 1 ? cell * 0.47 : cell * 0.60;
@@ -585,26 +612,106 @@ class Renderer {
     const normals: number[] = [];
     const uvs: number[] = [];
     const edges: number[] = [];
-    geo.faces.forEach((face, fi) => {
+    // Spigoli smussati come nei dadi veri: ogni faccia piana e rientrata
+    // verso il suo centroide e le fessure tra facce adiacenti sono chiuse
+    // da smussi con normale media (prendono la luce come un bordo lucido).
+    // La fisica usa la geometria vera; lo smusso e solo visivo.
+    const inset = sides === 6 ? 0.90 : sides === 4 ? 0.93 : 0.94;
+    type Corner = { pos: Vec3; uv: [number, number]; face: Face };
+    const corners = new Map<string, Corner>();
+    const centroidOf = (face: Face): Vec3 =>
+      vScale(
+        face.verts
+          .map((i) => geo.vertices[i] as Vec3)
+          .reduce<Vec3>((acc, v) => vAdd(acc, v), [0, 0, 0]),
+        1 / face.verts.length,
+      );
+    const cornerOf = (fi: number, vi: number): Corner => {
+      const key = `${fi}:${vi}`;
+      const hit = corners.get(key);
+      if (hit) return hit;
+      const face = geo.faces[fi] as Face;
+      const c = centroidOf(face);
+      const p = geo.vertices[vi] as Vec3;
+      const pos = vAdd(c, vScale(vSub(p, c), inset));
       const cellU = (fi % atlas.cols) / atlas.cols;
       const cellV = Math.floor(fi / atlas.cols) / atlas.rows;
-      const uvOf = (vi: number): [number, number] => {
-        const [u, v] = faceUv(geo, face, vi);
-        return [cellU + u / atlas.cols, cellV + v / atlas.rows];
+      const [u, v] = faceUv(geo, face, vi);
+      const corner: Corner = {
+        pos,
+        uv: [cellU + u / atlas.cols, cellV + v / atlas.rows],
+        face,
       };
+      corners.set(key, corner);
+      return corner;
+    };
+    const pushTri = (a: Corner, b: Corner, c: Corner, normal: Vec3) => {
+      // Verso coerente con la normale voluta (culling delle facce posteriori).
+      const cross = vCross(vSub(b.pos, a.pos), vSub(c.pos, a.pos));
+      const tri = vDot(cross, normal) < 0 ? [a, c, b] : [a, b, c];
+      for (const corner of tri) {
+        positions.push(corner.pos[0], corner.pos[1], corner.pos[2]);
+        normals.push(normal[0], normal[1], normal[2]);
+        uvs.push(corner.uv[0], corner.uv[1]);
+      }
+    };
+    // Facce piane rientrate, con pattern e numero.
+    geo.faces.forEach((face, fi) => {
       for (let k = 1; k + 1 < face.verts.length; k++) {
-        for (const vi of [face.verts[0] as number, face.verts[k] as number, face.verts[k + 1] as number]) {
-          const p = geo.vertices[vi] as Vec3;
-          positions.push(p[0], p[1], p[2]);
-          normals.push(face.normal[0], face.normal[1], face.normal[2]);
-          const [u, v] = uvOf(vi);
-          uvs.push(u, v);
-        }
+        pushTri(
+          cornerOf(fi, face.verts[0] as number),
+          cornerOf(fi, face.verts[k] as number),
+          cornerOf(fi, face.verts[k + 1] as number),
+          face.normal,
+        );
       }
       for (let k = 0; k < face.verts.length; k++) {
         const a = geo.vertices[face.verts[k] as number] as Vec3;
         const b = geo.vertices[face.verts[(k + 1) % face.verts.length] as number] as Vec3;
         edges.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      }
+    });
+    // Smussi lungo ogni spigolo condiviso da due facce.
+    const edgeFaces = new Map<string, { fi: number; a: number; b: number }[]>();
+    geo.faces.forEach((face, fi) => {
+      for (let k = 0; k < face.verts.length; k++) {
+        const a = face.verts[k] as number;
+        const b = face.verts[(k + 1) % face.verts.length] as number;
+        const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+        const list = edgeFaces.get(key) ?? [];
+        list.push({ fi, a, b });
+        edgeFaces.set(key, list);
+      }
+    });
+    for (const list of edgeFaces.values()) {
+      if (list.length !== 2) continue;
+      const [e1, e2] = list as [{ fi: number; a: number; b: number }, { fi: number; a: number; b: number }];
+      const a1 = cornerOf(e1.fi, e1.a);
+      const b1 = cornerOf(e1.fi, e1.b);
+      const a2 = cornerOf(e2.fi, e2.a);
+      const b2 = cornerOf(e2.fi, e2.b);
+      const n = vNorm(vAdd(a1.face.normal, a2.face.normal));
+      pushTri(a1, b1, b2, n);
+      pushTri(a1, b2, a2, n);
+    }
+    // Chiusura agli angoli: ventaglio delle copie attorno a ogni vertice.
+    geo.vertices.forEach((vertex, vi) => {
+      const around: Corner[] = [];
+      geo.faces.forEach((face, fi) => {
+        if (face.verts.includes(vi)) around.push(cornerOf(fi, vi));
+      });
+      if (around.length < 3) return;
+      const axis = vNorm(vertex);
+      const ref: Vec3 = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const u = vNorm(vCross(ref, axis));
+      const v = vCross(axis, u);
+      around.sort(
+        (p, q) =>
+          Math.atan2(vDot(vSub(p.pos, vertex), v), vDot(vSub(p.pos, vertex), u)) -
+          Math.atan2(vDot(vSub(q.pos, vertex), v), vDot(vSub(q.pos, vertex), u)),
+      );
+      for (let k = 1; k + 1 < around.length; k++) {
+        pushTri(around[0] as Corner, around[k] as Corner, around[k + 1] as Corner, axis);
       }
     });
     const die: GlDie = {
@@ -1160,8 +1267,14 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
     return;
   }
 
+  // Misure bilanciate per tipo, come in un set vero: il cubo ha facce
+  // larghe ma ingombro minore a parita di raggio, il d20 facce piccole.
+  const sizeFactor: Record<number, number> = {
+    4: 0.98, 6: 1.12, 8: 1.0, 10: 1.0, 12: 0.98, 20: 1.02,
+  };
   const bodies: Body[] = planned.map((plan, i) => {
     const glDie = renderer.dieFor(plan.sides, plan.tens);
+    const bodyRadius = radius * (sizeFactor[plan.sides] ?? 1);
     const cols = Math.ceil(Math.sqrt(planned.length));
     const col = i % cols;
     const row = Math.floor(i / cols);
@@ -1173,11 +1286,11 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
       glDie,
       group: plan.group,
       tens: plan.tens,
-      radius,
+      radius: bodyRadius,
       pos: [
-        clamp(x, arena.minX + radius, arena.maxX - radius),
+        clamp(x, arena.minX + bodyRadius, arena.maxX - bodyRadius),
         diameter * rand(0.9, 1.35),
-        clamp(z, arena.minZ + radius, arena.maxZ - radius),
+        clamp(z, arena.minZ + bodyRadius, arena.maxZ - bodyRadius),
       ],
       vel: [
         rand(-190, 190) + ((arena.minX + arena.maxX) / 2 - x) * rand(0.4, 0.9),
