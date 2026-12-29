@@ -262,6 +262,23 @@ function normalizeState(raw) {
   if (!character.saveOverrides || typeof character.saveOverrides !== "object" ||
       Array.isArray(character.saveOverrides)) character.saveOverrides = {};
   if (!Array.isArray(character.podcasts)) character.podcasts = clone(PODCAST_DEFAULT);
+  /* Bonus extra tiri salvezza (es. anello +2, NON applicato finché Andrea
+     non lo attiva), V/S sulle abilità e marcatore pallini: default vuoti,
+     senza sovrascrivere i pallini già salvati da Andrea sul dispositivo. */
+  if (!character.saveExtraBonus || typeof character.saveExtraBonus !== "object" ||
+      Array.isArray(character.saveExtraBonus)) character.saveExtraBonus = {};
+  Object.keys(character.saveExtraBonus).forEach((k) => {
+    if (typeof character.saveExtraBonus[k] !== "number" || !character.saveExtraBonus[k])
+      delete character.saveExtraBonus[k];
+  });
+  if (!character.skillRollModes || typeof character.skillRollModes !== "object" ||
+      Array.isArray(character.skillRollModes)) character.skillRollModes = {};
+  Object.keys(character.skillRollModes).forEach((k) => {
+    if (character.skillRollModes[k] !== "vantaggio" && character.skillRollModes[k] !== "svantaggio")
+      delete character.skillRollModes[k];
+  });
+  character.dotsSyncedAt = typeof raw.character.dotsSyncedAt === "string" && raw.character.dotsSyncedAt
+    ? raw.character.dotsSyncedAt : "2026-12-29";
   /* Il marcatore dell'evento vale solo se è nei dati salvati: quello del seed
      non deve bloccare l'inserimento per chi ha già un diario sul dispositivo. */
   character.lendysEventAt = typeof raw.character.lendysEventAt === "string"
@@ -390,7 +407,7 @@ const ui = {
   entryQuery: { session: "", lore: "", party: "", note: "" }, entryEditing: null, entryDraft: null, entryError: "", entryConfirmDelete: null,
   notesTab: "note", sketchTool: "pen", sketchColor: "#2b2016", sketchWidth: 4,
   sketchStrokes: null, sketchStatus: "", sketchConfirmClear: false,
-  manualQuery: "", manualPage: 14, manualPageDraft: "14",
+  manualQuery: "", manualQueryApplied: "", manualPage: 14, manualPageDraft: "14",
   manualChaptersOpen: false, manualOpenSections: {},
   diceSides: 20, diceQty: 1, diceMod: 0, diceMode: "normale",
   diceResult: null, diceHistory: [], diceRolling: false, diceFace: 20,
@@ -1186,12 +1203,27 @@ function abilitiesRow() {
 }
 function auraBonus() { return C().level >= 6 ? Math.max(1, abilityMod(C().abilities.cha)) : 0; }
 /* Valori calcolati e correzioni a mano con la matita (skillOverrides /
-   saveOverrides): la correzione vince sul calcolato in scheda, Modalità
-   sessione e tiri rapidi, finché Andrea non la ripristina. */
-function computedSaveBonus(key) {
+   saveOverrides): la correzione vince sul calcolato in scheda e tiri
+   rapidi, finché Andrea non la ripristina. Il bonus extra dei tiri
+   salvezza (saveExtraBonus, es. anello +2) è separato e trasparente:
+   non è incluso finché Andrea non lo scrive o lo attiva. */
+function saveBreakdown(key) {
   const c = C();
-  return abilityMod(c.abilities[key]) +
-    (c.saveProficiencies.includes(key) ? c.proficiencyBonus : 0) + auraBonus();
+  const base = abilityMod(c.abilities[key]);
+  const proficiency = c.saveProficiencies.includes(key) ? c.proficiencyBonus : 0;
+  const aura = auraBonus();
+  const extra = (c.saveExtraBonus || {})[key] || 0;
+  return { base, proficiency, aura, extra, total: base + proficiency + aura + extra };
+}
+function computedSaveBonus(key) { return saveBreakdown(key).total; }
+function skillRollMode(name) {
+  const mode = (C().skillRollModes || {})[name];
+  return mode === "vantaggio" || mode === "svantaggio" ? mode : null;
+}
+function setSaveExtra(key, value) {
+  const next = Object.assign({}, C().saveExtraBonus || {});
+  if (!value) delete next[key]; else next[key] = value;
+  savePatch({ saveExtraBonus: next });
 }
 function saveBonus(key) {
   const override = (C().saveOverrides || {})[key];
@@ -1256,11 +1288,33 @@ function leftColumn() {
     }
     h += "</div>";
   });
-  h += '</div><p class="side-note">' +
+  h += "</div>";
+  const saveExtraCount = Object.keys(c.saveExtraBonus || {}).length;
+  if (ui.editingSaves) {
+    h += '<div class="save-breakdown" aria-label="Scomposizione dei tiri salvezza">' +
+      ABILITIES.map((a) => {
+        const b = saveBreakdown(a.key);
+        return '<div class="save-break-row"><span class="sb-name">' + a.short + "</span>" +
+          '<span class="sb-parts">base ' + signed(b.base) +
+          (b.proficiency ? " · competenza " + signed(b.proficiency) : "") +
+          (b.aura ? " · aura " + signed(b.aura) : "") +
+          ' · extra</span>' +
+          inlineNumber("Bonus extra del tiro salvezza di " + a.name + " (es. anello +2; 0 = non applicato)",
+            b.extra, -20, 20, "save-extra:" + a.key, "override-input sb-extra") +
+          '<span class="sb-total">= ' + signed(b.total) + "</span></div>";
+      }).join("") +
+      '<div class="save-extra-btns">' +
+      '<button type="button" class="btn" data-act="ring-apply-all">Anello: +2 a tutti i tiri salvezza</button>' +
+      (saveExtraCount > 0
+        ? '<button type="button" class="btn" data-act="save-extra-clear">Azzera bonus extra</button>' : "") +
+      "</div></div>";
+  }
+  h += '<p class="side-note">' +
     (ui.editingSaves
-      ? "Scrivi il valore che vuoi: vince su quello calcolato. La freccia ripristina il calcolato."
+      ? "La competenza si aggiunge in automatico dove il pallino è attivo. Il bonus extra (es. anello +2) non è incluso finché non lo scrivi o lo attivi qui sopra; il valore in pillola, se lo scrivi, vince su tutto."
       : "Modificatori dei tiri salvezza" +
         (aura > 0 ? " · Aura di protezione " + signed(aura) + " inclusa" : "") +
+        (saveExtraCount > 0 ? " · bonus extra attivo (anello)" : "") +
         (saveOverrideCount > 0
           ? " · " + saveOverrideCount + (saveOverrideCount === 1 ? " valore modificato" : " valori modificati") + " a mano (●)"
           : "")) + "</p>";
@@ -1328,6 +1382,7 @@ function skillsColumn() {
     const bonus = skillBonus(skill);
     const computed = computedSkillBonus(skill);
     const overridden = typeof (c.skillOverrides || {})[skill.name] === "number";
+    const mode = skillRollMode(skill.name);
     const short = (ABILITIES.find((a) => a.key === skill.ability) || {}).short || "";
     h += '<li class="skill-row">' +
       profDot(prof, "Competenza in " + skill.name + ": " + (prof ? "sì" : "no"), "skill-prof", skill.name) +
@@ -1338,17 +1393,25 @@ function skillsColumn() {
           esc(skill.name) + ": " + signed(computed) + '" title="Ripristina il valore calcolato: ' +
           signed(computed) + '" data-act="skill-override-reset" data-arg="' + esc(skill.name) + '">' +
           icon("rotate", 11) + " ripristina</button></span>"
-        : "") + "</span>";
+        : "") + "</span>" +
+      '<button type="button" class="vs-badge' + (mode ? " " + mode : " none") +
+      '" aria-label="' + esc(skill.name) + ": " +
+      (mode ? "tiro con " + mode + " (2d20). Tocca per cambiare" : "tiro normale. Tocca per segnare vantaggio (V) o svantaggio (S)") +
+      '" title="' + (mode ? "Vantaggio/svantaggio: " + mode + " — tocca per cambiare" : "Segna V (vantaggio) o S (svantaggio)") +
+      '" data-act="skill-mode-cycle" data-arg="' + esc(skill.name) + '">' +
+      (mode === "vantaggio" ? "V" : mode === "svantaggio" ? "S" : "V/S") + "</button>";
     if (ui.editingSkills) {
       h += inlineNumber("Valore di " + skill.name + " (calcolato " + signed(computed) + ")",
         bonus, -20, 40, "skill-override:" + skill.name, "override-input skill-override-input");
     } else {
       h += '<button type="button" class="bonus-btn' + (overridden ? " overridden" : "") +
-        '" aria-label="Tira una prova di ' + esc(skill.name) + ": 1d20 " + signed(bonus) +
+        '" aria-label="Tira una prova di ' + esc(skill.name) + ": " +
+        (mode ? "2d20 con " + mode : "1d20") + " " + signed(bonus) +
         (overridden ? " (valore modificato a mano, calcolato " + signed(computed) + ")" : "") +
-        '" title="' + esc(skill.name) + ": tira 1d20 " + signed(bonus) +
+        '" title="' + esc(skill.name) + ": tira " + (mode ? "2d20 con " + mode : "1d20") + " " + signed(bonus) +
         (overridden ? " · valore modificato a mano (calcolato " + signed(computed) + ")" : "") +
-        '" data-act="roll" data-arg="' + esc(skill.name) + '" data-bonus="' + bonus + '">' +
+        '" data-act="roll" data-arg="' + esc(skill.name) + '" data-bonus="' + bonus + '"' +
+        (mode ? ' data-roll-mode="' + mode + '"' : "") + ">" +
         signed(bonus) + (overridden ? '<span class="override-dot" aria-hidden="true">●</span>' : "") +
         "</button>";
     }
@@ -1356,7 +1419,7 @@ function skillsColumn() {
   });
   h += '</ul><p class="side-note">' +
     (ui.editingSkills
-      ? "Scrivi il valore che vuoi per ogni abilità: vince su quello calcolato, anche in Modalità sessione. Il pallino segna la competenza."
+      ? "Scrivi il valore che vuoi per ogni abilità: vince su quello calcolato. Il pallino aggiunge la competenza in automatico; V/S segna vantaggio o svantaggio."
       : "Competenze aggiuntive · bonus di competenza " + signed(c.proficiencyBonus) +
         " (suggerito " + signed(row.proficiency) + " al liv. " + c.level + ")" +
         (skillOverrideCount > 0
@@ -2674,7 +2737,8 @@ function newSession() {
   goPage("diario");
 }
 
-/* Modalità sessione (raggiungibile solo dall'Indice): PF, slot e risorse,
+/* Modalità sessione (rimossa per ora il 2026-12-29, codice conservato per
+   poterla riattivare; i recap del Diario non sono toccati): PF, slot e risorse,
    statistiche per i tiri, attacchi, tutti gli incantesimi usabili con
    lancio che consuma lo slot, condizioni e dadi digitali completi.
    Stessi dati salvati della scheda. */
@@ -3072,7 +3136,6 @@ function indexPage() {
       (r.theme === t.id ? '<span class="inuse">' + icon("check", 13) + " in uso</span>" : "") + "</button>").join("") +
     "</div></div>" +
     '<div class="sessione-actions" style="margin-top:16px">' +
-    '<button type="button" class="btn btn-red" data-act="go" data-arg="sessione">' + icon("swords", 15) + ' Modalità sessione</button>' +
     '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 15) + ' Nuova sessione</button></div>';
   return h;
 }
@@ -3487,8 +3550,10 @@ function ensureSrdSearchIndex() {
 function searchSrd(query) {
   const index = window.SRD_SEARCH_INDEX;
   if (!index) return null;
-  const phrase = normalizeSearchText(query);
-  const queryTerms = phrase.split(" ").filter((t) => t.length >= 3);
+  const phrase = normalizeSearchText(query).slice(0, 120);
+  /* Query lunghe o ripetute: termini unici, max 8, ricerca sempre rapida. */
+  const queryTerms = Array.from(new Set(phrase.split(" ").filter((t) => t.length >= 3)))
+    .slice(0, 8).map((t) => t.slice(0, 40));
   if (queryTerms.length === 0) return { results: [], totalPages: 0 };
   const scores = new Map();
   const add = (page, points, term) => {
@@ -3534,8 +3599,12 @@ function searchSrd(query) {
     .sort((a, b) => b.score - a.score || a.page - b.page);
   return { results: results.slice(0, 12), totalPages: results.length };
 }
+function shortManualQuery() {
+  const q = ui.manualQueryApplied.trim();
+  return q.length > 42 ? q.slice(0, 42) + "…" : q;
+}
 function srdSearchResultsHtml() {
-  const query = ui.manualQuery.trim();
+  const query = ui.manualQueryApplied.trim();
   if (query.length < 3) return "";
   ensureSrdSearchIndex();
   const found = searchSrd(query);
@@ -3545,9 +3614,9 @@ function srdSearchResultsHtml() {
       ? "Indice di ricerca non caricato: riprova, oppure usa segnalibri e indice dei capitoli qui sotto."
       : "Carico l'indice di ricerca dell'SRD…") + "</p>";
   } else if (found.results.length === 0) {
-    h += '<p role="status">Nessuna pagina dell\'SRD contiene «' + esc(query) + "».</p>";
+    h += '<p role="status">Nessuna pagina dell\'SRD contiene «' + esc(shortManualQuery()) + "».</p>";
   } else {
-    h += '<p role="status">«' + esc(query) + "» compare in " + found.totalPages +
+    h += '<p role="status">«' + esc(shortManualQuery()) + "» compare in " + found.totalPages +
       " pagine dell'SRD: tocca un risultato per aprirlo nel visore.</p><ul>" +
       found.results.map((result) =>
         '<li><button type="button" class="srd-result" aria-label="Apri pagina ' + result.page +
@@ -3567,9 +3636,11 @@ function manualPage() {
   const c = C();
   const prog = progressionFor(c.level);
   const prepared = preparedSpellLabels();
-  const q = ui.manualQuery.trim().toLowerCase();
+  /* La ricerca usa la query "applicata" dopo il debounce: digitando, il
+     visore PDF non si ricarica a ogni lettera (era il blocco segnalato). */
+  const q = ui.manualQueryApplied.trim().toLowerCase();
   const viewerSrc = SRD_URL + "#page=" + ui.manualPage +
-    (q ? "&search=" + encodeURIComponent(ui.manualQuery.trim()) : "");
+    (q ? "&search=" + encodeURIComponent(ui.manualQueryApplied.trim()) : "");
   const matchingChapters = q
     ? SRD_CHAPTERS.filter((ch) => ch.name.toLowerCase().includes(q))
     : SRD_CHAPTERS;
@@ -3602,11 +3673,11 @@ function manualPage() {
     '<button type="button" class="btn" data-act="go" data-arg="irath">Torna alla scheda</button>' +
     '<button type="button" class="btn" data-act="go-extra-progressione">Progressione 1–20</button></div>' +
     '<div class="manual-search"><label class="search-wrap">' + icon("search", 16) +
-    '<input class="search-input" type="search" aria-label="Cerca nel testo SRD, indice, nelle regole rapide e negli incantesimi da paladino" placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…" value="' +
+    '<input class="search-input" type="search" aria-label="Cerca nel testo SRD, indice, nelle regole rapide e negli incantesimi da paladino" placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…" maxlength="80" value="' +
     esc(ui.manualQuery) + '" data-search="manualQuery"></label>' +
     (q ? '<p class="count" role="status">' + matchingChapters.length + " capitoli, " +
       matchingSections.reduce((n, s) => n + s.entries.length, 0) + " regole, " + matchingSpells.length +
-      " incantesimi per «" + esc(ui.manualQuery.trim()) + "» nelle sezioni qui sotto.</p>" : "") +
+      " incantesimi per «" + esc(shortManualQuery()) + "» nelle sezioni qui sotto.</p>" : "") +
     "</div>" + srdSearchResultsHtml() +
     '<section aria-label="Segnalibri rapidi dell\'SRD"><h2 class="section-title">Segnalibri rapidi</h2>' +
     '<div class="bookmarks">' +
@@ -3626,7 +3697,7 @@ function manualPage() {
     "nella web app il manuale si legge dalla copia ufficiale D&amp;D Beyond e richiede la connessione.</p></section>" +
     '<section aria-label="Indice per capitoli"><h2 class="section-title">Indice per capitoli</h2>' +
     (matchingChapters.length === 0
-      ? '<p class="small muted">Nessun capitolo corrisponde a «' + esc(ui.manualQuery.trim()) + "».</p>"
+      ? '<p class="small muted">Nessun capitolo corrisponde a «' + esc(shortManualQuery()) + "».</p>"
       : '<button type="button" class="chapter-toggle" aria-expanded="' + (ui.manualChaptersOpen || !!q) +
         '" data-act="manual-chapters">' +
         (ui.manualChaptersOpen || q ? "Chiudi l'indice dei capitoli" : "Mostra i " + SRD_CHAPTERS.length + " capitoli") +
@@ -3641,7 +3712,7 @@ function manualPage() {
     "</section>" +
     '<section aria-label="Regole rapide per Irath"><h2 class="section-title">Regole rapide per Irath</h2>' +
     (matchingSections.length === 0
-      ? '<p class="small muted">Nessuna regola rapida corrisponde a «' + esc(ui.manualQuery.trim()) + "».</p>"
+      ? '<p class="small muted">Nessuna regola rapida corrisponde a «' + esc(shortManualQuery()) + "».</p>"
       : matchingSections.map(({ section, entries }) => {
           const open = !!q || !!ui.manualOpenSections[section.id];
           return '<div class="rules-group"><button type="button" class="rules-head" aria-expanded="' + open +
@@ -3669,7 +3740,7 @@ function manualPage() {
         }).join("") + "</ul>";
     }).join("") +
     (q && matchingSpells.length === 0
-      ? '<p class="small muted">Nessun incantesimo corrisponde a «' + esc(ui.manualQuery.trim()) + "».</p>" : "") +
+      ? '<p class="small muted">Nessun incantesimo corrisponde a «' + esc(shortManualQuery()) + "».</p>" : "") +
     "</section>" +
     '<footer class="attribution">Questo lavoro include materiale tratto dal System Reference Document 5.2.1 ' +
     "(\"SRD 5.2.1\") di Wizards of the Coast LLC, disponibile all'indirizzo " +
@@ -3871,7 +3942,7 @@ function render() {
     else if (ui.page === "manuale") body = manualPage();
     else if (ui.page === "extra") body = extraPage();
     else if (ui.page === "dadi") body = dicePage();
-    else if (ui.page === "sessione") body = sessionePage();
+    else if (ui.page === "sessione") body = indexPage(); /* Modalità sessione rimossa per ora (2026-12-29): sessionePage resta nel codice, reversibile. */
     h = pageTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + '<div class="panel page-panel">' + noticeHtml() + body +
       "</div>" + pageFooter() + "</main>" + rollToastHtml();
   }
@@ -4300,6 +4371,8 @@ function handleCommit(commit, el) {
     savePatch({ proficiencyBonus: clampInt(parseItInt(value), 0, 20, c.proficiencyBonus) });
   } else if (head === "speed") {
     if (value.trim()) savePatch({ speed: value.trim().slice(0, 60) }); else render();
+  } else if (head === "save-extra") {
+    setSaveExtra(parts[1], clampInt(parseItInt(value), -20, 20, 0));
   } else if (head === "passive-perception") {
     savePatch({ passivePerception: clampInt(parseItInt(value), 0, 99, c.passivePerception) });
   } else if (head === "languages") {
@@ -4637,7 +4710,9 @@ function handleAction(act, arg, el) {
   }
   else if (act === "roll") {
     doRoll(arg, Number(el.dataset.bonus) || 0,
-      el.dataset.rollMode === "session" ? ui.sessionRollMode : "normale");
+      el.dataset.rollMode === "vantaggio" || el.dataset.rollMode === "svantaggio"
+        ? el.dataset.rollMode
+        : el.dataset.rollMode === "session" ? ui.sessionRollMode : "normale");
   }
   else if (act === "session-roll-mode") { ui.sessionRollMode = arg; render(); }
   else if (act === "session-spell-open") {
@@ -4671,6 +4746,21 @@ function handleAction(act, arg, el) {
   else if (act === "save-override-reset") setSaveOverride(arg, computedSaveBonus(arg));
   else if (act === "skill-overrides-reset-all") savePatch({ skillOverrides: {} }, "Valori delle competenze ripristinati a quelli calcolati.");
   else if (act === "save-overrides-reset-all") savePatch({ saveOverrides: {} }, "Valori dei tiri salvezza ripristinati a quelli calcolati.");
+  else if (act === "ring-apply-all") {
+    const next = {};
+    ABILITIES.forEach((a) => { next[a.key] = 2; });
+    savePatch({ saveExtraBonus: next }, "Bonus extra +2 attivo su tutti i tiri salvezza (anello).");
+  }
+  else if (act === "save-extra-clear") savePatch({ saveExtraBonus: {} }, "Bonus extra dei tiri salvezza azzerato.");
+  else if (act === "skill-mode-cycle") {
+    const next = Object.assign({}, c.skillRollModes || {});
+    const current = next[arg];
+    if (!current) next[arg] = "vantaggio";
+    else if (current === "vantaggio") next[arg] = "svantaggio";
+    else delete next[arg];
+    savePatch({ skillRollModes: next },
+      arg + ": " + (next[arg] ? "tiro con " + next[arg] + " (2d20)" : "tiro normale") + ".");
+  }
   else if (act === "podcast-add") {
     ui.podcastDraft = { id: null, series: arg === "personale" ? "personale" : "campagna",
       title: "", dateText: new Date().toISOString().slice(0, 10), description: "", audioUrl: "" };
@@ -5180,6 +5270,19 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!el.dataset) return;
   if (el.dataset.search) {
+    if (el.dataset.search === "manualQuery") {
+      /* Niente render a ogni lettera: la ricerca parte dopo 250 ms di pausa,
+         così query lunghe o digitazione rapida non bloccano la pagina. */
+      ui.manualQuery = el.value.slice(0, 80);
+      clearTimeout(ui._manualTimer);
+      ui._manualTimer = setTimeout(() => {
+        ui.manualQueryApplied = ui.manualQuery;
+        const input = document.querySelector('[data-search="manualQuery"]');
+        if (input) ui._focus = { path: "manualQuery", start: input.selectionStart, end: input.selectionEnd };
+        render();
+      }, 250);
+      return;
+    }
     setDraft(el.dataset.search, el.value);
     ui._focus = { path: el.dataset.search, start: el.selectionStart, end: el.selectionEnd };
     render();
