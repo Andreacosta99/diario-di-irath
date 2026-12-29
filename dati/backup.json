@@ -458,7 +458,9 @@
       "cha"
     ],
     "size": "Media",
-    "skillProficiencies": [],
+    "skillProficiencies": [
+      "Atletica"
+    ],
     "skillProficiencyExceptions": [
       "Addestrare animali",
       "Inganno",
@@ -1438,5 +1440,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:24:35.588Z"
+  "savedAt": "2026-12-29T15:24:51.245Z"
 }
