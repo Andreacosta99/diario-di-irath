@@ -420,7 +420,7 @@
     "levelNews": null,
     "magicItems": [],
     "name": "Irath il distratto",
-    "passivePerception": 9,
+    "passivePerception": 12,
     "preparedSpells": [
       "Benedizione",
       "Cura ferite",
@@ -458,10 +458,10 @@
       "cha"
     ],
     "size": "Media",
-    "skillProficiencies": [
+    "skillProficiencies": [],
+    "skillProficiencyExceptions": [
       "Addestrare animali"
     ],
-    "skillProficiencyExceptions": [],
     "smiteFreeUsed": false,
     "species": "Draconide",
     "speed": "9 m",
@@ -1435,5 +1435,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:14:34.008Z"
+  "savedAt": "2026-12-29T15:24:01.670Z"
 }
