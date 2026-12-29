@@ -1,4 +1,9 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v28: unico podcast dai diari di Irath in Diario → Podcast («Irath: i
+   diari del drago nero», 15 minuti, link condivisibile in scadenza
+   31/12/2026), tutti gli altri episodi rimossi dal diario una sola volta
+   (marcatore podcastUnicoAt); file locali non cancellati, rimozioni di
+   Andrea (Appunti/Fili aperti) rispettate.
    v27: Storia dettagliata di Irath nel Diario (Diario → Storia di Irath):
    prologo, 21 capitoli e appendici luoghi/fili aperti e allineamento
    sessioni da storia.js, inseriti una sola volta (marcatore
@@ -62,7 +67,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v27";
+const CACHE = "diario-irath-v28";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js", "party-photos.js", "storia.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",

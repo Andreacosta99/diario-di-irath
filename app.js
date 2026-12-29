@@ -440,7 +440,19 @@ const PODCAST_SERIES = [
     intro: "Episodi pratici su equipaggiamento, oggetti magici e scheda, da riascoltare prima di giocare.",
     empty: "Nessun episodio ancora: aggiungi il primo episodio su equipaggiamento e scheda." },
 ];
-const PODCAST_DEFAULT = [{"id": "pod-campagna-notte-mongolfiera", "series": "campagna", "title": "Irath: la notte in mongolfiera", "dateText": "2026-12-29", "description": "Dal punto di vista di Irath: stella cadente nell'orbita vuota, gemma solare, Lendys e titolo Occhiosole di Lendys, dopo Oros Vulk. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.", "audioUrl": "https://muse.ai/files/705922999279061/1240620312256171/8p5bqsx6tswd10k83gy8rbfp/irath-la-notte-in-mongolfiera-2026-12-29.mp3"}, {"id": "pod-campagna-dove-eravamo-rimasti", "series": "campagna", "title": "Irath: dove eravamo rimasti", "dateText": "2026-12-29", "description": "Recap della campagna dal punto di vista di Irath, fino a Oros Vulk: la statuetta di Fiona agitata, la Sfera della Luce Perenne e i fili di Vanthraxx. Da ascoltare prima della prossima sessione; i prossimi recap arriveranno dopo ogni sessione. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.", "audioUrl": "https://muse.ai/files/705922999279061/3677733362395449/6rg549p532d1cksgluo06slu/irath-dove-eravamo-rimasti-2026-12-29.mp3"}, {"id": "pod-personale-equipaggiamento", "series": "personale", "title": "Irath: equipaggiamento e scheda", "dateText": "2026-12-29", "description": "Scheda livello 5, CA 21, PF 60/60, 11.410 PE dal backup aggiornato, armi, oggetti magici, preparati 6/6, Fido Destriero, titolo. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.", "audioUrl": "https://muse.ai/files/705922999279061/1661333211814954/jo0aatz3nstztxiyam2wj1ck/irath-equipaggiamento-e-scheda-2026-12-29.mp3"}];
+const PODCAST_UNICO = {"id": "pod-campagna-diari-drago-nero", "series": "campagna", "title": "Irath: i diari del drago nero", "dateText": "2026-12-29", "description": "Unico podcast dai diari di Irath: 15 minuti, voce singola dal punto di vista di Irath, dal castello bruciato e le ali perdute alla notte in mongolfiera con Lendys. Occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.", "audioUrl": "https://muse.ai/files/705922999279061/1660369328619060/45i9bz6ip4wgpam8ij92hh5k/irath-i-diari-del-drago-nero-2026-12-29.mp3"};
+/* Unico podcast dai diari di Irath (2026-12-29, approvato da Andrea):
+   gli episodi precedenti sono rimossi dal diario, i file locali restano. */
+const PODCAST_DEFAULT = [PODCAST_UNICO];
+/* Podcast unico (2026-12-29): sostituisce tutti gli episodi con «Irath: i
+   diari del drago nero» una sola volta (marcatore podcastUnicoAt); dopo,
+   episodi aggiunti o rimossi da Andrea non vengono annullati. Non tocca
+   voci del diario, luoghi con mappe o le rimozioni di Andrea. */
+function applyPodcastUnico(character) {
+  if (character.podcastUnicoAt) return;
+  character.podcasts = [clone(PODCAST_UNICO)];
+  character.podcastUnicoAt = "2026-12-29";
+}
 function normalizeState(raw) {
   const seed = clone(window.IRATH_SEED);
   if (!seed.character.familiar) seed.character.familiar = defaultFamiliar();
@@ -449,6 +461,7 @@ function normalizeState(raw) {
     base.entries = dedupeExactEntries(base.entries, base.character);
     insertDiscordLore(base.entries, base.character);
     insertStoriaDettagliata(base.entries, base.character);
+    applyPodcastUnico(base.character);
     updatePartyEntries(base.entries, base.character);
     insertPartyPhotos(base.entries, base.character);
     return base;
@@ -546,6 +559,8 @@ function normalizeState(raw) {
     ? raw.character.entriesDedupeAt : "";
   character.storiaDettagliataAt = typeof raw.character.storiaDettagliataAt === "string"
     ? raw.character.storiaDettagliataAt : "";
+  character.podcastUnicoAt = typeof raw.character.podcastUnicoAt === "string"
+    ? raw.character.podcastUnicoAt : "";
   character.podcasts = character.podcasts
     .filter((e) => e && typeof e === "object" && e.title)
     .map((e, i) => ({
@@ -628,6 +643,7 @@ function normalizeState(raw) {
   }
   insertDiscordLore(entries, character);
   insertStoriaDettagliata(entries, character);
+  applyPodcastUnico(character);
   updatePartyEntries(entries, character);
   insertPartyPhotos(entries, character);
   return { character, entries, state: resources };
@@ -6080,7 +6096,9 @@ try {
       (state.character.entriesDedupeAt &&
       !(savedRaw && savedRaw.character && savedRaw.character.entriesDedupeAt)) ||
       (state.character.storiaDettagliataAt &&
-      !(savedRaw && savedRaw.character && savedRaw.character.storiaDettagliataAt))) {
+      !(savedRaw && savedRaw.character && savedRaw.character.storiaDettagliataAt)) ||
+      (state.character.podcastUnicoAt &&
+      !(savedRaw && savedRaw.character && savedRaw.character.podcastUnicoAt))) {
     persist();
   }
 } catch (e) { /* le foto restano visibili e si salvano alla prossima modifica */ }
