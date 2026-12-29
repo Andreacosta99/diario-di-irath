@@ -458,7 +458,10 @@
       "cha"
     ],
     "size": "Media",
-    "skillProficiencies": [],
+    "skillProficiencies": [
+      "Storia",
+      "Religione"
+    ],
     "skillProficiencyExceptions": [
       "Addestrare animali",
       "Inganno",
@@ -1440,5 +1443,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:25:36.879Z"
+  "savedAt": "2026-12-29T15:25:59.426Z"
 }
