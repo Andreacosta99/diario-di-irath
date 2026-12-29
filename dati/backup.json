@@ -630,7 +630,8 @@
     },
     "skillRollModes": {
       "Atletica": "vantaggio",
-      "Persuasione": "svantaggio"
+      "Persuasione": "svantaggio",
+      "Inganno": "svantaggio"
     },
     "dotsSyncedAt": "2026-12-29",
     "familiar": {
@@ -1446,5 +1447,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:27:24.581Z"
+  "savedAt": "2026-12-29T15:27:30.193Z"
 }
