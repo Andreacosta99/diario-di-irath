@@ -20,10 +20,16 @@ In **Extra → Podcast** ci sono le due serie audio (campagna dal punto di vista
 di Irath; equipaggiamento e scheda) con episodi modificabili, player e pulsante
 «Condividi / copia link». I valori di competenze e tiri salvezza si correggono
 a mano con la **matita** accanto ai titoli «Competenze» e «Tiri salvezza»
-(ripristino dei valori calcolati incluso): la competenza si aggiunge in
-automatico dove il pallino è attivo, il bonus extra dei tiri salvezza
-(es. anello +2) è separato e trasparente — non incluso finché non lo attivi
-con «Anello: +2 a tutti i tiri salvezza» — e accanto a ogni abilità il badge
+(ripristino dei valori calcolati incluso). Il **pallino nero su una
+caratteristica** nei tiri salvezza accende in automatico le abilità collegate
+di quella caratteristica (tutte le caratteristiche: es. Carisma ⇒ Inganno,
+Intimidire, Intrattenere, Persuasione), spegnendolo le rimuove, e una singola
+abilità si può spegnere come eccezione. Sotto Tiri salvezza e Competenze c'è la
+**formula da manuale** con esempio numerico (tiro salvezza/prova = d20 +
+modificatore di caratteristica + bonus di competenza se competente + altri
+bonus/malus). Il bonus extra dei tiri salvezza (es. anello +2) è separato e
+trasparente — non incluso finché non lo attivi con «Anello: +2 a tutti i tiri
+salvezza», e si azzera con la piccola **×** accanto — e accanto a ogni abilità il badge
 **V/S** segna vantaggio/svantaggio (il tiro diventa 2d20). La ricerca del
 Manuale usa un debounce: query lunghe o digitazione rapida non bloccano più
 la pagina. La **Modalità sessione è rimossa per ora** (i recap del Diario

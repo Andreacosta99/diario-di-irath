@@ -1,4 +1,8 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v18: pallino nero su una caratteristica (tiri salvezza) sincronizzato con
+   le abilita collegate di tutte le caratteristiche (eccezione singola
+   possibile), formule da manuale con esempio numerico sotto Tiri salvezza e
+   Competenze, piccola x per azzerare il bonus extra dell'anello.
    v17: bonus extra tiri salvezza trasparente (anello +2 attivabile, non
    incluso di default), competenza automatica dai pallini, badge V/S sulle
    abilità con tiro 2d20, ricerca Manuale con debounce (niente blocchi con
@@ -22,7 +26,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v17";
+const CACHE = "diario-irath-v18";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "assets/icon.svg",

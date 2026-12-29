@@ -1613,3 +1613,14 @@ body,.box-scroll{overflow-anchor:none}
 .save-break-row .sb-extra{width:52px}
 .save-break-row .sb-total{font-weight:700;min-width:36px;text-align:right}
 .save-extra-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+/* Formula da manuale sotto tiri salvezza/competenze + piccola x anello (2026-12-29) */
+.formula-note{line-height:1.35}
+.formula-note>span{display:block;margin-top:2px}
+.save-extra-btns{flex-wrap:nowrap;align-items:center;justify-content:center}
+.save-extra-btns .btn{flex:1;min-width:0;padding-inline:8px;font-size:10.5px;line-height:1.25;text-align:center}
+.save-extra-clear{display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;
+  color:#9a9a9a;border-radius:4px}
+.save-extra-clear:hover{color:var(--red)}
+.input-like{margin:4px 0 0;border:1px solid #d9d9d9;border-radius:3px;background:#fff;
+  padding:6px 10px;font-size:16px;color:var(--ink)}

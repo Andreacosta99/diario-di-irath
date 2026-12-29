@@ -420,7 +420,7 @@
     "levelNews": null,
     "magicItems": [],
     "name": "Irath il distratto",
-    "passivePerception": 9,
+    "passivePerception": 12,
     "preparedSpells": [
       "Benedizione",
       "Cura ferite",
@@ -461,6 +461,7 @@
     "skillProficiencies": [
       "Addestrare animali"
     ],
+    "skillProficiencyExceptions": [],
     "smiteFreeUsed": false,
     "species": "Draconide",
     "speed": "9 m",

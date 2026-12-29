@@ -233,7 +233,8 @@ function normalizeState(raw) {
     (raw.character.familiar || {}).abilities || {});
   if (!Array.isArray(character.title.history)) character.title.history = [];
   ["weapons", "equipment", "features", "traits", "feats", "resistances", "customSpells",
-   "preparedSpells", "saveProficiencies", "skillProficiencies", "trainingProficiencies",
+   "preparedSpells", "saveProficiencies", "skillProficiencies",
+   "skillProficiencyExceptions", "trainingProficiencies",
    "conditions", "inventory", "magicItems"].forEach((k) => {
     if (!Array.isArray(character[k])) character[k] = clone(seed.character[k] || []);
   });
@@ -443,6 +444,8 @@ function dedupeCharacter(character) {
   character.preparedSpells = Array.from(new Set(character.preparedSpells));
   character.conditions = Array.from(new Set(character.conditions));
   character.skillProficiencies = Array.from(new Set(character.skillProficiencies));
+  if (!Array.isArray(character.skillProficiencyExceptions)) character.skillProficiencyExceptions = [];
+  character.skillProficiencyExceptions = Array.from(new Set(character.skillProficiencyExceptions));
   character.trainingProficiencies = Array.from(new Set(character.trainingProficiencies));
   return character;
 }
@@ -1229,10 +1232,58 @@ function saveBonus(key) {
   const override = (C().saveOverrides || {})[key];
   return typeof override === "number" ? override : computedSaveBonus(key);
 }
-function computedSkillBonus(skill) {
+/* Sincronizzazione pallino caratteristica -> abilita collegate (tutte le
+   caratteristiche): pallino nero nei tiri salvezza => abilita di quella
+   caratteristica competenti (es. Carisma => Inganno, Intimidire,
+   Intrattenere, Persuasione); spegnendolo si rimuove. Le abilita segnate
+   singolarmente restano, e una singola abilita si spegne come eccezione
+   (skillProficiencyExceptions) senza rompere la sincronizzazione. */
+function skillProficientFor(c, skill) {
+  if ((c.skillProficiencyExceptions || []).includes(skill.name)) return false;
+  return c.skillProficiencies.includes(skill.name) ||
+    c.saveProficiencies.includes(skill.ability);
+}
+function skillProficient(skill) { return skillProficientFor(C(), skill); }
+function skillProficiencyFromAbility(skill) {
   const c = C();
+  return c.saveProficiencies.includes(skill.ability) &&
+    !(c.skillProficiencyExceptions || []).includes(skill.name);
+}
+function toggleSkillProficiencyPatch(skill) {
+  const c = C();
+  const individual = c.skillProficiencies.filter((n) => n !== skill.name);
+  const exceptions = (c.skillProficiencyExceptions || []).filter((n) => n !== skill.name);
+  if (skillProficient(skill)) {
+    if (c.saveProficiencies.includes(skill.ability)) exceptions.push(skill.name);
+  } else if (!c.saveProficiencies.includes(skill.ability)) {
+    individual.push(skill.name);
+  }
+  return { skillProficiencies: individual, skillProficiencyExceptions: exceptions };
+}
+function computedSkillBonusFor(c, skill) {
   return abilityMod(c.abilities[skill.ability]) +
-    (c.skillProficiencies.includes(skill.name) ? c.proficiencyBonus : 0);
+    (skillProficientFor(c, skill) ? c.proficiencyBonus : 0);
+}
+function computedSkillBonus(skill) { return computedSkillBonusFor(C(), skill); }
+function passivePerceptionFor(c) {
+  const override = (c.skillOverrides || {})["Percezione"];
+  return 10 + (typeof override === "number" ? override
+    : computedSkillBonusFor(c, { name: "Percezione", ability: "wis" }));
+}
+/* Esempi numerici delle formule da manuale, con i valori correnti. */
+function chaSaveExample() {
+  const b = saveBreakdown("cha");
+  return "d20 " + signed(b.base) +
+    (b.proficiency ? " + competenza " + signed(b.proficiency) : "") +
+    (b.aura ? " + aura " + signed(b.aura) : "") +
+    (b.extra ? " + extra " + signed(b.extra) : "") +
+    " = d20 " + signed(b.total);
+}
+function ingannoExample() {
+  const skill = SKILLS.find((x) => x.name === "Inganno") || { name: "Inganno", ability: "cha" };
+  return "d20 " + signed(abilityMod(C().abilities.cha)) +
+    (skillProficient(skill) ? " + competenza " + signed(C().proficiencyBonus) : "") +
+    " = d20 " + signed(computedSkillBonus(skill));
 }
 function skillBonus(skill) {
   const override = (C().skillOverrides || {})[skill.name];
@@ -1255,7 +1306,6 @@ function setSaveOverride(key, value) {
 }
 function leftColumn() {
   const c = C();
-  const aura = auraBonus();
   let h = '<div class="col-left">';
   const saveOverrideCount = Object.keys(c.saveOverrides || {}).length;
   h += '<section class="panel side-panel" aria-label="Tiri salvezza"><div class="saves-grid">';
@@ -1265,7 +1315,7 @@ function leftColumn() {
     const computed = computedSaveBonus(a.key);
     const overridden = typeof (c.saveOverrides || {})[a.key] === "number";
     h += '<div class="save-pill">' +
-      profDot(prof, "Competenza nel tiro salvezza di " + a.name + ": " + (prof ? "sì" : "no"), "save-prof", a.key) +
+      profDot(prof, "Competenza in " + a.name + " (tiro salvezza e abilità collegate): " + (prof ? "sì" : "no"), "save-prof", a.key) +
       '<span class="short">' + a.short + "</span>";
     if (ui.editingSaves) {
       h += '<span class="override-edit">' +
@@ -1306,18 +1356,19 @@ function leftColumn() {
       '<div class="save-extra-btns">' +
       '<button type="button" class="btn" data-act="ring-apply-all">Anello: +2 a tutti i tiri salvezza</button>' +
       (saveExtraCount > 0
-        ? '<button type="button" class="btn" data-act="save-extra-clear">Azzera bonus extra</button>' : "") +
-      "</div></div>";
+        ? '<button type="button" class="save-extra-clear" aria-label="Azzera il bonus extra dell\'anello" ' +
+          'title="Azzera il bonus extra dell\'anello" data-act="save-extra-clear">' + icon("x", 15) + "</button>" : "") +
+      '</div><p class="side-note" style="margin-top:6px">Extra = altri bonus/malus della formula (es. anello). ' +
+      'Il valore in pillola, se corretto a mano, vince sul calcolato.</p></div>';
   }
-  h += '<p class="side-note">' +
-    (ui.editingSaves
-      ? "La competenza si aggiunge in automatico dove il pallino è attivo. Il bonus extra (es. anello +2) non è incluso finché non lo scrivi o lo attivi qui sopra; il valore in pillola, se lo scrivi, vince su tutto."
-      : "Modificatori dei tiri salvezza" +
-        (aura > 0 ? " · Aura di protezione " + signed(aura) + " inclusa" : "") +
-        (saveExtraCount > 0 ? " · bonus extra attivo (anello)" : "") +
-        (saveOverrideCount > 0
-          ? " · " + saveOverrideCount + (saveOverrideCount === 1 ? " valore modificato" : " valori modificati") + " a mano (●)"
-          : "")) + "</p>";
+  h += '<p class="side-note formula-note">Formula da manuale: tiro salvezza = d20 + modificatore di ' +
+    'caratteristica + bonus di competenza (se competente) + altri bonus/malus.' +
+    '<span>Es. Carisma: ' + chaSaveExample() +
+    (saveOverrideCount > 0
+      ? " · " + saveOverrideCount + (saveOverrideCount === 1 ? " valore corretto" : " valori corretti") + " a mano (●)"
+      : "") + "</span>" +
+    '<span>Pallino nero su una caratteristica ⇒ sue abilità competenti; una singola abilità si può ' +
+    'spegnere come eccezione.</span></p>';
   if (ui.editingSaves && saveOverrideCount > 0) {
     h += '<div class="override-reset-all"><button type="button" class="btn" data-act="save-overrides-reset-all">' +
       icon("rotate", 12) + " Ripristina tutti i valori calcolati</button></div>";
@@ -1331,7 +1382,7 @@ function leftColumn() {
   const senseRow = (label, inner) =>
     '<div class="sense-row"><span class="num">' + inner + '</span><span class="name">' + label + "</span></div>";
   h += '<section class="panel side-panel" aria-label="Sensi">' +
-    senseRow("Percezione passiva", inlineNumber("Percezione passiva", c.passivePerception, 0, 99, "passive-perception")) +
+    senseRow("Percezione passiva", inlineNumber("Percezione passiva (10 + bonus di Percezione; correggerla corregge Percezione a mano)", passive("Percezione", "wis"), -10, 50, "passive-perception")) +
     senseRow("Indagine passiva", String(passive("Indagare", "int"))) +
     senseRow("Intuizione passiva", String(passive("Intuizione", "wis"))) +
     '<p class="side-note" style="font-size:12.5px;color:#444">' +
@@ -1378,14 +1429,17 @@ function skillsColumn() {
     '<ul class="box-scroll skills-scroll" tabindex="0" role="region" aria-label="Elenco delle abilità, scorrevole" data-scroll-key="skills">';
   const skillOverrideCount = Object.keys(c.skillOverrides || {}).length;
   SKILLS.forEach((skill) => {
-    const prof = c.skillProficiencies.includes(skill.name);
+    const prof = skillProficient(skill);
+    const profFromAbility = skillProficiencyFromAbility(skill);
+    const abilityName = (ABILITIES.find((a) => a.key === skill.ability) || {}).name || "";
     const bonus = skillBonus(skill);
     const computed = computedSkillBonus(skill);
     const overridden = typeof (c.skillOverrides || {})[skill.name] === "number";
     const mode = skillRollMode(skill.name);
     const short = (ABILITIES.find((a) => a.key === skill.ability) || {}).short || "";
     h += '<li class="skill-row">' +
-      profDot(prof, "Competenza in " + skill.name + ": " + (prof ? "sì" : "no"), "skill-prof", skill.name) +
+      profDot(prof, "Competenza in " + skill.name + ": " + (prof ? "sì" : "no") +
+        (profFromAbility ? ", dal pallino di " + abilityName + "; tocca per spegnerla come eccezione" : ""), "skill-prof", skill.name) +
       '<span class="car">' + short + '</span><span class="name">' + esc(skill.name) +
       (ui.editingSkills && overridden
         ? '<span class="override-note">calcolato ' + signed(computed) +
@@ -1417,14 +1471,18 @@ function skillsColumn() {
     }
     h += "</li>";
   });
-  h += '</ul><p class="side-note">' +
-    (ui.editingSkills
-      ? "Scrivi il valore che vuoi per ogni abilità: vince su quello calcolato. Il pallino aggiunge la competenza in automatico; V/S segna vantaggio o svantaggio."
-      : "Competenze aggiuntive · bonus di competenza " + signed(c.proficiencyBonus) +
-        " (suggerito " + signed(row.proficiency) + " al liv. " + c.level + ")" +
-        (skillOverrideCount > 0
-          ? " · " + skillOverrideCount + (skillOverrideCount === 1 ? " valore modificato" : " valori modificati") + " a mano (●)"
-          : "")) + "</p>";
+  h += '</ul><p class="side-note formula-note">Formula da manuale: prova = d20 + modificatore di ' +
+    'caratteristica + bonus di competenza (se competente) + altri bonus/malus; competenza ' +
+    'doppia/maestria, se prevista: bonus di competenza ×2.' +
+    '<span>Es. Inganno (Carisma): ' + ingannoExample() + " · bonus di competenza " +
+    signed(c.proficiencyBonus) + " (suggerito " + signed(row.proficiency) + " al liv. " + c.level + ")" +
+    (skillOverrideCount > 0
+      ? " · " + skillOverrideCount + (skillOverrideCount === 1 ? " valore corretto" : " valori corretti") + " a mano (●)"
+      : "") + "</span>" +
+    '<span>Pallino nero su una caratteristica (Tiri salvezza) ⇒ sue abilità competenti; una singola ' +
+    'abilità si può spegnere come eccezione.' +
+    (ui.editingSkills ? " Matita: il valore scritto vince sul calcolato; V/S = vantaggio/svantaggio." : "") +
+    "</span></p>";
   if (ui.editingSkills && skillOverrideCount > 0) {
     h += '<div class="override-reset-all"><button type="button" class="btn" data-act="skill-overrides-reset-all">' +
       icon("rotate", 12) + " Ripristina tutti i valori calcolati</button></div>";
@@ -2649,7 +2707,10 @@ function manageForm() {
     text("Nota sulla CA", "armorNote") +
     number("Iniziativa", "manageDraft.initiative", d.initiative, -20, 20) +
     text("Velocità", "speed") +
-    number("Percezione passiva", "manageDraft.passivePerception", d.passivePerception, 0, 99) +
+    '<div><span class="label">Percezione passiva (10 + Percezione)</span>' +
+    '<p class="input-like" aria-label="Percezione passiva calcolata: ' + passivePerceptionFor(d) + '">' +
+    passivePerceptionFor(d) + "</p>" +
+    '<p class="small muted" style="font-style:italic">Si calcola da sola; per correggerla usa la matita in Competenze su Percezione.</p></div>' +
     number("Bonus di competenza", "manageDraft.proficiencyBonus", d.proficiencyBonus, 0, 20,
       "Suggerito al livello " + suggested.level + ": " + signed(suggested.proficiency)) +
     text("Dadi Vita", "hitDice") + text("Caratteristica da incantatore", "spellAbility") +
@@ -2927,7 +2988,7 @@ function sessionePage() {
       '<span>Iniziativa</span><span class="stat-bonus">' + signed(c.initiative) + "</span>", "stat-btn chip-btn") + "</li>" +
     '<li class="stat-chip">Velocità ' + esc(c.speed) + "</li>" +
     '<li class="stat-chip">Competenza ' + signed(c.proficiencyBonus) + "</li>" +
-    '<li class="stat-chip">Percezione passiva ' + c.passivePerception + "</li>" +
+    '<li class="stat-chip">Percezione passiva ' + passive("Percezione", "wis") + "</li>" +
     '<li class="stat-chip">Indagine passiva ' + passive("Indagare", "int") +
     " · Intuizione passiva " + passive("Intuizione", "wis") + "</li>" +
     '<li class="stat-chip strong">CD incantesimi ' + c.spellSaveDc + "</li>" +
@@ -2956,7 +3017,7 @@ function sessionePage() {
     '<h3 class="section-title left" style="margin-top:14px">Abilità</h3>' +
     '<div class="stat-grid skills">' +
     SKILLS.map((skill) => {
-      const proficient = c.skillProficiencies.includes(skill.name);
+      const proficient = skillProficient(skill);
       const bonus = skillBonus(skill);
       const short = (ABILITIES.find((a) => a.key === skill.ability) || {}).short || "";
       return rollBtn("Prova di " + skill.name, bonus,
@@ -4374,7 +4435,12 @@ function handleCommit(commit, el) {
   } else if (head === "save-extra") {
     setSaveExtra(parts[1], clampInt(parseItInt(value), -20, 20, 0));
   } else if (head === "passive-perception") {
-    savePatch({ passivePerception: clampInt(parseItInt(value), 0, 99, c.passivePerception) });
+    const skill = { name: "Percezione", ability: "wis" };
+    const next = Object.assign({}, c.skillOverrides || {});
+    const passiveValue = clampInt(parseItInt(value), -10, 50, passive("Percezione", "wis"));
+    if (passiveValue - 10 === computedSkillBonus(skill)) delete next[skill.name];
+    else next[skill.name] = passiveValue - 10;
+    savePatch({ skillOverrides: next, passivePerception: passiveValue });
   } else if (head === "languages") {
     savePatch({ languages: value.trim().slice(0, 400) });
   } else if (head.startsWith("familiar-")) {
@@ -4729,13 +4795,18 @@ function handleAction(act, arg, el) {
   }
   else if (act === "save-prof") {
     const has = c.saveProficiencies.includes(arg);
-    savePatch({ saveProficiencies: has
-      ? c.saveProficiencies.filter((k) => k !== arg) : c.saveProficiencies.concat([arg]) });
+    const saveProficiencies = has
+      ? c.saveProficiencies.filter((k) => k !== arg) : c.saveProficiencies.concat([arg]);
+    savePatch({ saveProficiencies,
+      passivePerception: passivePerceptionFor(Object.assign({}, c, { saveProficiencies })) });
   }
   else if (act === "skill-prof") {
-    const has = c.skillProficiencies.includes(arg);
-    savePatch({ skillProficiencies: has
-      ? c.skillProficiencies.filter((n) => n !== arg) : c.skillProficiencies.concat([arg]) });
+    const skill = SKILLS.find((x) => x.name === arg);
+    if (skill) {
+      const patch = toggleSkillProficiencyPatch(skill);
+      patch.passivePerception = passivePerceptionFor(Object.assign({}, c, patch));
+      savePatch(patch);
+    }
   }
   else if (act === "skills-edit") { ui.editingSkills = !ui.editingSkills; render(); }
   else if (act === "saves-edit") { ui.editingSaves = !ui.editingSaves; render(); }
@@ -5171,7 +5242,7 @@ function handleForm(form, arg) {
       armorNote: String(d.armorNote).trim().slice(0, 160),
       initiative: num(d.initiative, -20, 20, c.initiative),
       speed: String(d.speed).trim().slice(0, 60) || c.speed,
-      passivePerception: num(d.passivePerception, 0, 99, c.passivePerception),
+      passivePerception: passivePerceptionFor(d),
       proficiencyBonus: num(d.proficiencyBonus, 0, 20, c.proficiencyBonus),
       hitDice: String(d.hitDice).trim().slice(0, 60) || c.hitDice,
       spellAbility: String(d.spellAbility).trim().slice(0, 80) || c.spellAbility,
