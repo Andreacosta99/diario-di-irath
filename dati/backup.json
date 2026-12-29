@@ -557,21 +557,21 @@
     ],
     "weapons": [
       {
-        "detail": "+6 (Forza + competenza)",
+        "detail": "+9 (Forza +6 + competenza +3)",
         "equipped": false,
         "extra": "Danno 1d10 + 1d4 · -2 ai tiri di vista (non più applicato da quando Irath ha l'occhio/gemma di Lendys (ora vede)); nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo",
         "id": "w1",
         "name": "Bastione del Sacrificio Eterno"
       },
       {
-        "detail": "+6 (Forza + competenza)",
+        "detail": "+9 (Forza +6 + competenza +3)",
         "equipped": false,
         "extra": "Danno 1d8 + 1d6 freddo · Punizione Divina convertibile in freddo (velocità -3 m); Rancore di Shurruth 1/riposo breve",
         "id": "w2",
         "name": "L'Astro di Ghiaccio Ardente"
       },
       {
-        "detail": "+6 (Forza + competenza)",
+        "detail": "+9 (Forza +6 + competenza +3)",
         "equipped": false,
         "extra": "Danno 1d4 taglienti",
         "id": "w3",
@@ -585,7 +585,7 @@
         "name": "Soffio d'Acido"
       },
       {
-        "detail": "+7 (+1 magico, Forza + competenza)",
+        "detail": "+10 (Forza +6 + competenza +3 + 1 magico)",
         "equipped": false,
         "extra": "Danno 2d6 contundenti +1 · Pesante, due mani; critico: TS Forza CD 14 o Prono entro 1,5 m; a due mani +1 CA",
         "id": "w-spezzamontagne",
@@ -655,7 +655,8 @@
     "partyPhotosAt": "2026-12-29",
     "entriesDedupeAt": "2026-12-29",
     "storiaDettagliataAt": "2026-12-29",
-    "podcastUnicoAt": "2026-12-29"
+    "podcastUnicoAt": "2026-12-29",
+    "weaponsProficiencyAt": "2026-12-29"
   },
   "entries": [
     {
@@ -1873,5 +1874,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T19:48:16.945Z"
+  "savedAt": "2026-12-29T19:55:24.439Z"
 }
