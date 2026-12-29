@@ -1645,3 +1645,25 @@ button.damage-box:hover{border-color:var(--red);color:var(--red)}
   color:var(--red-dark);text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
 .sessione-attack-row{display:flex;align-items:center;gap:8px}
 .sessione-attack-row .sessione-attack{flex:1;min-width:0}
+
+/* Pool misto dadi (forme diverse insieme) */
+.pool-box{margin-top:18px;border-top:1px solid #e7e7e7;padding-top:14px}
+.pool-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#666;text-align:center;margin:0}
+.pool-grid{margin-top:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+@media(min-width:640px){.pool-grid{grid-template-columns:repeat(4,1fr)}}
+.pool-cell{display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid #dedede;border-radius:4px;background:#fff;padding:4px 6px}
+.pool-cell.active{border-color:var(--red);background:#faf0ef}
+.pool-die{display:flex;align-items:center;gap:4px}
+.pool-die .name{font-family:"Roboto Condensed",sans-serif;font-size:12px;font-weight:700}
+.pool-stepper{display:flex;align-items:center;gap:4px}
+.pool-stepper button{width:32px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid #ccc;background:#fff;cursor:pointer}
+.pool-stepper button:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+.pool-stepper button:disabled{opacity:.4}
+.pool-stepper .value{min-width:24px;text-align:center;font-size:16px;font-weight:700}
+.pool-count{justify-content:center;color:#6b6b6b;font-size:12px;border-style:dashed}
+.pool-formula{margin:10px 0 0;text-align:center;font-size:15px}
+.pool-limit{margin:4px 0 0;text-align:center;font-size:12.5px;color:#8f1d14}
+.pool-actions{margin-top:10px;display:flex;gap:6px}
+.pool-actions .btn-dark{flex:1;background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+.pool-actions .btn-dark:hover:not(:disabled){background:#1a1a1a}
+.pool-chip-label{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a6a2f}

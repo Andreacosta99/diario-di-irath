@@ -738,6 +738,7 @@ const ui = {
   manualQuery: "", manualQueryApplied: "", manualPage: 14, manualPageDraft: "14",
   manualChaptersOpen: false, manualOpenSections: {},
   diceSides: 20, diceQty: 1, diceMod: 0, diceMode: "normale",
+  dicePool: { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 0, 100: 0 },
   diceResult: null, diceHistory: [], diceRolling: false, diceFace: 20,
   resetConfirm: false, levelHpRoll: null, installAvailable: false, _focus: null,
   ghTokenDraft: "", ghRestoreInfo: "",
@@ -6154,21 +6155,61 @@ function dicePage(embedded) {
     (ui.diceMod ? " " + signed(ui.diceMod) : "") +
     (mode === "vantaggio" ? " con vantaggio" : mode === "svantaggio" ? " con svantaggio" : "") +
     "</button></div>";
+  /* Pool misto: forme diverse lanciate insieme, es. 2d10 + 1d4. */
+  const poolSpecs = DICE_SIDES.filter((sd) => ui.dicePool[sd] > 0)
+    .map((sd) => ({ sides: sd, count: ui.dicePool[sd] }));
+  const poolTotal = poolSpecs.reduce((a, sp) => a + sp.count, 0);
+  const poolFormula = poolSpecs.map((sp) => sp.count + "d" + sp.sides).join(" + ");
+  h += '<div class="pool-box"><p class="label pool-title">Pool misto — forme diverse insieme</p>' +
+    '<div class="pool-grid">' +
+    DICE_SIDES.map((sd) =>
+      '<div class="pool-cell' + (ui.dicePool[sd] > 0 ? " active" : "") + '">' +
+      '<span class="pool-die">' + dieShape(sd, 30, ui.dicePool[sd] > 0) +
+      '<span class="name">d' + sd + "</span></span>" +
+      '<span class="stepper pool-stepper">' +
+      '<button type="button" aria-label="Un d' + sd + ' in meno nel pool" data-act="dice-pool" data-arg="' + sd + '" data-delta="-1"' +
+      (ui.dicePool[sd] <= 0 ? " disabled" : "") + ">" + icon("minus", 14) + "</button>" +
+      '<span class="value" aria-label="d' + sd + " nel pool: " + ui.dicePool[sd] + '">' + ui.dicePool[sd] + "</span>" +
+      '<button type="button" aria-label="Un d' + sd + ' in più nel pool" data-act="dice-pool" data-arg="' + sd + '" data-delta="1"' +
+      (poolTotal >= 20 ? " disabled" : "") + ">" + icon("plus", 14) + "</button></span></div>").join("") +
+    '<div class="pool-cell pool-count">' + poolTotal + "/20 dadi</div></div>" +
+    '<p class="pool-formula" aria-live="polite">' +
+    (poolTotal === 0
+      ? '<span class="muted">Aggiungi i dadi con i + : es. 2d10 + 1d4.</span>'
+      : "<strong>" + poolFormula + "</strong>" +
+        (ui.diceMod ? " " + signed(ui.diceMod) : "") +
+        ' <span class="muted">— modificatore qui sopra incluso</span>') + "</p>" +
+    (poolTotal >= 20
+      ? '<p class="pool-limit">Massimo 20 dadi nel pool, così restano grandi e leggibili.</p>' : "") +
+    '<div class="pool-actions"><button type="button" class="btn btn-dark btn-big" data-act="dice-pool-roll"' +
+    (ui.diceRolling || poolTotal === 0 ? " disabled" : "") + ">" + icon("dices", 20) +
+    (ui.diceRolling ? " I dadi rotolano…" : " Lancia pool" + (poolTotal ? " " + poolFormula : "")) +
+    '</button><button type="button" class="btn" data-act="dice-pool-clear"' +
+    (poolTotal === 0 ? " disabled" : "") + ">" + icon("trash", 14) + " Svuota</button></div></div>";
   if (ui.diceRolling || result) {
     h += '<div class="dice-result" role="status" aria-label="Risultato del tiro">';
     if (ui.diceRolling) {
       h += '<p class="detail">I dadi stanno rotolando sulla pagina: il risultato arriva appena si fermano.</p>';
     } else if (result) {
       h += '<div class="dice-shapes">' +
-        result.rolls.map((roll, i) =>
-          '<span class="die-shape' + (result.keptIndex === i ? " kept" : "") +
+        result.rolls.map((roll, i) => {
+          const chipSides = result.pool
+            ? result.pool.flatMap((g) => g.values.map(() => g.sides))[i] : result.sides;
+          return '<span class="die-shape' + (result.keptIndex === i ? " kept" : "") +
           (result.discarded.includes(i) ? " discarded" : "") + '">' +
-          dieShape(result.sides, 44, false) + '<span class="num">' + roll + "</span></span>").join("") +
+          dieShape(chipSides, 44, false) + '<span class="num">' + roll + "</span>" +
+          (result.pool ? '<span class="pool-chip-label">d' + chipSides + "</span>" : "") +
+          "</span>";
+        }).join("") +
         "</div>" +
         '<p class="total' + (result.sides === 20 && result.kept === 20 ? " crit" : "") +
         (result.sides === 20 && result.kept === 1 ? " fumble" : "") + '">' + result.total + "</p>" +
-        '<p class="detail">' + esc(result.label) + " — dadi: " + result.rolls.join(", ") +
-        (result.mod ? " " + signed(result.mod) : "") + "</p>" +
+        '<p class="detail">' + esc(result.label) + " — " +
+        (result.pool
+          ? result.pool.map((g) => g.values.length + "d" + g.sides +
+              " (" + g.values.join(", ") + ")").join(" + ")
+          : "dadi: " + result.rolls.join(", ")) +
+        (result.mod ? " " + signed(result.mod) : "") + " = " + result.total + "</p>" +
         (result.sides === 20 && result.kept === 20
           ? '<p class="crit-note">20 naturale: colpo critico!</p>' : "") +
         (result.sides === 20 && result.kept === 1
@@ -6195,7 +6236,10 @@ function dicePage(embedded) {
       ? '<p class="small muted" style="margin:6px 0 0">Nessun tiro ancora in questa sessione.</p>'
       : '<ul class="dice-history">' + ui.diceHistory.map((entry) =>
           "<li><span>" + esc(entry.label) + "</span>" +
-          '<span class="rolls">dadi: ' + entry.rolls.join(", ") +
+          '<span class="rolls">' + (entry.pool
+            ? entry.pool.map((g) => g.values.length + "d" + g.sides +
+                " (" + g.values.join(", ") + ")").join(" + ")
+            : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
     "</section></div>";
@@ -6222,6 +6266,42 @@ function throwDice(sides, qty, mod, mode, label) {
       label: label || (qty + "d" + sides + (mod ? " " + signed(mod) : "") +
         (mode === "vantaggio" ? " con vantaggio" : mode === "svantaggio" ? " con svantaggio" : "")),
       sides, rolls, mod, kept, keptIndex, discarded, total: kept + mod,
+    };
+    ui.diceRolling = false;
+    ui.diceResult = entry;
+    ui.diceHistory = [entry].concat(ui.diceHistory).slice(0, 60);
+    render();
+  });
+}
+
+/* Pool misto: tutte le forme insieme in 3D sopra la pagina; il d100
+   conta come un dado nel totale (decine + unità). */
+function throwPool() {
+  const specs = DICE_SIDES.filter((sd) => ui.dicePool[sd] > 0)
+    .map((sd) => ({ sides: sd, count: ui.dicePool[sd] }));
+  const totalDice = specs.reduce((a, sp) => a + sp.count, 0);
+  if (totalDice === 0 || totalDice > 20) return;
+  const mod = ui.diceMod;
+  const formula = specs.map((sp) => sp.count + "d" + sp.sides).join(" + ");
+  const seq = (ui.rollSeq = (ui.rollSeq || 0) + 1);
+  ui.diceRolling = true;
+  ui.diceResult = null;
+  render();
+  rollDice3D(specs).then((values) => {
+    if (seq !== ui.rollSeq) return;
+    const rolls = values || specs.flatMap((sp) =>
+      Array.from({ length: sp.count }, () => 1 + Math.floor(Math.random() * sp.sides)));
+    let at = 0;
+    const pool = specs.map((sp) => {
+      const vals = rolls.slice(at, at + sp.count);
+      at += sp.count;
+      return { sides: sp.sides, values: vals };
+    });
+    const kept = rolls.reduce((a, b) => a + b, 0);
+    const entry = {
+      label: "Pool misto " + formula + (mod ? " " + signed(mod) : ""),
+      sides: 0, rolls, mod, kept, keptIndex: -1, discarded: [],
+      total: kept + mod, pool,
     };
     ui.diceRolling = false;
     ui.diceResult = entry;
@@ -7462,6 +7542,18 @@ function handleAction(act, arg, el) {
       el.dataset.label + " — 1d20 " + signed(Number(el.dataset.bonus) || 0) +
       (quickMode === "vantaggio" ? " con vantaggio" : quickMode === "svantaggio" ? " con svantaggio" : ""));
   }
+  else if (act === "dice-pool") {
+    const sd = Number(arg), delta = Number(el.dataset.delta) || 0;
+    const tot = DICE_SIDES.reduce((a, x) => a + ui.dicePool[x], 0);
+    if (delta > 0 && tot >= 20) { render(); return; }
+    ui.dicePool[sd] = Math.max(0, (ui.dicePool[sd] || 0) + delta);
+    render();
+  }
+  else if (act === "dice-pool-clear") {
+    ui.dicePool = { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 0, 100: 0 };
+    render();
+  }
+  else if (act === "dice-pool-roll") { throwPool(); }
   else if (act === "dice-clear") { ui.diceHistory = []; ui.diceResult = null; render(); }
 }
 

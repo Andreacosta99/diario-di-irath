@@ -735,3 +735,12 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 `index.html`, `sw.js`, `README.md`, `app-source/` (mai `assets.js` né
 `dati/backup.json`). Controllo: `https://andreacosta99.github.io/diario-di-irath/?v=35`
 → tira Atletica più volte di fila velocemente.
+
+## Round v36 — Pool misto nella sezione Dadi (2026-12-30)
+
+- Richiesta Andrea (00:10 CET): dalla sezione Dadi lanciare più dadi di forme diverse insieme, es. due d10 e 1 d4.
+- Backup completo prima: `~/workspace/dnd-irath/rollback-2026-12-30-0010-v35-pre-pool/` (Space + web app).
+- Space `client/src/dadi.tsx`: sezione "Pool misto — forme diverse insieme" sotto il tiro singolo, contatori +/− per d4/d6/d8/d10/d12/d20/d100 con forma e conteggio, riepilogo formula in tempo reale (ordine crescente, es. 1d4 + 2d10), modificatore condiviso con quello sopra, pulsante "Lancia pool <formula>", "Svuota", limite 20 dadi con messaggio chiaro e contatore n/20. Lancio unico `rollDice3D(specs)` con tutte le forme insieme in 3D sopra la pagina; d100 conta come un dado nel totale (decine+unità, 00+0=100). Risultato: totale grande, chip con etichetta forma (D4/D10…), scomposizione per tipo `1d4 (3) + 2d10 (4, 5) = 12`; cronologia con stessa scomposizione. Tiri singoli/rapidi/vantaggio invariati; guardia sequenza: nuovo tiro sostituisce i precedenti anche dal pool.
+- Web app specchiata identica: `ui.dicePool`, UI pool in `dicePage`, `throwPool()`, azioni `dice-pool`/`dice-pool-clear`/`dice-pool-roll`, stili pool in `styles.css`, risultato/cronologia con scomposizione e chip forma. Cache service worker `diario-irath-v36`, README aggiornato. `node --check app.js` e `sw.js` ok.
+- Verifica telefono (probe): esempio esatto impostato con i + (d10×2, d4×1) → formula 1d4 + 2d10 → lancio: tetraedro apice 3 cerchiato oro + due d10 aquilone 4 e 5 contornati oro, draghi bianchi su nero, dentro la pagina; risultato 12 con chip D4/D10/D10 e scomposizione. Pool più grande 1d4+3d6+2d8+2d10+1d20+1d100 (10 dadi, 11 corpi): tutte le forme riconoscibili e contenute, risultato 132 con scomposizione per tipo e d100=79 contato una volta. Audit pulito, nessun overflow mobile; font Google bloccati solo dal lockdown audit.
+- File da ricaricare su GitHub: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js` né `dati/backup.json`). Controllo Andrea: link `?v=36` → Dadi → con i + metti 2 su d10 e 1 su d4 → Lancia pool.
