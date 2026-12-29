@@ -1,4 +1,8 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v25: schede party aggiornate (Hiril compagna della Compagnia e altri sette
+   con dati noti, senza inventare) e foto caricabili per ogni scheda party
+   (upload/cambia/rimuovi, anteprima intera senza ritaglio forzato, salvata
+   nel browser e nel backup JSON/GitHub).
    v24: lore dalla chat Discord (8 voci di storia passata approvate da Andrea).
    v23: apertura grimorio nitida su PC/tablet, niente scorrimento laterale.
    v22: apertura grimorio in qualita 720p con poster e dissolvenza pulita.
@@ -41,7 +45,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v24";
+const CACHE = "diario-irath-v25";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",

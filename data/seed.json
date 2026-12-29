@@ -626,7 +626,9 @@
       "id": 68,
       "kind": "lore",
       "title": "Relic Naso d'Oro",
-      "updatedAt": "2026-12-27T11:14:19.060Z"
+      "updatedAt": "2026-12-27T11:14:19.060Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Creatore di portali interdimensionali, che ancora non ne controlla perfettamente l'uso.",
@@ -636,7 +638,9 @@
       "id": 67,
       "kind": "lore",
       "title": "Tesla",
-      "updatedAt": "2026-12-27T11:14:19.045Z"
+      "updatedAt": "2026-12-27T11:14:19.045Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Nome pronunciato da Otto al risveglio, con terrore negli occhi di Fiona: segreti che potrebbero incrinare il party.",
@@ -646,7 +650,9 @@
       "id": 66,
       "kind": "lore",
       "title": "Bael",
-      "updatedAt": "2026-12-27T11:14:19.033Z"
+      "updatedAt": "2026-12-27T11:14:19.033Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Gran Visir di Zahar: traeva potere da un patto con un diavolo minore, Hazram l'Arido. Ucciso dal colpo finale di Zarak.",
@@ -656,7 +662,9 @@
       "id": 65,
       "kind": "lore",
       "title": "Gran Visir Malik",
-      "updatedAt": "2026-12-27T11:14:19.021Z"
+      "updatedAt": "2026-12-27T11:14:19.021Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Erede regnante di Zahar dopo la caduta di Malik: ha concesso il lasciapassare per lo scavo e donato due mongolfiere.",
@@ -666,7 +674,9 @@
       "id": 64,
       "kind": "lore",
       "title": "Regina Zulma",
-      "updatedAt": "2026-12-27T11:14:19.006Z"
+      "updatedAt": "2026-12-27T11:14:19.006Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "A Veridiana sa più di quanto voglia far apparire.",
@@ -676,7 +686,9 @@
       "id": 63,
       "kind": "lore",
       "title": "Magister Thaladar",
-      "updatedAt": "2026-12-27T11:14:18.993Z"
+      "updatedAt": "2026-12-27T11:14:18.993Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Giullare di corte di Skryfall ingannato da Vanthraxx; la sua vera essenza è Vorath, Divoratore degli Echi, ridotto in polvere da Irath e Thordak.",
@@ -686,7 +698,9 @@
       "id": 62,
       "kind": "lore",
       "title": "Giullare / Vorath",
-      "updatedAt": "2026-12-27T11:14:18.981Z"
+      "updatedAt": "2026-12-27T11:14:18.981Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Halfling infido dalle merci strane, poi rivelato burattino di una viverna psichica; il Djinn Thistle è un nemico invisibile e insidioso.",
@@ -696,7 +710,9 @@
       "id": 61,
       "kind": "lore",
       "title": "Thistle",
-      "updatedAt": "2026-12-27T11:14:18.968Z"
+      "updatedAt": "2026-12-27T11:14:18.968Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Braccio destro di Vanthraxx; il suo portale collassato ha catapultato il gruppo sulle Vette di Aethelgard e reciso le ali di Irath. Il suo Sancta Sanctorum è pieno di alambicchi e librerie.",
@@ -706,7 +722,9 @@
       "id": 60,
       "kind": "lore",
       "title": "Valerius",
-      "updatedAt": "2026-12-27T11:14:18.953Z"
+      "updatedAt": "2026-12-27T11:14:18.953Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Alto drago rosso: un suo artiglio è stato ritrovato dopo l'orsogufo; dato per disperso, rivive sotto l'isola di Sonno del Drago.",
@@ -716,7 +734,9 @@
       "id": 59,
       "kind": "lore",
       "title": "Shurruth",
-      "updatedAt": "2026-12-27T11:14:18.941Z"
+      "updatedAt": "2026-12-27T11:14:18.941Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "In veste reale a Sonno del Drago: ha indicato la Fonte delle Acque Sorgive e la strada verso la conoscenza del male. I suoi veri piani per il gruppo restano una domanda aperta.",
@@ -726,7 +746,9 @@
       "id": 58,
       "kind": "lore",
       "title": "Runara",
-      "updatedAt": "2026-12-27T11:14:18.928Z"
+      "updatedAt": "2026-12-27T11:14:18.928Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "L'oscuro signore: voleva il potere di Shurruth, ha soggiogato un drago elementale e muove eserciti, mercenari e maghi su più fronti.",
@@ -736,7 +758,9 @@
       "id": 57,
       "kind": "lore",
       "title": "Vanthraxx",
-      "updatedAt": "2026-12-27T11:14:18.916Z"
+      "updatedAt": "2026-12-27T11:14:18.916Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Isola della Distesa di Glacis: gola con raptor modificati e foresta primordiale. La statuetta di Fiona è agitata.",
@@ -746,7 +770,9 @@
       "id": 56,
       "kind": "lore",
       "title": "Isola di Oros Vulk",
-      "updatedAt": "2026-12-27T11:14:18.901Z"
+      "updatedAt": "2026-12-27T11:14:18.901Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Distesa di ghiaccio perenne raggiunta in mongolfiera: permafrost fangosi, geyser velenosi e storie raccapriccianti.",
@@ -756,7 +782,9 @@
       "id": 55,
       "kind": "lore",
       "title": "Distesa di Glacis",
-      "updatedAt": "2026-12-27T11:14:18.886Z"
+      "updatedAt": "2026-12-27T11:14:18.886Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Grande città del deserto: coprifuoco, fogne, palazzo reale e Tempio Dimenticato. Ora regna Zulma, dopo la caduta del Gran Visir Malik.",
@@ -766,7 +794,9 @@
       "id": 54,
       "kind": "lore",
       "title": "Zahar",
-      "updatedAt": "2026-12-27T11:14:18.873Z"
+      "updatedAt": "2026-12-27T11:14:18.873Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Villaggio goblin creato dentro lo scheletro di una creatura primordiale colossale; capo tribù Krix-Krix.",
@@ -776,7 +806,9 @@
       "id": 53,
       "kind": "lore",
       "title": "Silt-Glow",
-      "updatedAt": "2026-12-27T11:14:18.861Z"
+      "updatedAt": "2026-12-27T11:14:18.861Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Dune e vento sferzante: scorpioni delle dune, oasi di Morrigan e uno scavo antico che potrebbe racchiudere verità scottanti.",
@@ -786,7 +818,9 @@
       "id": 52,
       "kind": "lore",
       "title": "Deserto di Solis",
-      "updatedAt": "2026-12-27T11:14:18.849Z"
+      "updatedAt": "2026-12-27T11:14:18.849Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Meta cercata negli Archivi Proibiti di Veridiana: la mappa era nel tomo proibito.",
@@ -796,7 +830,9 @@
       "id": 51,
       "kind": "lore",
       "title": "Vilfronda",
-      "updatedAt": "2026-12-27T11:14:18.837Z"
+      "updatedAt": "2026-12-27T11:14:18.837Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Capitale della Foresta di Smeraldo: Fondaco del Lamento, bassifondi, Archivi Proibiti e Casa d'Aste corrotta. Battaglia finale per la foresta contro l'esercito di Vanthraxx.",
@@ -806,7 +842,9 @@
       "id": 50,
       "kind": "lore",
       "title": "Veridiana e Foresta di Smeraldo",
-      "updatedAt": "2026-12-27T11:14:18.825Z"
+      "updatedAt": "2026-12-27T11:14:18.825Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Profondità oltre la porta di Ossidiana, dal Cammino di Narfam: Khaz-Mud il FangoForgia ne guardava l'entrata.",
@@ -816,7 +854,9 @@
       "id": 49,
       "kind": "lore",
       "title": "Cuore della Montagna",
-      "updatedAt": "2026-12-27T11:14:18.813Z"
+      "updatedAt": "2026-12-27T11:14:18.813Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Regno del re Skryfall; il castello della Guglia del Tuono Eterno custodisce atrio dei trofei, biblioteche, sala del trono del Giullare e segrete.",
@@ -826,7 +866,9 @@
       "id": 48,
       "kind": "lore",
       "title": "Skyfall/Skryfall e Guglia del Tuono Eterno",
-      "updatedAt": "2026-12-27T11:14:18.801Z"
+      "updatedAt": "2026-12-27T11:14:18.801Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Montagne ostili raggiunte dopo il portale di Valerius: Segugi Ombra, Api Regine ammaliatrici, formiche corazzate, vespe giganti.",
@@ -836,7 +878,9 @@
       "id": 47,
       "kind": "lore",
       "title": "Vette di Aethelgard",
-      "updatedAt": "2026-12-27T11:14:18.789Z"
+      "updatedAt": "2026-12-27T11:14:18.789Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Nave scenario di un rituale oscuro di una setta draconica: tracciamento e sottomissione draconica, spiriti della ciurma, ponte inferiore allagato.",
@@ -846,7 +890,9 @@
       "id": 46,
       "kind": "lore",
       "title": "Soffio del Vento",
-      "updatedAt": "2026-12-27T11:14:18.778Z"
+      "updatedAt": "2026-12-27T11:14:18.778Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Mondo arcano e maledetto: funghi viola, cristalli neri e una nave incagliata sulla costa vicina.",
@@ -856,7 +902,9 @@
       "id": 45,
       "kind": "lore",
       "title": "Grotte di Micosina",
-      "updatedAt": "2026-12-27T11:14:18.766Z"
+      "updatedAt": "2026-12-27T11:14:18.766Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Città assediata dall'esercito di non morti: i coboldi sono grati per essere stati salvati. Shurruth rivive sotto l'isola.",
@@ -866,7 +914,9 @@
       "id": 44,
       "kind": "lore",
       "title": "Sonno del Drago",
-      "updatedAt": "2026-12-27T11:14:18.754Z"
+      "updatedAt": "2026-12-27T11:14:18.754Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "L'isola di Sonno del Drago, attanagliata dal male che Runara indica come minaccia per tutti i Reami Dimenticati.",
@@ -876,87 +926,105 @@
       "id": 43,
       "kind": "lore",
       "title": "Isola dei Draghi delle Tempeste",
-      "updatedAt": "2026-12-27T11:14:18.742Z"
+      "updatedAt": "2026-12-27T11:14:18.742Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
-      "body": "Maestoso draconide bianco corazzato, generale della Confederazione dei regni del Nord, da Picco d'Inverno. Presentato dalla Regina Zulma, ha chiesto di continuare a seguire il gruppo in nome del regno di Zahar.",
+      "body": "Ruolo e identità\nAlleato che segue la Compagnia dei Sette. Maestoso draconide bianco corazzato, detto la Lancia d'Alabastro, generale della Confederazione dei regni del Nord, proveniente da Picco d'Inverno. Classe e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nÈ arrivato a Zahar tra gli emissari dopo che Zulma è diventata regina e ha chiesto di continuare a seguire il gruppo in nome del regno di Zahar. Da allora viaggia con la Compagnia: era con loro all'accampamento dello scavo conquistato dalle forze di Vanthraxx e li ha seguiti verso la Distesa di Glacis in mongolfiera, per dieci giorni e dieci notti di volo, fino all'isola di Oros Vulk.\n\nEventi e oggetti noti\nTitolo di Lancia d'Alabastro e grado di generale della Confederazione dei regni del Nord; mandato a seguire il gruppo in nome di Zahar. Oggetti personali non noti.\n\nRelazione con Irath\nCompagno di viaggio e alleato della Compagnia; entrambi draconidi, Irath nero e Boreas bianco. Nei materiali disponibili non è descritto un legame personale più specifico.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti forniti da Andrea; tutti i campi restano modificabili.",
       "createdAt": "2026-12-27T11:14:18.730Z",
       "dateText": "",
-      "extra": "Alleato del gruppo",
+      "extra": "Alleato che segue la Compagnia · Draconide bianco corazzato, generale del Nord",
       "id": 42,
       "kind": "party",
       "title": "Boreas, la Lancia d'Alabastro",
-      "updatedAt": "2026-12-27T11:14:18.730Z"
+      "updatedAt": "2026-12-27T11:14:18.730Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
-      "body": "Druida incontrata a Veridiana: ha aiutato il gruppo ad accedere al piano commerciale e borghese, tenuto per sé il Condotto dei Sospiri e ucciso la viverna psichica col randello incantato, ottenendo premio/maledizione.",
+      "body": "Ruolo e identità\nCompagna della Compagnia dei Sette e druida. È il Guardiano della Volpe Argentata, scelta da Argento, il Dio Volpe. Razza e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nHiril è cresciuta nel Bosco Frondoso, foresta antica che lambisce le mura di Veridiana, la grande città degli elfi. I genitori erano custodi di un piccolo santuario dedicato a Silvanus, ma nel bosco tutti veneravano un'entità più antica e locale: Argento, spirito stesso della foresta. Da bambina imparava le erbe curative dalla madre e il linguaggio degli animali dal padre.\n\nNell'anno della Cometa di Sangue, il druido anziano Morgath lesse i segni di una profezia: Vanthraxx, il Drago del Vuoto, sta per risvegliarsi e il suo primo obiettivo è Argento; se il Dio Volpe verrà divorato, la foresta morirà e l'oscurità si estenderà ovunque. Quella notte Hiril sognò Argento rannicchiata ai piedi della Grande Quercia, con gli animali terrorizzati dietro di lei e l'oscurità a forma di drago sopra di loro: «Aiutami, piccola custode…». Al risveglio, sulla guancia destra le era apparso il Marchio della Luna d'Argento: una mezzaluna stilizzata circondata da piccole stelle, luminosa come diamanti purissimi. Morgath le affidò la sua collana, un antico amuleto di diaspro, e la mandò a Veridiana per cercare nei grandi archivi e nelle biblioteche proibite i primi indizi su come salvare Argento e fermare Vanthraxx.\n\nEventi e oggetti noti\nA Veridiana ha aiutato la Compagnia ad accedere al piano commerciale e borghese e ha tenuto per sé il Condotto dei Sospiri. Negli Archivi Proibiti il gruppo ha cercato di salvarla dal Guardiano Errante. Nella foresta corrotta ha ucciso la viverna psichica con il randello incantato, ottenendo un premio/maledizione non ancora chiarito. Il suo ritardo ha complicato la fuga dall'élite goblin nel Deserto di Solis; nel Tempio Dimenticato era con Zarak e il libro, e a Zahar ha rubato l'effige reale nel mausoleo insieme a Loki. Oggetti noti: collana-amuleto di diaspro di Morgath e randello incantato.\n\nRelazione con Irath\nÈ una compagna della Compagnia e condivide con Irath la lotta contro Vanthraxx. Nei materiali disponibili non è descritto un legame personale più specifico: questo campo resta modificabile.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti e dai materiali forniti da Andrea; tutti i campi restano modificabili.",
       "createdAt": "2026-12-27T11:14:18.718Z",
       "dateText": "",
-      "extra": "Alleata del gruppo · Druida",
+      "extra": "Compagnia dei Sette · Druida — Guardiano della Volpe Argentata",
       "id": 41,
       "kind": "party",
       "title": "Hiril",
-      "updatedAt": "2026-12-27T11:14:18.718Z"
+      "updatedAt": "2026-12-27T11:14:18.718Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
-      "body": "Warlock: ha distrutto Vaelin, potenziato la Scheggia del Vuoto e ottenuto i Guanti della Tarasca Astrale dal suo Patrono, un diavolo di Azmodan. Si è risvegliato pronunciando il nome Bael. La sua pietra nasconde un'entità oltre il pensabile.",
+      "body": "Ruolo e identità\nCompagno della Compagnia dei Sette e warlock. Il suo Patrono è un diavolo di Azmodan; razza e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nNei sotterranei di Skryfall ha trovato uno scheletro ingabbiato suo amico. Ha potenziato la Scheggia del Vuoto in un circolo mistico e ha distrutto Vaelin, consigliere traditore di Skryfall, ricevendo un oggetto magico unico e l'informazione sulla prossima destinazione, Veridiana. Con Thordak e Loki ha spezzato la maledizione di Narfam. A Veridiana, allucinato dall'oro insieme a Loki, non ha visto la corruzione della Casa d'Aste; nella foresta corrotta ha sconfitto i quasit invisibili con Loki, ha visto i compagni pietrificati e una bacchetta che lo chiamava, e avrebbe voluto disintegrare Thistle.\n\nAll'oasi di Morrigan, la sua pietra nascondeva un'entità oltre il pensabile e l'altare si muoveva al comando del suo Patrono. Ha conquistato in parte la fiducia del Patrono ottenendo i Guanti della Tarasca Astrale. Nel Tempio Dimenticato era incosciente e trasportato da Irath; si è risvegliato diavolesco pronunciando il nome Bael, con terrore negli occhi di Fiona. Contro il Capitano delle Guardie di Sabbia ha ribaltato la situazione e con Irath ha ottenuto la parola d'ordine del palazzo. Nella stanza congelata, Auromsol lo ha inglobato insieme a Enel.\n\nEventi e oggetti noti\nScheggia del Vuoto potenziata; pietra con un'entità oltre il pensabile; Guanti della Tarasca Astrale; oggetto magico unico ricevuto dopo Vaelin, non descritto; nome Bael pronunciato al risveglio.\n\nRelazione con Irath\nCompagno della Compagnia: Irath lo ha trasportato incosciente nel Tempio Dimenticato e insieme hanno ottenuto la parola d'ordine per entrare nel palazzo di Zahar.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti forniti da Andrea; tutti i campi restano modificabili.",
       "createdAt": "2026-12-27T11:14:18.706Z",
       "dateText": "",
-      "extra": "Compagnia dei Sette · Warlock",
+      "extra": "Compagnia dei Sette · Warlock — Patrono: un diavolo di Azmodan",
       "id": 40,
       "kind": "party",
       "title": "Otto",
-      "updatedAt": "2026-12-27T11:14:18.706Z"
+      "updatedAt": "2026-12-27T11:14:18.706Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
-      "body": "Figlio di un semidio: Lolth contrasta Shar, che vorrebbe il suo sangue per Vanthraxx. Il suo sifone dell'anima ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi; è uscito dalla Torre con una spada ancestrale. Ha dato il colpo finale a Malik.",
+      "body": "Ruolo e identità\nCompagno della Compagnia dei Sette, mezzelfo/drow e figlio di un semidio. Classe e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nAlle Vette di Aethelgard ha fatto tiro a bersaglio con Irath che russava. Il suo tubo si è rivelato un sifone dell'anima: ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi. A Veridiana ha scoperto traffici loschi ed è morto; durante la fuga dalle prigioni sembrava perduto e Loki lo ha alleggerito. Negli Archivi Proibiti ha scoperto di essere figlio di un semidio: Lolth contrasta Shar, che vorrebbe il suo sangue per Vanthraxx. Zarak ha vinto ed è uscito con una spada ancestrale.\n\nCon Irath e Loki ha posto fine al regno psicologico di Morrigan; nel Tempio Dimenticato era con Hiril e il libro. A Zahar ha dato il colpo finale al Gran Visir Malik, dopo che il Warlock aveva sacrificato il corpo liberando Hazram l'Arido. Allo scavo, lui e Loki hanno pagato gli errori nelle sale di traduzione dei glifi e tra gli Specchi di luce lunare.\n\nEventi e oggetti noti\n«Moneta» con testa di drago mozzata, in realtà Sigillo dei Recisori e suo portafortuna; tubo-sifone dell'anima; Lancia dei Recisi fusa con l'anima di Arthas; spada ancestrale; sangue conteso da Lolth e Shar.\n\nRelazione con Irath\nIl punto più delicato del party: riconoscendo il Sigillo dei Recisori, Irath ha capito che Zarak è imparentato con gli Ammazza Draghi — il padre portava la morte alata sull'elmo — e da allora lo guarda con sospetto, pesando ogni sua parola. Non è stato Zarak a uccidere i draconidi, ma per Irath il tradimento sembra ereditario e il portafortuna è diventato un muro tra loro. VARYANON ha lasciato aperta la possibilità di un riavvicinamento se Zarak rinnegherà il suo passato… o no.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti e dalla chat Discord forniti da Andrea; tutti i campi restano modificabili.",
       "createdAt": "2026-12-27T11:14:18.695Z",
       "dateText": "",
-      "extra": "Compagnia dei Sette",
+      "extra": "Compagnia dei Sette · Mezzelfo/drow, figlio di un semidio — classe non nota",
       "id": 39,
       "kind": "party",
       "title": "Zarak",
-      "updatedAt": "2026-12-27T11:14:18.695Z"
+      "updatedAt": "2026-12-27T11:14:18.695Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
-      "body": "Attirata da un relitto con scrigno oscuro; ha recuperato un pezzo del Crogiolo dei Sette Fuochi e rimontato l'Alambicco delle Ere con il Cuore di Aethelgard. Ha estratto la Sfera della Luce Perenne da Auromsol. La sua statuetta è inspiegabilmente agitata a Oros Vulk.",
+      "body": "Ruolo e identità\nCompagna della Compagnia dei Sette. Razza, classe e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nNella grotta psichica è stata attirata da un relitto con uno scrigno oscuro; nella stessa impresa un pezzo del Crogiolo dei Sette Fuochi, manufatto Thay creduto perduto, è stato recuperato da Kaelen. Nei sotterranei di Skryfall, Vane l'Alchimista le ha regalato il Cuore di Aethelgard per rimontare l'Alambicco delle Ere. Dopo la fuga dalle prigioni di Veridiana è tornata con un'armatura ancestrale.\n\nA Zahar era sparita; è tornata integra nel corpo ma devastata nella mente, prima della caduta nel Tempio Dimenticato, dove era con Enel tra le spezie. Quando Otto si è risvegliato diavolesco pronunciando il nome Bael, nei suoi occhi c'era terrore: un segreto che potrebbe incrinare il party. Ha salvato gli Accademici con Loki ed Enel. Nella stanza congelata dello scavo ha estratto la Sfera della Luce Perenne da Auromsol. Sull'isola di Oros Vulk, la sua statuetta è inspiegabilmente agitata.\n\nEventi e oggetti noti\nCuore di Aethelgard e Alambicco delle Ere; armatura ancestrale; statuetta agitata a Oros Vulk; sparizione a Zahar e ritorno con la mente devastata; reazione di terrore al nome Bael.\n\nRelazione con Irath\nCompagna della Compagnia; nessun legame personale più specifico è descritto nei materiali disponibili.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti forniti da Andrea; tutti i campi restano modificabili.",
       "createdAt": "2026-12-27T11:14:18.683Z",
       "dateText": "",
-      "extra": "Compagnia dei Sette",
+      "extra": "Compagnia dei Sette · Razza e classe non note",
       "id": 38,
       "kind": "party",
       "title": "Fiona",
-      "updatedAt": "2026-12-27T11:14:18.682Z"
+      "updatedAt": "2026-12-27T11:14:18.682Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
-      "body": "Ha trovato la via di fuga dal Soffio del Vento, stritolato Arthas con le radici e ucciso un capitano corrotto a Veridiana diventando un eroe popolare. Suo fratello è morto lasciandogli un messaggio criptico. Sequestrato da Relic attraverso il portale di Tesla.",
+      "body": "Ruolo e identità\nCompagno della Compagnia dei Sette. Razza, classe e altri dati di scheda non sono noti dai materiali disponibili; nei riassunti usa radici e poteri legati alla natura, senza che la classe sia dichiarata.\n\nStoria nota\nSul Soffio del Vento ha trovato la via di fuga quando l'acqua sospesa dalla Stasi idrica ha travolto il gruppo. A Skryfall ha stritolato Arthas l'Eterno con le radici. Ha scoperto che suo fratello è morto lasciandogli un messaggio criptico, il cui contenuto resta da chiarire. Nei sotterranei ha rotto la valvola del boiler, facendo salire la pressione e muovere il golem colossale.\n\nA Veridiana è diventato un eroe popolare uccidendo un capitano corrotto. Nel Tempio Dimenticato era con Fiona tra le spezie mentre il gruppo cercava le tre chiavi; a Zahar ha salvato gli Accademici con Loki e Fiona, ottenendo la pergamena contro le difese necrotiche di Malik. Allo scavo, Relic lo ha sequestrato attraverso il portale di Tesla. Nella stanza congelata, Auromsol lo ha inglobato insieme a Otto prima di essere ridotto in poltiglia.\n\nEventi e oggetti noti\nMessaggio criptico del fratello morto; sequestro da parte di Relic; inglobamento in Auromsol. Nella chat Discord, Irath rimuginava su un simbolo mostratogli da Enel, poi collegato alla Foresta di Smeraldo.\n\nRelazione con Irath\nCompagno della Compagnia; nessun legame personale più specifico è descritto nei materiali disponibili.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti e dalla chat Discord forniti da Andrea; tutti i campi restano modificabili.",
       "createdAt": "2026-12-27T11:14:18.670Z",
       "dateText": "",
-      "extra": "Compagnia dei Sette",
+      "extra": "Compagnia dei Sette · Razza e classe non note",
       "id": 37,
       "kind": "party",
       "title": "Enel",
-      "updatedAt": "2026-12-27T11:14:18.670Z"
+      "updatedAt": "2026-12-27T11:14:18.670Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
-      "body": "Un tempo aasimar, ora demoniaco nello spirito e nella forma; chi è davvero e perché è così temuto resta una domanda aperta. Ha fatto esplodere il Mastro Bibliotecario con la ferocia necrotica e decapitato Vrakov. Il suo fidato Relic si è rivelato un sicario.",
+      "body": "Ruolo e identità\nCompagno della Compagnia dei Sette. Era un aasimar ed è diventato demoniaco nello spirito e nella forma; classe e altri dati di scheda non sono noti. Chi sia davvero e perché sia così temuto resta una domanda aperta fin dalle prime sessioni.\n\nStoria nota\nA Sonno del Drago qualcuno lo ha attaccato e Runara doveva parlargli delle sue origini. Nella Guglia del Tuono Eterno ha fatto esplodere il Mastro Bibliotecario con la sua ferocia necrotica. Ha sconfitto Khaz-Mud il FangoForgia alla porta di Ossidiana del Cuore della Montagna, già in forma demoniaca, e con Otto e Thordak ha spezzato la maledizione di Narfam. Ha ritrovato Relic Naso d'Oro, suo fidato compagno, poi rivelatosi sicario del clan dei Ratti della Piaga.\n\nA Veridiana, allucinato dall'oro insieme a Otto, non ha visto la corruzione della Casa d'Aste; durante la fuga dagli Archivi Proibiti ha alleggerito Zarak. Con Otto ha sconfitto i quasit invisibili nella foresta corrotta. Dopo la battaglia per la Foresta di Smeraldo era sparito; è tornato ferito nel Deserto di Solis, ma aveva salvato Relic. Con Irath e Zarak ha posto fine al regno psicologico di Morrigan. A Zahar è stato risucchiato in un anello maledetto a forma di teschio, ha salvato gli Accademici con Enel e Fiona e ha rubato l'effige reale con Hiril. Allo scavo ha decapitato il generale orco Vrakov.\n\nEventi e oggetti noti\nTrasformazione demoniaca; anello maledetto a forma di teschio; legame con Relic Naso d'Oro, poi traditore del gruppo.\n\nRelazione con Irath\nCompagno della Compagnia, ma quasi un opposto morale: VARYANON ha descritto Irath come onesto, contrario ai sotterfugi e fedele alle regole, «esattamente l'esatto opposto di Loki». Hanno comunque combattuto fianco a fianco, per esempio contro Morrigan.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti e dalla chat Discord forniti da Andrea; tutti i campi restano modificabili.",
       "createdAt": "2026-12-27T11:14:18.655Z",
       "dateText": "",
-      "extra": "Compagnia dei Sette",
+      "extra": "Compagnia dei Sette · Aasimar diventato demoniaco — classe non nota",
       "id": 36,
       "kind": "party",
       "title": "Loki",
-      "updatedAt": "2026-12-27T11:14:18.655Z"
+      "updatedAt": "2026-12-27T11:14:18.655Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
-      "body": "La sua famiglia nascondeva da generazioni l'omicidio dell'Alto Elfo Narfam; ha sacrificato l'elsa di Narfam per ridurre Vorath in polvere. Runara doveva curarlo. Dopo il portale di Valerius si è coperto con un sacco di iuta.",
+      "body": "Ruolo e identità\nCompagno della Compagnia dei Sette. Razza, classe e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nAll'inizio della campagna restava aperta la domanda se Runara lo avesse curato e avesse parlato con Loki delle sue origini. Dopo il collasso del portale di Valerius, Thordak si è coperto con un sacco di iuta. Ha subito le conseguenze del contratto di Thistle e, grazie a Sibilus, avrebbe dovuto ricevere una spada magica: esito e proprietà non sono chiariti nei riassunti.\n\nIl suo passato familiare è legato all'Alto Elfo Narfam: la famiglia di Thordak ne nascondeva da generazioni l'omicidio. Insieme a Otto e Loki ha spezzato la maledizione e liberato Narfam; durante la fuga dal crollo Bram e Relic sono rimasti indietro. Quando il Giullare ha rivelato la sua vera essenza, Vorath, Divoratore degli Echi, Thordak ha sacrificato l'elsa di Narfam: Vorath è stata ridotta in polvere. In precedenza era stato rapito dal Giullare nei sotterranei di Skryfall.\n\nEventi e oggetti noti\nContratto di Thistle e sue conseguenze; possibile spada magica promessa tramite Sibilus; elsa di Narfam, sacrificata contro Vorath.\n\nRelazione con Irath\nCompagno della Compagnia: insieme a Irath ha affrontato e sconfitto Vorath, con Irath che sfogava la rabbia e Thordak che compiva il sacrificio dell'elsa. Altri dettagli personali non sono noti.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti forniti da Andrea; tutti i campi restano modificabili.",
       "createdAt": "2026-12-27T11:14:18.643Z",
       "dateText": "",
-      "extra": "Compagnia dei Sette",
+      "extra": "Compagnia dei Sette · Razza e classe non note",
       "id": 35,
       "kind": "party",
       "title": "Thordak",
-      "updatedAt": "2026-12-27T11:14:18.643Z"
+      "updatedAt": "2026-12-27T11:14:18.643Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Paladino draconide, Giuramento di Devozione. Ha perso le ali nel collasso del portale di Valerius (Drago senza Ali) e porta la gemma solare nell'orbita: Occhiosole di Lendys. Ha aperto con la chiave del suo castello in fiamme lo scrigno di famiglia con l'amuleto della sacra stirpe dei Draghi Spinati.",
@@ -966,7 +1034,9 @@
       "id": 34,
       "kind": "party",
       "title": "Irath, Occhiosole di Lendys",
-      "updatedAt": "2026-12-27T11:14:18.631Z"
+      "updatedAt": "2026-12-27T11:14:18.631Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Le mongolfiere si sgonfiano sulla Distesa di Glacis; raptor modificati tendono una trappola nella gola dell'isola di Oros Vulk, tra frecce, alabarde e geyser velenosi. I raptor giacciono esanimi davanti alla foresta primordiale. La statuetta di Fiona è inspiegabilmente agitata.\n\n— Riassunto di VARYANON",
@@ -976,7 +1046,9 @@
       "id": 33,
       "kind": "session",
       "title": "Isola di Oros Vulk",
-      "updatedAt": "2026-12-27T11:14:18.619Z"
+      "updatedAt": "2026-12-27T11:14:18.619Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Stanza congelata con il cubo Auromsol, che inglobò la Sfera della Luce Perenne. Maghi di Vanthraxx in ritirata risvegliano Auromsol, che ingloba Enel e Otto e spruzza acido. Fiona estrae la Sfera; Auromsol ridotto in poltiglia. La Sfera si protegge con uno scudo di ghiaccio magico perenne, apribile solo con una formula alchemica dei tempi morti. Zulma ringrazia, rifornimento al Suq e dono di due mongolfiere. Boreas segue il gruppo verso la Distesa di Glacis: dieci giorni e dieci notti di volo.\n\n— Riassunto di VARYANON",
@@ -986,7 +1058,9 @@
       "id": 32,
       "kind": "session",
       "title": "Auromsol e Sfera della Luce Perenne",
-      "updatedAt": "2026-12-27T11:14:18.607Z"
+      "updatedAt": "2026-12-27T11:14:18.607Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Statua di dea sconosciuta, spettri, e il tradimento di Relic, sicario del clan dei Ratti della Piaga, che sequestra Enel attraverso il portale di Tesla. Mefit ed elementali della terra fino alla stanza del giudizio dell'Homunculus: sacrificio, preghiera e doni permettono il passaggio.\n\n— Riassunto di VARYANON",
@@ -996,7 +1070,9 @@
       "id": 31,
       "kind": "session",
       "title": "Tradimento di Relic",
-      "updatedAt": "2026-12-27T11:14:18.594Z"
+      "updatedAt": "2026-12-27T11:14:18.594Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Boreas, draconide bianco corazzato, segue il gruppo. L'accampamento dello scavo è conquistato dalle forze di Vanthraxx; il generale orco Vrakov li scopre. Battaglia snervante, Loki decapita Vrakov. Nello scavo: sale di traduzione glifi, ponti su pece bollente, lame di pietra, Specchi di luce lunare, statua di divinità sconosciuta e monito criptico. Zarak e Loki pagano gli errori.\n\n— Riassunto di VARYANON",
@@ -1006,7 +1082,9 @@
       "id": 30,
       "kind": "session",
       "title": "Accampamento dello scavo e Vrakov",
-      "updatedAt": "2026-12-27T11:14:18.582Z"
+      "updatedAt": "2026-12-27T11:14:18.582Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Ingresso al palazzo con parola d'ordine, pergamena e sigillo reale. Malik trae potere da un patto con un diavolo minore; il Warlock sacrifica il corpo liberando Hazram l'Arido. Colpo finale di Zarak. Zulma diventa regina di Zahar, settimane di festeggiamenti, emissari e Boreas la Lancia d'Alabastro da Picco d'Inverno. Lasciapassare per lo scavo: da settimane nessuna notizia dall'accampamento.\n\n— Riassunto di VARYANON",
@@ -1016,7 +1094,9 @@
       "id": 29,
       "kind": "session",
       "title": "Gran Visir Malik e Regina Zulma",
-      "updatedAt": "2026-12-27T11:14:18.570Z"
+      "updatedAt": "2026-12-27T11:14:18.570Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Irath e Otto ottengono la parola d'ordine del palazzo; Loki, Enel e Fiona salvano gli Accademici e ottengono la pergamena contro le difese necrotiche di Malik; Hiril e Loki rubano l'effige reale nel mausoleo. Riposo prima dell'assalto al palazzo.\n\n— Riassunto di VARYANON",
@@ -1026,7 +1106,9 @@
       "id": 28,
       "kind": "session",
       "title": "Tre attacchi simultanei",
-      "updatedAt": "2026-12-27T11:14:18.557Z"
+      "updatedAt": "2026-12-27T11:14:18.557Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Re Elthandio mette alla prova gli eroi; Loki risucchiato in un anello maledetto a forma di teschio. Colosso sconfitto, reliquia purificata, imboscata delle Guardie di Sabbia e Capitano troppo potente; Otto ribalta la situazione. Riposo nell'accampamento della resistenza di Zulma: la spia ha tre incarichi.\n\n— Riassunto di VARYANON",
@@ -1036,7 +1118,9 @@
       "id": 27,
       "kind": "session",
       "title": "Re Elthandio e resistenza di Zulma",
-      "updatedAt": "2026-12-27T11:14:18.546Z"
+      "updatedAt": "2026-12-27T11:14:18.546Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Otto si risveglia diavolesco e pronuncia il nome Bael; terrore negli occhi di Fiona. Segreti che potrebbero incrinare il party. Nella sala del trono qualcosa di enorme li mette alla prova.\n\n— Riassunto di VARYANON",
@@ -1046,7 +1130,9 @@
       "id": 26,
       "kind": "session",
       "title": "Bael",
-      "updatedAt": "2026-12-27T11:14:18.532Z"
+      "updatedAt": "2026-12-27T11:14:18.532Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Fiona torna integra nel corpo ma devastata nella mente; spettri e corvi sconfitti, esplosione necrotica e caduta nel Tempio Dimenticato. Reliquia di Zulma da purificare; cappella chiusa da serratura a tre chiavi, costrutti sconfitti, gruppo diviso: Loki e Irath con brocche d'acqua benedetta, Enel e Fiona tra spezie, Zarak e Hiril col libro. Chiavi trovate, sorprese in arrivo. Otto incosciente trasportato da Irath.\n\n— Riassunto di VARYANON",
@@ -1056,7 +1142,9 @@
       "id": 25,
       "kind": "session",
       "title": "Tempio Dimenticato",
-      "updatedAt": "2026-12-27T11:14:18.520Z"
+      "updatedAt": "2026-12-27T11:14:18.520Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Topi fantasma, spezierie sigillate dalla necromanzia, bische clandestine e colossi zuccosi a Zahar. Codici dei depositi inferiori del palazzo reale; sigillo necromantico del Gran Visir in un antico tempio; Wraith e il risveglio del Signore dei Corvi. Fiona è sparita.\n\n— Riassunto di VARYANON",
@@ -1066,7 +1154,9 @@
       "id": 24,
       "kind": "session",
       "title": "Codici e Signore dei Corvi",
-      "updatedAt": "2026-12-27T11:14:18.507Z"
+      "updatedAt": "2026-12-27T11:14:18.507Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Otto conquista in parte la fiducia del Patrono, un diavolo di Azmodan, e ottiene i Guanti della Tarasca Astrale. Riposo e rifornimenti da Zik-Zat. A Zahar, da una taverna alle fogne: lucertoloni, quasi morte, botola d'uscita e coprifuoco da eludere.\n\n— Riassunto di VARYANON",
@@ -1076,7 +1166,9 @@
       "id": 23,
       "kind": "session",
       "title": "Zahar e coprifuoco",
-      "updatedAt": "2026-12-27T11:14:18.496Z"
+      "updatedAt": "2026-12-27T11:14:18.496Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Verso Zahar, grande città del deserto. Oasi lussureggiante e oscura: bagno per Fiona, Zarak e Otto, Irath cerca di togliersi il marchio maledetto. Svelato il miraggio: sciacalli e Bestie Distorcenti, poi Morrigan, sacerdotessa necromante millenaria. Irath, Loki e Zarak pongono fine al suo regno psicologico. La pietra di Otto nasconde un'entità oltre il pensabile; l'altare si muove al comando del suo Patrono.\n\n— Riassunto di VARYANON",
@@ -1086,7 +1178,9 @@
       "id": 22,
       "kind": "session",
       "title": "Oasi di Morrigan",
-      "updatedAt": "2026-12-27T11:14:18.484Z"
+      "updatedAt": "2026-12-27T11:14:18.484Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Loki torna ferito ma ha salvato Relic; il Djinn Thistle è un nemico invisibile. Scorpioni delle dune e capo branco Skarabak fatti esplodere. Scout goblin catturato, torturato e ucciso da Irath. Villaggio Silt-Glow in uno scheletro primordiale; capo tribù Krix-Krix, cieco dai poteri psichici, sconfitto; mappa recuperata e anello ancestrale donato a Irath. Fuga inseguita dall'élite goblin dopo il ritardo di Hiril.\n\n— Riassunto di VARYANON",
@@ -1096,7 +1190,9 @@
       "id": 21,
       "kind": "session",
       "title": "Deserto di Solis e Silt-Glow",
-      "updatedAt": "2026-12-27T11:14:18.472Z"
+      "updatedAt": "2026-12-27T11:14:18.472Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Albero gigantesco, folletti agguerriti, esercito di Vanthraxx con cisterne magiche. Battaglia estenuante con alleati improbabili e ritorni in vita; la speranza vince. Vanthraxx è attivo su più fronti: uno scavo nel Deserto di Solis può nascondere verità scottanti. Loki è sparito.\n\n— Riassunto di VARYANON",
@@ -1106,7 +1202,9 @@
       "id": 20,
       "kind": "session",
       "title": "Battaglia per la Foresta di Smeraldo",
-      "updatedAt": "2026-12-27T11:14:18.458Z"
+      "updatedAt": "2026-12-27T11:14:18.458Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Comodità di Zuk-Zut alle spalle; foresta oscura corrotta da Talona, quasit invisibili sconfitti da Loki e Otto. Caverna della viverna psichica che usava Thistle come burattino; Hiril la uccide col randello incantato e ottiene premio/maledizione. Otto vede i compagni pietrificati e una bacchetta che lo chiama. Caverna in crollo, Thistle sulle spalle di Irath, Otto vorrebbe disintegrarlo.\n\n— Riassunto di VARYANON",
@@ -1116,7 +1214,9 @@
       "id": 19,
       "kind": "session",
       "title": "Foresta corrotta e viverna psichica",
-      "updatedAt": "2026-12-27T11:14:18.446Z"
+      "updatedAt": "2026-12-27T11:14:18.446Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Fuga dalle prigioni, Zarak sembrava perduto, Fiona torna con armatura ancestrale, Loki alleggerisce Zarak. Negli Archivi Proibiti si cerca di salvare Hiril dal Guardiano Errante e trovare Vilfronda; Irath prende a pugni gli scaffali. Nel tomo proibito una mappa e qualcosa rinchiuso da tempo. Zarak scopre di essere figlio di un semidio: Lolth contrasta Shar, che vuole il suo sangue per Vanthraxx. Zarak vince ed esce con una spada ancestrale. Fuga dal condotto di scarico; fuori città un goblin su mulo a sei zampe che rutta bolle di sapone va ascoltato.\n\n— Riassunto di VARYANON",
@@ -1126,7 +1226,9 @@
       "id": 18,
       "kind": "session",
       "title": "Archivi Proibiti e fuga dalla Torre",
-      "updatedAt": "2026-12-27T11:14:18.434Z"
+      "updatedAt": "2026-12-27T11:14:18.434Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Irath gioca al gatto e al topo con le guardie per aver risparmiato una vita; Hiril tiene per sé il Condotto dei Sospiri; Zarak scopre traffici loschi e muore; Loki e Otto, allucinati dall'oro, non vedono la corruzione della Casa d'Aste; Enel diventa eroe popolare uccidendo un capitano corrotto.\n\n— Riassunto di VARYANON",
@@ -1136,7 +1238,9 @@
       "id": 17,
       "kind": "session",
       "title": "Conseguenze a Veridiana",
-      "updatedAt": "2026-12-27T11:14:18.423Z"
+      "updatedAt": "2026-12-27T11:14:18.423Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Veridiana, capitale della Foresta di Smeraldo: Fondaco del Lamento, bassifondi criminali, aiuto della druida Hiril per accedere al piano commerciale e borghese. Dove non c'è furto e forza bruta ci saranno astuzia, inganno e perfidia. Magister Thaladar sa più di quanto mostra.\n\n— Riassunto di VARYANON",
@@ -1146,7 +1250,9 @@
       "id": 16,
       "kind": "session",
       "title": "Veridiana e Magister Thaladar",
-      "updatedAt": "2026-12-27T11:14:18.410Z"
+      "updatedAt": "2026-12-27T11:14:18.410Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "La famiglia di Thordak nascondeva l'omicidio dell'Alto Elfo Narfam; Otto, Loki e Thordak spezzano la maledizione e liberano Narfam. Nella fuga dal crollo, Bram e Relic restano indietro. Il Giullare rivela la sua essenza: Vorath, Divoratore degli Echi. Irath sfoga la rabbia e Thordak sacrifica l'elsa di Narfam: Vorath ridotta in polvere. Lance runiche e un ufficiale scortano il gruppo a Veridiana, nei quartieri malfamati; storie parallele verso l'Arcanista Anziano e Vilfronda.\n\n— Riassunto di VARYANON",
@@ -1156,7 +1262,9 @@
       "id": 15,
       "kind": "session",
       "title": "Cuore di Narfam e Vorath",
-      "updatedAt": "2026-12-27T11:14:18.396Z"
+      "updatedAt": "2026-12-27T11:14:18.396Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Golem colossale, Custodi di Ferro e Giullare che rapisce Thordak; autodistruzione del golem e varco acido. Cripta Solenne di entità forse superiori agli dei: tributi, addii e trasformazioni. Vaelin, consigliere traditore di Skryfall, viene distrutto dal warlock Otto, premiato con un oggetto magico unico e un'informazione: prossima destinazione Veridiana, capitale della Foresta di Smeraldo, attraverso il Cammino di Narfam. Guida il minatore Bram, luce dell'elsa della spada di Narfam; Vermi della Terra e Falene della Morte fino alla porta di Ossidiana del Cuore della Montagna, guardata da Khaz-Mud il FangoForgia, sconfitto da Loki ora demoniaco. Rumori nella roccia: qualcuno li segue.\n\n— Riassunto di VARYANON",
@@ -1166,7 +1274,9 @@
       "id": 14,
       "kind": "session",
       "title": "Golem, Cripta Solenne e Veridiana",
-      "updatedAt": "2026-12-27T11:14:18.379Z"
+      "updatedAt": "2026-12-27T11:14:18.379Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Scala a chiocciola, bernoccoli e scambi d'abiti; corridoi presidiati dalle truppe di Vanthraxx. Camera della tortura con ragni d'ombra, scheletro ingabbiato amico di Otto, botola in un cunicolo. Laboratorio di Vane, alchimista di corte maledetto a cercare la pozione del Cuore di Aethelgard; in pace, regala il Cuore a Fiona per rimontare l'Alambicco delle Ere. Poi due camere, tre colossi non morti e un golem gigantesco su piastra a pressione con liquido verde. Enel rompe la valvola del boiler: pressione alle stelle, il golem si muove.\n\n— Riassunto di VARYANON",
@@ -1176,7 +1286,9 @@
       "id": 13,
       "kind": "session",
       "title": "Sotterranei e Vane l'Alchimista",
-      "updatedAt": "2026-12-27T11:14:18.361Z"
+      "updatedAt": "2026-12-27T11:14:18.361Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Lotta contro incubi e nemesi; il Giullare, battuto ma non sconfitto, scompare nelle segrete della Guglia del Tuono Eterno e già pregusta la vendetta. Gli eroi si catapultano nell'oscurità per salvare Skryfall.\n\n— Riassunto di VARYANON",
@@ -1186,7 +1298,9 @@
       "id": 12,
       "kind": "session",
       "title": "Il Giullare",
-      "updatedAt": "2026-12-27T11:14:18.344Z"
+      "updatedAt": "2026-12-27T11:14:18.344Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Atrio dei trofei vandalizzato dai mercenari di Vanthraxx; passaggio dimensionale nel mosaico non sigillato. Nella sala delle biblioteche ci si fida solo di chi è accanto; prove, battaglie ed enigmi fino al Mastro Bibliotecario, megacostrutto di inchiostro, pagine e ingranaggi, esploso grazie alla ferocia necrotica di Loki. Sala del trono custodita dal Giullare di corte, ingannato da Vanthraxx, che svela paure e nemesi degli eroi.\n\n— Riassunto di VARYANON",
@@ -1196,7 +1310,9 @@
       "id": 11,
       "kind": "session",
       "title": "Castello della Guglia del Tuono Eterno",
-      "updatedAt": "2026-12-27T11:14:18.327Z"
+      "updatedAt": "2026-12-27T11:14:18.327Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Il tubo di Zarak è un sifone dell'anima: ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi. Irath apre con la chiave del suo castello in fiamme uno scrigno di famiglia: amuleto della sacra stirpe dei Draghi Spinati. Otto potenzia la Scheggia del Vuoto in un circolo mistico. Enel scopre che il fratello è morto lasciando un messaggio criptico. Loki ritrova Relic Naso d'Oro.\n\n— Riassunto di VARYANON",
@@ -1206,7 +1322,9 @@
       "id": 10,
       "kind": "session",
       "title": "Sifone dell'anima e amuleto",
-      "updatedAt": "2026-12-27T11:14:18.309Z"
+      "updatedAt": "2026-12-27T11:14:18.309Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Salvataggio del re Skryfall: assemblamento e contenimento della Bobina. Un'entità oscura cerca una nuova casa e il sospetto di tradimento incrina la fiducia. Il Guardiano del Ponte, Golem di Pietra Runica Nanica, sbarra il passaggio verso la Guglia del Tuono Eterno. Un'esplosione porta nel Sancta Sanctorum di Valerius, braccio destro di Vanthraxx; Tesla crea portali interdimensionali senza controllarli del tutto. Arthas l'Eterno, generale dei Recisi corrotto dal vuoto, mette alla prova il gruppo; Enel lo stritola con le radici. Statua leonina, lapide, scrigno, cerchio alchemico e il corpo di Arthas restano un enigma.\n\n— Riassunto di VARYANON",
@@ -1216,7 +1334,9 @@
       "id": 9,
       "kind": "session",
       "title": "Skryfall, il Guardiano del Ponte e Arthas",
-      "updatedAt": "2026-12-27T11:14:18.295Z"
+      "updatedAt": "2026-12-27T11:14:18.295Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Nottata agitata all'accampamento; grotta psichica e lotta contro se stessi. Sconfitto il Tessitore, Thordak subisce le conseguenze del contratto di Thistle e grazie a Sibilus avrà una spada magica. Fiona è attirata da un relitto con scrigno oscuro. Un pezzo del Crogiolo dei Sette Fuochi, manufatto Thay creduto perduto, viene recuperato da Kaelen. Thistle sparisce cancellando la sua presenza con un incantesimo mnemonico. Si prospetta la porta verso il regno di Skyfall.\n\n— Riassunto di VARYANON",
@@ -1226,7 +1346,9 @@
       "id": 8,
       "kind": "session",
       "title": "Grotta psichica e Crogiolo dei Sette Fuochi",
-      "updatedAt": "2026-12-27T11:14:18.283Z"
+      "updatedAt": "2026-12-27T11:14:18.283Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Conseguenze del portale: Thordak si copre con un sacco di iuta, Irath perde parte del lignaggio ma ne esce più forte. Segugi Ombra, Api Regine ammaliatrici, formiche corazzate e vespe giganti sulle Vette di Aethelgard. Arriva il Capitano Kaelen con una missione suicida, poi Thistle, halfling infido che vende merci strane. Zarak fa tiro a bersaglio con Irath che russa.\n\n— Riassunto di VARYANON",
@@ -1236,7 +1358,9 @@
       "id": 7,
       "kind": "session",
       "title": "Vette di Aethelgard",
-      "updatedAt": "2026-12-27T11:14:18.265Z"
+      "updatedAt": "2026-12-27T11:14:18.265Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Il nome Vanthraxx risuona nelle menti: chi o cosa è, perché voleva il potere di Shurruth, come ha soggiogato un drago elementale? Shugar e Valerius erano burattini di qualcosa di più grande. Il portale collassato di Valerius catapulta il gruppo in un luogo ostile e ignoto a tutti tranne uno, che lo conosce perché lì sono nati i suoi poteri.\n\n— Riassunto di VARYANON",
@@ -1246,7 +1370,9 @@
       "id": 6,
       "kind": "session",
       "title": "Vanthraxx",
-      "updatedAt": "2026-12-27T11:14:18.252Z"
+      "updatedAt": "2026-12-27T11:14:18.252Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Acqua fino alla vita e corpi putridi; trovata la chiave, distrutti scheletri e spettri, il gruppo raggiunge il centro del rituale. Irath comprende la natura del rituale grazie alle origini draconiche; risolto l'enigma delle ampolle e spezzato il sigillo, un antico negromante difende l'oggetto principale del rituale. Quasi sconfitto, apre un portale e fa sparire la cassa. L'acqua sospesa dalla Stasi idrica travolge il gruppo; Enel trova la fuga. Riposo breve ai piedi dell'osservatorio sulla scogliera; visione di un Drago Minore reietto. Bisogna fermare il rituale.\n\n— Riassunto di VARYANON",
@@ -1256,7 +1382,9 @@
       "id": 5,
       "kind": "session",
       "title": "Ponte inferiore e negromante",
-      "updatedAt": "2026-12-27T11:14:18.186Z"
+      "updatedAt": "2026-12-27T11:14:18.186Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "La nave è lo scenario di un rituale oscuro di una setta draconica sconosciuta. Superate trappole e Mimic, sul ponte principale resti di un rituale di tracciamento e sottomissione draconica; spiriti non aggressivi della ciurma, calici di sangue, candele gelide, ombre draconiche, formule arcane. Sala da pranzo con trappola velenosa, alloggi e botola per il ponte inferiore.\n\n— Riassunto di VARYANON",
@@ -1266,7 +1394,9 @@
       "id": 4,
       "kind": "session",
       "title": "Soffio del Vento: il rituale",
-      "updatedAt": "2026-12-27T11:14:18.171Z"
+      "updatedAt": "2026-12-27T11:14:18.171Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Assedio estenuante e sanguinoso; i coboldi sono grati per essere stati salvati. Varnoth è sconvolta dai suoi vecchi soldati risorti che hanno attaccato la città; Tarak piange l'orto di piante magiche distrutto dall'esercito di non morti. Runara, in veste reale, indica la strada verso la conoscenza del male che attanaglia l'Isola dei Draghi delle Tempeste e i Reami Dimenticati. La nave Soffio del Vento nasconde più di quanto sembri.\n\n— Riassunto di VARYANON",
@@ -1276,7 +1406,9 @@
       "id": 3,
       "kind": "session",
       "title": "Assedio di Sonno del Drago",
-      "updatedAt": "2026-12-27T11:14:18.153Z"
+      "updatedAt": "2026-12-27T11:14:18.153Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "La scoperta delle Grotte di Micosina ha aperto un mondo arcano e maledetto. Shurruth, dato per disperso, rivive sotto l'isola di Sonno del Drago. A chi apparteneva la nave incagliata vicino alle grotte? Cosa collegava maledizione dei funghi viola, cristalli neri e nave? Perché Runara ha sconsigliato la strada maestra e chi ha attaccato l'aasimar Loki?\n\n— Riassunto di VARYANON",
@@ -1286,7 +1418,9 @@
       "id": 2,
       "kind": "session",
       "title": "Le Grotte di Micosina",
-      "updatedAt": "2026-12-27T11:14:18.140Z"
+      "updatedAt": "2026-12-27T11:14:18.140Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "body": "Runara, Varnhox e Tarak: chi sarà l'intruso? Da dove arrivano gli zombi marinai e chi ha attirato la loro aura maledetta? Chi è davvero Loki e perché è così temuto? Cosa nasconde la Fonte delle Acque Sorgive che Runara ha detto di cercare? L'incontro con l'orsogufo ha portato al ritrovamento di un ninnolo arcano potente: un artiglio dell'alto drago rosso Shurruth. Runara aveva previsto l'arrivo alle sorgenti curative per spingere il gruppo a eliminare la maledizione sull'artiglio? Shurruth è ancora vivo, e dov'è? Runara avrà curato Thordak e parlato con Loki delle sue origini? Dove condurranno le centinaia di caverne in riva al laghetto? Quali sono i veri piani di Runara per il gruppo?",
@@ -1296,7 +1430,9 @@
       "id": 1,
       "kind": "session",
       "title": "Domande aperte: Runara, Loki e la Fonte",
-      "updatedAt": "2026-12-27T11:14:18.114Z"
+      "updatedAt": "2026-12-27T11:14:18.114Z",
+      "mapDataUrl": "",
+      "photoDataUrl": ""
     },
     {
       "id": 69,
@@ -1307,7 +1443,8 @@
       "extra": "«Accetto. Se questo è il prezzo per proteggere chi non può difendersi, lo prendo.» La gemma solare nell'orbita, il velo sull'occhio e il titolo Occhiosole di Lendys.",
       "mapDataUrl": "",
       "createdAt": "",
-      "updatedAt": ""
+      "updatedAt": "",
+      "photoDataUrl": ""
     },
     {
       "id": 70,
@@ -1318,7 +1455,8 @@
       "extra": "Figura · Divinità draconica — Mechanus",
       "mapDataUrl": "",
       "createdAt": "",
-      "updatedAt": ""
+      "updatedAt": "",
+      "photoDataUrl": ""
     }
   ],
   "state": {

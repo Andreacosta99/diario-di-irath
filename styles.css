@@ -1368,6 +1368,10 @@ body,.box-scroll{overflow-anchor:none}
 .lore-filter select:focus{border-color:var(--red)}
 .lore-check{min-height:40px;border:1px solid #d9d9d9;background:#fff;padding:6px 10px;cursor:pointer}
 .lore-check input{width:16px;height:16px;accent-color:var(--red)}
+.party-photo{margin-top:12px}
+.party-photo-preview{border:1px solid #d9d9d9;background:#fafafa;padding:8px}
+.party-photo-preview img{display:block;margin:0 auto;max-height:320px;width:auto;max-width:100%;object-fit:contain}
+.party-photo .actions{margin-top:8px}
 .lore-map{margin-top:12px}
 .lore-map-thumb{display:block;width:100%;cursor:zoom-in;border:1px solid #d9d9d9;background:#fafafa;padding:0}
 .lore-map-thumb img{display:block;margin:0 auto;max-height:288px;width:auto;max-width:100%;object-fit:contain}

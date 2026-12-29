@@ -127,6 +127,7 @@ const ICON_PATHS = {
   rotate: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
   headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/><path d="M21 19a4 4 0 0 1-4 3h-3"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
 };
 function icon(name, size) {
@@ -223,6 +224,99 @@ const DISCORD_LORE = [
   { title: "Titoli precedenti di Irath", extra: "Titoli · Spezzacatene della Cenere Viva, Scagliavelata della Giustizia", body: "Prima di Occhiosole di Lendys, Irath ha portato altri due titoli, ognuno con un bonus e un malus permanenti e leggeri.\n\nSpezzacatene della Cenere Viva (8 dicembre 2026), ottenuto rivivendo cinque prove della sua giovinezza — il Giorno della Cenere Fredda, la Promessa Sussurrata tra i Vicoli, il Banchetto delle Maschere Sottili, l'Ultima Notte Prima del Bivio e il Respiro Sotto la Pioggia. Bonus Spezzacatene: +1 alle prove di Forza (Atletica) o ai tiri salvezza per liberarsi da intralcio/costrizione. Malus della Cenere Viva: −1 alle prove di Destrezza (Furtività) o ai tiri per agire con discrezione quando la tensione sale — la brace sotto la cenere non è mai davvero spenta.\n\nScagliavelata della Giustizia (16 dicembre 2026), ricevuto nella notte in mongolfiera dopo aver accettato Lendys: richiama le scaglie nere e la benda/velo che cela la gemma solare. Bonus Occhio Dietro il Velo: +1 ai tiri di Saggezza (Intuizione) per cogliere falsità, doppi fini o intenti celati. Malus Rigore della Sentenza: −1 ai tiri di Carisma (Persuasione) per ammorbidire una posizione, patteggiare o appellarsi alla compassione.\n\nIl 18 dicembre 2026 il titolo è stato sostituito da Irath, Occhiosole di Lendys (riduzione di 5 al danno radioso subito; malus sul danno necrotico/oscuro subito), che è il titolo attuale in scheda.\n\nFonte: chat Discord con VARYANON inoltrata da Andrea il 29 dicembre 2026." },
   { title: "Ametista viola scuro nello scudo", extra: "Oggetto · Incastonata il 23 dicembre 2026", body: "Il 23 dicembre 2026 Irath ha incastonato l'ametista viola scuro nel suo scudo. La pietra era tra gli oggetti annotati da ottobre (insieme alla Cintura della forza del gigante delle colline); l'incastonatura è l'ultimo gesto registrato prima della Distesa di Glacis e dell'isola di Oros Vulk. Che effetto abbia la pietra nello scudo non è ancora stato dichiarato dal Master.\n\nFonte: chat Discord con VARYANON inoltrata da Andrea il 29 dicembre 2026." },
 ];
+/* Schede party aggiornate il 2026-12-29 su richiesta di Andrea: Hiril è
+   compagna della Compagnia (non semplice alleata) e le schede degli altri
+   sette riportano solo dati noti da riassunti, chat Discord e materiali
+   forniti da Andrea. Ruolo/razza/classe solo se noti; campi modificabili.
+   Inserimento una tantum in normalizeState (marcatore partySchedeAt):
+   sostituisce le vecchie schede predefinite e, se Andrea ha già modificato
+   una scheda, aggiunge l'aggiornamento in fondo senza cancellare le sue
+   modifiche. Le foto party (photoDataUrl) non vengono mai toccate. */
+const PARTY_UPDATES = [
+  {
+    "body": "Ruolo e identità\nCompagna della Compagnia dei Sette e druida. È il Guardiano della Volpe Argentata, scelta da Argento, il Dio Volpe. Razza e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nHiril è cresciuta nel Bosco Frondoso, foresta antica che lambisce le mura di Veridiana, la grande città degli elfi. I genitori erano custodi di un piccolo santuario dedicato a Silvanus, ma nel bosco tutti veneravano un'entità più antica e locale: Argento, spirito stesso della foresta. Da bambina imparava le erbe curative dalla madre e il linguaggio degli animali dal padre.\n\nNell'anno della Cometa di Sangue, il druido anziano Morgath lesse i segni di una profezia: Vanthraxx, il Drago del Vuoto, sta per risvegliarsi e il suo primo obiettivo è Argento; se il Dio Volpe verrà divorato, la foresta morirà e l'oscurità si estenderà ovunque. Quella notte Hiril sognò Argento rannicchiata ai piedi della Grande Quercia, con gli animali terrorizzati dietro di lei e l'oscurità a forma di drago sopra di loro: «Aiutami, piccola custode…». Al risveglio, sulla guancia destra le era apparso il Marchio della Luna d'Argento: una mezzaluna stilizzata circondata da piccole stelle, luminosa come diamanti purissimi. Morgath le affidò la sua collana, un antico amuleto di diaspro, e la mandò a Veridiana per cercare nei grandi archivi e nelle biblioteche proibite i primi indizi su come salvare Argento e fermare Vanthraxx.\n\nEventi e oggetti noti\nA Veridiana ha aiutato la Compagnia ad accedere al piano commerciale e borghese e ha tenuto per sé il Condotto dei Sospiri. Negli Archivi Proibiti il gruppo ha cercato di salvarla dal Guardiano Errante. Nella foresta corrotta ha ucciso la viverna psichica con il randello incantato, ottenendo un premio/maledizione non ancora chiarito. Il suo ritardo ha complicato la fuga dall'élite goblin nel Deserto di Solis; nel Tempio Dimenticato era con Zarak e il libro, e a Zahar ha rubato l'effige reale nel mausoleo insieme a Loki. Oggetti noti: collana-amuleto di diaspro di Morgath e randello incantato.\n\nRelazione con Irath\nÈ una compagna della Compagnia e condivide con Irath la lotta contro Vanthraxx. Nei materiali disponibili non è descritto un legame personale più specifico: questo campo resta modificabile.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti e dai materiali forniti da Andrea; tutti i campi restano modificabili.",
+    "extra": "Compagnia dei Sette · Druida — Guardiano della Volpe Argentata",
+    "oldBody": "Druida incontrata a Veridiana: ha aiutato il gruppo ad accedere al piano commerciale e borghese, tenuto per sé il Condotto dei Sospiri e ucciso la viverna psichica col randello incantato, ottenendo premio/maledizione.",
+    "oldExtra": "Alleata del gruppo · Druida",
+    "title": "Hiril"
+  },
+  {
+    "body": "Ruolo e identità\nCompagno della Compagnia dei Sette. Razza, classe e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nAll'inizio della campagna restava aperta la domanda se Runara lo avesse curato e avesse parlato con Loki delle sue origini. Dopo il collasso del portale di Valerius, Thordak si è coperto con un sacco di iuta. Ha subito le conseguenze del contratto di Thistle e, grazie a Sibilus, avrebbe dovuto ricevere una spada magica: esito e proprietà non sono chiariti nei riassunti.\n\nIl suo passato familiare è legato all'Alto Elfo Narfam: la famiglia di Thordak ne nascondeva da generazioni l'omicidio. Insieme a Otto e Loki ha spezzato la maledizione e liberato Narfam; durante la fuga dal crollo Bram e Relic sono rimasti indietro. Quando il Giullare ha rivelato la sua vera essenza, Vorath, Divoratore degli Echi, Thordak ha sacrificato l'elsa di Narfam: Vorath è stata ridotta in polvere. In precedenza era stato rapito dal Giullare nei sotterranei di Skryfall.\n\nEventi e oggetti noti\nContratto di Thistle e sue conseguenze; possibile spada magica promessa tramite Sibilus; elsa di Narfam, sacrificata contro Vorath.\n\nRelazione con Irath\nCompagno della Compagnia: insieme a Irath ha affrontato e sconfitto Vorath, con Irath che sfogava la rabbia e Thordak che compiva il sacrificio dell'elsa. Altri dettagli personali non sono noti.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti forniti da Andrea; tutti i campi restano modificabili.",
+    "extra": "Compagnia dei Sette · Razza e classe non note",
+    "oldBody": "La sua famiglia nascondeva da generazioni l'omicidio dell'Alto Elfo Narfam; ha sacrificato l'elsa di Narfam per ridurre Vorath in polvere. Runara doveva curarlo. Dopo il portale di Valerius si è coperto con un sacco di iuta.",
+    "oldExtra": "Compagnia dei Sette",
+    "title": "Thordak"
+  },
+  {
+    "body": "Ruolo e identità\nCompagno della Compagnia dei Sette. Era un aasimar ed è diventato demoniaco nello spirito e nella forma; classe e altri dati di scheda non sono noti. Chi sia davvero e perché sia così temuto resta una domanda aperta fin dalle prime sessioni.\n\nStoria nota\nA Sonno del Drago qualcuno lo ha attaccato e Runara doveva parlargli delle sue origini. Nella Guglia del Tuono Eterno ha fatto esplodere il Mastro Bibliotecario con la sua ferocia necrotica. Ha sconfitto Khaz-Mud il FangoForgia alla porta di Ossidiana del Cuore della Montagna, già in forma demoniaca, e con Otto e Thordak ha spezzato la maledizione di Narfam. Ha ritrovato Relic Naso d'Oro, suo fidato compagno, poi rivelatosi sicario del clan dei Ratti della Piaga.\n\nA Veridiana, allucinato dall'oro insieme a Otto, non ha visto la corruzione della Casa d'Aste; durante la fuga dagli Archivi Proibiti ha alleggerito Zarak. Con Otto ha sconfitto i quasit invisibili nella foresta corrotta. Dopo la battaglia per la Foresta di Smeraldo era sparito; è tornato ferito nel Deserto di Solis, ma aveva salvato Relic. Con Irath e Zarak ha posto fine al regno psicologico di Morrigan. A Zahar è stato risucchiato in un anello maledetto a forma di teschio, ha salvato gli Accademici con Enel e Fiona e ha rubato l'effige reale con Hiril. Allo scavo ha decapitato il generale orco Vrakov.\n\nEventi e oggetti noti\nTrasformazione demoniaca; anello maledetto a forma di teschio; legame con Relic Naso d'Oro, poi traditore del gruppo.\n\nRelazione con Irath\nCompagno della Compagnia, ma quasi un opposto morale: VARYANON ha descritto Irath come onesto, contrario ai sotterfugi e fedele alle regole, «esattamente l'esatto opposto di Loki». Hanno comunque combattuto fianco a fianco, per esempio contro Morrigan.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti e dalla chat Discord forniti da Andrea; tutti i campi restano modificabili.",
+    "extra": "Compagnia dei Sette · Aasimar diventato demoniaco — classe non nota",
+    "oldBody": "Un tempo aasimar, ora demoniaco nello spirito e nella forma; chi è davvero e perché è così temuto resta una domanda aperta. Ha fatto esplodere il Mastro Bibliotecario con la ferocia necrotica e decapitato Vrakov. Il suo fidato Relic si è rivelato un sicario.",
+    "oldExtra": "Compagnia dei Sette",
+    "title": "Loki"
+  },
+  {
+    "body": "Ruolo e identità\nCompagno della Compagnia dei Sette. Razza, classe e altri dati di scheda non sono noti dai materiali disponibili; nei riassunti usa radici e poteri legati alla natura, senza che la classe sia dichiarata.\n\nStoria nota\nSul Soffio del Vento ha trovato la via di fuga quando l'acqua sospesa dalla Stasi idrica ha travolto il gruppo. A Skryfall ha stritolato Arthas l'Eterno con le radici. Ha scoperto che suo fratello è morto lasciandogli un messaggio criptico, il cui contenuto resta da chiarire. Nei sotterranei ha rotto la valvola del boiler, facendo salire la pressione e muovere il golem colossale.\n\nA Veridiana è diventato un eroe popolare uccidendo un capitano corrotto. Nel Tempio Dimenticato era con Fiona tra le spezie mentre il gruppo cercava le tre chiavi; a Zahar ha salvato gli Accademici con Loki e Fiona, ottenendo la pergamena contro le difese necrotiche di Malik. Allo scavo, Relic lo ha sequestrato attraverso il portale di Tesla. Nella stanza congelata, Auromsol lo ha inglobato insieme a Otto prima di essere ridotto in poltiglia.\n\nEventi e oggetti noti\nMessaggio criptico del fratello morto; sequestro da parte di Relic; inglobamento in Auromsol. Nella chat Discord, Irath rimuginava su un simbolo mostratogli da Enel, poi collegato alla Foresta di Smeraldo.\n\nRelazione con Irath\nCompagno della Compagnia; nessun legame personale più specifico è descritto nei materiali disponibili.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti e dalla chat Discord forniti da Andrea; tutti i campi restano modificabili.",
+    "extra": "Compagnia dei Sette · Razza e classe non note",
+    "oldBody": "Ha trovato la via di fuga dal Soffio del Vento, stritolato Arthas con le radici e ucciso un capitano corrotto a Veridiana diventando un eroe popolare. Suo fratello è morto lasciandogli un messaggio criptico. Sequestrato da Relic attraverso il portale di Tesla.",
+    "oldExtra": "Compagnia dei Sette",
+    "title": "Enel"
+  },
+  {
+    "body": "Ruolo e identità\nCompagna della Compagnia dei Sette. Razza, classe e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nNella grotta psichica è stata attirata da un relitto con uno scrigno oscuro; nella stessa impresa un pezzo del Crogiolo dei Sette Fuochi, manufatto Thay creduto perduto, è stato recuperato da Kaelen. Nei sotterranei di Skryfall, Vane l'Alchimista le ha regalato il Cuore di Aethelgard per rimontare l'Alambicco delle Ere. Dopo la fuga dalle prigioni di Veridiana è tornata con un'armatura ancestrale.\n\nA Zahar era sparita; è tornata integra nel corpo ma devastata nella mente, prima della caduta nel Tempio Dimenticato, dove era con Enel tra le spezie. Quando Otto si è risvegliato diavolesco pronunciando il nome Bael, nei suoi occhi c'era terrore: un segreto che potrebbe incrinare il party. Ha salvato gli Accademici con Loki ed Enel. Nella stanza congelata dello scavo ha estratto la Sfera della Luce Perenne da Auromsol. Sull'isola di Oros Vulk, la sua statuetta è inspiegabilmente agitata.\n\nEventi e oggetti noti\nCuore di Aethelgard e Alambicco delle Ere; armatura ancestrale; statuetta agitata a Oros Vulk; sparizione a Zahar e ritorno con la mente devastata; reazione di terrore al nome Bael.\n\nRelazione con Irath\nCompagna della Compagnia; nessun legame personale più specifico è descritto nei materiali disponibili.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti forniti da Andrea; tutti i campi restano modificabili.",
+    "extra": "Compagnia dei Sette · Razza e classe non note",
+    "oldBody": "Attirata da un relitto con scrigno oscuro; ha recuperato un pezzo del Crogiolo dei Sette Fuochi e rimontato l'Alambicco delle Ere con il Cuore di Aethelgard. Ha estratto la Sfera della Luce Perenne da Auromsol. La sua statuetta è inspiegabilmente agitata a Oros Vulk.",
+    "oldExtra": "Compagnia dei Sette",
+    "title": "Fiona"
+  },
+  {
+    "body": "Ruolo e identità\nCompagno della Compagnia dei Sette, mezzelfo/drow e figlio di un semidio. Classe e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nAlle Vette di Aethelgard ha fatto tiro a bersaglio con Irath che russava. Il suo tubo si è rivelato un sifone dell'anima: ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi. A Veridiana ha scoperto traffici loschi ed è morto; durante la fuga dalle prigioni sembrava perduto e Loki lo ha alleggerito. Negli Archivi Proibiti ha scoperto di essere figlio di un semidio: Lolth contrasta Shar, che vorrebbe il suo sangue per Vanthraxx. Zarak ha vinto ed è uscito con una spada ancestrale.\n\nCon Irath e Loki ha posto fine al regno psicologico di Morrigan; nel Tempio Dimenticato era con Hiril e il libro. A Zahar ha dato il colpo finale al Gran Visir Malik, dopo che il Warlock aveva sacrificato il corpo liberando Hazram l'Arido. Allo scavo, lui e Loki hanno pagato gli errori nelle sale di traduzione dei glifi e tra gli Specchi di luce lunare.\n\nEventi e oggetti noti\n«Moneta» con testa di drago mozzata, in realtà Sigillo dei Recisori e suo portafortuna; tubo-sifone dell'anima; Lancia dei Recisi fusa con l'anima di Arthas; spada ancestrale; sangue conteso da Lolth e Shar.\n\nRelazione con Irath\nIl punto più delicato del party: riconoscendo il Sigillo dei Recisori, Irath ha capito che Zarak è imparentato con gli Ammazza Draghi — il padre portava la morte alata sull'elmo — e da allora lo guarda con sospetto, pesando ogni sua parola. Non è stato Zarak a uccidere i draconidi, ma per Irath il tradimento sembra ereditario e il portafortuna è diventato un muro tra loro. VARYANON ha lasciato aperta la possibilità di un riavvicinamento se Zarak rinnegherà il suo passato… o no.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti e dalla chat Discord forniti da Andrea; tutti i campi restano modificabili.",
+    "extra": "Compagnia dei Sette · Mezzelfo/drow, figlio di un semidio — classe non nota",
+    "oldBody": "Figlio di un semidio: Lolth contrasta Shar, che vorrebbe il suo sangue per Vanthraxx. Il suo sifone dell'anima ha assorbito l'anima di Arthas fondendola con la Lancia dei Recisi; è uscito dalla Torre con una spada ancestrale. Ha dato il colpo finale a Malik.",
+    "oldExtra": "Compagnia dei Sette",
+    "title": "Zarak"
+  },
+  {
+    "body": "Ruolo e identità\nCompagno della Compagnia dei Sette e warlock. Il suo Patrono è un diavolo di Azmodan; razza e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nNei sotterranei di Skryfall ha trovato uno scheletro ingabbiato suo amico. Ha potenziato la Scheggia del Vuoto in un circolo mistico e ha distrutto Vaelin, consigliere traditore di Skryfall, ricevendo un oggetto magico unico e l'informazione sulla prossima destinazione, Veridiana. Con Thordak e Loki ha spezzato la maledizione di Narfam. A Veridiana, allucinato dall'oro insieme a Loki, non ha visto la corruzione della Casa d'Aste; nella foresta corrotta ha sconfitto i quasit invisibili con Loki, ha visto i compagni pietrificati e una bacchetta che lo chiamava, e avrebbe voluto disintegrare Thistle.\n\nAll'oasi di Morrigan, la sua pietra nascondeva un'entità oltre il pensabile e l'altare si muoveva al comando del suo Patrono. Ha conquistato in parte la fiducia del Patrono ottenendo i Guanti della Tarasca Astrale. Nel Tempio Dimenticato era incosciente e trasportato da Irath; si è risvegliato diavolesco pronunciando il nome Bael, con terrore negli occhi di Fiona. Contro il Capitano delle Guardie di Sabbia ha ribaltato la situazione e con Irath ha ottenuto la parola d'ordine del palazzo. Nella stanza congelata, Auromsol lo ha inglobato insieme a Enel.\n\nEventi e oggetti noti\nScheggia del Vuoto potenziata; pietra con un'entità oltre il pensabile; Guanti della Tarasca Astrale; oggetto magico unico ricevuto dopo Vaelin, non descritto; nome Bael pronunciato al risveglio.\n\nRelazione con Irath\nCompagno della Compagnia: Irath lo ha trasportato incosciente nel Tempio Dimenticato e insieme hanno ottenuto la parola d'ordine per entrare nel palazzo di Zahar.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti forniti da Andrea; tutti i campi restano modificabili.",
+    "extra": "Compagnia dei Sette · Warlock — Patrono: un diavolo di Azmodan",
+    "oldBody": "Warlock: ha distrutto Vaelin, potenziato la Scheggia del Vuoto e ottenuto i Guanti della Tarasca Astrale dal suo Patrono, un diavolo di Azmodan. Si è risvegliato pronunciando il nome Bael. La sua pietra nasconde un'entità oltre il pensabile.",
+    "oldExtra": "Compagnia dei Sette · Warlock",
+    "title": "Otto"
+  },
+  {
+    "body": "Ruolo e identità\nAlleato che segue la Compagnia dei Sette. Maestoso draconide bianco corazzato, detto la Lancia d'Alabastro, generale della Confederazione dei regni del Nord, proveniente da Picco d'Inverno. Classe e altri dati di scheda non sono noti dai materiali disponibili.\n\nStoria nota\nÈ arrivato a Zahar tra gli emissari dopo che Zulma è diventata regina e ha chiesto di continuare a seguire il gruppo in nome del regno di Zahar. Da allora viaggia con la Compagnia: era con loro all'accampamento dello scavo conquistato dalle forze di Vanthraxx e li ha seguiti verso la Distesa di Glacis in mongolfiera, per dieci giorni e dieci notti di volo, fino all'isola di Oros Vulk.\n\nEventi e oggetti noti\nTitolo di Lancia d'Alabastro e grado di generale della Confederazione dei regni del Nord; mandato a seguire il gruppo in nome di Zahar. Oggetti personali non noti.\n\nRelazione con Irath\nCompagno di viaggio e alleato della Compagnia; entrambi draconidi, Irath nero e Boreas bianco. Nei materiali disponibili non è descritto un legame personale più specifico.\n\nScheda aggiornata il 29 dicembre 2026 dai riassunti forniti da Andrea; tutti i campi restano modificabili.",
+    "extra": "Alleato che segue la Compagnia · Draconide bianco corazzato, generale del Nord",
+    "oldBody": "Maestoso draconide bianco corazzato, generale della Confederazione dei regni del Nord, da Picco d'Inverno. Presentato dalla Regina Zulma, ha chiesto di continuare a seguire il gruppo in nome del regno di Zahar.",
+    "oldExtra": "Alleato del gruppo",
+    "title": "Boreas, la Lancia d'Alabastro"
+  }
+];
+function updatePartyEntries(entries, character) {
+  if (character.partySchedeAt) return;
+  let nextId = entries.reduce((max, e) => Math.max(max, e.id || 0), 0) + 1;
+  PARTY_UPDATES.forEach((update) => {
+    const entry = entries.find((e) =>
+      e.kind === "party" && normalizeKey(e.title) === normalizeKey(update.title));
+    if (!entry) {
+      entries.push({ id: nextId++, kind: "party", title: update.title,
+        dateText: "", body: update.body, extra: update.extra,
+        mapDataUrl: "", photoDataUrl: "", createdAt: "", updatedAt: "" });
+      return;
+    }
+    if (String(entry.body || "").includes("Scheda aggiornata il 29 dicembre 2026")) return;
+    const isOldDefault =
+      normalizeKey(entry.body) === normalizeKey(update.oldBody) &&
+      normalizeKey(entry.extra) === normalizeKey(update.oldExtra);
+    entry.body = isOldDefault
+      ? update.body
+      : (String(entry.body || "").trim() +
+        "\n\n— Aggiornamento scheda (29 dicembre 2026) —\n" + update.body).slice(0, 20000);
+    if (isOldDefault || normalizeKey(entry.extra) === normalizeKey(update.oldExtra)) {
+      entry.extra = update.extra;
+    }
+    entry.updatedAt = new Date().toISOString();
+  });
+  character.partySchedeAt = "2026-12-29";
+}
 function insertDiscordLore(entries, character) {
   if (character.loreDiscordAt) return;
   const hasEntry = (title) => entries.some((e) =>
@@ -252,6 +346,7 @@ function normalizeState(raw) {
   const base = { character: seed.character, entries: seed.entries, state: seed.state };
   if (!raw || typeof raw !== "object" || !raw.character || !Array.isArray(raw.entries)) {
     insertDiscordLore(base.entries, base.character);
+    updatePartyEntries(base.entries, base.character);
     return base;
   }
   const character = Object.assign({}, seed.character, raw.character);
@@ -339,6 +434,8 @@ function normalizeState(raw) {
     ? raw.character.lendysEventAt : "";
   character.loreDiscordAt = typeof raw.character.loreDiscordAt === "string"
     ? raw.character.loreDiscordAt : "";
+  character.partySchedeAt = typeof raw.character.partySchedeAt === "string"
+    ? raw.character.partySchedeAt : "";
   character.podcasts = character.podcasts
     .filter((e) => e && typeof e === "object" && e.title)
     .map((e, i) => ({
@@ -385,6 +482,8 @@ function normalizeState(raw) {
     body: String(e.body || ""), extra: String(e.extra || ""),
     mapDataUrl: typeof e.mapDataUrl === "string" && e.mapDataUrl.startsWith("data:image/")
       ? e.mapDataUrl : "",
+    photoDataUrl: e.kind === "party" && typeof e.photoDataUrl === "string" &&
+      e.photoDataUrl.startsWith("data:image/") ? e.photoDataUrl : "",
     createdAt: e.createdAt || "", updatedAt: e.updatedAt || "",
   }));
   /* Evento Lendys (2026-12-29): inserito una sola volta (marcatore
@@ -417,6 +516,7 @@ function normalizeState(raw) {
     character.lendysEventAt = "2026-12-29";
   }
   insertDiscordLore(entries, character);
+  updatePartyEntries(entries, character);
   return { character, entries, state: resources };
 }
 function loadState() {
@@ -448,7 +548,7 @@ function R() { return state.state; }
 const ui = {
   page: "irath", tab: "azioni", notice: "", saveStatus: "Dati salvati in questo browser.",
   diarioSection: "sessioni", extraSection: "progressione",
-  loreType: "", loreArea: "", loreOnlyMaps: false, mapConfirmRemove: null,
+  loreType: "", loreArea: "", loreOnlyMaps: false, mapConfirmRemove: null, photoConfirmRemove: null,
   mapViewer: null,
   editingManage: false, manageDraft: null, manageHp: null, manageError: "",
   confirmRest: false, roll: null,
@@ -3465,9 +3565,10 @@ const ENTRY_CONFIG = {
     emptyTitle: "Irath viaggia ancora da solo, su queste pagine",
     emptyText: "Aggiungi i compagni del party e i personaggi importanti incontrati in campagna.",
     addLabel: "Aggiungi il primo personaggio", titleLabel: "Nome del personaggio",
-    titlePlaceholder: "Es. Nome del compagno", extraLabel: "Ruolo o classe",
-    extraPlaceholder: "Es. Chierica del party, locandiere, rivale…",
-    bodyLabel: "Note", bodyPlaceholder: "Aspetto, carattere, legami con Irath, promesse fatte…" },
+    titlePlaceholder: "Es. Nome del compagno", extraLabel: "Ruolo, razza o classe",
+    extraPlaceholder: "Es. Compagnia dei Sette · Druida — oppure locandiere, rivale…",
+    bodyLabel: "Scheda: storia, relazioni, oggetti ed eventi",
+    bodyPlaceholder: "Storia nota, relazione con Irath, oggetti ed eventi importanti…" },
   note: { emptyTitle: "Nessuna nota ancora",
     emptyText: "Scrivi qui idee, indizi, nomi da ricordare e tutto ciò che non deve andare perduto tra una sessione e l'altra.",
     addLabel: "Scrivi la prima nota", titleLabel: "Titolo della nota",
@@ -3524,6 +3625,33 @@ function loreMapHtml(entry) {
     '" hidden data-map-file="' + entry.id + '"></label>' +
     '<span class="small muted">Immagine dal dispositivo: viene ridimensionata, salvata in questo browser e inclusa nel backup JSON/GitHub.</span>' +
     "</div></div>";
+}
+function partyPhotoHtml(entry) {
+  const photo = entry.photoDataUrl || "";
+  let h = '<div class="party-photo">';
+  if (photo) {
+    h += '<div class="party-photo-preview"><img src="' + photo + '" alt="Foto di ' +
+      esc(entry.title) + '" loading="lazy"></div>';
+  }
+  h += '<div class="actions">' +
+    '<label class="btn btn-outline-red file-btn">' + icon("image", 15) + " " +
+    (photo ? "Cambia foto" : "Carica foto") +
+    '<input type="file" accept="image/*" aria-label="' +
+    (photo ? "Cambia" : "Carica") + ' la foto di ' + esc(entry.title) +
+    '" hidden data-photo-file="' + entry.id + '"></label>';
+  if (photo) {
+    h += ui.photoConfirmRemove === entry.id
+      ? '<span class="confirm-inline"><span class="q">Rimuovere la foto di «' + esc(entry.title) + '»?</span>' +
+        '<button type="button" class="btn btn-red" data-act="photo-remove-confirm" data-arg="' + entry.id + '">Sì, rimuovi</button>' +
+        '<button type="button" class="btn" data-act="photo-remove-cancel">Annulla</button></span>'
+      : '<button type="button" class="btn" data-act="photo-remove" data-arg="' + entry.id + '">' +
+        icon("trash", 14) + " Rimuovi foto</button>";
+  }
+  h += '<span class="small muted">' + (photo
+    ? "Foto mostrata intera, senza ritaglio forzato."
+    : "Aggiungi una foto: verrà mostrata intera, senza ritaglio forzato.") +
+    "</span></div></div>";
+  return h;
 }
 function entrySection(kind, withHeading) {
   const cfg = ENTRY_CONFIG[kind];
@@ -3637,11 +3765,12 @@ function entrySection(kind, withHeading) {
       entry.extra && !cfg.extraAsBlock ? entry.extra : "",
     ].filter(Boolean);
     return '<article class="entry"><h2>' +
-      (kind === "party" && /^irath/i.test(entry.title)
+      (kind === "party" && /^irath/i.test(entry.title) && !entry.photoDataUrl
         ? '<button type="button" class="party-avatar-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath"><img src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di Irath"></button>'
         : "") +
       "<span>" + esc(entry.title) + "</span></h2>" +
       (metaParts.length ? '<p class="meta">' + esc(metaParts.join(" · ")) + "</p>" : "") +
+      (kind === "party" ? partyPhotoHtml(entry) : "") +
       (entry.body ? '<p class="body">' + esc(entry.body) + "</p>" : "") +
       (entry.extra && cfg.extraAsBlock
         ? '<div class="moments"><h3>Momenti memorabili</h3><p>' + esc(entry.extra) + "</p></div>"
@@ -4343,6 +4472,48 @@ async function uploadLoreMap(id, file) {
   render();
 }
 
+/* Carica la foto di una scheda party: ridimensiona (lato lungo max 1200px,
+   JPEG) senza ritagliare, così resta intera e sta comoda nel localStorage
+   e nel backup JSON/GitHub. */
+async function uploadPartyPhoto(id, file) {
+  const entry = state.entries.find((e) => e.id === id && e.kind === "party");
+  if (!entry) return;
+  if (!file.type.startsWith("image/")) {
+    ui.notice = "Il file scelto non è un'immagine: foto non caricata.";
+    render();
+    return;
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    let dataUrl = "";
+    for (const [maxSide, quality] of [[1200, 0.85], [1024, 0.78], [800, 0.7], [640, 0.62]]) {
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      dataUrl = canvas.toDataURL("image/jpeg", quality);
+      if (dataUrl.length < 650000) break;
+    }
+    bitmap.close();
+    const previous = entry.photoDataUrl || "";
+    entry.photoDataUrl = dataUrl;
+    entry.updatedAt = new Date().toISOString();
+    if (!persist()) {
+      entry.photoDataUrl = previous;
+      ui.notice = "Foto troppo grande per lo spazio del browser: prova un'immagine più leggera o rimuovi altre foto/mappe.";
+    } else {
+      ui.notice = "Foto di «" + entry.title + "» salvata (intera, ridimensionata, inclusa nel backup JSON/GitHub).";
+    }
+  } catch (e) {
+    ui.notice = "Non sono riuscito a leggere l'immagine scelta: foto non caricata.";
+  }
+  render();
+}
+
 /* ---------- Slider sempre visibile per i box scorrevoli ---------- */
 function initScrollBoxes(root) {
   root.querySelectorAll(".box-scroll").forEach((el) => {
@@ -4764,6 +4935,19 @@ function handleAction(act, arg, el) {
       ui.notice = "Mappa rimossa.";
     }
     ui.mapConfirmRemove = null;
+    render();
+  }
+  else if (act === "photo-remove") { ui.photoConfirmRemove = Number(arg); render(); }
+  else if (act === "photo-remove-cancel") { ui.photoConfirmRemove = null; render(); }
+  else if (act === "photo-remove-confirm") {
+    const entry = state.entries.find((e) => e.id === Number(arg) && e.kind === "party");
+    if (entry) {
+      entry.photoDataUrl = "";
+      entry.updatedAt = new Date().toISOString();
+      persist();
+      ui.notice = "Foto rimossa dalla scheda party.";
+    }
+    ui.photoConfirmRemove = null;
     render();
   }
   else if (act === "languages-edit") { ui.languagesEditing = !ui.languagesEditing; render(); }
@@ -5409,7 +5593,7 @@ function handleForm(form, arg) {
     } else {
       const nextId = state.entries.reduce((max, e) => Math.max(max, e.id), 0) + 1;
       const now = new Date().toISOString();
-      state.entries = [{ id: nextId, createdAt: now, updatedAt: now, mapDataUrl: "", ...values }].concat(state.entries);
+      state.entries = [{ id: nextId, createdAt: now, updatedAt: now, mapDataUrl: "", photoDataUrl: "", ...values }].concat(state.entries);
     }
     ui.entryEditing = null; ui.entryDraft = null; ui.entryError = "";
     ui.entryDraftIsNewSession = false;
@@ -5438,6 +5622,11 @@ document.addEventListener("change", (event) => {
   }
   if (el.dataset && el.dataset.mapFile && el.files && el.files[0]) {
     uploadLoreMap(Number(el.dataset.mapFile), el.files[0]);
+    el.value = "";
+    return;
+  }
+  if (el.dataset && el.dataset.photoFile && el.files && el.files[0]) {
+    uploadPartyPhoto(Number(el.dataset.photoFile), el.files[0]);
     el.value = "";
     return;
   }
