@@ -463,7 +463,6 @@
       "Religione"
     ],
     "skillProficiencyExceptions": [
-      "Addestrare animali",
       "Inganno",
       "Intrattenere",
       "Persuasione",
@@ -1448,5 +1447,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:29:06.560Z"
+  "savedAt": "2026-12-29T15:29:14.962Z"
 }
