@@ -1457,12 +1457,12 @@ void main() {
   float spec = pow(max(dot(reflect(-ld, n), vec3(0.0, 0.0, 1.0)), 0.0), 42.0) * 0.22;
   float rim = pow(1.0 - max(n.z, 0.0), 3.0) * 0.16;
   vec4 tex = texture2D(uTex, vUv);
-  vec3 color = tex.rgb * (0.34 + 0.86 * dif) + spec + rim * vec3(1.0, 0.92, 0.80);
+  vec3 color = tex.rgb * (0.48 + 0.78 * dif) + spec + rim * vec3(1.0, 0.92, 0.80);
   // Numero crema dalla maschera alpha, mescolato dopo la luce.
   float mask = texture2D(uMask, vUv).a;
-  color = mix(color, vec3(1.0, 0.985, 0.945) * (0.82 + 0.18 * dif), smoothstep(0.25, 0.75, mask));
+  color = mix(color, vec3(1.0, 0.99, 0.96) * (0.92 + 0.08 * dif), smoothstep(0.25, 0.75, mask));
   // A riposo la faccia sopra resta piena e luminosa, le altre si attenuano.
-  if (uSettled > 0.5 && vWorldY < 0.85) color *= 0.42;
+  if (uSettled > 0.5 && vWorldY < 0.85) color *= 0.70;
   gl_FragColor = vec4(color, tex.a * uAlpha);
 }`;
 function compileShader(gl, type, src) {
@@ -1554,7 +1554,7 @@ class Renderer {
     const normals = [];
     const uvs = [];
     const edges = [];
-    const inset = sides === 6 ? 0.9 : sides === 4 ? 0.93 : 0.94;
+    const inset = sides === 6 ? 0.93 : sides === 4 ? 0.96 : 0.965;
     const corners = new Map;
     const centroidOf = (face) => vScale(face.verts.map((i) => geo.vertices[i]).reduce((acc, v) => vAdd(acc, v), [0, 0, 0]), 1 / face.verts.length);
     const cornerOf = (fi, vi) => {
@@ -1636,6 +1636,15 @@ class Renderer {
         pushTri(around[0], around[k], around[k + 1], axis);
       }
     });
+    const core = [];
+    geo.faces.forEach((face) => {
+      for (let k = 1;k + 1 < face.verts.length; k++) {
+        for (const vi of [face.verts[0], face.verts[k], face.verts[k + 1]]) {
+          const v = geo.vertices[vi];
+          core.push(v[0], v[1], v[2]);
+        }
+      }
+    });
     const die = {
       geo,
       texture: this.makeTexture(atlas.canvas, true),
@@ -1644,8 +1653,10 @@ class Renderer {
       normBuf: this.makeBuffer(new Float32Array(normals)),
       uvBuf: this.makeBuffer(new Float32Array(uvs)),
       edgeBuf: this.makeBuffer(new Float32Array(edges)),
+      coreBuf: this.makeBuffer(new Float32Array(core)),
       vertCount: positions.length / 3,
-      edgeCount: edges.length / 3
+      edgeCount: edges.length / 3,
+      coreCount: core.length / 3
     };
     this.diceCache.set(key, die);
     return die;
@@ -1690,6 +1701,14 @@ class Renderer {
       gl.bindTexture(gl.TEXTURE_2D, die.texture);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, die.maskTexture);
+      gl.uniform1f(this.uni.uFlat, 1);
+      gl.uniform3f(this.uni.uFlatColor, 0.045, 0.045, 0.055);
+      gl.uniform1f(this.uni.uScale, body.radius * body.displayScale * 0.99);
+      gl.bindBuffer(gl.ARRAY_BUFFER, die.coreBuf);
+      gl.vertexAttribPointer(this.loc.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, die.coreCount);
+      gl.uniform1f(this.uni.uScale, body.radius * body.displayScale);
+      gl.uniform1f(this.uni.uFlat, 0);
       this.bindAttribs(die.posBuf, die.normBuf, die.uvBuf);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1, 1);

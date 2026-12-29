@@ -1717,3 +1717,13 @@ button.damage-box:hover{border-color:var(--red);color:var(--red)}
 @media(min-width:768px){.pool-grid{grid-template-columns:repeat(7,1fr)}}
 .quick-roll{min-height:40px;padding:6px 10px}
 .dice-history li{padding:5px 0}
+
+/* Anti-taglio orizzontale + chip leggibili (tablet) */
+.dice-page{width:100%;max-width:min(1020px,100%);box-sizing:border-box;overflow-x:clip}
+.pool-box,.pool-cell,.dice-controls,.pool-actions{box-sizing:border-box;min-width:0}
+.pool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:768px){.pool-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.pool-stepper{min-width:0}
+.dice-controls{flex-wrap:wrap}
+.die-shape{height:68px}
+.pool-chip-label{font-size:13px;bottom:6px}

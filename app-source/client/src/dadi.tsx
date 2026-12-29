@@ -267,7 +267,7 @@ export function DicePage({
     "flex h-11 w-11 shrink-0 items-center justify-center border border-[#ccc] bg-white text-[#242424] hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40";
 
   return (
-    <div>
+    <div className="box-border w-full max-w-full min-w-0 overflow-x-clip">
       {!embedded && (
         <div className="text-center">
           <h1 className="ddb-cond flex items-center justify-center gap-2 text-[21px] font-bold tracking-[0.06em] uppercase">
@@ -282,9 +282,9 @@ export function DicePage({
 
       <div className={`${embedded ? "" : "mt-3 "}grid items-start gap-3 min-[1024px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]`}>
         {/* Unica area di lancio */}
-        <section aria-label="Lancia i dadi" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
+        <section aria-label="Lancia i dadi" className="box-border w-full max-w-full min-w-0 rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
           <p className="ddb-label !text-[11px]">Dadi da lanciare — forme diverse insieme</p>
-          <div className="mt-2 grid grid-cols-4 gap-1.5 min-[768px]:grid-cols-7">
+          <div className="mt-2 grid w-full max-w-full min-w-0 grid-cols-[repeat(4,minmax(0,1fr))] gap-1.5 min-[768px]:grid-cols-[repeat(7,minmax(0,1fr))]">
             {DICE.map((d) => (
               <div
                 key={d}
@@ -480,7 +480,7 @@ export function DicePage({
                       <span
                         key={i}
                         title={discarded ? "Dado scartato" : undefined}
-                        className={`flex h-16 min-w-14 flex-col items-center justify-center gap-1 rounded border px-2 pt-1 text-[23px] leading-none font-bold ${
+                        className={`flex h-[68px] min-w-14 flex-col items-center justify-center gap-1 rounded border px-2 pt-1 text-[23px] leading-none font-bold ${
                           discarded
                             ? "border-[#dedede] bg-white text-[#b5b5b5] line-through"
                             : isNat && value === 20
@@ -491,7 +491,7 @@ export function DicePage({
                         }`}
                       >
                         {value}
-                        <span className="pb-0.5 text-[11px] font-bold tracking-wide text-[#c9a24d] uppercase">
+                        <span className="pb-0.5 text-[13px] font-bold tracking-wide text-[#c9a24d] uppercase">
                           d{sides}
                         </span>
                       </span>
