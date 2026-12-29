@@ -589,7 +589,9 @@
     ],
     "backupAlignedAt": "2026-12-27",
     "deity": "Lendys, la Scaglia della Giustizia (le preghiere non andavano a Io: le ha raccolte Lendys)",
-    "skillOverrides": {},
+    "skillOverrides": {
+      "Rapidità di mano": 2
+    },
     "saveOverrides": {},
     "podcasts": [
       {
@@ -1443,5 +1445,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:26:31.728Z"
+  "savedAt": "2026-12-29T15:26:46.332Z"
 }
