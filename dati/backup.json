@@ -458,7 +458,9 @@
       "cha"
     ],
     "size": "Media",
-    "skillProficiencies": [],
+    "skillProficiencies": [
+      "Addestrare animali"
+    ],
     "smiteFreeUsed": false,
     "species": "Draconide",
     "speed": "9 m",
@@ -1425,5 +1427,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T14:37:56.412Z"
+  "savedAt": "2026-12-29T14:38:06.716Z"
 }
