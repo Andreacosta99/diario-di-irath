@@ -10,7 +10,7 @@
     },
     "alignment": "Caotico Vanaglorioso",
     "appearance": "Imponente draconide dalle scaglie nere e dalla corporatura robusta. Indossa un lungo mantello cremisi bordato d'oro, ornato da simboli draconici; gli occhi brillano tra le scaglie e una profonda cicatrice ne attraversa uno. Nell'orbita dell'occhio perduto brilla ora una gemma sfaccettata, gialla come un frammento di sole: la tiene coperta con un velo.",
-    "armorClass": 22,
+    "armorClass": 23,
     "armorNote": "con scudo",
     "background": "Nobile",
     "breathUses": 2,
@@ -1898,5 +1898,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T21:24:34.034Z"
+  "savedAt": "2026-12-29T21:24:55.530Z"
 }
