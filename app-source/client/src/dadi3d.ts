@@ -18,7 +18,23 @@ type Vec3 = [number, number, number];
 type Quat = [number, number, number, number];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+/* Casualità vera a ogni lancio: entropia da crypto.getRandomValues
+   (nessun seme fisso, nessuna sequenza ripetuta); ripiego Math.random. */
+const entropyPool = new Uint32Array(64);
+let entropyAt = entropyPool.length;
+function rand01(): number {
+  try {
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+      if (entropyAt >= entropyPool.length) {
+        crypto.getRandomValues(entropyPool);
+        entropyAt = 0;
+      }
+      return (entropyPool[entropyAt++] ?? 0) / 4294967296;
+    }
+  } catch { /* ripiego sotto */ }
+  return Math.random();
+}
+const rand = (lo: number, hi: number) => lo + rand01() * (hi - lo);
 
 /* ---------------- vettori e quaternioni ---------------- */
 const vAdd = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -92,9 +108,9 @@ function qSlerp(a: Quat, b: Quat, t: number): Quat {
   ];
 }
 function randomQuat(): Quat {
-  const u1 = Math.random();
-  const u2 = Math.random() * Math.PI * 2;
-  const u3 = Math.random() * Math.PI * 2;
+  const u1 = rand01();
+  const u2 = rand01() * Math.PI * 2;
+  const u3 = rand01() * Math.PI * 2;
   const a = Math.sqrt(1 - u1);
   const b = Math.sqrt(u1);
   return [a * Math.sin(u2), a * Math.cos(u2), b * Math.sin(u3), b * Math.cos(u3)];
@@ -1382,7 +1398,7 @@ function drawContactShadows(
   ctx.restore();
 }
 
-/** Contorno luminoso della faccia sopra (d4: cerchio sull'apice). */
+/** Contorno luminoso che segue la faccia sopra (d4: silhouette triangolare, niente cerchi). */
 function drawTopHighlight(
   ring: HTMLCanvasElement,
   bodies: Body[],
@@ -1405,17 +1421,31 @@ function drawTopHighlight(
     const scale = body.radius * body.displayScale;
     ctx.beginPath();
     if (geo.sides === 4) {
-      let apex: Vec3 = geo.vertices[0] as Vec3;
-      let bestY = -Infinity;
-      for (const v of geo.vertices) {
-        const y = qRotate(body.quat, v)[1];
-        if (y > bestY) {
-          bestY = y;
-          apex = v;
-        }
+      /* Niente cerchio sull'apice: contorno della silhouette triangolare
+         del tetraedro (inviluppo convesso dei vertici proiettati). */
+      const pts = geo.vertices.map((v) =>
+        project(vAdd(body.pos, vScale(qRotate(body.quat, v), scale))),
+      );
+      const sorted = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
+        (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lower: [number, number][] = [];
+      for (const pt of sorted) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2] as [number, number], lower[lower.length - 1] as [number, number], pt) <= 0) lower.pop();
+        lower.push(pt);
       }
-      const c = project(vAdd(body.pos, vScale(qRotate(body.quat, apex), scale)));
-      ctx.arc(c[0], c[1], scale * 0.52, 0, Math.PI * 2);
+      const upper: [number, number][] = [];
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        const pt = sorted[i] as [number, number];
+        while (upper.length >= 2 && cross(upper[upper.length - 2] as [number, number], upper[upper.length - 1] as [number, number], pt) <= 0) upper.pop();
+        upper.push(pt);
+      }
+      const hull = [...lower.slice(0, -1), ...upper.slice(0, -1)];
+      hull.forEach(([x, y], k) => {
+        if (k === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
     } else {
       const { face } = topFace(body);
       face.verts.forEach((vi, k) => {
@@ -1432,9 +1462,9 @@ function drawTopHighlight(
     ctx.fillStyle = "rgba(255,214,110,0.14)";
     ctx.fill();
     ctx.shadowColor = "rgba(245,197,66,0.95)";
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 18;
     ctx.strokeStyle = "#f5c542";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 4.5;
     ctx.stroke();
     ctx.shadowBlur = 0;
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
@@ -1596,8 +1626,13 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
     const row = Math.floor(i / cols);
     const spawnW = Math.min(arena.maxX - arena.minX - diameter, cols * diameter * 1.15);
     const x =
-      (arena.minX + arena.maxX) / 2 - spawnW / 2 + (col + 0.5) * (spawnW / cols) + rand(-8, 8);
-    const z = arena.minZ + radius + row * diameter * 0.9 + rand(0, 14);
+      (arena.minX + arena.maxX) / 2 - spawnW / 2 + (col + 0.5) * (spawnW / cols) +
+      rand(-diameter * 0.3, diameter * 0.3);
+    const z =
+      arena.minZ + radius + row * diameter * 0.9 +
+      rand(-diameter * 0.25, Math.max(diameter * 0.35, (arena.maxZ - arena.minZ) * 0.22));
+    const throwAngle = rand(0, Math.PI * 2);
+    const throwSpeed = rand(240, 560);
     const body: Body = {
       glDie,
       group: plan.group,
@@ -1605,16 +1640,17 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
       radius: bodyRadius,
       pos: [
         clamp(x, arena.minX + bodyRadius * 1.16, arena.maxX - bodyRadius * 1.16),
-        diameter * rand(0.9, 1.35),
+        diameter * rand(0.7, 1.7),
         clamp(z, arena.minZ + bodyRadius * 1.16, arena.maxZ - bodyRadius * 1.16),
       ],
       vel: [
-        rand(-190, 190) + ((arena.minX + arena.maxX) / 2 - x) * rand(0.4, 0.9),
-        rand(240, 430),
-        rand(190, 420),
+        Math.cos(throwAngle) * throwSpeed * 0.8 +
+          ((arena.minX + arena.maxX) / 2 - x) * rand(0.15, 0.55),
+        rand(150, 480),
+        Math.sin(throwAngle) * throwSpeed,
       ],
       quat: randomQuat(),
-      angVel: [rand(-11, 11), rand(-7, 7), rand(-11, 11)],
+      angVel: [rand(-14, 14), rand(-9, 9), rand(-14, 14)],
       settledFor: 0,
       value: 0,
       displayScale: 1,

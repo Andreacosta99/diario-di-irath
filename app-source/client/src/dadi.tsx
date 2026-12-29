@@ -42,8 +42,15 @@ const ABILITIES = [
   { key: "cha", name: "Carisma", short: "CAR" },
 ] as const;
 
+/* Ripiego senza WebGL: casualità da crypto, nessun seme fisso. */
 function rollDie(die: Die): number {
-  return 1 + Math.floor(Math.random() * die);
+  try {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return 1 + ((buf[0] ?? 0) % die);
+  } catch {
+    return 1 + Math.floor(Math.random() * die);
+  }
 }
 
 /** Forma del dado disegnata in SVG: triangolo d4, quadrato d6, rombo d8… */
@@ -91,9 +98,9 @@ function DieShape({ die, active, size = 64 }: { die: Die; active: boolean; size?
     ),
     100: (
       <>
-        <circle cx="50" cy="50" r="44" fill={fill} stroke={stroke} strokeWidth="3" />
-        <circle cx="50" cy="50" r="32" fill="none" stroke={inner} strokeWidth="2" />
-        <path d="M50 6 V18 M50 82 V94 M6 50 H18 M82 50 H94" stroke={inner} strokeWidth="2" />
+        <polygon points="36,14 62,38 36,88 10,38" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
+        <polygon points="66,8 90,32 66,80 42,32" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M42 32 H90 M66 8 L56 32 L66 80" fill="none" stroke={inner} strokeWidth="2" />
       </>
     ),
   };
@@ -123,8 +130,11 @@ export function DicePage({
   /** Dentro la Modalità sessione: niente intestazione doppia, stessi dadi completi. */
   embedded?: boolean;
 }) {
-  const [die, setDie] = useState<Die>(20);
-  const [quantity, setQuantity] = useState(1);
+  /* Un'unica area di lancio: il pool di forme (di partenza 1d20).
+     Niente sezioni doppie: contatori, modificatore, modo, un pulsante. */
+  const [pool, setPoolState] = useState<Record<Die, number>>({
+    4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 1, 100: 0,
+  });
   const [modifier, setModifier] = useState(0);
   const [mode, setMode] = useState<Mode>("normale");
   const [label, setLabel] = useState("Tiro libero");
@@ -132,104 +142,73 @@ export function DicePage({
   const [history, setHistory] = useState<RollResult[]>([]);
   const [rolling, setRolling] = useState(false);
   const rollSeq = useRef(0);
-  /* Pool misto: quanti dadi di ogni forma lanciare insieme (es. 2d10 + 1d4). */
-  const [pool, setPool] = useState<Record<Die, number>>({
-    4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 0, 100: 0,
-  });
+
   const poolSpecs = DICE.filter((d) => pool[d] > 0).map((d) => ({ sides: d, count: pool[d] }));
   const poolTotal = poolSpecs.reduce((a, s) => a + s.count, 0);
   const poolFormula = poolSpecs.map((s) => `${s.count}d${s.sides}`).join(" + ");
+  const singleD20 = poolTotal === 1 && pool[20] === 1;
+  const advantageActive = singleD20 && mode !== "normale";
 
-  const advantageActive = die === 20 && mode !== "normale";
+  const setPool = (next: Record<Die, number>) => {
+    setPoolState(next);
+    setLabel("Tiro libero");
+    const total = DICE.reduce((a, d) => a + next[d], 0);
+    if (!(total === 1 && next[20] === 1)) setMode("normale");
+  };
 
-  /* Dadi 3D con fisica reale sopra la pagina: i valori sono le facce che
-     restano sopra e alimentano risultato e cronologia come prima. Senza
-     WebGL (o con "riduci movimento") tiro immediato. */
-  const doRoll = (opts?: { die?: Die; quantity?: number; modifier?: number; label?: string; mode?: Mode }) => {
-    const useDie = opts?.die ?? die;
-    const useQty = opts?.quantity ?? quantity;
+  /* Dadi 3D con fisica reale sopra la pagina: valori = facce che restano
+     sopra. Vantaggio/svantaggio solo con 1d20 nel pool (si tirano 2d20).
+     Senza WebGL tiro immediato casuale con stessa scomposizione. */
+  const launch = (opts?: {
+    specs?: { sides: Die; count: number }[];
+    modifier?: number;
+    label?: string;
+    mode?: Mode;
+  }) => {
+    const specs = opts?.specs ?? poolSpecs;
     const useMod = opts?.modifier ?? modifier;
     const useLabel = opts?.label ?? label;
-    const useMode: Mode = useDie === 20 ? (opts?.mode ?? mode) : "normale";
-    const count = useMode !== "normale" ? 2 : useQty;
-    const seq = ++rollSeq.current;
-    setRolling(true);
-    void (async () => {
-      const rolls =
-        (await rollDice3D([{ sides: useDie, count }])) ??
-        Array.from({ length: count }, () => rollDie(useDie));
-      if (seq !== rollSeq.current) return; // superato: niente risultato/cronologia vecchi
-      setRolling(false);
-      const kept =
-        useMode === "vantaggio"
-          ? [Math.max(...rolls)]
-          : useMode === "svantaggio"
-            ? [Math.min(...rolls)]
-            : rolls;
-      const total = kept.reduce((a, b) => a + b, 0) + useMod;
-      const formula =
-        useMode !== "normale"
-          ? `d20 ${useMode}${useMod !== 0 ? ` ${signed(useMod)}` : ""}`
-          : `${count}d${useDie}${useMod !== 0 ? ` ${signed(useMod)}` : ""}`;
-      const entry: RollResult = {
-        label: useLabel,
-        formula,
-        rolls,
-        kept,
-        modifier: useMod,
-        total,
-        die: useDie,
-        mode: useMode,
-        time: new Date().toLocaleTimeString("it-IT", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }),
-      };
-      setResult(entry);
-      setHistory((h) => [entry, ...h].slice(0, 60));
-    })();
-  };
-
-  const quickRoll = (quickLabel: string, bonus: number, rollMode: Mode = mode) => {
-    setDie(20);
-    setQuantity(1);
-    setModifier(bonus);
-    setMode(rollMode);
-    setLabel(quickLabel);
-    doRoll({ die: 20, quantity: 1, modifier: bonus, label: quickLabel, mode: rollMode });
-  };
-
-  /* Pool misto: tutte le forme insieme in 3D sopra la pagina; il d100
-     conta come un dado nel totale (decine + unità). */
-  const doPoolRoll = () => {
-    if (poolTotal === 0 || poolTotal > POOL_MAX) return;
-    const specs = poolSpecs;
-    const useMod = modifier;
-    const formula = poolFormula + (useMod !== 0 ? ` ${signed(useMod)}` : "");
+    const useMode: Mode =
+      specs.length === 1 && specs[0]?.sides === 20 && specs[0]?.count === 1
+        ? (opts?.mode ?? mode)
+        : "normale";
+    const totalDice = specs.reduce((a, s) => a + s.count, 0);
+    if (totalDice === 0 || totalDice > POOL_MAX) return;
+    const throwSpecs: { sides: Die; count: number }[] =
+      useMode !== "normale" ? [{ sides: 20, count: 2 }] : specs;
+    const formula =
+      useMode !== "normale"
+        ? `d20 ${useMode}${useMod !== 0 ? ` ${signed(useMod)}` : ""}`
+        : `${specs.map((s) => `${s.count}d${s.sides}`).join(" + ")}${useMod !== 0 ? ` ${signed(useMod)}` : ""}`;
     const seq = ++rollSeq.current;
     setRolling(true);
     void (async () => {
       const values =
-        (await rollDice3D(specs)) ??
-        specs.flatMap((s) => Array.from({ length: s.count }, () => rollDie(s.sides)));
-      if (seq !== rollSeq.current) return;
+        (await rollDice3D(throwSpecs)) ??
+        throwSpecs.flatMap((s) => Array.from({ length: s.count }, () => rollDie(s.sides)));
+      if (seq !== rollSeq.current) return; // superato: niente risultato/cronologia vecchi
       setRolling(false);
       let at = 0;
-      const breakdown = specs.map((s) => {
+      const breakdown = throwSpecs.map((s) => {
         const vals = values.slice(at, at + s.count);
         at += s.count;
         return { sides: s.sides, values: vals };
       });
+      const kept =
+        useMode === "vantaggio"
+          ? [Math.max(...values)]
+          : useMode === "svantaggio"
+            ? [Math.min(...values)]
+            : values;
       const entry: RollResult = {
-        label: "Pool misto",
+        label: useLabel,
         formula,
         rolls: values,
-        kept: values,
+        kept,
         modifier: useMod,
-        total: values.reduce((a, b) => a + b, 0) + useMod,
-        die: 0,
-        mode: "normale",
+        total: kept.reduce((a, b) => a + b, 0) + useMod,
+        die: specs.length === 1 ? (specs[0]?.sides ?? 0) : 0,
+        mode: useMode,
         time: new Date().toLocaleTimeString("it-IT", {
           hour: "2-digit",
           minute: "2-digit",
@@ -240,6 +219,14 @@ export function DicePage({
       setResult(entry);
       setHistory((h) => [entry, ...h].slice(0, 60));
     })();
+  };
+
+  const quickRoll = (quickLabel: string, bonus: number, rollMode: Mode = mode) => {
+    setPoolState({ 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 1, 100: 0 });
+    setModifier(bonus);
+    setMode(rollMode);
+    setLabel(quickLabel);
+    launch({ specs: [{ sides: 20, count: 1 }], modifier: bonus, label: quickLabel, mode: rollMode });
   };
 
   const auraBonus = character.level >= 6 ? Math.max(1, abilityMod(character.abilities.cha)) : 0;
@@ -269,7 +256,6 @@ export function DicePage({
     })),
   ];
 
-  /* Chip risultato con la forma di ogni dado (pool misto: etichetta dX). */
   const resultChips: { value: number; sides: Die | 0 }[] = result
     ? result.pool
       ? result.pool.flatMap((g) => g.values.map((value) => ({ value, sides: g.sides })))
@@ -288,73 +274,75 @@ export function DicePage({
             <Dices size={22} aria-hidden className="text-[#b42318]" /> Dadi digitali
           </h1>
           <p className="mx-auto mt-1 max-w-md text-[14px] text-[#6b6b6b]">
-            I dadi di {character.name} per la sessione: scegli il dado, aggiungi il modificatore e tira.
+            Scegli quanti dadi di ogni forma, aggiungi il modificatore e lanciali tutti insieme
+            sulla pagina: es. 2d10 + 1d4.
           </p>
         </div>
       )}
 
       <div className={`${embedded ? "" : "mt-4 "}grid items-start gap-3 min-[768px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]`}>
-        {/* Colonna tiro */}
-        <section aria-label="Tira i dadi" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
-          <div className="grid grid-cols-4 gap-1.5 min-[480px]:grid-cols-7" role="group" aria-label="Scegli il dado">
+        {/* Unica area di lancio */}
+        <section aria-label="Lancia i dadi" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
+          <p className="ddb-label !text-[11px]">Dadi da lanciare — forme diverse insieme</p>
+          <div className="mt-2 grid grid-cols-2 gap-1.5 min-[480px]:grid-cols-4">
             {DICE.map((d) => (
-              <button
+              <div
                 key={d}
-                type="button"
-                aria-label={`Seleziona il dado d${d}`}
-                aria-pressed={die === d}
-                onClick={() => {
-                  setDie(d);
-                  setLabel("Tiro libero");
-                }}
-                className={`flex min-h-[76px] flex-col items-center justify-center gap-0.5 rounded border px-1 py-1.5 ${
-                  die === d
-                    ? "border-[#b42318] bg-[#faf0ef]"
-                    : "border-[#dedede] bg-white hover:border-[#c9a49e]"
+                className={`flex items-center justify-between gap-1 rounded border px-1.5 py-1.5 ${
+                  pool[d] > 0 ? "border-[#b42318] bg-[#faf0ef]" : "border-[#dedede] bg-white"
                 }`}
               >
-                <DieShape die={d} active={die === d} size={46} />
-                <span className={`ddb-cond text-[12px] font-bold tracking-wide ${die === d ? "text-[#b42318]" : "text-[#555]"}`}>
-                  d{d}
+                <span className="flex items-center gap-1">
+                  <DieShape die={d} active={pool[d] > 0} size={36} />
+                  <span className="ddb-cond text-[13px] font-bold">d{d}</span>
                 </span>
-              </button>
+                <span className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label={`Un d${d} in meno`}
+                    disabled={pool[d] <= 0}
+                    onClick={() => setPool({ ...pool, [d]: Math.max(0, pool[d] - 1) })}
+                    className="flex h-10 w-8 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
+                  >
+                    <Minus size={15} aria-hidden />
+                  </button>
+                  <span aria-label={`d${d} da lanciare: ${pool[d]}`} className="min-w-6 text-center text-[17px] font-bold">
+                    {pool[d]}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Un d${d} in più`}
+                    disabled={poolTotal >= POOL_MAX}
+                    onClick={() => setPool({ ...pool, [d]: pool[d] + 1 })}
+                    className="flex h-10 w-8 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
+                  >
+                    <Plus size={15} aria-hidden />
+                  </button>
+                </span>
+              </div>
             ))}
+            <div className="flex items-center justify-center rounded border border-dashed border-[#dedede] px-1.5 py-1.5 text-center">
+              <span className="text-[12px] leading-tight text-[#6b6b6b]">{poolTotal}/{POOL_MAX} dadi</span>
+            </div>
           </div>
 
-          <div className="mt-4 grid gap-3 min-[480px]:grid-cols-2">
-            <div>
-              <p className="ddb-label !text-[11px]">Quantità di dadi</p>
-              <div className="mt-1 flex items-center gap-1.5">
-                <button
-                  type="button"
-                  aria-label="Un dado in meno"
-                  disabled={quantity <= 1 || advantageActive}
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className={stepperBtn}
-                >
-                  <Minus size={18} aria-hidden />
-                </button>
-                <span aria-label={`Quantità: ${advantageActive ? 2 : quantity} dadi`} className="min-w-14 flex-1 border border-[#dedede] bg-[#fafafa] py-2 text-center text-[20px] font-bold">
-                  {advantageActive ? 2 : quantity}
-                  <span className="text-[14px] font-medium text-[#6b6b6b]">d{die}</span>
-                </span>
-                <button
-                  type="button"
-                  aria-label="Un dado in più"
-                  disabled={quantity >= 20 || advantageActive}
-                  onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                  className={stepperBtn}
-                >
-                  <Plus size={18} aria-hidden />
-                </button>
-              </div>
-              {advantageActive && (
-                <p className="mt-1 text-[12.5px] text-[#6b6b6b]">
-                  Con {mode} si tirano 2d20 e si tiene il {mode === "vantaggio" ? "più alto" : "più basso"}.
-                </p>
-              )}
-            </div>
+          <p aria-live="polite" className="mt-2.5 text-center text-[16px]">
+            {poolTotal === 0 ? (
+              <span className="text-[#6b6b6b]">Aggiungi i dadi con i + : es. 2d10 + 1d4.</span>
+            ) : (
+              <>
+                <strong>{advantageActive ? `d20 ${mode}` : poolFormula}</strong>
+                {modifier !== 0 && <span className="text-[#555]"> {signed(modifier)}</span>}
+              </>
+            )}
+          </p>
+          {poolTotal >= POOL_MAX && (
+            <p className="mt-1 text-center text-[12.5px] text-[#8f1d14]">
+              Massimo {POOL_MAX} dadi, così restano grandi e leggibili.
+            </p>
+          )}
 
+          <div className="mt-3 grid gap-3 min-[480px]:grid-cols-2">
             <div>
               <label htmlFor="dice-modifier" className="ddb-label block !text-[11px]">
                 Modificatore
@@ -392,137 +380,71 @@ export function DicePage({
                 </button>
               </div>
             </div>
-          </div>
 
-          <div className="mt-4">
-            <p className="ddb-label !text-[11px]">Vantaggio / svantaggio (d20)</p>
-            <div className="mt-1 grid grid-cols-3 gap-1.5" role="group" aria-label="Vantaggio o svantaggio">
-              {(
-                [
-                  ["normale", "Normale"],
-                  ["vantaggio", "Vantaggio"],
-                  ["svantaggio", "Svantaggio"],
-                ] as [Mode, string][]
-              ).map(([value, text]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={mode === value}
-                  disabled={die !== 20 && value !== "normale"}
-                  onClick={() => setMode(value)}
-                  className={`ddb-cond min-h-11 rounded-sm px-2 py-2 text-[12.5px] font-bold tracking-[0.05em] uppercase disabled:opacity-40 ${
-                    mode === value && (die === 20 || value === "normale")
-                      ? "bg-[#b42318] text-white"
-                      : "bg-[#eeeeee] text-[#555] hover:bg-[#e2e2e2]"
-                  }`}
-                >
-                  {text}
-                </button>
-              ))}
-            </div>
-            {die !== 20 && (
-              <p className="mt-1 text-[12.5px] text-[#6b6b6b]">Vantaggio e svantaggio valgono solo per il d20.</p>
-            )}
-          </div>
-
-          <button
-            type="button"
-            disabled={rolling}
-            onClick={() => doRoll()}
-            className="ddb-cond mt-4 flex min-h-14 w-full items-center justify-center gap-2 bg-[#b42318] px-6 py-3 text-[17px] font-bold tracking-[0.1em] text-white uppercase shadow-[0_2px_8px_rgba(143,29,20,.45)] hover:bg-[#8f1d14] disabled:opacity-60"
-          >
-            <Dices size={22} aria-hidden />
-            {rolling
-              ? "I dadi rotolano…"
-              : `Tira ${advantageActive ? `d20 ${mode}` : `${quantity}d${die}`}${modifier !== 0 ? ` ${signed(modifier)}` : ""}`}
-          </button>
-
-          {/* Pool misto: forme diverse lanciate insieme, es. 2d10 + 1d4 */}
-          <div className="mt-4 border-t border-[#e7e7e7] pt-3">
-            <p className="ddb-label !text-[11px]">Pool misto — forme diverse insieme</p>
-            <div className="mt-2 grid grid-cols-2 gap-1.5 min-[480px]:grid-cols-4">
-              {DICE.map((d) => (
-                <div
-                  key={d}
-                  className={`flex items-center justify-between gap-1 rounded border px-1.5 py-1 ${
-                    pool[d] > 0 ? "border-[#b42318] bg-[#faf0ef]" : "border-[#dedede] bg-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-1">
-                    <DieShape die={d} active={pool[d] > 0} size={30} />
-                    <span className="ddb-cond text-[12px] font-bold">d{d}</span>
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      aria-label={`Un d${d} in meno nel pool`}
-                      disabled={pool[d] <= 0}
-                      onClick={() => setPool((p) => ({ ...p, [d]: Math.max(0, p[d] - 1) }))}
-                      className="flex h-9 w-8 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
-                    >
-                      <Minus size={15} aria-hidden />
-                    </button>
-                    <span
-                      aria-label={`d${d} nel pool: ${pool[d]}`}
-                      className="min-w-6 text-center text-[16px] font-bold"
-                    >
-                      {pool[d]}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Un d${d} in più nel pool`}
-                      disabled={poolTotal >= POOL_MAX}
-                      onClick={() => setPool((p) => ({ ...p, [d]: p[d] + 1 }))}
-                      className="flex h-9 w-8 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
-                    >
-                      <Plus size={15} aria-hidden />
-                    </button>
-                  </span>
-                </div>
-              ))}
-              <div className="flex items-center justify-center rounded border border-dashed border-[#dedede] px-1.5 py-1 text-center">
-                <span className="text-[12px] leading-tight text-[#6b6b6b]">
-                  {poolTotal}/{POOL_MAX} dadi
-                </span>
+            <div>
+              <p className="ddb-label !text-[11px]">Vantaggio / svantaggio (1d20)</p>
+              <div className="mt-1 grid grid-cols-3 gap-1.5" role="group" aria-label="Vantaggio o svantaggio">
+                {(
+                  [
+                    ["normale", "Normale"],
+                    ["vantaggio", "Vantaggio"],
+                    ["svantaggio", "Svantaggio"],
+                  ] as [Mode, string][]
+                ).map(([value, text]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={mode === value}
+                    disabled={!singleD20 && value !== "normale"}
+                    onClick={() => setMode(value)}
+                    className={`ddb-cond min-h-11 rounded-sm px-2 py-2 text-[12.5px] font-bold tracking-[0.05em] uppercase disabled:opacity-40 ${
+                      mode === value && (singleD20 || value === "normale")
+                        ? "bg-[#b42318] text-white"
+                        : "bg-[#eeeeee] text-[#555] hover:bg-[#e2e2e2]"
+                    }`}
+                  >
+                    {text}
+                  </button>
+                ))}
               </div>
-            </div>
-            <p aria-live="polite" className="mt-2 text-center text-[15px]">
-              {poolTotal === 0 ? (
-                <span className="text-[#6b6b6b]">Aggiungi i dadi con i + : es. 2d10 + 1d4.</span>
-              ) : (
-                <>
-                  <strong>{poolFormula}</strong>
-                  {modifier !== 0 && <span className="text-[#555]"> {signed(modifier)}</span>}
-                  <span className="text-[#6b6b6b]"> — modificatore qui sopra incluso</span>
-                </>
+              {!singleD20 && (
+                <p className="mt-1 text-[12.5px] text-[#6b6b6b]">
+                  Vantaggio e svantaggio valgono solo con un solo d20.
+                </p>
               )}
-            </p>
-            {poolTotal >= POOL_MAX && (
-              <p className="mt-1 text-center text-[12.5px] text-[#8f1d14]">
-                Massimo {POOL_MAX} dadi nel pool, così restano grandi e leggibili.
-              </p>
-            )}
-            <div className="mt-2 flex gap-1.5">
-              <button
-                type="button"
-                disabled={rolling || poolTotal === 0}
-                onClick={doPoolRoll}
-                className="ddb-cond flex min-h-12 flex-1 items-center justify-center gap-2 bg-[#2b2b2b] px-4 py-2.5 text-[15px] font-bold tracking-[0.08em] text-white uppercase hover:bg-[#1a1a1a] disabled:opacity-50"
-              >
-                <Dices size={20} aria-hidden />
-                {rolling ? "I dadi rotolano…" : poolTotal ? `Lancia pool ${poolFormula}` : "Lancia pool"}
-              </button>
-              <button
-                type="button"
-                disabled={poolTotal === 0}
-                onClick={() => setPool({ 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 0, 100: 0 })}
-                className="ddb-cond inline-flex min-h-12 shrink-0 items-center gap-1.5 border border-[#ccc] px-3 py-2.5 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
-              >
-                <Trash2 size={14} aria-hidden /> Svuota
-              </button>
+              {advantageActive && (
+                <p className="mt-1 text-[12.5px] text-[#6b6b6b]">
+                  Si tirano 2d20 e si tiene il {mode === "vantaggio" ? "più alto" : "più basso"}.
+                </p>
+              )}
             </div>
           </div>
 
+          <div className="mt-4 flex gap-1.5">
+            <button
+              type="button"
+              disabled={rolling || poolTotal === 0}
+              onClick={() => launch()}
+              className="ddb-cond flex min-h-14 flex-1 items-center justify-center gap-2 bg-[#b42318] px-4 py-3 text-[16px] font-bold tracking-[0.08em] text-white uppercase shadow-[0_2px_8px_rgba(143,29,20,.45)] hover:bg-[#8f1d14] disabled:opacity-60"
+            >
+              <Dices size={22} aria-hidden />
+              {rolling
+                ? "I dadi rotolano…"
+                : poolTotal === 0
+                  ? "Lancia"
+                  : `Lancia ${advantageActive ? `d20 ${mode}` : poolFormula}${modifier !== 0 ? ` ${signed(modifier)}` : ""}`}
+            </button>
+            <button
+              type="button"
+              disabled={poolTotal === 0}
+              onClick={() => setPool({ 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 0, 100: 0 })}
+              className="ddb-cond inline-flex min-h-14 shrink-0 items-center gap-1.5 border border-[#ccc] px-3 py-3 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
+            >
+              <Trash2 size={14} aria-hidden /> Svuota
+            </button>
+          </div>
+
+          {/* Unico risultato */}
           <div
             aria-live="polite"
             className={`mt-3 rounded border px-3 py-3 text-center ${
@@ -552,8 +474,7 @@ export function DicePage({
                 {nat1 && <p className="ddb-cond text-[14px] font-bold tracking-[0.08em] text-[#b42318] uppercase">1 naturale!</p>}
                 <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
                   {resultChips.map(({ value, sides }, i) => {
-                    const discarded =
-                      result.mode !== "normale" && value !== result.kept[0];
+                    const discarded = result.mode !== "normale" && value !== result.kept[0];
                     const isNat = result.die === 20 && !discarded && (value === 20 || value === 1);
                     return (
                       <span
@@ -570,11 +491,9 @@ export function DicePage({
                         }`}
                       >
                         {value}
-                        {result.pool && (
-                          <span className="text-[9px] font-bold tracking-wide text-[#c9a24d] uppercase">
-                            d{sides}
-                          </span>
-                        )}
+                        <span className="text-[9px] font-bold tracking-wide text-[#c9a24d] uppercase">
+                          d{sides}
+                        </span>
                       </span>
                     );
                   })}
@@ -583,29 +502,27 @@ export function DicePage({
                   )}
                 </p>
                 <p className="mt-1.5 text-[13px] text-[#6b6b6b]">
-                  {result.pool
-                    ? `${result.pool
-                        .map((g) => `${g.values.length}d${g.sides} (${g.values.join(", ")})`)
-                        .join(" + ")}${result.modifier !== 0 ? ` ${signed(result.modifier)}` : ""} = ${result.total}.`
-                    : result.mode !== "normale"
-                      ? `Tenuto il ${result.kept[0]} (${result.mode}), scartato l'altro dado.`
-                      : result.rolls.length > 1
-                      ? `Dadi usciti: ${result.rolls.join(", ")}${result.modifier !== 0 ? `, modificatore ${signed(result.modifier)}` : ""}.`
-                      : `Dado uscito: ${result.rolls[0]}${result.modifier !== 0 ? `, modificatore ${signed(result.modifier)}` : ""}.`}
+                  {result.mode !== "normale"
+                    ? `Tenuto il ${result.kept[0]} (${result.mode}), scartato l'altro dado.`
+                    : result.pool
+                      ? `${result.pool
+                          .map((g) => `${g.values.length}d${g.sides} (${g.values.join(", ")})`)
+                          .join(" + ")}${result.modifier !== 0 ? ` ${signed(result.modifier)}` : ""} = ${result.total}.`
+                      : `Dadi usciti: ${result.rolls.join(", ")}.`}
                 </p>
               </>
             ) : (
               <>
                 <p className="ddb-label !text-[11px]">Risultato</p>
                 <p className="py-2 text-[15px] text-[#6b6b6b]">
-                  Nessun tiro ancora: premi <strong>Tira</strong> o usa un tiro rapido.
+                  Nessun tiro ancora: premi <strong>Lancia</strong> o usa un tiro rapido.
                 </p>
               </>
             )}
           </div>
         </section>
 
-        {/* Colonna tiri rapidi + cronologia */}
+        {/* Tiri rapidi + cronologia, una volta sola */}
         <div className="space-y-3">
           <section aria-label="Tiri rapidi di Irath" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
             <h2 className="ddb-cond text-[14px] font-bold tracking-[0.06em] uppercase">
@@ -613,7 +530,7 @@ export function DicePage({
             </h2>
             <p className="mt-0.5 text-[13px] text-[#6b6b6b]">
               1d20 con i bonus attuali della scheda{auraBonus > 0 ? `, Aura di protezione ${signed(auraBonus)} inclusa nei tiri salvezza` : ""}.
-              {mode !== "normale" ? ` Vantaggio/svantaggio attivo: ${mode}.` : ""}
+              {mode !== "normale" && singleD20 ? ` Vantaggio/svantaggio attivo: ${mode}.` : ""}
             </p>
             <div className="mt-2.5 grid grid-cols-1 gap-1.5 min-[480px]:grid-cols-2">
               {quick.map((q) => (

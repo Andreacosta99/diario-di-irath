@@ -737,8 +737,8 @@ const ui = {
   sketchStrokes: null, sketchStatus: "", sketchConfirmClear: false,
   manualQuery: "", manualQueryApplied: "", manualPage: 14, manualPageDraft: "14",
   manualChaptersOpen: false, manualOpenSections: {},
-  diceSides: 20, diceQty: 1, diceMod: 0, diceMode: "normale",
-  dicePool: { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 0, 100: 0 },
+  diceMod: 0, diceMode: "normale",
+  dicePool: { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 1, 100: 0 },
   diceResult: null, diceHistory: [], diceRolling: false, diceFace: 20,
   resetConfirm: false, levelHpRoll: null, installAvailable: false, _focus: null,
   ghTokenDraft: "", ghRestoreInfo: "",
@@ -852,7 +852,21 @@ function patchResources(patch) {
    Senza WebGL o con "riduci movimento" restituisce null: tiro immediato. */
 const { rollDice3D, parseDamageFormula } = (() => {
 var clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-var rand = (lo, hi) => lo + Math.random() * (hi - lo);
+var entropyPool = new Uint32Array(64);
+var entropyAt = entropyPool.length;
+function rand01() {
+  try {
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+      if (entropyAt >= entropyPool.length) {
+        crypto.getRandomValues(entropyPool);
+        entropyAt = 0;
+      }
+      return (entropyPool[entropyAt++] ?? 0) / 4294967296;
+    }
+  } catch {}
+  return Math.random();
+}
+var rand = (lo, hi) => lo + rand01() * (hi - lo);
 var vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 var vScale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
@@ -928,9 +942,9 @@ function qSlerp(a, b, t) {
   ];
 }
 function randomQuat() {
-  const u1 = Math.random();
-  const u2 = Math.random() * Math.PI * 2;
-  const u3 = Math.random() * Math.PI * 2;
+  const u1 = rand01();
+  const u2 = rand01() * Math.PI * 2;
+  const u3 = rand01() * Math.PI * 2;
   const a = Math.sqrt(1 - u1);
   const b = Math.sqrt(u1);
   return [a * Math.sin(u2), a * Math.cos(u2), b * Math.sin(u3), b * Math.cos(u3)];
@@ -2003,17 +2017,30 @@ function drawTopHighlight(ring, bodies, rectW, rectH, dpr, alpha) {
     const scale = body.radius * body.displayScale;
     ctx.beginPath();
     if (geo.sides === 4) {
-      let apex = geo.vertices[0];
-      let bestY = -Infinity;
-      for (const v of geo.vertices) {
-        const y = qRotate(body.quat, v)[1];
-        if (y > bestY) {
-          bestY = y;
-          apex = v;
-        }
+      const pts = geo.vertices.map((v) => project(vAdd(body.pos, vScale(qRotate(body.quat, v), scale))));
+      const sorted = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lower = [];
+      for (const pt of sorted) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pt) <= 0)
+          lower.pop();
+        lower.push(pt);
       }
-      const c = project(vAdd(body.pos, vScale(qRotate(body.quat, apex), scale)));
-      ctx.arc(c[0], c[1], scale * 0.52, 0, Math.PI * 2);
+      const upper = [];
+      for (let i = sorted.length - 1;i >= 0; i--) {
+        const pt = sorted[i];
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pt) <= 0)
+          upper.pop();
+        upper.push(pt);
+      }
+      const hull = [...lower.slice(0, -1), ...upper.slice(0, -1)];
+      hull.forEach(([x, y], k) => {
+        if (k === 0)
+          ctx.moveTo(x, y);
+        else
+          ctx.lineTo(x, y);
+      });
+      ctx.closePath();
     } else {
       const { face } = topFace(body);
       face.verts.forEach((vi, k) => {
@@ -2029,9 +2056,9 @@ function drawTopHighlight(ring, bodies, rectW, rectH, dpr, alpha) {
     ctx.fillStyle = "rgba(255,214,110,0.14)";
     ctx.fill();
     ctx.shadowColor = "rgba(245,197,66,0.95)";
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 18;
     ctx.strokeStyle = "#f5c542";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 4.5;
     ctx.stroke();
     ctx.shadowBlur = 0;
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
@@ -2170,8 +2197,10 @@ function startRoll(specs, finish) {
     const col = i % cols;
     const row = Math.floor(i / cols);
     const spawnW = Math.min(arena.maxX - arena.minX - diameter, cols * diameter * 1.15);
-    const x = (arena.minX + arena.maxX) / 2 - spawnW / 2 + (col + 0.5) * (spawnW / cols) + rand(-8, 8);
-    const z = arena.minZ + radius + row * diameter * 0.9 + rand(0, 14);
+    const x = (arena.minX + arena.maxX) / 2 - spawnW / 2 + (col + 0.5) * (spawnW / cols) + rand(-diameter * 0.3, diameter * 0.3);
+    const z = arena.minZ + radius + row * diameter * 0.9 + rand(-diameter * 0.25, Math.max(diameter * 0.35, (arena.maxZ - arena.minZ) * 0.22));
+    const throwAngle = rand(0, Math.PI * 2);
+    const throwSpeed = rand(240, 560);
     const body = {
       glDie,
       group: plan.group,
@@ -2179,16 +2208,16 @@ function startRoll(specs, finish) {
       radius: bodyRadius,
       pos: [
         clamp(x, arena.minX + bodyRadius * 1.16, arena.maxX - bodyRadius * 1.16),
-        diameter * rand(0.9, 1.35),
+        diameter * rand(0.7, 1.7),
         clamp(z, arena.minZ + bodyRadius * 1.16, arena.maxZ - bodyRadius * 1.16)
       ],
       vel: [
-        rand(-190, 190) + ((arena.minX + arena.maxX) / 2 - x) * rand(0.4, 0.9),
-        rand(240, 430),
-        rand(190, 420)
+        Math.cos(throwAngle) * throwSpeed * 0.8 + ((arena.minX + arena.maxX) / 2 - x) * rand(0.15, 0.55),
+        rand(150, 480),
+        Math.sin(throwAngle) * throwSpeed
       ],
       quat: randomQuat(),
-      angVel: [rand(-11, 11), rand(-7, 7), rand(-11, 11)],
+      angVel: [rand(-14, 14), rand(-9, 9), rand(-14, 14)],
       settledFor: 0,
       value: 0,
       displayScale: 1
@@ -2323,6 +2352,7 @@ function parseDamageFormula(text) {
   const formula = parts.join(" + ") + (modifier !== 0 ? ` ${modifier > 0 ? "+" : "−"} ${Math.abs(modifier)}` : "");
   return { specs, modifier, formula };
 }
+
 return { rollDice3D, parseDamageFormula };
 })();
 function doRoll(label, bonus, mode) {
@@ -6100,7 +6130,15 @@ function dieShape(sides, size, filled) {
 function dicePage(embedded) {
   const c = C();
   const result = ui.diceResult;
-  const mode = ui.diceSides === 20 ? ui.diceMode : "normale";
+  /* Un'unica area di lancio: il pool di forme (di partenza 1d20).
+     Niente sezioni doppie. */
+  const poolSpecs = DICE_SIDES.filter((sd) => ui.dicePool[sd] > 0)
+    .map((sd) => ({ sides: sd, count: ui.dicePool[sd] }));
+  const poolTotal = poolSpecs.reduce((a, sp) => a + sp.count, 0);
+  const poolFormula = poolSpecs.map((sp) => sp.count + "d" + sp.sides).join(" + ");
+  const singleD20 = poolTotal === 1 && ui.dicePool[20] === 1;
+  const mode = singleD20 ? ui.diceMode : "normale";
+  const advantageActive = singleD20 && mode !== "normale";
   const aura = c.level >= 6 ? Math.max(1, abilityMod(c.abilities.cha)) : 0;
   /* Tiri rapidi con gli stessi bonus della scheda: armi con competenza
      inclusa e scomposizione, abilita con competenza e badge V/S, tiri
@@ -6127,63 +6165,49 @@ function dicePage(embedded) {
       bonus: saveBonus(a.key),
     })));
   let h = '<div class="dice-page">' +
-    (embedded ? "" : chapterHeading("Dadi digitali", "Dadi per la sessione: scegli il dado, la quantità e il modificatore, poi tira.")) +
-    '<div class="dice-grid" role="group" aria-label="Scegli il dado">' +
-    DICE_SIDES.map((sides) =>
-      '<button type="button" class="die-btn' + (ui.diceSides === sides ? " active" : "") +
-      '" aria-pressed="' + (ui.diceSides === sides) + '" aria-label="Dado a ' + sides + ' facce" data-act="dice-sides" data-arg="' + sides + '">' +
-      dieShape(sides, 54, ui.diceSides === sides) + '<span class="name">d' + sides + "</span></button>").join("") +
-    "</div>" +
-    '<div class="dice-controls"><div class="dice-control"><span class="label">Quantità</span><span class="stepper">' +
-    '<button type="button" aria-label="Diminuisci la quantità di dadi" data-act="dice-qty" data-arg="-1"' +
-    (ui.diceQty <= 1 ? " disabled" : "") + ">" + icon("minus", 15) + "</button>" +
-    '<span class="value">' + ui.diceQty + "</span>" +
-    '<button type="button" aria-label="Aumenta la quantità di dadi" data-act="dice-qty" data-arg="1"' +
-    (ui.diceQty >= 20 ? " disabled" : "") + ">" + icon("plus", 15) + "</button></span></div>" +
-    '<div class="dice-control"><span class="label">Modificatore</span><span class="stepper">' +
-    '<button type="button" aria-label="Diminuisci il modificatore" data-act="dice-mod" data-arg="-1">' + icon("minus", 15) + "</button>" +
-    '<span class="value">' + signed(ui.diceMod) + "</span>" +
-    '<button type="button" aria-label="Aumenta il modificatore" data-act="dice-mod" data-arg="1">' + icon("plus", 15) + "</button></span></div>" +
-    '<div class="dice-control"><span class="label">Modo (solo d20)</span><div class="dice-modes" role="group" aria-label="Vantaggio o svantaggio">' +
-    [["normale", "Normale"], ["vantaggio", "Vantaggio"], ["svantaggio", "Svantaggio"]].map(([value, label]) =>
-      '<button type="button" class="chip' + (mode === value ? " active" : "") + '" aria-pressed="' +
-      (mode === value) + '"' + (ui.diceSides !== 20 ? " disabled" : "") +
-      ' data-act="dice-mode" data-arg="' + value + '">' + label + "</button>").join("") +
-    "</div></div></div>" +
-    '<div class="dice-roll"><button type="button" class="btn btn-red btn-big" data-act="dice-roll"' +
-    (ui.diceRolling ? " disabled" : "") + ">" + icon("dices", 20) + " Tira " + ui.diceQty + "d" + ui.diceSides +
-    (ui.diceMod ? " " + signed(ui.diceMod) : "") +
-    (mode === "vantaggio" ? " con vantaggio" : mode === "svantaggio" ? " con svantaggio" : "") +
-    "</button></div>";
-  /* Pool misto: forme diverse lanciate insieme, es. 2d10 + 1d4. */
-  const poolSpecs = DICE_SIDES.filter((sd) => ui.dicePool[sd] > 0)
-    .map((sd) => ({ sides: sd, count: ui.dicePool[sd] }));
-  const poolTotal = poolSpecs.reduce((a, sp) => a + sp.count, 0);
-  const poolFormula = poolSpecs.map((sp) => sp.count + "d" + sp.sides).join(" + ");
-  h += '<div class="pool-box"><p class="label pool-title">Pool misto — forme diverse insieme</p>' +
+    (embedded ? "" : chapterHeading("Dadi digitali", "Scegli quanti dadi di ogni forma, aggiungi il modificatore e lanciali tutti insieme sulla pagina: es. 2d10 + 1d4.")) +
+    '<div class="pool-box pool-main"><p class="label pool-title">Dadi da lanciare — forme diverse insieme</p>' +
     '<div class="pool-grid">' +
     DICE_SIDES.map((sd) =>
       '<div class="pool-cell' + (ui.dicePool[sd] > 0 ? " active" : "") + '">' +
-      '<span class="pool-die">' + dieShape(sd, 30, ui.dicePool[sd] > 0) +
+      '<span class="pool-die">' + dieShape(sd, 34, ui.dicePool[sd] > 0) +
       '<span class="name">d' + sd + "</span></span>" +
       '<span class="stepper pool-stepper">' +
-      '<button type="button" aria-label="Un d' + sd + ' in meno nel pool" data-act="dice-pool" data-arg="' + sd + '" data-delta="-1"' +
+      '<button type="button" aria-label="Un d' + sd + ' in meno" data-act="dice-pool" data-arg="' + sd + '" data-delta="-1"' +
       (ui.dicePool[sd] <= 0 ? " disabled" : "") + ">" + icon("minus", 14) + "</button>" +
-      '<span class="value" aria-label="d' + sd + " nel pool: " + ui.dicePool[sd] + '">' + ui.dicePool[sd] + "</span>" +
-      '<button type="button" aria-label="Un d' + sd + ' in più nel pool" data-act="dice-pool" data-arg="' + sd + '" data-delta="1"' +
+      '<span class="value" aria-label="d' + sd + " da lanciare: " + ui.dicePool[sd] + '">' + ui.dicePool[sd] + "</span>" +
+      '<button type="button" aria-label="Un d' + sd + ' in più" data-act="dice-pool" data-arg="' + sd + '" data-delta="1"' +
       (poolTotal >= 20 ? " disabled" : "") + ">" + icon("plus", 14) + "</button></span></div>").join("") +
     '<div class="pool-cell pool-count">' + poolTotal + "/20 dadi</div></div>" +
     '<p class="pool-formula" aria-live="polite">' +
     (poolTotal === 0
       ? '<span class="muted">Aggiungi i dadi con i + : es. 2d10 + 1d4.</span>'
-      : "<strong>" + poolFormula + "</strong>" +
-        (ui.diceMod ? " " + signed(ui.diceMod) : "") +
-        ' <span class="muted">— modificatore qui sopra incluso</span>') + "</p>" +
+      : "<strong>" + (advantageActive ? "d20 " + mode : poolFormula) + "</strong>" +
+        (ui.diceMod ? " " + signed(ui.diceMod) : "")) + "</p>" +
     (poolTotal >= 20
-      ? '<p class="pool-limit">Massimo 20 dadi nel pool, così restano grandi e leggibili.</p>' : "") +
-    '<div class="pool-actions"><button type="button" class="btn btn-dark btn-big" data-act="dice-pool-roll"' +
+      ? '<p class="pool-limit">Massimo 20 dadi, così restano grandi e leggibili.</p>' : "") +
+    '<div class="dice-controls"><div class="dice-control"><span class="label">Modificatore</span><span class="stepper">' +
+    '<button type="button" aria-label="Diminuisci il modificatore" data-act="dice-mod" data-arg="-1">' + icon("minus", 15) + "</button>" +
+    '<span class="value">' + signed(ui.diceMod) + "</span>" +
+    '<button type="button" aria-label="Aumenta il modificatore" data-act="dice-mod" data-arg="1">' + icon("plus", 15) + "</button></span></div>" +
+    '<div class="dice-control"><span class="label">Vantaggio / svantaggio (1d20)</span><div class="dice-modes" role="group" aria-label="Vantaggio o svantaggio">' +
+    [["normale", "Normale"], ["vantaggio", "Vantaggio"], ["svantaggio", "Svantaggio"]].map(([value, label]) =>
+      '<button type="button" class="chip' + (mode === value ? " active" : "") + '" aria-pressed="' +
+      (mode === value) + '"' + (!singleD20 && value !== "normale" ? " disabled" : "") +
+      ' data-act="dice-mode" data-arg="' + value + '">' + label + "</button>").join("") +
+    "</div>" +
+    (!singleD20
+      ? '<p class="small muted" style="margin:4px 0 0">Vantaggio e svantaggio valgono solo con un solo d20.</p>'
+      : advantageActive
+        ? '<p class="small muted" style="margin:4px 0 0">Si tirano 2d20 e si tiene il ' +
+          (mode === "vantaggio" ? "più alto" : "più basso") + ".</p>"
+        : "") +
+    "</div></div>" +
+    '<div class="pool-actions"><button type="button" class="btn btn-red btn-big" data-act="dice-pool-roll"' +
     (ui.diceRolling || poolTotal === 0 ? " disabled" : "") + ">" + icon("dices", 20) +
-    (ui.diceRolling ? " I dadi rotolano…" : " Lancia pool" + (poolTotal ? " " + poolFormula : "")) +
+    (ui.diceRolling ? " I dadi rotolano…"
+      : " Lancia" + (poolTotal ? " " + (advantageActive ? "d20 " + mode : poolFormula) +
+          (ui.diceMod ? " " + signed(ui.diceMod) : "") : "")) +
     '</button><button type="button" class="btn" data-act="dice-pool-clear"' +
     (poolTotal === 0 ? " disabled" : "") + ">" + icon("trash", 14) + " Svuota</button></div></div>";
   if (ui.diceRolling || result) {
@@ -6195,20 +6219,22 @@ function dicePage(embedded) {
         result.rolls.map((roll, i) => {
           const chipSides = result.pool
             ? result.pool.flatMap((g) => g.values.map(() => g.sides))[i] : result.sides;
+          const discarded = result.discarded.includes(i);
           return '<span class="die-shape' + (result.keptIndex === i ? " kept" : "") +
-          (result.discarded.includes(i) ? " discarded" : "") + '">' +
+          (discarded ? " discarded" : "") + '">' +
           dieShape(chipSides, 44, false) + '<span class="num">' + roll + "</span>" +
-          (result.pool ? '<span class="pool-chip-label">d' + chipSides + "</span>" : "") +
-          "</span>";
+          '<span class="pool-chip-label">d' + chipSides + "</span></span>";
         }).join("") +
         "</div>" +
         '<p class="total' + (result.sides === 20 && result.kept === 20 ? " crit" : "") +
         (result.sides === 20 && result.kept === 1 ? " fumble" : "") + '">' + result.total + "</p>" +
         '<p class="detail">' + esc(result.label) + " — " +
-        (result.pool
-          ? result.pool.map((g) => g.values.length + "d" + g.sides +
-              " (" + g.values.join(", ") + ")").join(" + ")
-          : "dadi: " + result.rolls.join(", ")) +
+        (result.mode && result.mode !== "normale"
+          ? "tenuto il " + result.kept + " (" + result.mode + "), scartato l'altro dado"
+          : result.pool
+            ? result.pool.map((g) => g.values.length + "d" + g.sides +
+                " (" + g.values.join(", ") + ")").join(" + ")
+            : "dadi: " + result.rolls.join(", ")) +
         (result.mod ? " " + signed(result.mod) : "") + " = " + result.total + "</p>" +
         (result.sides === 20 && result.kept === 20
           ? '<p class="crit-note">20 naturale: colpo critico!</p>' : "") +
@@ -6219,7 +6245,7 @@ function dicePage(embedded) {
   }
   h += '<section aria-label="Tiri rapidi della scheda"><h2 class="section-title">Tiri rapidi di Irath</h2>' +
     '<p class="small muted" style="margin:4px 0 0">Un tocco tira 1d20 con il bonus della scheda' +
-    (ui.diceSides === 20 && mode !== "normale" ? " (con " + mode + ")" : "") + ".</p>" +
+    (singleD20 && mode !== "normale" ? " (con " + mode + ")" : "") + ".</p>" +
     '<div class="quick-rolls">' +
     quick.map((q, i) =>
       '<button type="button" class="quick-roll" aria-label="Tira ' + esc(q.label) + ": 1d20 " + signed(q.bonus) +
@@ -6245,62 +6271,51 @@ function dicePage(embedded) {
     "</section></div>";
   return h;
 }
-function throwDice(sides, qty, mod, mode, label) {
-  const count = sides === 20 && mode !== "normale" ? 2 : qty;
+/* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
+   pagina; vantaggio/svantaggio solo con 1d20 (2d20, tieni alto/basso);
+   d100 conta come un dado nel totale (decine + unità). */
+function throwLaunch(specs, mod, mode, label) {
+  const totalDice = specs.reduce((a, sp) => a + sp.count, 0);
+  if (totalDice === 0 || totalDice > 20) return;
+  const useMode = specs.length === 1 && specs[0].sides === 20 && specs[0].count === 1
+    ? mode : "normale";
+  const throwSpecs = useMode !== "normale" ? [{ sides: 20, count: 2 }] : specs;
+  const formula = useMode !== "normale"
+    ? "d20 " + useMode
+    : specs.map((sp) => sp.count + "d" + sp.sides).join(" + ");
   const seq = (ui.rollSeq = (ui.rollSeq || 0) + 1);
   ui.diceRolling = true;
   ui.diceResult = null;
   render();
-  rollDice3D([{ sides, count }]).then((values) => {
+  rollDice3D(throwSpecs).then((values) => {
     if (seq !== ui.rollSeq) return;
-    const rolls = values || Array.from({ length: count },
-      () => 1 + Math.floor(Math.random() * sides));
+    const rolls = values || throwSpecs.flatMap((sp) =>
+      Array.from({ length: sp.count }, () => {
+        try {
+          const buf = new Uint32Array(1);
+          crypto.getRandomValues(buf);
+          return 1 + (buf[0] % sp.sides);
+        } catch {
+          return 1 + Math.floor(Math.random() * sp.sides);
+        }
+      }));
+    let at = 0;
+    const pool = throwSpecs.map((sp) => {
+      const vals = rolls.slice(at, at + sp.count);
+      at += sp.count;
+      return { sides: sp.sides, values: vals };
+    });
     let kept = rolls.reduce((a, b) => a + b, 0), keptIndex = -1, discarded = [];
-    if (sides === 20 && mode !== "normale") {
-      keptIndex = mode === "vantaggio"
+    if (useMode !== "normale") {
+      keptIndex = useMode === "vantaggio"
         ? (rolls[0] >= rolls[1] ? 0 : 1) : (rolls[0] <= rolls[1] ? 0 : 1);
       kept = rolls[keptIndex];
       discarded = [keptIndex === 0 ? 1 : 0];
     }
     const entry = {
-      label: label || (qty + "d" + sides + (mod ? " " + signed(mod) : "") +
-        (mode === "vantaggio" ? " con vantaggio" : mode === "svantaggio" ? " con svantaggio" : "")),
-      sides, rolls, mod, kept, keptIndex, discarded, total: kept + mod,
-    };
-    ui.diceRolling = false;
-    ui.diceResult = entry;
-    ui.diceHistory = [entry].concat(ui.diceHistory).slice(0, 60);
-    render();
-  });
-}
-
-/* Pool misto: tutte le forme insieme in 3D sopra la pagina; il d100
-   conta come un dado nel totale (decine + unità). */
-function throwPool() {
-  const specs = DICE_SIDES.filter((sd) => ui.dicePool[sd] > 0)
-    .map((sd) => ({ sides: sd, count: ui.dicePool[sd] }));
-  const totalDice = specs.reduce((a, sp) => a + sp.count, 0);
-  if (totalDice === 0 || totalDice > 20) return;
-  const mod = ui.diceMod;
-  const formula = specs.map((sp) => sp.count + "d" + sp.sides).join(" + ");
-  const seq = (ui.rollSeq = (ui.rollSeq || 0) + 1);
-  ui.diceRolling = true;
-  ui.diceResult = null;
-  render();
-  rollDice3D(specs).then((values) => {
-    if (seq !== ui.rollSeq) return;
-    const rolls = values || specs.flatMap((sp) =>
-      Array.from({ length: sp.count }, () => 1 + Math.floor(Math.random() * sp.sides)));
-    let at = 0;
-    const pool = specs.map((sp) => {
-      const vals = rolls.slice(at, at + sp.count);
-      at += sp.count;
-      return { sides: sp.sides, values: vals };
-    });
-    const kept = rolls.reduce((a, b) => a + b, 0);
-    const entry = {
-      label: "Pool misto " + formula + (mod ? " " + signed(mod) : ""),
-      sides: 0, rolls, mod, kept, keptIndex: -1, discarded: [],
+      label: label || formula + (mod ? " " + signed(mod) : ""),
+      sides: specs.length === 1 ? specs[0].sides : 0,
+      rolls, mod, kept, keptIndex, discarded, mode: useMode,
       total: kept + mod, pool,
     };
     ui.diceRolling = false;
@@ -6308,6 +6323,12 @@ function throwPool() {
     ui.diceHistory = [entry].concat(ui.diceHistory).slice(0, 60);
     render();
   });
+}
+function throwPool() {
+  const specs = DICE_SIDES.filter((sd) => ui.dicePool[sd] > 0)
+    .map((sd) => ({ sides: sd, count: ui.dicePool[sd] }));
+  const singleD20 = specs.length === 1 && specs[0].sides === 20 && specs[0].count === 1;
+  throwLaunch(specs, ui.diceMod, singleD20 ? ui.diceMode : "normale");
 }
 
 /* ---------- Render principale ---------- */
@@ -7526,20 +7547,16 @@ function handleAction(act, arg, el) {
     ui.manualOpenSections[arg] = !ui.manualOpenSections[arg];
     render();
   }
-  else if (act === "dice-sides") { ui.diceSides = Number(arg); render(); }
-  else if (act === "dice-qty") { ui.diceQty = clampInt(ui.diceQty + Number(arg), 1, 20, 1); render(); }
   else if (act === "dice-mod") { ui.diceMod = clampInt(ui.diceMod + Number(arg), -99, 99, 0); render(); }
   else if (act === "dice-mode") { ui.diceMode = arg; render(); }
-  else if (act === "dice-roll") {
-    throwDice(ui.diceSides, ui.diceQty, ui.diceMod,
-      ui.diceSides === 20 ? ui.diceMode : "normale");
-  }
   else if (act === "dice-quick") {
     const quickMode = el.dataset.mode === "vantaggio" || el.dataset.mode === "svantaggio"
       ? el.dataset.mode : ui.diceMode;
-    if (quickMode !== ui.diceMode) ui.diceMode = quickMode;
-    throwDice(20, 1, Number(el.dataset.bonus) || 0, quickMode,
-      el.dataset.label + " — 1d20 " + signed(Number(el.dataset.bonus) || 0) +
+    ui.dicePool = { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 1, 100: 0 };
+    ui.diceMod = Number(el.dataset.bonus) || 0;
+    ui.diceMode = quickMode;
+    throwLaunch([{ sides: 20, count: 1 }], ui.diceMod, quickMode,
+      el.dataset.label + " — 1d20 " + signed(ui.diceMod) +
       (quickMode === "vantaggio" ? " con vantaggio" : quickMode === "svantaggio" ? " con svantaggio" : ""));
   }
   else if (act === "dice-pool") {
@@ -7547,6 +7564,8 @@ function handleAction(act, arg, el) {
     const tot = DICE_SIDES.reduce((a, x) => a + ui.dicePool[x], 0);
     if (delta > 0 && tot >= 20) { render(); return; }
     ui.dicePool[sd] = Math.max(0, (ui.dicePool[sd] || 0) + delta);
+    const tot2 = DICE_SIDES.reduce((x, y) => x + ui.dicePool[y], 0);
+    if (!(tot2 === 1 && ui.dicePool[20] === 1)) ui.diceMode = "normale";
     render();
   }
   else if (act === "dice-pool-clear") {
