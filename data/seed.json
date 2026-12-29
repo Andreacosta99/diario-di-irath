@@ -548,7 +548,7 @@
       {
         "detail": "+9 (Forza +6 + competenza +3)",
         "equipped": false,
-        "extra": "Danno 1d10 + 1d4 · -2 ai tiri di vista; nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo",
+        "extra": "Danno 1d10 + 1d4 · -2 ai tiri di vista (non più applicato da quando Irath ha l'occhio/gemma di Lendys (ora vede)); nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo",
         "id": "w1",
         "name": "Bastione del Sacrificio Eterno"
       },
@@ -614,7 +614,8 @@
     "lendysEventAt": "2026-12-29",
     "saveExtraBonus": {},
     "skillRollModes": {},
-    "dotsSyncedAt": "2026-12-29"
+    "dotsSyncedAt": "2026-12-29",
+    "abilityExtraBonus": {}
   },
   "entries": [
     {

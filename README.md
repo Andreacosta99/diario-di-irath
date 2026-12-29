@@ -114,7 +114,7 @@ scheda su un altro telefono o computer.
 | `data.js` | Dati iniziali di Irath e elenco incantesimi, incorporati |
 | `data/seed.json` | Gli stessi dati iniziali in JSON, leggibili e riutilizzabili |
 | `manifest.webmanifest` | Manifest PWA («Diario di Irath», icone, tema) |
-| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v17`, network-first: online arriva subito la versione nuova) |
+| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v19`, network-first: online arriva subito la versione nuova) |
 | `assets.js`, `assets/icon.svg` | Icona, ritratto e sfondo fantasy incorporati come data URI |
 | `app-source/` | Sorgenti completi dell'app originale (client React + server actions + migrazioni), come riferimento |
 

@@ -1,4 +1,10 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v19: sincronizzazione bidirezionale tiri salvezza <-> competenze (pallino
+   caratteristica e abilita si accendono a vicenda, eccezione singola
+   spegnibile a mano resta), extra di caratteristica condiviso tra tiro
+   salvezza e abilita (extra anello +2 resta solo sui tiri salvezza),
+   malus -2 vista del Bastione lasciato scritto ma annotato come non piu
+   applicato da quando Irath ha l'occhio/gemma di Lendys.
    v18: pallino nero su una caratteristica (tiri salvezza) sincronizzato con
    le abilita collegate di tutte le caratteristiche (eccezione singola
    possibile), formule da manuale con esempio numerico sotto Tiri salvezza e
@@ -26,7 +32,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v18";
+const CACHE = "diario-irath-v19";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "assets/icon.svg",
