@@ -1,4 +1,9 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v29: riparato il ripristino da GitHub («Unexpected end of JSON input»):
+   sopra 1 MB l'API Contents restituisce content vuoto (backup ~1,6 MB con
+   storia e foto party); ora il backup si legge grezzo (Accept raw) con
+   ripieghi download_url/base64 ed errori in italiano chiaro, senza
+   toccare i dati locali in caso di errore.
    v28: unico podcast dai diari di Irath in Diario → Podcast («Irath: i
    diari del drago nero», 15 minuti, link condivisibile in scadenza
    31/12/2026), tutti gli altri episodi rimossi dal diario una sola volta
@@ -67,7 +72,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v28";
+const CACHE = "diario-irath-v29";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js", "party-photos.js", "storia.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",

@@ -1144,16 +1144,61 @@ async function githubBackupNow(manual) {
       : "Backup GitHub: errore — " + (e && e.message ? e.message : "riprovo al prossimo salvataggio") + ".");
   }
 }
-async function githubFetchBackup() {
-  const res = await fetch(ghApiUrl(), { headers: ghHeaders(true), cache: "no-store" });
-  if (res.status === 404) throw new Error("su GitHub non c'è ancora nessun backup (dati/backup.json)");
-  if (!res.ok) throw new Error("GitHub ha risposto " + res.status);
-  const data = await res.json();
-  const parsed = JSON.parse(ghDecode(data.content || ""));
-  if (!parsed || typeof parsed !== "object" || !parsed.character) {
-    throw new Error("il file su GitHub non è un backup valido del diario");
+/* Lettura backup GitHub (correzione 2026-12-29): sopra 1 MB l'API Contents
+   restituisce content vuoto ed encoding "none" (il backup con storia e foto
+   party è ~1,6 MB), e JSON.parse("") dava «Unexpected end of JSON input».
+   Si legge quindi il file grezzo (Accept raw, valido fino a 100 MB), con
+   ripieghi su download_url e sul contenuto base64 per i backup piccoli.
+   Errori sempre in italiano chiaro; i dati locali non vengono toccati. */
+function ghParseBackupText(text) {
+  if (!text || !String(text).trim()) {
+    throw new Error("il backup su GitHub è arrivato vuoto: i dati su questo " +
+      "dispositivo non sono stati toccati, riprova tra qualche minuto");
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    throw new Error("il backup su GitHub è incompleto o danneggiato: i dati " +
+      "su questo dispositivo non sono stati toccati. Salva prima una copia " +
+      "con «Salva ora su GitHub» oppure riprova tra qualche minuto");
+  }
+  if (!parsed || typeof parsed !== "object" || !parsed.character ||
+      !Array.isArray(parsed.entries)) {
+    throw new Error("il file su GitHub non è un backup valido del diario: " +
+      "i dati su questo dispositivo non sono stati toccati");
   }
   return parsed;
+}
+async function githubFetchBackup() {
+  const token = ghToken();
+  const rawHeaders = { "Accept": "application/vnd.github.raw+json" };
+  if (token) rawHeaders["Authorization"] = "Bearer " + token;
+  const rawRes = await fetch(ghApiUrl(), { headers: rawHeaders, cache: "no-store" });
+  if (rawRes.status === 404) {
+    throw new Error("su GitHub non c'è ancora nessun backup (dati/backup.json)");
+  }
+  if (rawRes.ok) {
+    const text = await rawRes.text();
+    if (text && text.trim()) return ghParseBackupText(text);
+  }
+  /* Ripiego: metadati Contents, poi download_url o contenuto base64. */
+  const res = await fetch(ghApiUrl(), { headers: ghHeaders(true), cache: "no-store" });
+  if (res.status === 404) {
+    throw new Error("su GitHub non c'è ancora nessun backup (dati/backup.json)");
+  }
+  if (!res.ok) {
+    throw new Error("GitHub ha risposto " + res.status +
+      ": i dati su questo dispositivo non sono stati toccati, riprova tra qualche minuto");
+  }
+  const data = await res.json();
+  if (data && data.content) return ghParseBackupText(ghDecode(data.content));
+  if (data && data.download_url) {
+    const dl = await fetch(data.download_url, { cache: "no-store" });
+    if (dl.ok) return ghParseBackupText(await dl.text());
+  }
+  throw new Error("non sono riuscito a leggere il backup da GitHub: i dati " +
+    "su questo dispositivo non sono stati toccati, riprova tra qualche minuto");
 }
 async function githubPrepareRestore() {
   if (ghBusy) return;
@@ -1173,7 +1218,11 @@ async function githubPrepareRestore() {
     ghPendingRestore = null;
     ui.ghRestoreInfo = "";
     ghBusy = false;
-    ghSetStatus("Backup GitHub: errore — " + (e && e.message ? e.message : "lettura non riuscita") + ".");
+    const detail = e && e.message && !/unexpected|json|syntax|network|fetch/i.test(e.message)
+      ? e.message
+      : "lettura del backup non riuscita: i dati su questo dispositivo non " +
+        "sono stati toccati, controlla la connessione e riprova";
+    ghSetStatus("Backup GitHub: errore — " + detail + ".");
   }
 }
 /* Controllo sincronizzazione all'apertura: se il backup su GitHub è più
