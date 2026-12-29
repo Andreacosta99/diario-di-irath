@@ -1,7 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Dices, Minus, Plus, Trash2 } from "lucide-react";
 import type { Character } from "./editable";
-import { abilityMod, signed } from "./paladin";
+import {
+  SKILLS,
+  abilityMod,
+  saveBonusFor,
+  signed,
+  skillBonusFor,
+  skillRollModeFor,
+  weaponAttackFor,
+} from "./paladin";
+import { rollDice3D } from "./dadi3d";
 
 const DICE = [4, 6, 8, 10, 12, 20, 100] as const;
 type Die = (typeof DICE)[number];
@@ -27,11 +36,6 @@ const ABILITIES = [
   { key: "wis", name: "Saggezza", short: "SAG" },
   { key: "cha", name: "Carisma", short: "CAR" },
 ] as const;
-
-function parseBonus(detail: string): number | null {
-  const match = /([+-]\d+)/.exec(detail);
-  return match?.[1] ? Number.parseInt(match[1], 10) : null;
-}
 
 function rollDie(die: Die): number {
   return 1 + Math.floor(Math.random() * die);
@@ -106,7 +110,14 @@ function DieShape({ die, active, size = 64 }: { die: Die; active: boolean; size?
   );
 }
 
-export function DicePage({ character }: { character: Character }) {
+export function DicePage({
+  character,
+  embedded = false,
+}: {
+  character: Character;
+  /** Dentro la Modalità sessione: niente intestazione doppia, stessi dadi completi. */
+  embedded?: boolean;
+}) {
   const [die, setDie] = useState<Die>(20);
   const [quantity, setQuantity] = useState(1);
   const [modifier, setModifier] = useState(0);
@@ -114,98 +125,90 @@ export function DicePage({ character }: { character: Character }) {
   const [label, setLabel] = useState("Tiro libero");
   const [result, setResult] = useState<RollResult | null>(null);
   const [history, setHistory] = useState<RollResult[]>([]);
-  const [rolling, setRolling] = useState<number[] | null>(null);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
-    },
-    [],
-  );
+  const [rolling, setRolling] = useState(false);
 
   const advantageActive = die === 20 && mode !== "normale";
 
-  const doRoll = (opts?: { die?: Die; quantity?: number; modifier?: number; label?: string }) => {
+  /* Dadi 3D con fisica reale sopra la pagina: i valori sono le facce che
+     restano sopra e alimentano risultato e cronologia come prima. Senza
+     WebGL (o con "riduci movimento") tiro immediato. */
+  const doRoll = (opts?: { die?: Die; quantity?: number; modifier?: number; label?: string; mode?: Mode }) => {
     const useDie = opts?.die ?? die;
     const useQty = opts?.quantity ?? quantity;
     const useMod = opts?.modifier ?? modifier;
     const useLabel = opts?.label ?? label;
-    const useMode: Mode = useDie === 20 ? mode : "normale";
+    const useMode: Mode = useDie === 20 ? (opts?.mode ?? mode) : "normale";
     const count = useMode !== "normale" ? 2 : useQty;
-    const rolls = Array.from({ length: count }, () => rollDie(useDie));
-    const kept =
-      useMode === "vantaggio"
-        ? [Math.max(...rolls)]
-        : useMode === "svantaggio"
-          ? [Math.min(...rolls)]
-          : rolls;
-    const total = kept.reduce((a, b) => a + b, 0) + useMod;
-    const formula =
-      useMode !== "normale"
-        ? `d20 ${useMode}${useMod !== 0 ? ` ${signed(useMod)}` : ""}`
-        : `${count}d${useDie}${useMod !== 0 ? ` ${signed(useMod)}` : ""}`;
-    const entry: RollResult = {
-      label: useLabel,
-      formula,
-      rolls,
-      kept,
-      modifier: useMod,
-      total,
-      die: useDie,
-      mode: useMode,
-      time: new Date().toLocaleTimeString("it-IT", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      }),
-    };
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    setRolling(true);
+    void (async () => {
+      const rolls =
+        (await rollDice3D([{ sides: useDie, count }])) ??
+        Array.from({ length: count }, () => rollDie(useDie));
+      setRolling(false);
+      const kept =
+        useMode === "vantaggio"
+          ? [Math.max(...rolls)]
+          : useMode === "svantaggio"
+            ? [Math.min(...rolls)]
+            : rolls;
+      const total = kept.reduce((a, b) => a + b, 0) + useMod;
+      const formula =
+        useMode !== "normale"
+          ? `d20 ${useMode}${useMod !== 0 ? ` ${signed(useMod)}` : ""}`
+          : `${count}d${useDie}${useMod !== 0 ? ` ${signed(useMod)}` : ""}`;
+      const entry: RollResult = {
+        label: useLabel,
+        formula,
+        rolls,
+        kept,
+        modifier: useMod,
+        total,
+        die: useDie,
+        mode: useMode,
+        time: new Date().toLocaleTimeString("it-IT", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
+      };
       setResult(entry);
       setHistory((h) => [entry, ...h].slice(0, 60));
-      return;
-    }
-    if (timerRef.current !== null) window.clearInterval(timerRef.current);
-    let ticks = 0;
-    setRolling(rolls.map(() => rollDie(useDie)));
-    timerRef.current = window.setInterval(() => {
-      ticks += 1;
-      if (ticks >= 6) {
-        if (timerRef.current !== null) window.clearInterval(timerRef.current);
-        timerRef.current = null;
-        setRolling(null);
-        setResult(entry);
-        setHistory((h) => [entry, ...h].slice(0, 60));
-      } else {
-        setRolling(rolls.map(() => rollDie(useDie)));
-      }
-    }, 75);
+    })();
   };
 
-  const quickRoll = (quickLabel: string, bonus: number) => {
+  const quickRoll = (quickLabel: string, bonus: number, rollMode: Mode = mode) => {
     setDie(20);
     setQuantity(1);
     setModifier(bonus);
+    setMode(rollMode);
     setLabel(quickLabel);
-    doRoll({ die: 20, quantity: 1, modifier: bonus, label: quickLabel });
+    doRoll({ die: 20, quantity: 1, modifier: bonus, label: quickLabel, mode: rollMode });
   };
 
   const auraBonus = character.level >= 6 ? Math.max(1, abilityMod(character.abilities.cha)) : 0;
-  const quick: { label: string; bonus: number }[] = [
+  /* Tiri rapidi con gli stessi bonus della scheda: armi con competenza
+     inclusa e scomposizione, abilità con competenza e badge V/S, tiri
+     salvezza con competenza e anello solo sui TS (saveBonusFor). */
+  const quick: { label: string; bonus: number; mode?: Mode; hint?: string }[] = [
     { label: "Iniziativa", bonus: character.initiative },
     ...character.weapons.flatMap((w) => {
-      const bonus = parseBonus(w.detail);
-      return bonus === null ? [] : [{ label: `Attacco: ${w.name}`, bonus }];
+      const attack = weaponAttackFor(character, w);
+      return attack === null
+        ? []
+        : [{ label: `Attacco: ${w.name}`, bonus: attack.bonus, hint: attack.breakdown }];
     }),
     { label: "Attacco con incantesimo", bonus: character.spellAttackBonus },
+    ...SKILLS.map((skill) => {
+      const rollMode = skillRollModeFor(character, skill.name);
+      return {
+        label: skill.name + (rollMode === "vantaggio" ? " (V)" : rollMode === "svantaggio" ? " (S)" : ""),
+        bonus: skillBonusFor(character, skill),
+        mode: (rollMode ?? mode) as Mode,
+      };
+    }),
     ...ABILITIES.map((a) => ({
       label: `Tiro salvezza di ${a.name}`,
-      bonus:
-        abilityMod(character.abilities[a.key]) +
-        (character.saveProficiencies.includes(a.key) ? character.proficiencyBonus : 0) +
-        auraBonus,
+      bonus: saveBonusFor(character, a.key),
     })),
   ];
 
@@ -216,18 +219,20 @@ export function DicePage({ character }: { character: Character }) {
 
   return (
     <div>
-      <div className="text-center">
-        <h1 className="ddb-cond flex items-center justify-center gap-2 text-[21px] font-bold tracking-[0.06em] uppercase">
-          <Dices size={22} aria-hidden className="text-[#b42318]" /> Dadi digitali
-        </h1>
-        <p className="mx-auto mt-1 max-w-md text-[14px] text-[#6b6b6b]">
-          I dadi di {character.name} per la sessione: scegli il dado, aggiungi il modificatore e tira.
-        </p>
-      </div>
+      {!embedded && (
+        <div className="text-center">
+          <h1 className="ddb-cond flex items-center justify-center gap-2 text-[21px] font-bold tracking-[0.06em] uppercase">
+            <Dices size={22} aria-hidden className="text-[#b42318]" /> Dadi digitali
+          </h1>
+          <p className="mx-auto mt-1 max-w-md text-[14px] text-[#6b6b6b]">
+            I dadi di {character.name} per la sessione: scegli il dado, aggiungi il modificatore e tira.
+          </p>
+        </div>
+      )}
 
-      <div className="mt-4 grid items-start gap-3 min-[768px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className={`${embedded ? "" : "mt-4 "}grid items-start gap-3 min-[768px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]`}>
         {/* Colonna tiro */}
-        <section aria-label="Tira i dadi" className="rounded border border-[#dedede] px-3 py-3 sm:px-4">
+        <section aria-label="Tira i dadi" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
           <div className="grid grid-cols-4 gap-1.5 min-[480px]:grid-cols-7" role="group" aria-label="Scegli il dado">
             {DICE.map((d) => (
               <button
@@ -359,12 +364,12 @@ export function DicePage({ character }: { character: Character }) {
 
           <button
             type="button"
-            disabled={rolling !== null}
+            disabled={rolling}
             onClick={() => doRoll()}
             className="ddb-cond mt-4 flex min-h-14 w-full items-center justify-center gap-2 bg-[#b42318] px-6 py-3 text-[17px] font-bold tracking-[0.1em] text-white uppercase shadow-[0_2px_8px_rgba(143,29,20,.45)] hover:bg-[#8f1d14] disabled:opacity-60"
           >
             <Dices size={22} aria-hidden />
-            {rolling !== null
+            {rolling
               ? "I dadi rotolano…"
               : `Tira ${advantageActive ? `d20 ${mode}` : `${quantity}d${die}`}${modifier !== 0 ? ` ${signed(modifier)}` : ""}`}
           </button>
@@ -379,15 +384,11 @@ export function DicePage({ character }: { character: Character }) {
                   : "border-[#dedede] bg-[#fafafa]"
             }`}
           >
-            {rolling !== null ? (
+            {rolling ? (
               <>
                 <p className="ddb-label !text-[11px]">Tiro in corso…</p>
-                <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5" aria-hidden>
-                  {rolling.map((value, i) => (
-                    <span key={i} className="flex h-11 min-w-11 items-center justify-center rounded border border-[#c9a24d] bg-[#2b2b2b] px-1.5 text-[19px] font-bold text-white">
-                      {value}
-                    </span>
-                  ))}
+                <p className="py-2 text-[15px] text-[#6b6b6b]">
+                  I dadi stanno rotolando sulla pagina: il risultato arriva appena si fermano.
                 </p>
               </>
             ) : result ? (
@@ -448,7 +449,7 @@ export function DicePage({ character }: { character: Character }) {
 
         {/* Colonna tiri rapidi + cronologia */}
         <div className="space-y-3">
-          <section aria-label="Tiri rapidi di Irath" className="rounded border border-[#dedede] px-3 py-3 sm:px-4">
+          <section aria-label="Tiri rapidi di Irath" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
             <h2 className="ddb-cond text-[14px] font-bold tracking-[0.06em] uppercase">
               Tiri rapidi di {character.name}
             </h2>
@@ -461,9 +462,10 @@ export function DicePage({ character }: { character: Character }) {
                 <button
                   key={q.label}
                   type="button"
-                  aria-label={`Tira ${q.label}: 1d20 ${signed(q.bonus)}`}
-                  disabled={rolling !== null}
-                  onClick={() => quickRoll(q.label, q.bonus)}
+                  aria-label={`Tira ${q.label}: 1d20 ${signed(q.bonus)}${q.hint ? ` (${q.hint})` : ""}`}
+                  title={q.hint || undefined}
+                  disabled={rolling}
+                  onClick={() => quickRoll(q.label, q.bonus, q.mode ?? mode)}
                   className="flex min-h-11 items-center justify-between gap-2 rounded border border-[#dedede] bg-white px-2.5 py-1.5 text-left hover:border-[#b42318] disabled:opacity-50"
                 >
                   <span className="min-w-0 text-[13.5px] leading-tight font-medium">{q.label}</span>
@@ -475,7 +477,7 @@ export function DicePage({ character }: { character: Character }) {
             </div>
           </section>
 
-          <section aria-label="Cronologia dei tiri" className="rounded border border-[#dedede] px-3 py-3 sm:px-4">
+          <section aria-label="Cronologia dei tiri" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="ddb-cond text-[14px] font-bold tracking-[0.06em] uppercase">
                 Cronologia della sessione

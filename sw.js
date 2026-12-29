@@ -1,4 +1,12 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v31: dadi 3D con fisica reale sopra la scheda/pagina corrente (overlay
+   trasparente, pareti interne: i dadi non escono dalla scheda), neri con
+   pattern draconico a scaglie morbide e numeri bianchi incisi nelle facce;
+   alert esistenti invariati, alimentati dalla faccia che resta sopra.
+   Tutti i tiri: armi, competenze V/S, tiri salvezza, sezione Dadi
+   d4-d100 (d100 = decine+unita), danni delle armi e dello Schianto
+   ultraterreno ora tirabili, PF di livello. Motore WebGL+fisica proprio,
+   nessuna libreria esterna (offline ok); senza WebGL tiro immediato.
    v30: competenza inclusa nel colpire con le armi (Bastione/Astro/Artigli
    +9 = Forza +6 + competenza +3, Spezzamontagne +10 col +1 magico, danni
    senza competenza), scomposizione trasparente in Scheda → Azioni;
@@ -78,7 +86,7 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v30";
+const CACHE = "diario-irath-v31";
 const ASSETS = [
   ".", "index.html", "styles.css", "app.js", "data.js", "party-photos.js", "storia.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",

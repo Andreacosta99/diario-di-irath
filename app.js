@@ -835,16 +835,1096 @@ function patchResources(patch) {
   Object.assign(R(), patch);
   persist(); render();
 }
-function doRoll(label, bonus, mode) {
-  const first = 1 + Math.floor(Math.random() * 20);
-  if (mode === "vantaggio" || mode === "svantaggio") {
-    const second = 1 + Math.floor(Math.random() * 20);
-    const die = mode === "vantaggio" ? Math.max(first, second) : Math.min(first, second);
-    ui.roll = { label, die, dice: [first, second], mode, bonus, total: die + bonus };
-  } else {
-    ui.roll = { label, die: first, bonus, total: first + bonus };
+/* ---------- Dadi 3D con fisica reale sopra la scheda (2026-12-29) ----------
+   Stesso motore dello Space (client/src/dadi3d.ts in app-source/): overlay
+   trasparente ancorato ai bordi visibili della pagina, pareti fisiche
+   interne (i dadi non escono dalla scheda), dadi neri con pattern
+   draconico a scaglie morbide e numeri bianchi incisi nelle facce.
+   Il risultato e la faccia che resta sopra e alimenta gli alert esistenti,
+   invariati. Nessuna libreria esterna: WebGL e fisica propri, offline ok.
+   Senza WebGL o con "riduci movimento" restituisce null: tiro immediato. */
+const { rollDice3D, parseDamageFormula } = (() => {
+var clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+var rand = (lo, hi) => lo + Math.random() * (hi - lo);
+var vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+var vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+var vScale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+var vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+var vCross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0]
+];
+var vLen = (a) => Math.hypot(a[0], a[1], a[2]) || 1;
+var vNorm = (a) => vScale(a, 1 / vLen(a));
+var qMul = (a, b) => [
+  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+  a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+  a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
+];
+var qNorm = (q) => {
+  const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+  return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+};
+function qRotate(q, v) {
+  const [x, y, z, w] = q;
+  const uv = vCross([x, y, z], v);
+  const uuv = vCross([x, y, z], uv);
+  return vAdd(v, vAdd(vScale(uv, 2 * w), vScale(uuv, 2)));
+}
+function qFromAxisAngle(axis, angle) {
+  const s = Math.sin(angle / 2);
+  const a = vNorm(axis);
+  return [a[0] * s, a[1] * s, a[2] * s, Math.cos(angle / 2)];
+}
+function qFromTo(from, to) {
+  const f = vNorm(from);
+  const t = vNorm(to);
+  const d = clamp(vDot(f, t), -1, 1);
+  if (d > 0.99999)
+    return [0, 0, 0, 1];
+  if (d < -0.99999) {
+    const axis = Math.abs(f[0]) < 0.9 ? vCross(f, [1, 0, 0]) : vCross(f, [0, 0, 1]);
+    return qFromAxisAngle(axis, Math.PI);
   }
-  render();
+  const axis = vCross(f, t);
+  return qNorm([axis[0], axis[1], axis[2], 1 + d]);
+}
+function qSlerp(a, b, t) {
+  let [bx, by, bz, bw] = b;
+  let dot = a[0] * bx + a[1] * by + a[2] * bz + a[3] * bw;
+  if (dot < 0) {
+    bx = -bx;
+    by = -by;
+    bz = -bz;
+    bw = -bw;
+    dot = -dot;
+  }
+  if (dot > 0.9995) {
+    return qNorm([
+      a[0] + (bx - a[0]) * t,
+      a[1] + (by - a[1]) * t,
+      a[2] + (bz - a[2]) * t,
+      a[3] + (bw - a[3]) * t
+    ]);
+  }
+  const theta = Math.acos(clamp(dot, -1, 1));
+  const sin = Math.sin(theta) || 1;
+  const wa = Math.sin((1 - t) * theta) / sin;
+  const wb = Math.sin(t * theta) / sin;
+  return [
+    a[0] * wa + bx * wb,
+    a[1] * wa + by * wb,
+    a[2] * wa + bz * wb,
+    a[3] * wa + bw * wb
+  ];
+}
+function randomQuat() {
+  const u1 = Math.random();
+  const u2 = Math.random() * Math.PI * 2;
+  const u3 = Math.random() * Math.PI * 2;
+  const a = Math.sqrt(1 - u1);
+  const b = Math.sqrt(u1);
+  return [a * Math.sin(u2), a * Math.cos(u2), b * Math.sin(u3), b * Math.cos(u3)];
+}
+var PHI = (1 + Math.sqrt(5)) / 2;
+function baseVertices(sides) {
+  const raw = [];
+  if (sides === 4) {
+    raw.push([1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]);
+  } else if (sides === 6) {
+    for (const x of [-1, 1])
+      for (const y of [-1, 1])
+        for (const z of [-1, 1])
+          raw.push([x, y, z]);
+  } else if (sides === 8) {
+    raw.push([1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]);
+  } else if (sides === 12) {
+    for (const x of [-1, 1])
+      for (const y of [-1, 1])
+        for (const z of [-1, 1])
+          raw.push([x, y, z]);
+    for (const s1 of [-1, 1])
+      for (const s2 of [-1, 1]) {
+        raw.push([0, s1 * PHI, s2 / PHI]);
+        raw.push([s1 / PHI, 0, s2 * PHI]);
+        raw.push([s2 * PHI, s1 / PHI, 0]);
+      }
+  } else if (sides === 20) {
+    for (const s1 of [-1, 1])
+      for (const s2 of [-1, 1]) {
+        raw.push([0, s1, s2 * PHI]);
+        raw.push([s1, s2 * PHI, 0]);
+        raw.push([s2 * PHI, 0, s1]);
+      }
+  } else if (sides === 10) {
+    raw.push([0, 1.08, 0], [0, -1.08, 0]);
+    for (let i = 0;i < 10; i++) {
+      const a = i * Math.PI / 5;
+      raw.push([Math.cos(a), i % 2 === 0 ? 0.16 : -0.16, Math.sin(a)]);
+    }
+  }
+  return raw.map(vNorm);
+}
+function faceDirections(sides) {
+  if (sides === 4)
+    return baseVertices(4).map((v) => vScale(v, -1));
+  if (sides === 6)
+    return baseVertices(8);
+  if (sides === 8)
+    return baseVertices(6);
+  if (sides === 12)
+    return baseVertices(20);
+  if (sides === 20)
+    return baseVertices(12);
+  return [];
+}
+function makeFace(vertices, verts, normal) {
+  const n = vNorm(normal);
+  const ref = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const uAxis = vNorm(vCross(ref, n));
+  const vAxis = vCross(n, uAxis);
+  const centroid = verts.map((i) => vertices[i]).reduce((acc, p) => vAdd(acc, p), [0, 0, 0]);
+  const c = vScale(centroid, 1 / verts.length);
+  const sorted = [...verts].sort((ia, ib) => {
+    const pa = vSub(vertices[ia], c);
+    const pb = vSub(vertices[ib], c);
+    return Math.atan2(vDot(pa, vAxis), vDot(pa, uAxis)) - Math.atan2(vDot(pb, vAxis), vDot(pb, uAxis));
+  });
+  let newell = [0, 0, 0];
+  for (let i = 0;i < sorted.length; i++) {
+    const p = vertices[sorted[i]];
+    const q = vertices[sorted[(i + 1) % sorted.length]];
+    newell = vAdd(newell, [
+      (p[1] - q[1]) * (p[2] + q[2]),
+      (p[2] - q[2]) * (p[0] + q[0]),
+      (p[0] - q[0]) * (p[1] + q[1])
+    ]);
+  }
+  if (vDot(newell, n) < 0)
+    sorted.reverse();
+  return { normal: n, verts: sorted, uAxis, vAxis, value: 0, label: "" };
+}
+function buildGeometry(sides, tens) {
+  const vertices = baseVertices(sides);
+  let faces = [];
+  if (sides === 10) {
+    const ring = (i) => 2 + (i % 10 + 10) % 10;
+    for (let k = 0;k < 5; k++) {
+      const upper = [0, ring(2 * k), ring(2 * k + 1), ring(2 * k + 2)];
+      const lower = [1, ring(2 * k + 1), ring(2 * k + 2), ring(2 * k + 3)];
+      for (const verts of [upper, lower]) {
+        const c = verts.map((i) => vertices[i]).reduce((acc, p) => vAdd(acc, p), [0, 0, 0]);
+        faces.push(makeFace(vertices, verts, c));
+      }
+    }
+  } else {
+    faces = faceDirections(sides).map((dir) => {
+      const dots = vertices.map((v) => vDot(v, dir));
+      const max = Math.max(...dots);
+      const verts = vertices.map((_, i) => i).filter((i) => dots[i] > max - 0.001);
+      return makeFace(vertices, verts, dir);
+    });
+  }
+  const assigned = new Array(faces.length).fill(false);
+  let low = 1;
+  for (let i = 0;i < faces.length; i++) {
+    if (assigned[i])
+      continue;
+    const fi = faces[i];
+    let opp = -1;
+    let best = 1;
+    for (let j = 0;j < faces.length; j++) {
+      if (j === i || assigned[j])
+        continue;
+      const d = vDot(fi.normal, faces[j].normal);
+      if (d < best) {
+        best = d;
+        opp = j;
+      }
+    }
+    fi.value = low;
+    assigned[i] = true;
+    if (opp >= 0) {
+      faces[opp].value = sides + 1 - low;
+      assigned[opp] = true;
+    }
+    low += 1;
+  }
+  for (const face of faces) {
+    if (tens) {
+      const t = (face.value - 1) * 10;
+      face.value = t;
+      face.label = String(t).padStart(2, "0");
+    } else if (sides === 10) {
+      face.label = String(face.value % 10);
+    } else {
+      face.label = String(face.value);
+    }
+  }
+  return { sides, vertices, faces, vertexValues: [1, 2, 3, 4] };
+}
+function drawScalePattern(ctx, size) {
+  const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size * 0.72);
+  grad.addColorStop(0, "#232329");
+  grad.addColorStop(0.55, "#141418");
+  grad.addColorStop(1, "#0a0a0c");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const r = size * 0.16;
+  const stepX = r * 1.28;
+  const stepY = r * 0.82;
+  ctx.save();
+  ctx.lineCap = "round";
+  for (let row = -1;row * stepY < size + r; row++) {
+    const offset = row % 2 === 0 ? 0 : stepX / 2;
+    for (let col = -1;col * stepX < size + r; col++) {
+      const cx = col * stepX + offset;
+      const cy = row * stepY;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI * 0.08, Math.PI * 0.92);
+      ctx.strokeStyle = "rgba(148,152,168,0.20)";
+      ctx.lineWidth = size * 0.035;
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = size * 0.03;
+      ctx.shadowOffsetY = size * 0.012;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.94, Math.PI * 0.14, Math.PI * 0.86);
+      ctx.strokeStyle = "rgba(255,255,255,0.055)";
+      ctx.lineWidth = size * 0.012;
+      ctx.shadowBlur = size * 0.018;
+      ctx.shadowOffsetY = 0;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = "rgba(176,116,72,0.10)";
+  ctx.lineWidth = size * 0.008;
+  ctx.shadowColor = "rgba(176,116,72,0.25)";
+  ctx.shadowBlur = size * 0.02;
+  for (let i = 0;i < 3; i++) {
+    ctx.beginPath();
+    const y = size * (0.22 + i * 0.27);
+    ctx.moveTo(-size * 0.05, y);
+    ctx.bezierCurveTo(size * 0.3, y - size * 0.09, size * 0.62, y + size * 0.09, size * 1.05, y - size * 0.04);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawNumber(ctx, label, x, y, fontPx, angle = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.font = `700 ${fontPx}px "Roboto Condensed", "Arial Narrow", Arial, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(0,0,0,0.9)";
+  ctx.fillText(label, 0, fontPx * 0.045);
+  ctx.shadowColor = "rgba(0,0,0,0.75)";
+  ctx.shadowBlur = fontPx * 0.06;
+  ctx.shadowOffsetY = fontPx * 0.03;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(label, 0, 0);
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  if (label === "6" || label === "9" || label === "60" || label === "90") {
+    const w = ctx.measureText(label).width;
+    ctx.fillRect(-w / 2, fontPx * 0.46, w, Math.max(3, fontPx * 0.055));
+  }
+  ctx.restore();
+}
+function buildAtlas(geo) {
+  const cell = 256;
+  const colsRaw = Math.ceil(Math.sqrt(geo.faces.length));
+  const rowsRaw = Math.ceil(geo.faces.length / colsRaw);
+  const cols = 1 << Math.ceil(Math.log2(colsRaw));
+  const rows = 1 << Math.ceil(Math.log2(rowsRaw));
+  const canvas = document.createElement("canvas");
+  canvas.width = cols * cell;
+  canvas.height = rows * cell;
+  const ctx = canvas.getContext("2d");
+  if (!ctx)
+    return { canvas, cols, rows };
+  geo.faces.forEach((face, fi) => {
+    const ox = fi % cols * cell;
+    const oy = Math.floor(fi / cols) * cell;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.beginPath();
+    ctx.rect(0, 0, cell, cell);
+    ctx.clip();
+    drawScalePattern(ctx, cell);
+    const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.34);
+    veil.addColorStop(0, "rgba(0,0,0,0.52)");
+    veil.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, 0, cell, cell);
+    if (geo.sides === 4) {
+      const pts = face.verts.map((vi) => faceUv(geo, face, vi));
+      face.verts.forEach((vi, k) => {
+        const p = pts[k];
+        const x = cell * (0.5 + (p[0] - 0.5) * 0.58);
+        const y = cell * (0.5 + (p[1] - 0.5) * 0.58);
+        const angle = Math.atan2(y - cell / 2, x - cell / 2) + Math.PI / 2;
+        drawNumber(ctx, String(geo.vertexValues[vi] ?? 1), x, y, cell * 0.3, angle);
+      });
+    } else {
+      const fontPx = face.label.length > 1 ? cell * 0.4 : cell * 0.48;
+      drawNumber(ctx, face.label, cell / 2, cell / 2, fontPx);
+    }
+    ctx.restore();
+  });
+  return { canvas, cols, rows };
+}
+function faceUv(geo, face, vertexIndex) {
+  const p = geo.vertices[vertexIndex];
+  const centroid = face.verts.map((i) => geo.vertices[i]).reduce((acc, v) => vAdd(acc, v), [0, 0, 0]);
+  const c = vScale(centroid, 1 / face.verts.length);
+  let maxR = 0.0001;
+  for (const i of face.verts) {
+    const d = vSub(geo.vertices[i], c);
+    maxR = Math.max(maxR, Math.hypot(vDot(d, face.uAxis), vDot(d, face.vAxis)));
+  }
+  const d = vSub(p, c);
+  const scale = 0.44 / maxR;
+  return [0.5 + vDot(d, face.uAxis) * scale, 0.5 - vDot(d, face.vAxis) * scale];
+}
+var VERT = `
+attribute vec3 aPos;
+attribute vec3 aNormal;
+attribute vec2 aUv;
+uniform vec2 uRect;
+uniform vec3 uOffset;
+uniform vec4 uQuat;
+uniform float uScale;
+varying vec3 vNormal;
+varying vec2 vUv;
+vec3 qrot(vec4 q, vec3 v) {
+  return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+}
+void main() {
+  vec3 world = uOffset + qrot(uQuat, aPos) * uScale;
+  vNormal = qrot(uQuat, aNormal);
+  vUv = aUv;
+  float sx = world.x;
+  float sy = world.z - world.y * 0.88;
+  float persp = 1.0 + ((world.z - uRect.y * 0.5) * 0.10 + world.y * 0.20) / max(uRect.y, 420.0);
+  sx = uRect.x * 0.5 + (sx - uRect.x * 0.5) * persp;
+  sy = uRect.y * 0.5 + (sy - uRect.y * 0.5) * persp;
+  float depth = clamp(-(world.y * 0.8 + world.z * 0.6) / 2400.0, -0.9, 0.9);
+  gl_Position = vec4(sx / uRect.x * 2.0 - 1.0, 1.0 - sy / uRect.y * 2.0, depth, 1.0);
+}`;
+var FRAG = `
+precision mediump float;
+uniform sampler2D uTex;
+uniform float uAlpha;
+uniform float uFlat;
+uniform vec3 uFlatColor;
+varying vec3 vNormal;
+varying vec2 vUv;
+void main() {
+  if (uFlat > 0.5) {
+    gl_FragColor = vec4(uFlatColor, uAlpha);
+    return;
+  }
+  vec4 tex = texture2D(uTex, vUv);
+  vec3 n = normalize(vNormal);
+  vec3 lightDir = normalize(vec3(-0.45, 0.85, 0.38));
+  float diff = max(dot(n, lightDir), 0.0);
+  vec3 viewDir = normalize(vec3(0.0, 0.75, 0.66));
+  vec3 halfDir = normalize(lightDir + viewDir);
+  float spec = pow(max(dot(n, halfDir), 0.0), 42.0) * 0.38;
+  float light = 0.42 + diff * 0.72;
+  vec3 color = tex.rgb * light + spec;
+  gl_FragColor = vec4(color, tex.a * uAlpha);
+}`;
+function compileShader(gl, type, src) {
+  const sh = gl.createShader(type);
+  if (!sh)
+    return null;
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    gl.deleteShader(sh);
+    return null;
+  }
+  return sh;
+}
+
+class Renderer {
+  gl;
+  program;
+  loc;
+  uni;
+  diceCache = new Map;
+  shadowTexture;
+  shadowPos;
+  shadowUv;
+  shadowNorm;
+  constructor(canvas) {
+    const gl = canvas.getContext("webgl", {
+      alpha: true,
+      antialias: true,
+      depth: true,
+      premultipliedAlpha: false
+    });
+    if (!gl)
+      throw new Error("webgl");
+    this.gl = gl;
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERT);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG);
+    const program = gl.createProgram();
+    if (!vs || !fs || !program)
+      throw new Error("shader");
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+      throw new Error("link");
+    this.program = program;
+    this.loc = {
+      aPos: gl.getAttribLocation(program, "aPos"),
+      aNormal: gl.getAttribLocation(program, "aNormal"),
+      aUv: gl.getAttribLocation(program, "aUv")
+    };
+    this.uni = {};
+    for (const name of ["uRect", "uOffset", "uQuat", "uScale", "uTex", "uAlpha", "uFlat", "uFlatColor"]) {
+      this.uni[name] = gl.getUniformLocation(program, name);
+    }
+    const sc = document.createElement("canvas");
+    sc.width = 128;
+    sc.height = 128;
+    const sctx = sc.getContext("2d");
+    if (sctx) {
+      const g = sctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      g.addColorStop(0, "rgba(10,6,4,0.55)");
+      g.addColorStop(0.65, "rgba(10,6,4,0.30)");
+      g.addColorStop(1, "rgba(10,6,4,0)");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 128, 128);
+    }
+    this.shadowTexture = this.makeTexture(sc, false);
+    this.shadowPos = this.makeBuffer(new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, -1, 1, 0, 1, -1, 0, 1]));
+    this.shadowUv = this.makeBuffer(new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]));
+    this.shadowNorm = this.makeBuffer(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]));
+  }
+  makeBuffer(data) {
+    const gl = this.gl;
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return buf;
+  }
+  makeTexture(canvas, mipmap) {
+    const gl = this.gl;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (mipmap) {
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      const ext = gl.getExtension("EXT_texture_filter_anisotropic");
+      if (ext) {
+        gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      }
+    } else {
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return tex;
+  }
+  dieFor(sides, tens) {
+    const key = `${sides}${tens ? "t" : ""}`;
+    const cached = this.diceCache.get(key);
+    if (cached)
+      return cached;
+    const geo = buildGeometry(sides, tens);
+    const atlas = buildAtlas(geo);
+    const positions = [];
+    const normals = [];
+    const uvs = [];
+    const edges = [];
+    geo.faces.forEach((face, fi) => {
+      const cellU = fi % atlas.cols / atlas.cols;
+      const cellV = Math.floor(fi / atlas.cols) / atlas.rows;
+      const uvOf = (vi) => {
+        const [u, v] = faceUv(geo, face, vi);
+        return [cellU + u / atlas.cols, cellV + v / atlas.rows];
+      };
+      for (let k = 1;k + 1 < face.verts.length; k++) {
+        for (const vi of [face.verts[0], face.verts[k], face.verts[k + 1]]) {
+          const p = geo.vertices[vi];
+          positions.push(p[0], p[1], p[2]);
+          normals.push(face.normal[0], face.normal[1], face.normal[2]);
+          const [u, v] = uvOf(vi);
+          uvs.push(u, v);
+        }
+      }
+      for (let k = 0;k < face.verts.length; k++) {
+        const a = geo.vertices[face.verts[k]];
+        const b = geo.vertices[face.verts[(k + 1) % face.verts.length]];
+        edges.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      }
+    });
+    const die = {
+      geo,
+      texture: this.makeTexture(atlas.canvas, true),
+      posBuf: this.makeBuffer(new Float32Array(positions)),
+      normBuf: this.makeBuffer(new Float32Array(normals)),
+      uvBuf: this.makeBuffer(new Float32Array(uvs)),
+      edgeBuf: this.makeBuffer(new Float32Array(edges)),
+      vertCount: positions.length / 3,
+      edgeCount: edges.length / 3
+    };
+    this.diceCache.set(key, die);
+    return die;
+  }
+  bindAttribs(pos, norm, uv) {
+    const gl = this.gl;
+    const bind = (loc, buf, size) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    bind(this.loc.aPos, pos, 3);
+    bind(this.loc.aNormal, norm, 3);
+    bind(this.loc.aUv, uv, 2);
+  }
+  draw(bodies, rectW, rectH, alpha) {
+    const gl = this.gl;
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(this.program);
+    gl.uniform2f(this.uni.uRect, rectW, rectH);
+    gl.uniform1i(this.uni.uTex, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.uniform1f(this.uni.uFlat, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.shadowTexture);
+    this.bindAttribs(this.shadowPos, this.shadowNorm, this.shadowUv);
+    for (const body of bodies) {
+      const h = clamp(body.pos[1] / (body.radius * 3), 0, 1);
+      gl.uniform3f(this.uni.uOffset, body.pos[0] + body.pos[1] * 0.18, 0, body.pos[2] + body.pos[1] * 0.1);
+      gl.uniform4f(this.uni.uQuat, 0, 0, 0, 1);
+      gl.uniform1f(this.uni.uScale, body.radius * (1.12 + h * 0.35));
+      gl.uniform1f(this.uni.uAlpha, alpha * (1 - h * 0.55));
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+    gl.frontFace(gl.CCW);
+    gl.cullFace(gl.BACK);
+    for (const body of bodies) {
+      const die = body.glDie;
+      gl.uniform3f(this.uni.uOffset, body.pos[0], body.pos[1], body.pos[2]);
+      gl.uniform4f(this.uni.uQuat, body.quat[0], body.quat[1], body.quat[2], body.quat[3]);
+      gl.uniform1f(this.uni.uScale, body.radius);
+      gl.uniform1f(this.uni.uAlpha, alpha);
+      gl.uniform1f(this.uni.uFlat, 0);
+      gl.bindTexture(gl.TEXTURE_2D, die.texture);
+      this.bindAttribs(die.posBuf, die.normBuf, die.uvBuf);
+      gl.drawArrays(gl.TRIANGLES, 0, die.vertCount);
+      gl.uniform1f(this.uni.uFlat, 1);
+      gl.uniform3f(this.uni.uFlatColor, 0.78, 0.66, 0.42);
+      gl.uniform1f(this.uni.uAlpha, alpha * 0.5);
+      gl.bindBuffer(gl.ARRAY_BUFFER, die.edgeBuf);
+      gl.vertexAttribPointer(this.loc.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.LINES, 0, die.edgeCount);
+    }
+    gl.disable(gl.CULL_FACE);
+  }
+  dispose() {
+    const gl = this.gl;
+    for (const die of this.diceCache.values()) {
+      gl.deleteTexture(die.texture);
+      gl.deleteBuffer(die.posBuf);
+      gl.deleteBuffer(die.normBuf);
+      gl.deleteBuffer(die.uvBuf);
+      gl.deleteBuffer(die.edgeBuf);
+    }
+    gl.deleteTexture(this.shadowTexture);
+    const ext = gl.getExtension("WEBGL_lose_context");
+    if (ext)
+      ext.loseContext();
+  }
+}
+function restHeight(body) {
+  let minY = Infinity;
+  for (const v of body.glDie.geo.vertices) {
+    const y = qRotate(body.quat, v)[1];
+    if (y < minY)
+      minY = y;
+  }
+  return -minY * body.radius;
+}
+function topFace(body) {
+  let best = body.glDie.geo.faces[0];
+  let bestY = -Infinity;
+  for (const face of body.glDie.geo.faces) {
+    const y = qRotate(body.quat, face.normal)[1];
+    if (y > bestY) {
+      bestY = y;
+      best = face;
+    }
+  }
+  return { face: best, normalY: bestY };
+}
+function readValue(body) {
+  const geo = body.glDie.geo;
+  if (geo.sides === 4) {
+    let best = 0;
+    let bestY = -Infinity;
+    geo.vertices.forEach((v, i) => {
+      const y = qRotate(body.quat, v)[1];
+      if (y > bestY) {
+        bestY = y;
+        best = i;
+      }
+    });
+    return geo.vertexValues[best] ?? 1;
+  }
+  return topFace(body).face.value;
+}
+function settleQuat(body) {
+  const geo = body.glDie.geo;
+  if (geo.sides === 4) {
+    let bottom = geo.faces[0];
+    let bestY = Infinity;
+    for (const face of geo.faces) {
+      const y = qRotate(body.quat, face.normal)[1];
+      if (y < bestY) {
+        bestY = y;
+        bottom = face;
+      }
+    }
+    const align = qFromTo(qRotate(body.quat, bottom.normal), [0, -1, 0]);
+    let q = qNorm(qMul(align, body.quat));
+    let front = geo.faces[0];
+    let bestZ = -Infinity;
+    for (const face of geo.faces) {
+      if (face === bottom)
+        continue;
+      const n = qRotate(q, face.normal);
+      if (n[2] > bestZ) {
+        bestZ = n[2];
+        front = face;
+      }
+    }
+    const fn = qRotate(q, front.normal);
+    const yaw = Math.atan2(fn[0], fn[2]);
+    q = qNorm(qMul(qFromAxisAngle([0, 1, 0], -yaw), q));
+    return q;
+  }
+  const { face } = topFace(body);
+  const align = qFromTo(qRotate(body.quat, face.normal), [0, 1, 0]);
+  let q = qNorm(qMul(align, body.quat));
+  const vWorld = qRotate(q, face.vAxis);
+  const yaw = Math.atan2(vWorld[0], -vWorld[2]);
+  q = qNorm(qMul(qFromAxisAngle([0, 1, 0], yaw), q));
+  return q;
+}
+function isStable(body) {
+  if (body.glDie.geo.sides === 4) {
+    let bestY = Infinity;
+    for (const face of body.glDie.geo.faces) {
+      bestY = Math.min(bestY, qRotate(body.quat, face.normal)[1]);
+    }
+    return bestY < -0.96;
+  }
+  return topFace(body).normalY > 0.96;
+}
+var GRAVITY = 2500;
+function stepBody(body, dt, arena) {
+  body.vel[1] -= GRAVITY * dt;
+  body.pos = vAdd(body.pos, vScale(body.vel, dt));
+  const w = body.angVel;
+  const wLen = vLen(w);
+  if (wLen > 0.0001) {
+    const dq = qFromAxisAngle(w, wLen * dt);
+    body.quat = qNorm(qMul(dq, body.quat));
+  }
+  const r = body.radius * 1.02;
+  if (body.pos[0] < arena.minX + r) {
+    body.pos[0] = arena.minX + r;
+    if (body.vel[0] < 0) {
+      body.vel[0] = -body.vel[0] * 0.55;
+      body.angVel = vAdd(vScale(body.angVel, 0.85), [rand(-2, 2), rand(-1.5, 1.5), rand(-2, 2)]);
+    }
+  } else if (body.pos[0] > arena.maxX - r) {
+    body.pos[0] = arena.maxX - r;
+    if (body.vel[0] > 0) {
+      body.vel[0] = -body.vel[0] * 0.55;
+      body.angVel = vAdd(vScale(body.angVel, 0.85), [rand(-2, 2), rand(-1.5, 1.5), rand(-2, 2)]);
+    }
+  }
+  if (body.pos[2] < arena.minZ + r) {
+    body.pos[2] = arena.minZ + r;
+    if (body.vel[2] < 0) {
+      body.vel[2] = -body.vel[2] * 0.55;
+      body.angVel = vAdd(vScale(body.angVel, 0.85), [rand(-2, 2), rand(-1.5, 1.5), rand(-2, 2)]);
+    }
+  } else if (body.pos[2] > arena.maxZ - r) {
+    body.pos[2] = arena.maxZ - r;
+    if (body.vel[2] > 0) {
+      body.vel[2] = -body.vel[2] * 0.55;
+      body.angVel = vAdd(vScale(body.angVel, 0.85), [rand(-2, 2), rand(-1.5, 1.5), rand(-2, 2)]);
+    }
+  }
+  const maxY = (body.pos[2] - arena.topLocal - 8 - body.radius * 1.1) / 0.88;
+  if (body.pos[1] > maxY) {
+    body.pos[1] = Math.max(restHeight(body), maxY);
+    if (body.vel[1] > 0)
+      body.vel[1] = 0;
+  }
+  const rest = restHeight(body);
+  if (body.pos[1] <= rest + 0.5) {
+    body.pos[1] = rest;
+    if (body.vel[1] < -110) {
+      body.vel[1] = -body.vel[1] * 0.42;
+      body.vel[0] *= 0.82;
+      body.vel[2] *= 0.82;
+      const kick = vScale(vCross([0, 1, 0], body.vel), 0.3 / body.radius);
+      body.angVel = vAdd(vScale(body.angVel, 0.72), kick);
+    } else {
+      body.vel[1] = 0;
+      const speed = Math.hypot(body.vel[0], body.vel[2]);
+      const friction = Math.exp(-1.9 * dt);
+      body.vel[0] *= friction;
+      body.vel[2] *= friction;
+      if (speed > 55) {
+        const rollW = vScale(vCross([0, 1, 0], body.vel), 1 / body.radius);
+        body.angVel = vAdd(vScale(body.angVel, 0.82), vScale(rollW, 0.18));
+      } else {
+        body.angVel = vScale(body.angVel, Math.exp(-6 * dt));
+        const target = settleQuat(body);
+        body.quat = qSlerp(body.quat, target, clamp(dt * 7, 0, 1));
+        body.pos[1] = restHeight(body);
+      }
+    }
+  }
+}
+function collideBodies(bodies) {
+  for (let i = 0;i < bodies.length; i++) {
+    for (let j = i + 1;j < bodies.length; j++) {
+      const a = bodies[i];
+      const b = bodies[j];
+      const delta = vSub(b.pos, a.pos);
+      const dist = vLen(delta);
+      const minDist = (a.radius + b.radius) * 0.92;
+      if (dist >= minDist || dist < 0.001)
+        continue;
+      const n = vScale(delta, 1 / dist);
+      const push = (minDist - dist) / 2;
+      a.pos = vSub(a.pos, vScale(n, push));
+      b.pos = vAdd(b.pos, vScale(n, push));
+      const rel = vDot(vSub(b.vel, a.vel), n);
+      if (rel < 0) {
+        const impulse = -(1 + 0.5) * rel / 2;
+        a.vel = vSub(a.vel, vScale(n, impulse));
+        b.vel = vAdd(b.vel, vScale(n, impulse));
+        a.angVel = vAdd(a.angVel, [rand(-2.4, 2.4), rand(-1.6, 1.6), rand(-2.4, 2.4)]);
+        b.angVel = vAdd(b.angVel, [rand(-2.4, 2.4), rand(-1.6, 1.6), rand(-2.4, 2.4)]);
+      }
+    }
+  }
+}
+var active = null;
+function sheetRect() {
+  const main = document.querySelector("main");
+  const rect = main ? main.getBoundingClientRect() : new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+  const header = document.querySelector("header");
+  const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  return { rect, headerBottom };
+}
+function rollDice3D(specs) {
+  const totalDice = specs.reduce((acc, s) => acc + s.count, 0);
+  if (totalDice <= 0)
+    return Promise.resolve([]);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return Promise.resolve(null);
+  }
+  if (active) {
+    const prev = active;
+    active = null;
+    prev.finish(valuesOf(prev.bodies, prev.groupCount));
+    prev.cleanup();
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (values) => {
+      if (settled)
+        return;
+      settled = true;
+      resolve(values);
+    };
+    try {
+      startRoll(specs, finish);
+    } catch {
+      finish(null);
+    }
+  });
+}
+function valuesOf(bodies, groupCount) {
+  const values = new Array(groupCount).fill(0);
+  for (const body of bodies) {
+    values[body.group] = (values[body.group] ?? 0) + readValue(body);
+  }
+  return values.map((v) => v === 0 ? 100 : v);
+}
+function startRoll(specs, finish) {
+  const { rect, headerBottom } = sheetRect();
+  const visLeft = clamp(rect.left, 0, window.innerWidth);
+  const visRight = clamp(rect.right, 0, window.innerWidth);
+  const visTop = clamp(Math.max(rect.top, headerBottom), 0, window.innerHeight);
+  const visBottom = clamp(rect.bottom, 0, window.innerHeight);
+  const visW = visRight - visLeft;
+  const visH = visBottom - visTop;
+  if (visW < 160 || visH < 200) {
+    finish(null);
+    return;
+  }
+  const localLeft = visLeft - rect.left;
+  const localTop = visTop - rect.top;
+  const localRight = visRight - rect.left;
+  const localBottom = visBottom - rect.top;
+  const planned = [];
+  let group = 0;
+  for (const spec of specs) {
+    for (let i = 0;i < spec.count; i++) {
+      if (spec.sides === 100) {
+        planned.push({ sides: 10, tens: true, group });
+        planned.push({ sides: 10, tens: false, group });
+      } else {
+        planned.push({ sides: spec.sides, tens: false, group });
+      }
+      group += 1;
+    }
+  }
+  const groupCount = group;
+  let diameter = clamp(Math.min(visW, visH) * 0.2, 64, 118);
+  if (planned.length > 4)
+    diameter *= Math.max(0.5, Math.sqrt(4 / planned.length));
+  diameter = Math.min(diameter, visW * 0.34, visH * 0.3);
+  const radius = diameter / 2;
+  const margin = 12;
+  let headroom = diameter * 1.55;
+  let alertZone = 82;
+  const needed = margin * 2 + diameter + headroom + alertZone;
+  if (needed > visH) {
+    const excess = needed - visH;
+    const cutHead = Math.min(excess * 0.6, headroom - diameter * 0.7);
+    headroom -= Math.max(0, cutHead);
+    alertZone = Math.max(10, alertZone - Math.max(0, excess - Math.max(0, cutHead)));
+  }
+  const arena = {
+    minX: localLeft + margin,
+    maxX: localRight - margin,
+    minZ: localTop + margin + headroom,
+    maxZ: localBottom - margin - alertZone,
+    topLocal: localTop + margin
+  };
+  if (arena.maxZ - arena.minZ < diameter * 1.1) {
+    arena.minZ = localTop + margin + diameter * 0.8;
+    arena.maxZ = localBottom - margin;
+  }
+  const container = document.createElement("div");
+  container.setAttribute("aria-hidden", "true");
+  container.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;z-index:25;overflow:hidden;" + `width:${rect.width}px;height:${rect.height}px;will-change:transform,opacity;`;
+  const canvas = document.createElement("canvas");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  canvas.style.cssText = `display:block;width:${rect.width}px;height:${rect.height}px;`;
+  container.appendChild(canvas);
+  document.body.appendChild(container);
+  let renderer;
+  try {
+    renderer = new Renderer(canvas);
+  } catch {
+    container.remove();
+    finish(null);
+    return;
+  }
+  const bodies = planned.map((plan, i) => {
+    const glDie = renderer.dieFor(plan.sides, plan.tens);
+    const cols = Math.ceil(Math.sqrt(planned.length));
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const spawnW = Math.min(arena.maxX - arena.minX - diameter, cols * diameter * 1.15);
+    const x = (arena.minX + arena.maxX) / 2 - spawnW / 2 + (col + 0.5) * (spawnW / cols) + rand(-8, 8);
+    const z = arena.minZ + radius + row * diameter * 0.9 + rand(0, 14);
+    const body = {
+      glDie,
+      group: plan.group,
+      tens: plan.tens,
+      radius,
+      pos: [
+        clamp(x, arena.minX + radius, arena.maxX - radius),
+        diameter * rand(0.9, 1.35),
+        clamp(z, arena.minZ + radius, arena.maxZ - radius)
+      ],
+      vel: [
+        rand(-190, 190) + ((arena.minX + arena.maxX) / 2 - x) * rand(0.4, 0.9),
+        rand(240, 430),
+        rand(190, 420)
+      ],
+      quat: randomQuat(),
+      angVel: [rand(-11, 11), rand(-7, 7), rand(-11, 11)],
+      settledFor: 0,
+      value: 0
+    };
+    return body;
+  });
+  let raf = 0;
+  let last = performance.now();
+  let simTime = 0;
+  let resolved = false;
+  let fadeStart = 0;
+  const startedAt = performance.now();
+  const cleanup = () => {
+    cancelAnimationFrame(raf);
+    renderer.dispose();
+    container.remove();
+    if (active && active.bodies === bodies)
+      active = null;
+  };
+  active = { finish, bodies, groupCount, cleanup };
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame);
+    const dt = clamp((now - last) / 1000, 0, 1 / 30);
+    last = now;
+    const { rect: r2, headerBottom: hb2 } = sheetRect();
+    container.style.transform = `translate(${r2.left}px, ${r2.top}px)`;
+    const clipTop = clamp(Math.max(hb2, 0) - r2.top, 0, r2.height);
+    const clipBottom = clamp(r2.bottom - window.innerHeight, 0, r2.height);
+    const clipLeft = clamp(-r2.left, 0, r2.width);
+    const clipRight = clamp(r2.right - window.innerWidth, 0, r2.width);
+    container.style.clipPath = `inset(${clipTop}px ${clipRight}px ${clipBottom}px ${clipLeft}px)`;
+    if (!resolved) {
+      simTime += dt;
+      const sub = Math.max(1, Math.round(dt / (1 / 240)));
+      const h = dt / sub;
+      for (let s = 0;s < sub; s++) {
+        for (const body of bodies)
+          stepBody(body, h, arena);
+        collideBodies(bodies);
+      }
+      let allSettled = true;
+      for (const body of bodies) {
+        const speed = Math.hypot(body.vel[0], body.vel[2]);
+        const onFloor = body.vel[1] === 0 && body.pos[1] <= restHeight(body) + 1.5;
+        if (onFloor && speed < 26 && vLen(body.angVel) < 1.6 && isStable(body)) {
+          body.settledFor += dt;
+        } else if (onFloor && speed < 7 && simTime > 1.6) {
+          body.settledFor += dt;
+        } else {
+          body.settledFor = 0;
+        }
+        if (body.settledFor < 0.22)
+          allSettled = false;
+      }
+      const timedOut = simTime > 5.2 || now - startedAt > 9000;
+      if (allSettled && simTime > 0.9 || timedOut) {
+        for (const body of bodies) {
+          body.quat = settleQuat(body);
+          body.pos[1] = restHeight(body);
+          body.vel = [0, 0, 0];
+          body.angVel = [0, 0, 0];
+          body.value = readValue(body);
+        }
+        resolved = true;
+        fadeStart = now + 3400;
+        if (active && active.bodies === bodies)
+          active = null;
+        finish(valuesOf(bodies, groupCount));
+      }
+    }
+    let alpha = 1;
+    if (resolved && now > fadeStart) {
+      alpha = clamp(1 - (now - fadeStart) / 700, 0, 1);
+      if (alpha <= 0) {
+        cleanup();
+        return;
+      }
+    }
+    container.style.opacity = String(alpha);
+    renderer.draw(bodies, rect.width, rect.height, 1);
+  };
+  raf = requestAnimationFrame(frame);
+}
+function parseDamageFormula(text) {
+  const diceRe = /(\d*)\s*d\s*(100|20|12|10|8|6|4)\b/gi;
+  const specs = [];
+  const parts = [];
+  let match;
+  let lastEnd = 0;
+  let modifier = 0;
+  let found = false;
+  while ((match = diceRe.exec(text)) !== null) {
+    const count = match[1] ? Number.parseInt(match[1], 10) : 1;
+    const sides = Number.parseInt(match[2], 10);
+    if (count < 1 || count > 20)
+      continue;
+    const between = text.slice(lastEnd, match.index);
+    if (found && /-/.test(between))
+      continue;
+    specs.push({ sides, count });
+    parts.push(`${count}d${sides}`);
+    found = true;
+    lastEnd = match.index + match[0].length;
+  }
+  if (!found)
+    return null;
+  const tail = text.slice(lastEnd);
+  const modMatch = /([+-])\s*(\d+)\b/.exec(tail.slice(0, 32));
+  if (modMatch) {
+    modifier = Number.parseInt(modMatch[2], 10) * (modMatch[1] === "-" ? -1 : 1);
+  }
+  const formula = parts.join(" + ") + (modifier !== 0 ? ` ${modifier > 0 ? "+" : "−"} ${Math.abs(modifier)}` : "");
+  return { specs, modifier, formula };
+}
+return { rollDice3D, parseDamageFormula };
+})();
+function doRoll(label, bonus, mode) {
+  const adv = mode === "vantaggio" || mode === "svantaggio";
+  rollDice3D([{ sides: 20, count: adv ? 2 : 1 }]).then((values) => {
+    const first = values && values[0] !== undefined ? values[0] : 1 + Math.floor(Math.random() * 20);
+    if (adv) {
+      const second = values && values[1] !== undefined ? values[1] : 1 + Math.floor(Math.random() * 20);
+      const die = mode === "vantaggio" ? Math.max(first, second) : Math.min(first, second);
+      ui.roll = { label, die, dice: [first, second], mode, bonus, total: die + bonus };
+    } else {
+      ui.roll = { label, die: first, bonus, total: first + bonus };
+    }
+    render();
+  });
+}
+/* Tiro di danno (armi, Schianto ultraterreno): stessi dadi 3D e stesso
+   alert, con formula, dadi usciti, modificatore e totale. */
+function doDamageRoll(label, damageText) {
+  const parsed = parseDamageFormula(damageText);
+  if (!parsed) return;
+  rollDice3D(parsed.specs).then((values) => {
+    const dice = values || parsed.specs.flatMap((spec) =>
+      Array.from({ length: spec.count }, () => 1 + Math.floor(Math.random() * spec.sides)));
+    const total = dice.reduce((a, b) => a + b, 0) + parsed.modifier;
+    ui.roll = {
+      label, die: dice[0] || 0, diceValues: dice, formula: parsed.formula,
+      bonus: parsed.modifier, total,
+    };
+    render();
+  });
 }
 function shortRest() {
   const c = C();
@@ -948,6 +2028,12 @@ function noticeHtml() {
 function rollToastHtml() {
   if (!ui.roll) return "";
   const r = ui.roll;
+  if (r.formula) {
+    return '<div role="status" class="roll-toast">' + icon("dices", 20) + "<p><strong>" + esc(r.label) +
+      '</strong> <span class="dim2">' + esc(r.formula) + " (" + (r.diceValues || []).join(", ") + ")" +
+      (r.bonus !== 0 ? " " + signed(r.bonus) : "") + ' =</span> <span class="total">' + r.total + "</span>" +
+      '</p><button type="button" aria-label="Chiudi risultato del tiro" data-act="clear-roll">' + icon("x", 16) + "</button></div>";
+  }
   const diceText = r.dice
     ? '2d20 (' + r.dice.join(", ") + ") con " + r.mode + ", tieni " + r.die
     : "d20 " + r.die;
@@ -2123,14 +3209,24 @@ function actionsTab() {
           '" title="Colpire con ' + esc(weapon.name) + ": tira 1d20 " + signed(bonus) + '" data-act="roll" data-arg="' +
           esc("Attacco: " + weapon.name) + '" data-bonus="' + bonus + '">' + signed(bonus) + "</button>"
         : '<span style="color:#9a9a9a">—</span>';
+      const damageBtn = parseDamageFormula(damage)
+        ? '<button type="button" class="damage-box" aria-label="Tira i danni di ' + esc(weapon.name) + ": " + esc(damage) +
+          '" title="Danni di ' + esc(weapon.name) + ": tira " + esc(damage) + '" data-act="damage-roll" data-arg="' +
+          esc("Danni: " + weapon.name) + '" data-damage="' + esc(damage) + '">' + esc(damage) + "</button>"
+        : '<span class="damage-box">' + esc(damage) + "</span>";
+      const damageMobile = parseDamageFormula(damage)
+        ? '<button type="button" class="damage-link" aria-label="Tira i danni di ' + esc(weapon.name) + ": " + esc(damage) +
+          '" data-act="damage-roll" data-arg="' + esc("Danni: " + weapon.name) +
+          '" data-damage="' + esc(damage) + '">' + esc(damage) + "</button>"
+        : esc(damage);
       return '<li class="weapon-row"><div style="min-width:0">' +
         '<p class="weapon-name">' + icon("swords", 14) + "<span>" + esc(weapon.name) + "</span></p>" +
         '<p class="weapon-sub">' + esc(subtitle) + '<span class="mobile-extra"> · ' +
         (isBreath ? "CD " + breathDc + " Des." : bonus !== null ? "Bonus " + signed(bonus) : "") +
-        " · Danni " + esc(damage) + (note ? " · " + esc(note) : "") + "</span></p></div>" +
+        " · Danni " + damageMobile + (note ? " · " + esc(note) : "") + "</span></p></div>" +
         '<span class="weapon-cell">' + (isBreath ? "CD " + breathDc + '<span class="sub">Destrezza</span>' : "—") + "</span>" +
         '<span class="weapon-cell">' + rollBtn + "</span>" +
-        '<span class="weapon-cell"><span class="damage-box">' + esc(damage) + "</span></span>" +
+        '<span class="weapon-cell">' + damageBtn + "</span>" +
         '<span class="weapon-note">' + esc(note || "—") + "</span>" +
         (bonus !== null ? '<span class="weapon-roll-mobile">' + rollBtn + "</span>" : "") +
         "</li>";
@@ -3042,7 +4138,11 @@ function familiarTab() {
     '<button type="button" class="btn btn-outline-red" aria-label="Tira per colpire con lo Schianto ultraterreno del destriero: 1d20 ' +
     signed(c.spellAttackBonus) + '" data-act="roll" data-arg="' + esc("Schianto ultraterreno: " + displayName) +
     '" data-bonus="' + c.spellAttackBonus + '">' + icon("dices", 14) +
-    " Tira Schianto ultraterreno " + signed(c.spellAttackBonus) + "</button></section>";
+    " Tira Schianto ultraterreno " + signed(c.spellAttackBonus) + "</button>" +
+    '<button type="button" class="btn" style="margin-left:8px" aria-label="Tira i danni dello Schianto ultraterreno del destriero: 1d8 + ' +
+    fam.slotLevel + '" data-act="damage-roll" data-arg="' + esc("Danni Schianto ultraterreno: " + displayName) +
+    '" data-damage="1d8 + ' + fam.slotLevel + '">' + icon("dices", 14) +
+    " Danni 1d8 + " + fam.slotLevel + "</button></section>";
   return h + "</div>";
 }
 function saveFamiliar(patch, notice) {
@@ -3469,12 +4569,18 @@ function sessionePage() {
   c.weapons.forEach((w) => {
     const attack = weaponAttackFor(c, w);
     const bonus = attack ? attack.bonus : null;
-    h += '<li><button type="button" class="sessione-attack"' +
+    const damage = (w.extra.replace(/^danno\s*/i, "").split("·")[0] || "").trim();
+    h += '<li class="sessione-attack-row"><button type="button" class="sessione-attack"' +
       (bonus === null ? " disabled" : ' data-act="roll" data-arg="' + esc(w.name) + '" data-bonus="' + bonus + '" data-roll-mode="session"') +
       ' aria-label="' + (bonus === null ? esc(w.name + ": " + w.detail)
         : "Tira per colpire con " + esc(w.name) + ", bonus " + signed(bonus)) + '">' +
       '<span class="texts"><span class="t">' + esc(w.name) + '</span><span class="d">' + esc(w.extra) + "</span></span>" +
-      '<span class="sessione-bonus">' + (bonus === null ? esc((w.detail.match(/CD\s*\d+/) || [w.detail])[0]) : signed(bonus)) + "</span></button></li>";
+      '<span class="sessione-bonus">' + (bonus === null ? esc((w.detail.match(/CD\s*\d+/) || [w.detail])[0]) : signed(bonus)) + "</span></button>" +
+      (parseDamageFormula(damage)
+        ? '<button type="button" class="damage-box" aria-label="Tira i danni di ' + esc(w.name) + ": " + esc(damage) +
+          '" data-act="damage-roll" data-arg="' + esc("Danni: " + w.name) +
+          '" data-damage="' + esc(damage) + '">' + esc(damage) + "</button>"
+        : "") + "</li>";
   });
   h += "</ul></section>";
 
@@ -4619,11 +5725,7 @@ function dicePage(embedded) {
   if (ui.diceRolling || result) {
     h += '<div class="dice-result" role="status" aria-label="Risultato del tiro">';
     if (ui.diceRolling) {
-      h += '<div class="dice-shapes">' +
-        Array.from({ length: Math.min(ui.diceQty, 8) }, () =>
-          '<span class="die-shape rolling">' + dieShape(ui.diceSides, 44, false) +
-          '<span class="num">' + ui.diceFace + "</span></span>").join("") +
-        '</div><p class="detail">I dadi stanno rotolando…</p>';
+      h += '<p class="detail">I dadi stanno rotolando sulla pagina: il risultato arriva appena si fermano.</p>';
     } else if (result) {
       h += '<div class="dice-shapes">' +
         result.rolls.map((roll, i) =>
@@ -4668,43 +5770,30 @@ function dicePage(embedded) {
   return h;
 }
 function throwDice(sides, qty, mod, mode, label) {
-  const rolls = [];
-  if (sides === 20 && mode !== "normale") {
-    rolls.push(1 + Math.floor(Math.random() * 20), 1 + Math.floor(Math.random() * 20));
-  } else {
-    for (let i = 0; i < qty; i++) rolls.push(1 + Math.floor(Math.random() * sides));
-  }
-  let kept = rolls.reduce((a, b) => a + b, 0), keptIndex = -1, discarded = [];
-  if (sides === 20 && mode !== "normale") {
-    keptIndex = mode === "vantaggio"
-      ? (rolls[0] >= rolls[1] ? 0 : 1) : (rolls[0] <= rolls[1] ? 0 : 1);
-    kept = rolls[keptIndex];
-    discarded = [keptIndex === 0 ? 1 : 0];
-  }
-  const entry = {
-    label: label || (qty + "d" + sides + (mod ? " " + signed(mod) : "") +
-      (mode === "vantaggio" ? " con vantaggio" : mode === "svantaggio" ? " con svantaggio" : "")),
-    sides, rolls, mod, kept, keptIndex, discarded, total: kept + mod,
-  };
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finish = () => {
+  const count = sides === 20 && mode !== "normale" ? 2 : qty;
+  ui.diceRolling = true;
+  ui.diceResult = null;
+  render();
+  rollDice3D([{ sides, count }]).then((values) => {
+    const rolls = values || Array.from({ length: count },
+      () => 1 + Math.floor(Math.random() * sides));
+    let kept = rolls.reduce((a, b) => a + b, 0), keptIndex = -1, discarded = [];
+    if (sides === 20 && mode !== "normale") {
+      keptIndex = mode === "vantaggio"
+        ? (rolls[0] >= rolls[1] ? 0 : 1) : (rolls[0] <= rolls[1] ? 0 : 1);
+      kept = rolls[keptIndex];
+      discarded = [keptIndex === 0 ? 1 : 0];
+    }
+    const entry = {
+      label: label || (qty + "d" + sides + (mod ? " " + signed(mod) : "") +
+        (mode === "vantaggio" ? " con vantaggio" : mode === "svantaggio" ? " con svantaggio" : "")),
+      sides, rolls, mod, kept, keptIndex, discarded, total: kept + mod,
+    };
     ui.diceRolling = false;
     ui.diceResult = entry;
     ui.diceHistory = [entry].concat(ui.diceHistory).slice(0, 60);
     render();
-  };
-  if (reduced) { finish(); return; }
-  ui.diceRolling = true;
-  ui.diceResult = null;
-  ui.diceFace = 1 + Math.floor(Math.random() * sides);
-  render();
-  let ticks = 0;
-  const timer = window.setInterval(() => {
-    ticks += 1;
-    ui.diceFace = 1 + Math.floor(Math.random() * sides);
-    if (ticks >= 6) { window.clearInterval(timer); finish(); }
-    else render();
-  }, 75);
+  });
 }
 
 /* ---------- Render principale ---------- */
@@ -5501,9 +6590,11 @@ function handleAction(act, arg, el) {
   }
   else if (act === "die-roll") {
     const sides = Number(arg) || 20;
-    ui.roll = { label: "1d" + sides, die: 1 + Math.floor(Math.random() * sides), bonus: 0, total: 0 };
-    ui.roll.total = ui.roll.die;
-    render();
+    rollDice3D([{ sides, count: 1 }]).then((values) => {
+      const die = values && values[0] !== undefined ? values[0] : 1 + Math.floor(Math.random() * sides);
+      ui.roll = { label: "1d" + sides, die, bonus: 0, total: die };
+      render();
+    });
   }
   else if (act === "gh-restore-cancel") {
     ghPendingRestore = null;
@@ -5535,8 +6626,10 @@ function handleAction(act, arg, el) {
     if (c.levelNews) savePatch({ levelNews: Object.assign({}, c.levelNews, { dismissed: true }) });
   }
   else if (act === "level-news-roll") {
-    ui.levelHpRoll = 1 + Math.floor(Math.random() * 10);
-    render();
+    rollDice3D([{ sides: 10, count: 1 }]).then((values) => {
+      ui.levelHpRoll = values && values[0] !== undefined ? values[0] : 1 + Math.floor(Math.random() * 10);
+      render();
+    });
   }
   else if (act === "level-news-apply-hp") {
     if (!c.levelNews || c.levelNews.hpApplied) return;
@@ -5568,6 +6661,7 @@ function handleAction(act, arg, el) {
         ? el.dataset.rollMode
         : el.dataset.rollMode === "session" ? ui.sessionRollMode : "normale");
   }
+  else if (act === "damage-roll") { doDamageRoll(arg, el.dataset.damage || ""); }
   else if (act === "session-roll-mode") { ui.sessionRollMode = arg; render(); }
   else if (act === "session-spell-open") {
     ui.sessionSpellOpen = ui.sessionSpellOpen === arg ? null : arg; render();

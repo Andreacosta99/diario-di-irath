@@ -116,7 +116,7 @@ scheda su un altro telefono o computer.
 | `party-photos.js` | Foto party fornite da Andrea (Zarak, Thordak, Fiona, Enel, Loki, Otto, Hiril, Boreas), JPEG ridimensionate senza ritaglio e inserite una sola volta nelle schede |
 | `data/seed.json` | Gli stessi dati iniziali in JSON, leggibili e riutilizzabili |
 | `manifest.webmanifest` | Manifest PWA («Diario di Irath», icone, tema) |
-| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v30`, network-first: online arriva subito la versione nuova) |
+| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v31`, network-first: online arriva subito la versione nuova) |
 | `assets.js`, `assets/icon.svg` | Icona, ritratto e sfondo fantasy incorporati come data URI |
 | `app-source/` | Sorgenti completi dell'app originale (client React + server actions + migrazioni), come riferimento |
 

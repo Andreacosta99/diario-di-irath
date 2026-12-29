@@ -4,10 +4,10 @@ import {
   ChevronDown,
   Dices,
   Flame,
-  ListOrdered,
   Moon,
   Pencil,
   Plus,
+  RotateCcw,
   Shield,
   Star,
   Swords,
@@ -18,9 +18,9 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import type { ApiResponse } from "./api";
 import { api } from "./api";
-import iconImage from "./assets/irath-icona.jpg";
 import portraitImage from "./assets/irath-ritratto.jpg";
-import { InventorySection, TitleSection } from "./contenuti";
+import { InventorySection, MAGIC_CATALOG, TitleSection } from "./contenuti";
+import { FamiliarTab } from "./famiglio";
 import bgImage from "./assets/scheda-bg.webp";
 import {
   CharacterForm,
@@ -32,23 +32,53 @@ import {
   SpellsSection,
   type Character,
 } from "./editable";
-import { PALADIN_SPELLS, abilityMod, formatXp, levelChanges, progressionFor, signed, unlockAt, xpForLevel } from "./paladin";
+import {
+  PALADIN_SPELLS,
+  abilityMod,
+  computedSaveBonus,
+  computedSkillBonus,
+  formatXp,
+  levelChanges,
+  passiveFor,
+  progressionFor,
+  saveBonusFor,
+  saveBreakdownFor,
+  signed,
+  skillBonusFor,
+  skillProficientFor,
+  toggleSaveProficiency,
+  abilityExtraFor,
+  skillProficiencyFromAbility,
+  skillRollModeFor,
+  toggleSkillProficiency,
+  unlockAt,
+  xpForLevel,
+  weaponAttackFor,
+} from "./paladin";
+import { TopBar, type NavPage } from "./topbar";
+import { parseDamageFormula, rollDice3D } from "./dadi3d";
 
 const FIELDS = actionFields<typeof Actions>();
 
 type Diary = ApiResponse<typeof api, "getDiary">;
 export type SchedaState = Diary["state"];
 type Patch = Partial<Omit<SchedaState, "sketchJson">>;
-type TabId = "azioni" | "incantesimi" | "inventario" | "caratteristiche" | "background" | "note" | "extra";
+type TabId = "azioni" | "incantesimi" | "inventario" | "famiglio" | "caratteristiche" | "background" | "note" | "extra" | "riposi";
+export type SchedaTabId = TabId;
 
-const TABS: { id: TabId; label: string }[] = [
+/* Etichette corte e in linea: tutte le tab stanno in una riga sola, senza
+   slide orizzontale (griglia .scheda-tablist in theme.css). Il nome intero
+   resta nell'aria-label. */
+const TABS: { id: TabId; label: string; ariaLabel?: string }[] = [
   { id: "azioni", label: "Azioni" },
   { id: "incantesimi", label: "Incantesimi" },
   { id: "inventario", label: "Inventario" },
-  { id: "caratteristiche", label: "Caratteristiche e tratti" },
+  { id: "famiglio", label: "Famiglio" },
+  { id: "caratteristiche", label: "Tratti", ariaLabel: "Caratteristiche e tratti" },
   { id: "background", label: "Background" },
   { id: "note", label: "Note" },
-  { id: "extra", label: "Contenuti extra" },
+  { id: "extra", label: "Extra", ariaLabel: "Contenuti extra" },
+  { id: "riposi", label: "Riposi", ariaLabel: "Riposi: riposo breve e riposo lungo" },
 ];
 
 const ABILITIES = [
@@ -88,7 +118,17 @@ const CONDITION_SUGGESTIONS = [
   "Spaventato", "Stordito", "Trattenuto", "Svenuto",
 ];
 
-type Roll = { label: string; die: number; bonus: number; total: number };
+type Roll = {
+  label: string;
+  die: number;
+  dice?: [number, number];
+  mode?: "vantaggio" | "svantaggio";
+  bonus: number;
+  total: number;
+  /** Solo tiri di danno: formula e dadi usciti, stesso alert. */
+  formula?: string;
+  diceValues?: number[];
+};
 
 /** Box con scorrimento interno e slider sempre visibile e trascinabile
  *  (mouse e touch); da tastiera si scorre con la regione focusabile. */
@@ -196,6 +236,8 @@ export function SchedaPage({
   onSaveCharacter,
   onSaveFull,
   onGo,
+  tab,
+  onTabChange,
   notesNode,
   extraNode,
 }: {
@@ -211,116 +253,203 @@ export function SchedaPage({
   onLongRest: () => void;
   onSaveCharacter: (character: Character) => void;
   onSaveFull: (character: Character, hp: { hpCurrent: number; hpMax: number; hpTemp: number }) => void;
-  onGo: (page: "copertina" | "indice" | "dadi" | "manuale" | "progressione") => void;
+  onGo: (page: NavPage) => void;
+  tab: TabId;
+  onTabChange: (tab: TabId) => void;
   notesNode: ReactNode;
   extraNode: ReactNode;
 }) {
-  const [tab, setTab] = useState<TabId>("azioni");
+  const setTab = onTabChange;
   const [editing, setEditing] = useState(false);
-  const [confirmRest, setConfirmRest] = useState(false);
   const [roll, setRoll] = useState<Roll | null>(null);
+  // Matita su Competenze e Tiri salvezza: valori corretti a mano (override).
+  const [editingSkills, setEditingSkills] = useState(false);
+  const [editingSaves, setEditingSaves] = useState(false);
 
   const row = progressionFor(character.level);
   const save = (patch: Partial<Character>) => onSaveCharacter({ ...character, ...patch });
   const toggleIn = (list: string[], value: string) =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-  const auraBonus = character.level >= 6 ? Math.max(1, abilityMod(character.abilities.cha)) : 0;
 
-  const doRoll = (label: string, bonus: number) => {
-    const die = 1 + Math.floor(Math.random() * 20);
-    setRoll({ label, die, bonus, total: die + bonus });
+  /* Dadi 3D con fisica reale sopra la scheda: il risultato è la faccia
+     che resta sopra e alimenta questo stesso alert, invariato. Se WebGL
+     non è disponibile si torna al tiro immediato di prima. */
+  const doRoll = (label: string, bonus: number, mode?: "vantaggio" | "svantaggio" | null) => {
+    void (async () => {
+      const values = await rollDice3D([{ sides: 20, count: mode ? 2 : 1 }]);
+      const first = values?.[0] ?? 1 + Math.floor(Math.random() * 20);
+      if (!mode) {
+        setRoll({ label, die: first, bonus, total: first + bonus });
+        return;
+      }
+      const second = values?.[1] ?? 1 + Math.floor(Math.random() * 20);
+      const die = mode === "vantaggio" ? Math.max(first, second) : Math.min(first, second);
+      setRoll({ label, die, dice: [first, second], mode, bonus, total: die + bonus });
+    })();
   };
 
-  const saveBonus = (key: AbilityKey) =>
-    abilityMod(character.abilities[key]) +
-    (character.saveProficiencies.includes(key) ? character.proficiencyBonus : 0) +
-    auraBonus;
-  const skillBonus = (skill: (typeof SKILLS)[number]) =>
-    abilityMod(character.abilities[skill.ability]) +
-    (character.skillProficiencies.includes(skill.name) ? character.proficiencyBonus : 0);
-  const passive = (skillName: string, key: AbilityKey) =>
-    10 + abilityMod(character.abilities[key]) +
-    (character.skillProficiencies.includes(skillName) ? character.proficiencyBonus : 0);
+  /* Tiro di danno (armi, Schianto ultraterreno): stessi dadi 3D e stesso
+     alert, con formula, dadi usciti, modificatore e totale. */
+  const doDamageRoll = (label: string, damageText: string) => {
+    const parsed = parseDamageFormula(damageText);
+    if (!parsed) return;
+    void (async () => {
+      const values =
+        (await rollDice3D(parsed.specs)) ??
+        parsed.specs.flatMap((spec) =>
+          Array.from({ length: spec.count }, () => 1 + Math.floor(Math.random() * spec.sides)),
+        );
+      const total = values.reduce((a, b) => a + b, 0) + parsed.modifier;
+      setRoll({
+        label,
+        die: values[0] ?? 0,
+        diceValues: values,
+        formula: parsed.formula,
+        bonus: parsed.modifier,
+        total,
+      });
+    })();
+  };
+
+  const saveBonus = (key: AbilityKey) => saveBonusFor(character, key);
+  const skillBonus = (skill: (typeof SKILLS)[number]) => skillBonusFor(character, skill);
+  const passive = (skillName: string, key: AbilityKey) => passiveFor(character, skillName, key);
+  // Correzione a mano: se il valore torna uguale al calcolato, la correzione sparisce.
+  const setSkillOverride = (skill: (typeof SKILLS)[number], value: number) => {
+    const next = { ...character.skillOverrides };
+    if (value === computedSkillBonus(character, skill)) delete next[skill.name];
+    else next[skill.name] = value;
+    save({ skillOverrides: next });
+  };
+  const setSaveOverride = (key: AbilityKey, value: number) => {
+    const next = { ...character.saveOverrides };
+    if (value === computedSaveBonus(character, key)) delete next[key];
+    else next[key] = value;
+    save({ saveOverrides: next });
+  };
+  const skillOverrideCount = Object.keys(character.skillOverrides).length;
+  const saveOverrideCount = Object.keys(character.saveOverrides).length;
+  // Bonus extra per tiro salvezza (anello): separato, mai applicato da solo.
+  const setSaveExtra = (key: AbilityKey, value: number) => {
+    const next = { ...character.saveExtraBonus };
+    if (value === 0) delete next[key];
+    else next[key] = value;
+    save({ saveExtraBonus: next });
+  };
+  const saveExtraCount = Object.keys(character.saveExtraBonus).length;
+  // Extra di caratteristica condiviso: stesso valore per tiro salvezza e
+  // abilità di quella caratteristica, modificabile da entrambe le matite.
+  // (L'extra dell'anello qui sopra resta solo sui tiri salvezza.)
+  const setAbilityExtra = (key: AbilityKey, value: number) => {
+    const next = { ...character.abilityExtraBonus };
+    if (value === 0) delete next[key];
+    else next[key] = value;
+    const nextCharacter = { ...character, abilityExtraBonus: next };
+    save({
+      abilityExtraBonus: next,
+      passivePerception: passiveFor(nextCharacter, "Percezione", "wis"),
+    });
+  };
+  // Sincronizzazione pallino caratteristica ⇄ abilità collegate, in entrambe
+  // le direzioni e per tutte le caratteristiche: accendere il pallino nei
+  // tiri salvezza accende le abilità, accendere una singola abilità accende
+  // il pallino della caratteristica; una singola abilità si spegne come
+  // eccezione senza spegnere la caratteristica.
+  // La Percezione passiva salvata segue il valore derivato (10 + Percezione).
+  const toggleSaveProf = (key: AbilityKey) => {
+    const patch = toggleSaveProficiency(character, key);
+    const next = { ...character, ...patch };
+    save({ ...patch, passivePerception: passiveFor(next, "Percezione", "wis") });
+  };
+  const toggleSkillProf = (skill: (typeof SKILLS)[number]) => {
+    const patch = toggleSkillProficiency(character, skill);
+    const next = { ...character, ...patch };
+    save({ ...patch, passivePerception: passiveFor(next, "Percezione", "wis") });
+  };
+  // Esempi numerici delle formule da manuale, con i valori correnti di Irath.
+  const chaSaveParts = saveBreakdownFor(character, "cha");
+  const chaSaveExample =
+    `d20 ${signed(chaSaveParts.base)}` +
+    (chaSaveParts.proficiency ? ` + competenza ${signed(chaSaveParts.proficiency)}` : "") +
+    (chaSaveParts.aura ? ` + aura ${signed(chaSaveParts.aura)}` : "") +
+    (chaSaveParts.extra ? ` + extra ${signed(chaSaveParts.extra)}` : "") +
+    (chaSaveParts.sharedExtra
+      ? ` + extra caratteristica ${signed(chaSaveParts.sharedExtra)}`
+      : "") +
+    ` = d20 ${signed(chaSaveParts.total)}`;
+  const ingannoSkill = SKILLS.find((s) => s.name === "Inganno") ?? {
+    name: "Inganno",
+    ability: "cha" as const,
+  };
+  const ingannoExample =
+    `d20 ${signed(abilityMod(character.abilities.cha))}` +
+    (skillProficientFor(character, ingannoSkill)
+      ? ` + competenza ${signed(character.proficiencyBonus)}`
+      : "") +
+    (abilityExtraFor(character, "cha")
+      ? ` + extra caratteristica ${signed(abilityExtraFor(character, "cha"))}`
+      : "") +
+    ` = d20 ${signed(computedSkillBonus(character, ingannoSkill))}`;
+  // Editor dell'extra di caratteristica condiviso, uguale nelle due matite.
+  const abilityExtraEditor = (
+    <div className="mt-2 rounded border border-[#e7e7e7] bg-[#fafafa] px-2.5 py-2">
+      <p className="ddb-cond text-center text-[11px] font-bold tracking-[0.05em] text-[#555] uppercase">
+        Extra di caratteristica (tiro salvezza + abilità)
+      </p>
+      <ul className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">
+        {ABILITIES.map((a) => (
+          <li key={a.key} className="flex items-center gap-1.5 text-[12.5px]">
+            <span className="ddb-cond w-8 shrink-0 font-bold">{a.short}</span>
+            <InlineNumber
+              key={`ability-extra-${a.key}-${abilityExtraFor(character, a.key)}`}
+              label={`Extra di ${a.name} condiviso tra tiro salvezza e abilità di ${a.name} (0 = nessuno)`}
+              value={abilityExtraFor(character, a.key)}
+              min={-20}
+              max={40}
+              onCommit={(value) => setAbilityExtra(a.key, value)}
+              className="!w-11 shrink-0 rounded border border-[#ccc] bg-white px-0.5 py-0.5 text-[13px] font-semibold"
+            />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1.5 text-center text-[11.5px] leading-snug text-[#6b6b6b]">
+        Es. +1 a Carisma vale per il tiro salvezza Carisma e per Inganno, Intimidire,
+        Intrattenere e Persuasione. L'extra dell'anello resta solo sui tiri salvezza.
+      </p>
+    </div>
+  );
+  // Badge V/S sulle abilità: ciclo nessuno → V (vantaggio) → S (svantaggio).
+  const cycleSkillMode = (skillName: string) => {
+    const current = character.skillRollModes[skillName];
+    const next = { ...character.skillRollModes };
+    if (!current) next[skillName] = "vantaggio";
+    else if (current === "vantaggio") next[skillName] = "svantaggio";
+    else delete next[skillName];
+    save({ skillRollModes: next });
+  };
 
   return (
     <div className="ddb-scope relative min-h-dvh-safe">
       <DiaryBackdrop theme={theme} />
 
       <div className="relative z-10">
-        {/* Barra superiore antracite */}
-        <header className="sticky top-0 z-20 bg-[#262626] shadow-[0_2px_8px_rgba(0,0,0,.5)]">
-          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-4">
-            <img
-              src={iconImage}
-              alt={`Icona di ${character.title.full}: volto draconide con gemma solare nell'orbita`}
-              className="h-12 w-12 shrink-0 border border-[#8f1d14] object-cover object-[62%_18%]"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2 leading-tight">
-                <span className="truncate text-[19px] font-medium text-white">{character.title.full}</span>
-                <button
-                  type="button"
-                  aria-expanded={editing}
-                  onClick={() => setEditing((v) => !v)}
-                  className="ddb-cond min-h-7 border border-[#b42318] px-1.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#e8a49c] uppercase hover:bg-[#b42318] hover:text-white"
-                >
-                  Gestisci
-                </button>
-              </p>
-              <p className="truncate text-[12.5px] leading-tight text-[#bdbdbd]">
-                {character.name} · {character.className} {character.species} · Livello {character.level}
-                <span className="hidden min-[520px]:inline"> · {character.subclass} · {formatXp(character.experiencePoints)} PE</span>
-              </p>
-            </div>
-            <nav aria-label="Riposi e diario" className="grid w-full grid-cols-5 items-center gap-1.5 min-[560px]:flex min-[560px]:w-auto min-[560px]:flex-wrap min-[560px]:gap-2">
-              <TopButton label="Indice del diario" onClick={() => onGo("indice")}>
-                <ListOrdered size={14} aria-hidden /> Indice
-              </TopButton>
-              <TopButton label="Manuale consultabile" onClick={() => onGo("manuale")}>
-                <BookOpen size={14} aria-hidden className="text-[#e0655a]" /> Manuale
-              </TopButton>
-              <TopButton label="Dadi digitali per la sessione" onClick={() => onGo("dadi")}>
-                <Dices size={14} aria-hidden className="text-[#e0655a]" /> Dadi
-              </TopButton>
-              <TopButton label="Riposo breve: recuperi 1 uso di Incanalare Divinità" disabled={busy} onClick={onShortRest}>
-                <Flame size={14} aria-hidden className="text-[#e0655a]" />
-                <span className="min-[560px]:hidden">Breve</span>
-                <span className="hidden min-[560px]:inline">Riposo breve</span>
-              </TopButton>
-              <TopButton label="Riposo lungo" disabled={busy} onClick={() => setConfirmRest(true)}>
-                <Moon size={14} aria-hidden className="text-[#e0655a]" />
-                <span className="min-[560px]:hidden">Lungo</span>
-                <span className="hidden min-[560px]:inline">Riposo lungo</span>
-              </TopButton>
-            </nav>
-          </div>
-        </header>
+        {/* Barra nera identica in tutte le pagine (vedi topbar.tsx) */}
+        <TopBar
+          character={character}
+          active="irath"
+          pageTitle="Scheda"
+          onGo={onGo}
+          manage={{ expanded: editing, onToggle: () => setEditing((v) => !v) }}
+        />
 
         <main className="mx-auto max-w-[1240px] px-2 pt-3.5 pb-24 sm:px-3.5">
+          {/* Niente striscia scura sotto il banner: il giuramento sta nel
+              sottotitolo del banner, i PE nel box Livello qui sotto. */}
           {notice && (
             <div role="status" className="ddb-panel mb-2 flex items-center justify-between gap-3 px-3 py-1.5 text-[14px]">
               <span>{notice}</span>
               <button type="button" aria-label="Chiudi avviso" onClick={onClearNotice} className="flex h-8 w-8 items-center justify-center">
                 <X size={16} aria-hidden />
-              </button>
-            </div>
-          )}
-          {confirmRest && (
-            <div className="ddb-panel mb-2 flex flex-wrap items-center gap-3 px-3 py-2 text-[14px]">
-              <p className="min-w-0 flex-1">
-                Riposo lungo: Punti Ferita al massimo, temporanei a zero, slot del livello {character.level},
-                Imposizione delle Mani, Incanalare Divinità, soffio e Punizione gratuita ripristinati.
-              </p>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => { setConfirmRest(false); onLongRest(); }}
-                className="ddb-cond min-h-9 bg-[#b42318] px-3 py-1 text-[12px] font-bold tracking-wide text-white uppercase disabled:opacity-50"
-              >
-                Conferma riposo
-              </button>
-              <button type="button" onClick={() => setConfirmRest(false)} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[12px] font-bold tracking-wide uppercase">
-                Annulla
               </button>
             </div>
           )}
@@ -351,12 +480,12 @@ export function SchedaPage({
           )}
 
           {/* Prima riga: caratteristiche, competenza, velocità, ispirazione, Punti Ferita */}
-          <section aria-label="Caratteristiche e Punti Ferita" className="sheet-top mt-3 grid grid-cols-3 items-stretch gap-x-2.5 gap-y-4 pb-3">
+          <section aria-label="Caratteristiche e Punti Ferita" className="sheet-top mt-2.5 grid grid-cols-3 gap-x-2.5 gap-y-3 pb-2">
             {ABILITIES.map((a) => {
               const score = character.abilities[a.key];
               const mod = abilityMod(score);
               return (
-                <div key={a.key} className="ddb-ability relative flex h-full min-h-[108px] flex-col px-1 pt-2 pb-4 text-center">
+                <div key={a.key} className="ddb-ability relative flex flex-col px-1 pt-1.5 pb-3.5 text-center">
                   <p className="ddb-label whitespace-nowrap !text-[9px] !tracking-[0.01em]">{a.name}</p>
                   <button
                     type="button"
@@ -382,7 +511,7 @@ export function SchedaPage({
               );
             })}
 
-            <div className="ddb-ability relative flex h-full min-h-[108px] flex-col px-1 pt-2 pb-2 text-center">
+            <div className="ddb-ability relative flex flex-col px-1 pt-1.5 pb-1.5 text-center">
               <p className="ddb-label whitespace-nowrap !text-[9px] !tracking-[0.01em]">Competenza</p>
               <span className="ability-big flex flex-1 items-center justify-center">
                 <span aria-hidden className="font-medium">+</span>
@@ -398,7 +527,7 @@ export function SchedaPage({
               </span>
               <p className="ddb-label !text-[10px]">Bonus</p>
             </div>
-            <div className="ddb-ability relative flex h-full min-h-[108px] flex-col px-1 pt-2 pb-2 text-center">
+            <div className="ddb-ability relative flex flex-col px-1 pt-1.5 pb-1.5 text-center">
               <p className="ddb-label !text-[10px]">Camminare</p>
               <span className="ability-speed flex flex-1 items-center">
                 <InlineText
@@ -412,7 +541,7 @@ export function SchedaPage({
               </span>
               <p className="ddb-label !text-[10px]">Velocità</p>
             </div>
-            <div className="ddb-ability relative flex h-full min-h-[108px] flex-col px-1 pt-2 pb-2 text-center">
+            <div className="ddb-ability relative flex flex-col px-1 pt-1.5 pb-1.5 text-center">
               <button
                 type="button"
                 aria-pressed={character.inspiration}
@@ -441,7 +570,7 @@ export function SchedaPage({
           </section>
 
           {/* Striscia compatta CA / iniziativa su telefono */}
-          <section aria-label="Classe Armatura e iniziativa" className="ddb-panel mt-1 grid grid-cols-3 items-center px-3 py-2 text-center min-[640px]:hidden">
+          <section aria-label="Classe Armatura e iniziativa" className="ddb-panel mt-1.5 grid grid-cols-3 items-center px-3 py-2 text-center min-[640px]:hidden">
             <div>
               <p className="ddb-label">Iniziativa</p>
               <button type="button" aria-label={`Tira iniziativa: 1d20 ${signed(character.initiative)}`} onClick={() => doRoll("Iniziativa", character.initiative)} className="text-[24px] leading-tight font-medium hover:text-[#b42318]">
@@ -459,46 +588,199 @@ export function SchedaPage({
           </section>
 
           {/* Tre colonne come la reference */}
-          <div className="sheet-columns mt-3 grid items-start gap-3">
+          <div className="sheet-columns mt-1.5 grid items-start gap-3">
             {/* Colonna sinistra */}
             <div className="col-left order-3 grid items-start gap-3">
-              <section aria-label="Tiri salvezza" className="ddb-panel px-3 pt-3 pb-2">
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+              <section aria-label="Tiri salvezza" className="ddb-panel w-full min-w-0 px-3 pt-3 pb-2">
+                <div className="grid grid-cols-2 gap-x-2 gap-y-2">
                   {ABILITIES.map((a) => {
                     const prof = character.saveProficiencies.includes(a.key);
                     const bonus = saveBonus(a.key);
+                    const computed = computedSaveBonus(character, a.key);
+                    const overridden = character.saveOverrides[a.key] !== undefined;
                     return (
-                      <div key={a.key} className="ddb-pill save-pill flex items-center py-0.5 pr-1 pl-0.5">
+                      <div key={a.key} className="ddb-pill save-pill flex min-h-10 items-center gap-0.5 py-1 pr-2 pl-1.5">
                         <ProfDot
                           filled={prof}
-                          label={`Competenza nel tiro salvezza di ${a.name}: ${prof ? "sì" : "no"}`}
+                          label={`Competenza in ${a.name} (tiro salvezza e abilità collegate): ${prof ? "sì" : "no"}`}
                           disabled={saving}
-                          onToggle={() => save({ saveProficiencies: toggleIn(character.saveProficiencies, a.key) as Character["saveProficiencies"] })}
+                          onToggle={() => toggleSaveProf(a.key)}
                         />
                         <span className="ddb-cond save-short font-bold">{a.short}</span>
-                        <button
-                          type="button"
-                          aria-label={`Tira il tiro salvezza di ${a.name}: 1d20 ${signed(bonus)}`}
-                          title={`Tiro salvezza di ${a.name}: tira 1d20 ${signed(bonus)}`}
-                          onClick={() => doRoll(`Tiro salvezza di ${a.name}`, bonus)}
-                          className="save-bonus ml-auto min-h-8 rounded border border-[#d9d9d9] font-medium hover:border-[#b42318] hover:text-[#b42318]"
-                        >
-                          {signed(bonus)}
-                        </button>
+                        {editingSaves ? (
+                          <span className="ml-auto flex shrink-0 items-center gap-0.5">
+                            <InlineNumber
+                              key={`save-${a.key}-${bonus}`}
+                              label={`Valore del tiro salvezza di ${a.name} (calcolato ${signed(computed)})`}
+                              value={bonus}
+                              min={-20}
+                              max={40}
+                              onCommit={(value) => setSaveOverride(a.key, value)}
+                              className="!w-11 rounded border border-[#b42318] bg-[#faf3f2] px-0.5 py-1 text-[14px] font-semibold"
+                            />
+                            {overridden && (
+                              <button
+                                type="button"
+                                aria-label={`Ripristina il valore calcolato del tiro salvezza di ${a.name}: ${signed(computed)}`}
+                                title={`Ripristina il valore calcolato: ${signed(computed)}`}
+                                disabled={saving}
+                                onClick={() => setSaveOverride(a.key, computed)}
+                                className="flex h-7 w-6 items-center justify-center text-[#b42318] hover:text-[#8f1d14] disabled:opacity-50"
+                              >
+                                <RotateCcw size={13} aria-hidden />
+                              </button>
+                            )}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            aria-label={`Tira il tiro salvezza di ${a.name}: 1d20 ${signed(bonus)}${overridden ? ` (valore modificato a mano, calcolato ${signed(computed)})` : ""}`}
+                            title={`Tiro salvezza di ${a.name}: tira 1d20 ${signed(bonus)}${overridden ? ` · valore modificato a mano (calcolato ${signed(computed)})` : ""}`}
+                            onClick={() => doRoll(`Tiro salvezza di ${a.name}`, bonus)}
+                            className={`save-bonus ml-auto min-h-8.5 min-w-10 shrink-0 rounded border px-1.5 text-center font-medium whitespace-nowrap hover:border-[#b42318] hover:text-[#b42318] ${overridden ? "border-[#b42318] text-[#b42318]" : "border-[#d9d9d9]"}`}
+                          >
+                            {signed(bonus)}
+                            {overridden && <span aria-hidden className="align-super text-[9px]"> ●</span>}
+                          </button>
+                        )}
                       </div>
                     );
                   })}
                 </div>
-                <p className="mt-2 text-center text-[12px] text-[#6b6b6b]">
-                  Modificatori dei tiri salvezza{auraBonus > 0 ? ` · Aura di protezione ${signed(auraBonus)} inclusa` : ""}
+                {/* Spiegazione/formula nascosta di default: si vede solo con la matita. */}
+                {editingSaves && (
+                <p className="mt-2 text-center text-[12px] leading-snug text-[#6b6b6b]">
+                  Formula da manuale: tiro salvezza = d20 + modificatore di caratteristica +
+                  bonus di competenza (se competente) + altri bonus/malus.
+                  <span className="block">
+                    Es. Carisma: {chaSaveExample}
+                    {saveOverrideCount > 0
+                      ? ` · ${saveOverrideCount} ${saveOverrideCount === 1 ? "valore corretto" : "valori corretti"} a mano (●)`
+                      : ""}
+                  </span>
+                  <span className="block">
+                    Pallino nero su una caratteristica ⇄ sue abilità competenti (accendere
+                    un'abilità accende la caratteristica); una singola abilità si può spegnere
+                    come eccezione.
+                  </span>
                 </p>
-                <h2 className="ddb-panel-title mt-1">Tiri salvezza</h2>
+                )}
+                {editingSaves && (
+                  <div className="mt-2 rounded border border-[#e7e7e7] bg-[#fafafa] px-2.5 py-2">
+                    <ul className="space-y-1">
+                      {ABILITIES.map((a) => {
+                        const parts = saveBreakdownFor(character, a.key);
+                        const prof = character.saveProficiencies.includes(a.key);
+                        return (
+                          <li key={a.key} className="flex items-center gap-1.5 text-[12.5px]">
+                            <span className="ddb-cond w-8 shrink-0 font-bold">{a.short}</span>
+                            <span className="min-w-0 flex-1 text-[#555]">
+                              {signed(parts.base)}
+                              {prof ? ` + competenza ${signed(parts.proficiency)}` : ""}
+                              {parts.aura > 0 ? ` + aura ${signed(parts.aura)}` : ""}
+                              {parts.sharedExtra
+                                ? ` + extra caratteristica ${signed(parts.sharedExtra)}`
+                                : ""}
+                              {" + extra TS"}
+                            </span>
+                            <InlineNumber
+                              key={`extra-${a.key}-${parts.extra}`}
+                              label={`Bonus extra al solo tiro salvezza di ${a.name} (anello)`}
+                              value={parts.extra}
+                              min={-20}
+                              max={40}
+                              onCommit={(value) => setSaveExtra(a.key, value)}
+                              className="!w-11 shrink-0 rounded border border-[#ccc] bg-white px-0.5 py-0.5 text-[13px] font-semibold"
+                            />
+                            <span className="w-10 shrink-0 text-right font-bold">
+                              = {signed(saveBonus(a.key))}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <div className="mt-2 flex flex-nowrap items-center justify-center gap-1">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() =>
+                          save({
+                            saveExtraBonus: { str: 2, dex: 2, con: 2, int: 2, wis: 2, cha: 2 },
+                          })
+                        }
+                        className="ddb-cond inline-flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 border border-[#b42318] px-2 py-1 text-center text-[10.5px] leading-tight font-bold tracking-[0.03em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white disabled:opacity-50"
+                      >
+                        Anello: +2 a tutti i tiri salvezza
+                      </button>
+                      {saveExtraCount > 0 && (
+                        <button
+                          type="button"
+                          aria-label="Azzera il bonus extra dell'anello"
+                          title="Azzera il bonus extra dell'anello"
+                          disabled={saving}
+                          onClick={() => save({ saveExtraBonus: {} })}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[16px] leading-none text-[#9a9a9a] hover:text-[#b42318] disabled:opacity-50"
+                        >
+                          <X size={15} aria-hidden />
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-center text-[11.5px] text-[#6b6b6b]">
+                      Extra TS = altri bonus/malus del solo tiro salvezza (es. anello +2). Il
+                      valore in pillola, se corretto a mano, vince sul calcolato.
+                    </p>
+                    {abilityExtraEditor}
+                  </div>
+                )}
+                {editingSaves && saveOverrideCount > 0 && (
+                  <div className="mt-1.5 text-center">
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => save({ saveOverrides: {} })}
+                      className="ddb-cond inline-flex min-h-9 items-center gap-1.5 border border-[#ccc] px-3 py-1 text-[11px] font-bold tracking-[0.05em] uppercase hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-50"
+                    >
+                      <RotateCcw size={12} aria-hidden /> Ripristina tutti i valori calcolati
+                    </button>
+                  </div>
+                )}
+                <h2 className="ddb-panel-title mt-1 flex items-center justify-center gap-1.5">
+                  Tiri salvezza
+                  <button
+                    type="button"
+                    aria-expanded={editingSaves}
+                    aria-label={editingSaves ? "Chiudi la modifica dei valori dei tiri salvezza" : "Modifica i valori dei tiri salvezza con la matita e mostra la spiegazione"}
+                    title={editingSaves ? "Fatto" : "Modifica i valori a mano"}
+                    onClick={() => setEditingSaves((v) => !v)}
+                    className={`flex h-7 w-7 items-center justify-center rounded-sm ${editingSaves ? "bg-[#b42318] text-white" : "text-[#9a9a9a] hover:text-[#b42318]"}`}
+                  >
+                    <Pencil size={13} aria-hidden />
+                  </button>
+                </h2>
               </section>
 
-              <section aria-label="Sensi" className="ddb-panel px-3 pt-3 pb-2">
+              <section aria-label="Sensi" className="ddb-panel w-full min-w-0 px-3 pt-3 pb-2">
                 <div className="space-y-1.5">
                   <SenseRow label="Percezione passiva">
-                    <InlineNumber key={character.passivePerception} label="Percezione passiva" value={character.passivePerception} min={0} max={99} onCommit={(passivePerception) => save({ passivePerception })} className="!w-10 text-[15px] font-bold" />
+                    <InlineNumber
+                      key={passive("Percezione", "wis")}
+                      label="Percezione passiva (10 + bonus di Percezione; correggerla corregge Percezione a mano)"
+                      value={passive("Percezione", "wis")}
+                      min={-10}
+                      max={50}
+                      onCommit={(value) => {
+                        const skill = SKILLS.find((s) => s.name === "Percezione") ?? {
+                          name: "Percezione",
+                          ability: "wis" as const,
+                        };
+                        const next = { ...character.skillOverrides };
+                        if (value - 10 === computedSkillBonus(character, skill))
+                          delete next[skill.name];
+                        else next[skill.name] = value - 10;
+                        save({ skillOverrides: next, passivePerception: value });
+                      }}
+                      className="!w-10 text-[15px] font-bold"
+                    />
                   </SenseRow>
                   <SenseRow label="Indagine passiva">
                     <span className="block w-10 text-center text-[15px] font-bold">{passive("Indagare", "int")}</span>
@@ -515,7 +797,7 @@ export function SchedaPage({
                 <h2 className="ddb-panel-title mt-1">Sensi</h2>
               </section>
 
-              <section aria-label="Competenze e formazione" className="ddb-panel training-panel flex flex-col px-3 pt-3 pb-2">
+              <section aria-label="Competenze e formazione" className="ddb-panel training-panel flex w-full min-w-0 flex-col px-3 pt-3 pb-2">
                 <ScrollBox className="flex-1" innerClassName="training-scroll" label="Competenze e formazione, contenuto scorrevole">
                 <TrainingGroup
                   title="Armature"
@@ -538,18 +820,11 @@ export function SchedaPage({
                   saving={saving}
                   onToggle={(item) => save({ trainingProficiencies: toggleIn(character.trainingProficiencies, item) })}
                 />
-                <div className="border-t border-[#e7e7e7] py-2">
-                  <h3 className="ddb-label !text-[11px]">Lingue</h3>
-                  <InlineText
-                    key={character.languages}
-                    label="Lingue"
-                    value={character.languages}
-                    maxLength={400}
-                    onCommit={(languages) => save({ languages })}
-                    align="left"
-                    className="text-[14px]"
-                  />
-                </div>
+                <LanguagesList
+                  languages={character.languages}
+                  saving={saving}
+                  onSave={(languages) => save({ languages })}
+                />
                 </ScrollBox>
                 <h2 className="ddb-panel-title mt-1">Competenze e formazione</h2>
               </section>
@@ -566,37 +841,145 @@ export function SchedaPage({
               <ScrollBox className="flex-1" innerClassName="skills-scroll" label="Elenco delle abilità, scorrevole">
               <ul>
                 {SKILLS.map((skill) => {
-                  const prof = character.skillProficiencies.includes(skill.name);
+                  const prof = skillProficientFor(character, skill);
+                  const profFromAbility = skillProficiencyFromAbility(character, skill);
+                  const abilityName =
+                    ABILITIES.find((a) => a.key === skill.ability)?.name ?? "";
                   const bonus = skillBonus(skill);
+                  const computed = computedSkillBonus(character, skill);
+                  const overridden = character.skillOverrides[skill.name] !== undefined;
+                  const rollMode = skillRollModeFor(character, skill.name);
                   const short = ABILITIES.find((a) => a.key === skill.ability)?.short ?? "";
                   return (
                     <li key={skill.name} className="skill-row-grid grid grid-cols-[2.1rem_2.3rem_minmax(0,1fr)_3.2rem] items-center border-b border-[#f0f0f0] last:border-b-0">
                       <ProfDot
                         filled={prof}
-                        label={`Competenza in ${skill.name}: ${prof ? "sì" : "no"}`}
+                        label={`Competenza in ${skill.name}: ${prof ? "sì" : "no"}${profFromAbility ? `, dal pallino di ${abilityName}; tocca per spegnerla come eccezione` : prof ? "" : `; tocca per accenderla insieme al pallino di ${abilityName} e alle sue abilità`}`}
                         disabled={saving}
-                        onToggle={() => save({ skillProficiencies: toggleIn(character.skillProficiencies, skill.name) })}
+                        onToggle={() => toggleSkillProf(skill)}
                       />
                       <span className="ddb-cond skill-car font-semibold text-[#6b6b6b]">{short}</span>
-                      <span className="skill-name leading-tight break-words">{skill.name}</span>
-                      <button
-                        type="button"
-                        aria-label={`Tira una prova di ${skill.name}: 1d20 ${signed(bonus)}`}
-                        title={`${skill.name}: tira 1d20 ${signed(bonus)}`}
-                        onClick={() => doRoll(skill.name, bonus)}
-                        className="skill-bonus min-h-8 justify-self-end rounded border border-[#d9d9d9] font-medium hover:border-[#b42318] hover:text-[#b42318]"
-                      >
-                        {signed(bonus)}
-                      </button>
+                      <span className="skill-name leading-tight break-words">
+                        {skill.name}{" "}
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => cycleSkillMode(skill.name)}
+                          aria-label={
+                            rollMode === "vantaggio"
+                              ? `${skill.name}: vantaggio (V). Tocca per passare a svantaggio`
+                              : rollMode === "svantaggio"
+                                ? `${skill.name}: svantaggio (S). Tocca per togliere`
+                                : `${skill.name}: nessun vantaggio o svantaggio. Tocca per segnare V (vantaggio)`
+                          }
+                          title={
+                            rollMode === "vantaggio"
+                              ? "V = vantaggio: il tiro usa 2d20 e tiene il più alto. Tocca per S (svantaggio)"
+                              : rollMode === "svantaggio"
+                                ? "S = svantaggio: il tiro usa 2d20 e tiene il più basso. Tocca per togliere"
+                                : "Segna V (vantaggio) o S (svantaggio) per questa abilità"
+                          }
+                          className={`ddb-cond inline-flex h-5 min-w-5 items-center justify-center rounded-sm border px-1 align-middle text-[11px] font-bold disabled:opacity-50 ${
+                            rollMode === "vantaggio"
+                              ? "border-[#2e7d32] bg-[#2e7d32] text-white"
+                              : rollMode === "svantaggio"
+                                ? "border-[#b42318] bg-[#b42318] text-white"
+                                : "border-dashed border-[#c9c9c9] text-[#b5b5b5] hover:border-[#888] hover:text-[#666]"
+                          }`}
+                        >
+                          {rollMode === "vantaggio" ? "V" : rollMode === "svantaggio" ? "S" : "V/S"}
+                        </button>
+                        {editingSkills && overridden && (
+                          <span className="block text-[11px] font-normal text-[#b42318]">
+                            calcolato {signed(computed)}{" "}
+                            <button
+                              type="button"
+                              aria-label={`Ripristina il valore calcolato di ${skill.name}: ${signed(computed)}`}
+                              title={`Ripristina il valore calcolato: ${signed(computed)}`}
+                              disabled={saving}
+                              onClick={() => setSkillOverride(skill, computed)}
+                              className="inline-flex min-h-6 items-center gap-0.5 align-middle font-semibold underline disabled:opacity-50"
+                            >
+                              <RotateCcw size={11} aria-hidden /> ripristina
+                            </button>
+                          </span>
+                        )}
+                      </span>
+                      {editingSkills ? (
+                        <InlineNumber
+                          key={`skill-${skill.name}-${bonus}`}
+                          label={`Valore di ${skill.name} (calcolato ${signed(computed)})`}
+                          value={bonus}
+                          min={-20}
+                          max={40}
+                          onCommit={(value) => setSkillOverride(skill, value)}
+                          className="skill-bonus !w-full justify-self-end rounded border border-[#b42318] bg-[#faf3f2] px-0.5 py-1 text-[14px] font-semibold"
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`Tira una prova di ${skill.name}: ${rollMode ? `2d20 con ${rollMode}` : "1d20"} ${signed(bonus)}${overridden ? ` (valore modificato a mano, calcolato ${signed(computed)})` : ""}`}
+                          title={`${skill.name}: tira ${rollMode ? `2d20 con ${rollMode}` : "1d20"} ${signed(bonus)}${overridden ? ` · valore modificato a mano (calcolato ${signed(computed)})` : ""}`}
+                          onClick={() => doRoll(skill.name, bonus, rollMode)}
+                          className={`skill-bonus min-h-8 justify-self-end rounded border font-medium hover:border-[#b42318] hover:text-[#b42318] ${overridden ? "border-[#b42318] text-[#b42318]" : "border-[#d9d9d9]"}`}
+                        >
+                          {signed(bonus)}
+                          {overridden && <span aria-hidden className="align-super text-[9px]"> ●</span>}
+                        </button>
+                      )}
                     </li>
                   );
                 })}
               </ul>
               </ScrollBox>
-              <p className="mt-2 text-center text-[12px] text-[#6b6b6b]">
-                Competenze aggiuntive · bonus di competenza {signed(character.proficiencyBonus)} (suggerito {signed(row.proficiency)} al liv. {character.level})
+              {/* Spiegazione/formula nascosta di default: si vede solo con la matita. */}
+              {editingSkills && (
+              <p className="mt-2 text-center text-[12px] leading-snug text-[#6b6b6b]">
+                Formula da manuale: prova = d20 + modificatore di caratteristica + bonus di
+                competenza (se competente) + altri bonus/malus; competenza doppia/maestria, se
+                prevista: bonus di competenza ×2.
+                <span className="block">
+                  Es. Inganno (Carisma): {ingannoExample} · bonus di competenza{" "}
+                  {signed(character.proficiencyBonus)} (suggerito {signed(row.proficiency)} al
+                  liv. {character.level})
+                  {skillOverrideCount > 0
+                    ? ` · ${skillOverrideCount} ${skillOverrideCount === 1 ? "valore corretto" : "valori corretti"} a mano (●)`
+                    : ""}
+                </span>
+                <span className="block">
+                  Pallino nero su una caratteristica ⇄ sue abilità competenti: accendere
+                  un'abilità accende anche il pallino della caratteristica in Tiri salvezza;
+                  una singola abilità si può spegnere come eccezione.
+                  {" Matita: il valore scritto vince sul calcolato; V/S = vantaggio/svantaggio."}
+                </span>
               </p>
-              <h2 className="ddb-panel-title mt-1">Competenze</h2>
+              )}
+              {editingSkills && abilityExtraEditor}
+              {editingSkills && skillOverrideCount > 0 && (
+                <div className="mt-1.5 text-center">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => save({ skillOverrides: {} })}
+                    className="ddb-cond inline-flex min-h-9 items-center gap-1.5 border border-[#ccc] px-3 py-1 text-[11px] font-bold tracking-[0.05em] uppercase hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-50"
+                  >
+                    <RotateCcw size={12} aria-hidden /> Ripristina tutti i valori calcolati
+                  </button>
+                </div>
+              )}
+              <h2 className="ddb-panel-title mt-1 flex items-center justify-center gap-1.5">
+                Competenze
+                <button
+                  type="button"
+                  aria-expanded={editingSkills}
+                  aria-label={editingSkills ? "Chiudi la modifica dei valori delle competenze" : "Modifica i valori delle competenze con la matita e mostra la spiegazione"}
+                  title={editingSkills ? "Fatto" : "Modifica i valori a mano"}
+                  onClick={() => setEditingSkills((v) => !v)}
+                  className={`flex h-7 w-7 items-center justify-center rounded-sm ${editingSkills ? "bg-[#b42318] text-white" : "text-[#9a9a9a] hover:text-[#b42318]"}`}
+                >
+                  <Pencil size={13} aria-hidden />
+                </button>
+              </h2>
             </section>
 
             {/* Colonna destra */}
@@ -629,7 +1012,7 @@ export function SchedaPage({
                       <p className="ddb-label !text-[9px]">Classe</p>
                     </div>
                   </div>
-                  <span className="mt-0.5 max-w-[92px] rounded-sm bg-white/90 px-1">
+                  <span className="mt-0.5 max-w-[92px] rounded-sm bg-white px-1">
                     <InlineText key={character.armorNote} label="Nota sulla Classe Armatura" value={character.armorNote} maxLength={160} onCommit={(armorNote) => save({ armorNote })} className="text-[11.5px] text-[#555]" />
                   </span>
                 </div>
@@ -651,25 +1034,21 @@ export function SchedaPage({
 
               {/* Pannello a schede */}
               <section aria-label="Dettagli del personaggio" className="ddb-panel tabs-panel flex min-h-0 min-w-0 flex-col overflow-hidden">
-                <div className="relative">
-                <div role="tablist" aria-label="Sezioni della scheda" className="tablist-scroll flex flex-nowrap gap-x-2 border-b border-[#e0e0e0] px-2.5">
+                <div role="tablist" aria-label="Sezioni della scheda" className="scheda-tablist">
                   {TABS.map((t) => (
                     <button
                       key={t.id}
                       type="button"
                       role="tab"
                       aria-selected={tab === t.id}
+                      aria-label={t.ariaLabel ?? t.label}
+                      title={t.ariaLabel ?? t.label}
                       onClick={() => setTab(t.id)}
-                      className={`ddb-cond -mb-px flex min-h-10 shrink-0 items-end justify-center border-b-2 pt-2 pb-1.5 text-center text-[10.5px] leading-[1.15] font-bold tracking-[0.02em] uppercase ${t.id === "caratteristiche" ? "max-w-[6.4rem]" : "whitespace-nowrap"} ${
-                        tab === t.id
-                          ? "border-[#b42318] text-[#b42318]"
-                          : "border-transparent text-[#6b6b6b] hover:text-[#242424]"
-                      }`}
+                      className="ddb-cond scheda-tab"
                     >
                       {t.label}
                     </button>
                   ))}
-                </div>
                 </div>
                 <ScrollBox className="flex-1" innerClassName="tab-body p-3" label="Contenuto della sezione selezionata, scorrevole">
                   {tab === "azioni" && (
@@ -681,6 +1060,8 @@ export function SchedaPage({
                       onPatch={onPatch}
                       onSaveCharacter={save}
                       onRoll={doRoll}
+                      onDamageRoll={doDamageRoll}
+                      onGoFamiliar={() => setTab("famiglio")}
                     />
                   )}
                   {tab === "incantesimi" && (
@@ -697,6 +1078,18 @@ export function SchedaPage({
                   {tab === "inventario" && (
                     <InventorySection character={character} saving={saving} onSave={save} />
                   )}
+                  {tab === "famiglio" && (
+                    <FamiliarTab
+                      state={state}
+                      character={character}
+                      busy={busy}
+                      saving={saving}
+                      onPatch={onPatch}
+                      onSaveCharacter={save}
+                      onRoll={doRoll}
+                      onDamageRoll={doDamageRoll}
+                    />
+                  )}
                   {tab === "caratteristiche" && (
                     <div className="space-y-2.5">
                       <div className="grid items-start gap-2.5 md:grid-cols-2">
@@ -709,7 +1102,7 @@ export function SchedaPage({
                         <button type="button" onClick={() => setTab("inventario")} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[11.5px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]">
                           Oggetti magici: in Inventario
                         </button>
-                        <button type="button" onClick={() => onGo("progressione")} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[11.5px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]">
+                        <button type="button" onClick={() => onGo("extra")} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[11.5px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]">
                           Progressione 1–20
                         </button>
                         <button type="button" onClick={() => onGo("manuale")} className="ddb-cond inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] px-3 py-1 text-[11.5px] font-bold tracking-wide text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white">
@@ -742,31 +1135,23 @@ export function SchedaPage({
                           >
                             andreacosta99.github.io/diario-di-irath
                           </a>
-                          . Lì, in Contenuti extra → «Backup GitHub», puoi incollare una volta il
+                          . Lì, in Extra → «Contenuti extra e backup», puoi incollare una volta il
                           tuo token GitHub (resta solo sul dispositivo): da quel momento ogni
                           modifica si salva da sola anche nel repository pubblico, in{" "}
                           <code>dati/backup.json</code>, e da lì puoi ripristinarla su un altro
                           dispositivo. Qui in Muse i dati si salvano invece nel diario stesso.
                         </p>
                       </section>
-                      <div className="flex flex-wrap gap-2">
-                        <button type="button" onClick={() => onGo("manuale")} className="ddb-cond inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] px-3 py-1 text-[12px] font-bold tracking-wide text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white">
-                          <BookOpen size={14} aria-hidden /> Manuale
-                        </button>
-                        <button type="button" onClick={() => onGo("progressione")} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]">
-                          Progressione 1–20
-                        </button>
-                        <button type="button" onClick={() => onGo("copertina")} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]">
-                          Copertina del diario
-                        </button>
-                        <button type="button" onClick={() => onGo("indice")} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]">
-                          Indice del diario
-                        </button>
-                        <button type="button" onClick={() => onGo("dadi")} className="ddb-cond inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] px-3 py-1 text-[12px] font-bold tracking-wide text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white">
-                          <Dices size={14} aria-hidden /> Dadi digitali
-                        </button>
-                      </div>
                     </div>
+                  )}
+                  {tab === "riposi" && (
+                    <RestTab
+                      state={state}
+                      character={character}
+                      busy={busy}
+                      onShortRest={onShortRest}
+                      onLongRest={onLongRest}
+                    />
                   )}
                 </ScrollBox>
               </section>
@@ -780,12 +1165,28 @@ export function SchedaPage({
           <Dices size={20} aria-hidden className="shrink-0 text-[#e0655a]" />
           <p className="min-w-0 text-[14px] break-words">
             <span className="font-semibold">{roll.label}</span>{" "}
-            <span className="text-[#bdbdbd]">d20</span>{" "}
-            <span className={roll.die === 20 ? "font-bold text-[#8fd18b]" : roll.die === 1 ? "font-bold text-[#e0655a]" : ""}>{roll.die}</span>{" "}
-            <span className="text-[#bdbdbd]">{signed(roll.bonus)} =</span>{" "}
-            <span className="text-[20px] font-bold">{roll.total}</span>
-            {roll.die === 20 && <span className="ml-1 font-semibold text-[#8fd18b]">Critico!</span>}
-            {roll.die === 1 && <span className="ml-1 font-semibold text-[#e0655a]">1 naturale</span>}
+            {roll.formula ? (
+              <>
+                <span className="text-[#bdbdbd]">
+                  {roll.formula} ({(roll.diceValues ?? []).join(", ")})
+                  {roll.bonus !== 0 ? ` ${signed(roll.bonus)}` : ""} =
+                </span>{" "}
+                <span className="text-[20px] font-bold">{roll.total}</span>
+              </>
+            ) : (
+              <>
+                <span className="text-[#bdbdbd]">
+                  {roll.dice && roll.mode
+                    ? `2d20 (${roll.dice[0]}, ${roll.dice[1]}) con ${roll.mode}, tieni`
+                    : "d20"}
+                </span>{" "}
+                <span className={roll.die === 20 ? "font-bold text-[#8fd18b]" : roll.die === 1 ? "font-bold text-[#e0655a]" : ""}>{roll.die}</span>{" "}
+                <span className="text-[#bdbdbd]">{signed(roll.bonus)} =</span>{" "}
+                <span className="text-[20px] font-bold">{roll.total}</span>
+                {roll.die === 20 && <span className="ml-1 font-semibold text-[#8fd18b]">Critico!</span>}
+                {roll.die === 1 && <span className="ml-1 font-semibold text-[#e0655a]">1 naturale</span>}
+              </>
+            )}
           </p>
           <button type="button" aria-label="Chiudi risultato del tiro" onClick={() => setRoll(null)} className="flex h-8 w-8 shrink-0 items-center justify-center">
             <X size={16} aria-hidden />
@@ -1053,9 +1454,13 @@ function LevelNewsPanel({
   const slotLines = changes.slots.filter((s) => s.to !== s.from);
 
   const rollHp = () => {
-    const dice = Array.from({ length: levelsGained }, () => 1 + Math.floor(Math.random() * 10));
-    setRolledDice(dice);
-    setRolled(Math.max(levelsGained, dice.reduce((a, b) => a + b, 0) + conMod * levelsGained));
+    void (async () => {
+      const dice =
+        (await rollDice3D([{ sides: 10, count: levelsGained }])) ??
+        Array.from({ length: levelsGained }, () => 1 + Math.floor(Math.random() * 10));
+      setRolledDice(dice);
+      setRolled(Math.max(levelsGained, dice.reduce((a, b) => a + b, 0) + conMod * levelsGained));
+    })();
   };
 
   const diff = (label: string, from: string, to: string) => (
@@ -1240,28 +1645,118 @@ function LevelNewsPanel({
   );
 }
 
-function TopButton({
-  label,
-  disabled,
-  onClick,
-  children,
+/** Tab Riposi: riposo breve e riposo lungo spiegati e funzionanti, con lo
+ *  stato attuale delle risorse. Stessi effetti dei vecchi pulsanti. */
+function RestTab({
+  state,
+  character,
+  busy,
+  onShortRest,
+  onLongRest,
 }: {
-  label: string;
-  disabled?: boolean;
-  onClick: () => void;
-  children: ReactNode;
+  state: SchedaState;
+  character: Character;
+  busy: boolean;
+  onShortRest: () => void;
+  onLongRest: () => void;
 }) {
+  const [confirmLong, setConfirmLong] = useState(false);
+  const row = progressionFor(character.level);
+  const conMod = abilityMod(character.abilities.con);
+  const slotsNow = [state.slots1, state.slots2, state.slots3, state.slots4, state.slots5];
+  const slotsText = row.slots
+    .map((max, i) => (max > 0 ? `${i + 1}° ${slotsNow[i] ?? 0}/${max}` : null))
+    .filter(Boolean)
+    .join(" · ");
+  const card = "flex flex-col rounded-[5px] border border-[#dedede] bg-white px-3.5 py-3";
+  const status = "mt-2 border-t border-[#f0e2e0] pt-2 text-[13.5px] leading-relaxed text-[#555]";
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="ddb-cond inline-flex min-h-9 min-w-0 items-center justify-center gap-0.5 border border-[#8f1d14] bg-[#1c1c1c] px-0.5 py-1 text-[9.5px] font-bold tracking-normal whitespace-nowrap text-white uppercase hover:border-[#b42318] hover:bg-[#2e2e2e] disabled:opacity-50 min-[560px]:gap-1.5 min-[560px]:px-2.5 min-[560px]:text-[11.5px] min-[560px]:tracking-[0.04em]"
-    >
-      {children}
-    </button>
+    <div className="grid items-start gap-2.5 md:grid-cols-2">
+      <section aria-label="Riposo breve" className={card}>
+        <h3 className="ddb-cond flex items-center gap-2 text-[15px] font-bold tracking-[0.04em] uppercase">
+          <Flame size={17} aria-hidden className="text-[#b42318]" /> Riposo breve
+          <span className="text-[12px] font-semibold tracking-normal text-[#6b6b6b] normal-case">1 ora</span>
+        </h3>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[14.5px] leading-relaxed">
+          <li>
+            Puoi spendere Dadi Vita ({character.hitDice}): ciascuno restituisce 1d10{" "}
+            {signed(conMod)} di Costituzione in Punti Ferita. Segna la guarigione nel box
+            Punti Ferita qui sopra.
+          </li>
+          <li>Recuperi 1 uso di Incanalare Divinità.</li>
+          <li>Si ricaricano le cariche degli oggetti che si ripristinano con un riposo breve.</li>
+        </ul>
+        <p className={status}>
+          Ora: PF {state.hpCurrent}/{state.hpMax}
+          {state.hpTemp > 0 ? ` (+${state.hpTemp} temporanei)` : ""} · Incanalare Divinità{" "}
+          {state.channelDivinity}/{row.channel}
+        </p>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onShortRest}
+          aria-label="Riposo breve: recuperi 1 uso di Incanalare Divinità e le cariche da riposo breve"
+          className="ddb-cond mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 border border-[#b42318] px-3.5 py-2 text-[12px] font-bold tracking-wide text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white disabled:opacity-50"
+        >
+          <Flame size={14} aria-hidden /> Fai un riposo breve
+        </button>
+      </section>
+
+      <section aria-label="Riposo lungo" className={card}>
+        <h3 className="ddb-cond flex items-center gap-2 text-[15px] font-bold tracking-[0.04em] uppercase">
+          <Moon size={17} aria-hidden className="text-[#b42318]" /> Riposo lungo
+          <span className="text-[12px] font-semibold tracking-normal text-[#6b6b6b] normal-case">8 ore</span>
+        </h3>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[14.5px] leading-relaxed">
+          <li>Punti Ferita al massimo e Punti Ferita temporanei a zero; recuperi i Dadi Vita spesi.</li>
+          <li>
+            Slot incantesimo, Imposizione delle Mani e Incanalare Divinità tornano al massimo;
+            soffio, lancio gratuito di Punizione divina
+            {character.level >= 5 ? " e di Trova cavalcatura" : ""} e cariche degli oggetti
+            magici ripristinati.
+          </li>
+          <li>Successi e fallimenti contro morte azzerati. Al risveglio puoi cambiare gli incantesimi preparati.</li>
+        </ul>
+        <p className={status}>
+          Ora: PF {state.hpCurrent}/{state.hpMax} · Slot {slotsText || "—"} · Imposizione{" "}
+          {state.layOnHands}/{5 * character.level} · Incanalare {state.channelDivinity}/{row.channel}
+        </p>
+        {confirmLong ? (
+          <div className="mt-3 border border-[#e3c7c3] bg-[#fdf3f2] px-3 py-2.5">
+            <p className="text-[14px] leading-relaxed">
+              Confermi il riposo lungo? Punti Ferita, slot e risorse tornano al massimo.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => { setConfirmLong(false); onLongRest(); }}
+                className="ddb-cond min-h-10 bg-[#b42318] px-3.5 py-2 text-[12px] font-bold tracking-wide text-white uppercase hover:bg-[#8f1d14] disabled:opacity-50"
+              >
+                Conferma riposo
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmLong(false)}
+                className="ddb-cond min-h-10 border border-[#ccc] bg-white px-3.5 py-2 text-[12px] font-bold tracking-wide uppercase"
+              >
+                Annulla
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setConfirmLong(true)}
+            aria-label="Riposo lungo: ripristina Punti Ferita, slot e risorse"
+            className="ddb-cond mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 bg-[#b42318] px-3.5 py-2 text-[12px] font-bold tracking-wide text-white uppercase hover:bg-[#8f1d14] disabled:opacity-50"
+          >
+            <Moon size={14} aria-hidden /> Fai un riposo lungo
+          </button>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -1270,6 +1765,67 @@ function SenseRow({ label, children }: { label: string; children: ReactNode }) {
     <div className="ddb-pill sense-row flex items-center gap-1 py-0.5 pr-3 pl-1">
       <span className="sense-num flex w-11 shrink-0 justify-center">{children}</span>
       <span className="ddb-cond sense-name font-semibold tracking-[0.04em] uppercase">{label}</span>
+    </div>
+  );
+}
+
+/** Lingue come lista puntata, una per riga: mai tagliate; modifica con campo di testo. */
+function LanguagesList({
+  languages,
+  saving,
+  onSave,
+}: {
+  languages: string;
+  saving: boolean;
+  onSave: (languages: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const list = languages
+    .split(/[,;\n]/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  return (
+    <div className="border-t border-[#e7e7e7] py-2">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="ddb-label !text-[11px]">Lingue</h3>
+        <button
+          type="button"
+          aria-expanded={editing}
+          aria-label={editing ? "Chiudi la modifica delle lingue" : "Modifica le lingue"}
+          disabled={saving}
+          onClick={() => setEditing((v) => !v)}
+          className="ddb-cond flex min-h-7 items-center gap-1 px-1 text-[10.5px] font-bold tracking-wide text-[#b42318] uppercase hover:underline disabled:opacity-50"
+        >
+          <Pencil size={12} aria-hidden /> {editing ? "Fatto" : "Modifica"}
+        </button>
+      </div>
+      {list.length === 0 ? (
+        <p className="mt-1 text-[13.5px] text-[#6b6b6b]">Nessuna lingua segnata.</p>
+      ) : (
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          {list.map((language) => (
+            <li key={language} className="text-[13.5px] leading-snug break-words">
+              {language}
+            </li>
+          ))}
+        </ul>
+      )}
+      {editing && (
+        <div className="mt-2">
+          <InlineText
+            key={languages}
+            label="Lingue, separate da virgola"
+            value={languages}
+            maxLength={400}
+            onCommit={onSave}
+            align="left"
+            className="w-full border border-[#d9d9d9] px-2 py-1.5 text-[14px]"
+          />
+          <p className="mt-1 text-[12px] text-[#6b6b6b]">
+            Scrivi le lingue separate da virgola: compariranno una per riga.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -1294,14 +1850,14 @@ function TrainingGroup({
         {items.map((item) => {
           const trained = character.trainingProficiencies.includes(item);
           return (
-            <li key={item} className="flex items-center">
+            <li key={item} className="flex items-center py-0.5">
               <ProfDot
                 filled={trained}
                 label={`Addestramento: ${item}, ${trained ? "sì" : "no"}`}
                 disabled={saving}
                 onToggle={() => onToggle(item)}
               />
-              <span className={`text-[13.5px] ${trained ? "" : "text-[#9a9a9a]"}`}>{item}</span>
+              <span className={`min-w-0 text-[13.5px] leading-snug break-words ${trained ? "" : "text-[#9a9a9a]"}`}>{item}</span>
             </li>
           );
         })}
@@ -1371,7 +1927,7 @@ function HitPoints({
     setDamage("");
   };
   return (
-    <section aria-label="Punti Ferita" className="ddb-panel hp-box col-span-3 flex h-full min-h-[108px] flex-col justify-center gap-1.5 px-3 py-2.5 min-[640px]:col-span-1">
+    <section aria-label="Punti Ferita" className="ddb-panel hp-box col-span-3 flex flex-col justify-center gap-1 px-3 py-2 min-[640px]:col-span-1">
       <div className="flex w-full items-center gap-3">
       <div className="hp-controls flex shrink-0 flex-col justify-center gap-2">
         <div className="flex gap-1">
@@ -1441,27 +1997,27 @@ function HitPoints({
         </p>
       </div>
       </div>
-      <div className="grid w-full grid-cols-2 gap-2 border-t border-[#e7e7e7] pt-1.5" aria-label="Tiri contro morte">
+      <div className="flex w-full flex-nowrap items-center justify-between gap-x-2 border-t border-[#e7e7e7] pt-1" aria-label="Tiri contro morte">
         {(["successes", "failures"] as const).map((kind) => {
           const count = character.deathSaves[kind];
           const label = kind === "successes" ? "Successi" : "Fallimenti";
           return (
             <div
               key={kind}
-              className="flex min-w-0 flex-col items-center gap-0.5"
+              className="flex min-w-0 items-center gap-1"
               title={`Tiri contro morte: ${label.toLowerCase()} ${count} su 3`}
             >
-              <span className={`ddb-cond text-[12.5px] font-bold tracking-[0.05em] uppercase ${kind === "successes" ? "text-[#4c7a34]" : "text-[#b42318]"}`}>
+              <span className={`ddb-cond text-[11.5px] font-bold tracking-[0.05em] whitespace-nowrap uppercase ${kind === "successes" ? "text-[#4c7a34]" : "text-[#b42318]"}`}>
                 {label} <span className="text-[#333]">{count}/3</span>
               </span>
-              <span className="flex items-center justify-center">
+              <span className="death-pips flex items-center justify-center">
                 {[0, 1, 2].map((i) => {
                   const filled = i < count;
                   return (
                     <Diamond
                       key={i}
                       filled={filled}
-                      size={16}
+                      size={13}
                       label={`${label} contro morte: ${count} su 3, imposta a ${filled && i === count - 1 ? i : i + 1}`}
                       disabled={saving}
                       onToggle={() =>
@@ -1614,11 +2170,6 @@ const ACTION_FILTERS: { id: ActionFilter; label: string }[] = [
   { id: "uso limitato", label: "Uso limitato" },
 ];
 
-function parseBonus(detail: string): number | null {
-  const match = /([+-]\d+)/.exec(detail);
-  return match?.[1] ? Number.parseInt(match[1], 10) : null;
-}
-
 
 /** Incantesimi preparati ora (sempre preparati inclusi), una sola fonte per scheda e Incanalare. */
 function preparedSpellLabels(character: Character): { key: string; label: string }[] {
@@ -1731,7 +2282,7 @@ function ChannelDivinitySection({
   };
 
   return (
-    <section aria-label="Incanalare Divinità" className="border-t-2 border-[#e3c7c3] py-2.5">
+    <section aria-label="Incanalare Divinità" className="rounded border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <button
           type="button"
@@ -1876,6 +2427,8 @@ function ActionsTab({
   onPatch,
   onSaveCharacter,
   onRoll,
+  onDamageRoll,
+  onGoFamiliar,
 }: {
   state: SchedaState;
   character: Character;
@@ -1884,16 +2437,21 @@ function ActionsTab({
   onPatch: (patch: Patch) => void;
   onSaveCharacter: (patch: Partial<Character>) => void;
   onRoll: (label: string, bonus: number) => void;
+  onDamageRoll: (label: string, damageText: string) => void;
+  onGoFamiliar: () => void;
 }) {
   const [filter, setFilter] = useState<ActionFilter>("tutti");
   const [managing, setManaging] = useState(false);
-  const row = progressionFor(character.level);
   const layMax = 5 * character.level;
   const breathDc = 8 + character.proficiencyBonus + abilityMod(character.abilities.con);
   const showWeapons = filter === "tutti" || filter === "attacco" || filter === "azione";
   const showStandard = filter === "tutti" || filter === "azione" || filter === "altro" || filter === "reazione";
   const resourceVisible = (kind: ActionFilter) =>
     filter === "tutti" || filter === "uso limitato" || filter === kind;
+  const showChannel =
+    filter === "tutti" || filter === "uso limitato" || filter === "azione" || filter === "azione bonus";
+  const showResources =
+    resourceVisible("azione bonus") || resourceVisible("azione") || showChannel;
 
   return (
     <div>
@@ -1913,9 +2471,11 @@ function ActionsTab({
         ))}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+      {/* 1 · Armi e attacchi: unica sezione con tabella attacchi e gestione armi */}
+      {(showWeapons || managing) && (
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b-2 border-[#e3c7c3] pb-1.5">
         <h3 className="text-[14px]">
-          <span className="ddb-cond font-bold tracking-[0.05em] text-[#b42318] uppercase">Azioni</span>
+          <span className="ddb-cond font-bold tracking-[0.05em] text-[#b42318] uppercase">Armi e attacchi</span>
           <span className="text-[#444]"> • Attacchi per azione: {character.level >= 5 ? 2 : 1}</span>
         </h3>
         <button
@@ -1927,6 +2487,7 @@ function ActionsTab({
           Gestisci personalizzato
         </button>
       </div>
+      )}
 
       {managing && (
         <div className="mt-2">
@@ -1947,10 +2508,10 @@ function ActionsTab({
 
       {showWeapons && (
         <div className="mt-1">
-          <div aria-hidden className="hidden grid-cols-[minmax(0,1.4fr)_5.4rem_3.8rem_minmax(4.6rem,0.8fr)_minmax(0,0.9fr)] gap-2 border-b border-[#e0e0e0] pb-1 @min-[560px]:grid">
+          <div aria-hidden className="hidden grid-cols-[minmax(0,1.25fr)_4.6rem_3.6rem_minmax(4.4rem,0.75fr)_minmax(0,1.15fr)] gap-2 border-b border-[#e0e0e0] pb-1 @min-[560px]:grid">
             <span className="ddb-label">Attacco</span>
             <span className="ddb-label">Gittata / CD</span>
-            <span className="ddb-label">Bonus</span>
+            <span className="ddb-label">Colpire</span>
             <span className="ddb-label">Danni</span>
             <span className="ddb-label">Note</span>
           </div>
@@ -1959,14 +2520,19 @@ function ActionsTab({
           )}
           <ul>
             {character.weapons.map((weapon) => {
-              const bonus = parseBonus(weapon.detail);
+              const attack = weaponAttackFor(character, weapon);
+              const bonus = attack?.bonus ?? null;
               const isBreath = /soffio/i.test(weapon.name);
               const damage = weapon.extra.replace(/^danno\s*/i, "").split("·")[0]?.trim() || "—";
               const extraNote = weapon.extra.split("·").slice(1).join("·").trim();
-              const subtitle = isBreath ? "Arma a soffio" : bonus === null ? weapon.detail : "Attacco con arma";
+              const subtitle = isBreath
+                ? "Arma a soffio"
+                : bonus === null
+                  ? weapon.detail
+                  : `Attacco con arma${attack?.breakdown ? ` · ${attack.breakdown}` : ""}`;
               const note = [extraNote, bonus === null && !isBreath ? "" : ""].filter(Boolean).join(" · ");
               return (
-                <li key={weapon.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 border-b border-[#f0f0f0] py-2 @min-[560px]:grid-cols-[minmax(0,1.4fr)_5.4rem_3.8rem_minmax(4.6rem,0.8fr)_minmax(0,0.9fr)]">
+                <li key={weapon.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 border-b border-[#f0f0f0] py-2.5 last:border-b-0 @min-[560px]:grid-cols-[minmax(0,1.25fr)_4.6rem_3.6rem_minmax(4.4rem,0.75fr)_minmax(0,1.15fr)]">
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 text-[15px] font-medium">
                       <Swords size={14} aria-hidden className="shrink-0 text-[#b42318]" />
@@ -1976,7 +2542,19 @@ function ActionsTab({
                       {subtitle}
                       <span className="@min-[560px]:hidden">
                         {" · "}{isBreath ? `CD ${breathDc} Des.` : bonus !== null ? `Bonus ${signed(bonus)}` : ""}
-                        {" · Danni "}{damage}
+                        {" · Danni "}
+                        {parseDamageFormula(damage) ? (
+                          <button
+                            type="button"
+                            aria-label={`Tira i danni di ${weapon.name}: ${damage}`}
+                            onClick={() => onDamageRoll(`Danni: ${weapon.name}`, damage)}
+                            className="min-h-0 font-semibold text-[#8f1d14] underline decoration-dotted underline-offset-2"
+                          >
+                            {damage}
+                          </button>
+                        ) : (
+                          damage
+                        )}
                         {note && <> · {note}</>}
                       </span>
                     </p>
@@ -2000,9 +2578,21 @@ function ActionsTab({
                     )}
                   </span>
                   <span className="hidden @min-[560px]:block">
-                    <span className="inline-block max-w-full rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-1 text-[13.5px] break-words">{damage}</span>
+                    {parseDamageFormula(damage) ? (
+                      <button
+                        type="button"
+                        aria-label={`Tira i danni di ${weapon.name}: ${damage}`}
+                        title={`Danni di ${weapon.name}: tira ${damage}`}
+                        onClick={() => onDamageRoll(`Danni: ${weapon.name}`, damage)}
+                        className="inline-block max-w-full rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-1 text-[13.5px] break-words hover:border-[#b42318] hover:text-[#b42318]"
+                      >
+                        {damage}
+                      </button>
+                    ) : (
+                      <span className="inline-block max-w-full rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-1 text-[13.5px] break-words">{damage}</span>
+                    )}
                   </span>
-                  <span className="hidden text-[12.5px] break-words text-[#6b6b6b] @min-[560px]:block">{note || "—"}</span>
+                  <span className="hidden text-[12.5px] leading-snug break-words text-[#555] @min-[560px]:block">{note || "—"}</span>
                   {bonus !== null && (
                     <button
                       type="button"
@@ -2020,23 +2610,13 @@ function ActionsTab({
         </div>
       )}
 
-      {filter === "reazione" && (
-        <p className="mt-2 text-[14px] text-[#444]">
-          <span className="font-semibold">Attacco di opportunità:</span> quando una creatura lascia la tua portata, puoi usare la reazione per un attacco in mischia.
-        </p>
-      )}
-
-      {showStandard && filter !== "reazione" && (
-        <div className="mt-3">
-          <h3 className="text-[14px] font-bold">Azioni in combattimento</h3>
-          <p className="mt-0.5 border-l-2 border-[#e0e0e0] pl-2.5 text-[13.5px] leading-relaxed text-[#444]">
-            Attacco, Scatto, Disimpegno, Schivata, Afferrare, Aiutare, Nascondersi, Improvvisare,
-            Influenzare, Magia, Prepararsi, Cercare, Spingere, Studiare, Utilizzare un oggetto.
-          </p>
-        </div>
-      )}
-
-      <div className="mt-3 space-y-0">
+      {/* 2 · Risorse e opzioni speciali */}
+      {showResources && (
+        <section aria-label="Risorse e opzioni speciali" className="mt-5">
+          <h3 className="ddb-cond border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
+            Risorse e opzioni speciali
+          </h3>
+          <div className="mt-2.5 space-y-2">
         {resourceVisible("azione bonus") && (
           <ResourceRow
             name="Imposizione delle Mani"
@@ -2060,16 +2640,6 @@ function ActionsTab({
               ))}
             </span>
           </ResourceRow>
-        )}
-        {(filter === "tutti" || filter === "uso limitato" || filter === "azione" || filter === "azione bonus") && (
-          <ChannelDivinitySection
-            state={state}
-            character={character}
-            busy={busy}
-            saving={saving}
-            onPatch={onPatch}
-            onSaveCharacter={onSaveCharacter}
-          />
         )}
         {resourceVisible("azione") && (
           <ResourceRow
@@ -2100,15 +2670,97 @@ function ActionsTab({
             <span className="text-[13px] text-[#555]">{character.smiteFreeUsed ? "usato" : "disponibile"}</span>
           </ResourceRow>
         )}
+        {resourceVisible("azione") && character.level >= 5 && (
+          <ResourceRow
+            name="Fido destriero"
+            desc={`Trova cavalcatura sempre preparato: ${character.familiar.summoned ? "cavalcatura evocata" : "cavalcatura non evocata"}, PF ${character.familiar.hpCurrent}/${character.familiar.hpMax}. Scheda completa, evocazione e tiri nella tab Famiglio.`}
+          >
+            <button
+              type="button"
+              onClick={onGoFamiliar}
+              className="ddb-cond min-h-9 border border-[#b42318] px-3 py-1.5 text-[11.5px] font-bold tracking-wide whitespace-nowrap text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
+            >
+              Apri Famiglio
+            </button>
+          </ResourceRow>
+        )}
+        {resourceVisible("uso limitato") &&
+          MAGIC_CATALOG.filter((item) => item.charges).map((item) => {
+            const charges = item.charges!;
+            const maxCharges =
+              charges.max === "carisma"
+                ? Math.max(1, abilityMod(character.abilities.cha))
+                : charges.max;
+            const magicState = character.magicItems.find((m) => m.id === item.id);
+            const remaining = Math.max(0, maxCharges - (magicState?.chargesUsed ?? 0));
+            return (
+              <ResourceRow
+                key={item.id}
+                name={`${item.name} — ${charges.label}`}
+                desc={`Cariche dell'oggetto magico: si ricarica con un riposo ${charges.recharge}. Dettagli e sintonia in Inventario.`}
+              >
+                <Pips
+                  label={`Cariche: ${charges.label}`}
+                  total={maxCharges}
+                  remaining={remaining}
+                  disabled={saving}
+                  onSet={(v) => {
+                    const next = {
+                      id: item.id,
+                      attuned: magicState?.attuned ?? false,
+                      bonusIncluded: magicState?.bonusIncluded ?? false,
+                      chargesUsed: maxCharges - v,
+                      note: magicState?.note ?? "",
+                    };
+                    onSaveCharacter({
+                      magicItems: magicState
+                        ? character.magicItems.map((m) => (m.id === item.id ? next : m))
+                        : [...character.magicItems, next],
+                    });
+                  }}
+                />
+              </ResourceRow>
+            );
+          })}
+        {showChannel && (
+          <ChannelDivinitySection
+            state={state}
+            character={character}
+            busy={busy}
+            saving={saving}
+            onPatch={onPatch}
+            onSaveCharacter={onSaveCharacter}
+          />
+        )}
+          </div>
+        </section>
+      )}
+      {/* 3 · Azioni in combattimento */}
+      {showStandard && (
+        <section aria-label="Azioni in combattimento" className="mt-5">
+          <h3 className="ddb-cond border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
+            Azioni in combattimento
+          </h3>
+          {filter !== "reazione" && (
+            <p className="mt-2 border-l-2 border-[#e0e0e0] pl-2.5 text-[13.5px] leading-relaxed text-[#444]">
+              Attacco, Scatto, Disimpegno, Schivata, Afferrare, Aiutare, Nascondersi, Improvvisare,
+              Influenzare, Magia, Prepararsi, Cercare, Spingere, Studiare, Utilizzare un oggetto.
+            </p>
+          )}
+          <p className="mt-2 text-[13.5px] leading-relaxed text-[#444]">
+            <span className="font-semibold">Reazione — Attacco di opportunità:</span> quando una
+            creatura lascia la tua portata, puoi usare la reazione per un attacco in mischia.
+          </p>
+        </section>
+      )}
 
-      </div>
     </div>
   );
 }
 
 function ResourceRow({ name, desc, children }: { name: string; desc: string; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#eee] py-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded border border-[#e7e7e7] bg-white px-3 py-2.5">
       <div className="min-w-0 flex-1 basis-56">
         <p className="text-[14.5px] font-bold">{name}</p>
         <p className="text-[13px] leading-snug text-[#555]">{desc}</p>
@@ -2220,6 +2872,25 @@ function SpellsTab({
 }) {
   const chaMod = abilityMod(character.abilities.cha);
   const statBox = "rounded border border-[#dedede] px-2 py-1.5 text-center";
+  const row = progressionFor(character.level);
+  const isAlways = (spell: (typeof PALADIN_SPELLS)[number]) =>
+    (spell.oathAt !== undefined && character.level >= spell.oathAt) ||
+    (spell.alwaysAt !== undefined && character.level >= spell.alwaysAt);
+  const chosenPrepared =
+    PALADIN_SPELLS.filter(
+      (s) =>
+        character.preparedSpells.includes(s.name) &&
+        !isAlways(s) &&
+        character.level >= unlockAt(s.level),
+    ).length + character.customSpells.filter((s) => s.prepared).length;
+  const alwaysPrepared = PALADIN_SPELLS.filter((s) => isAlways(s)).length;
+  const slotRemaining = [state.slots1, state.slots2, state.slots3, state.slots4, state.slots5];
+  const slotsUsable = row.slots
+    .map((total, i) => ({ level: i + 1, total, remaining: Math.min(slotRemaining[i] ?? 0, total) }))
+    .filter((s) => s.total > 0);
+  const castsRemaining = slotsUsable.reduce((sum, s) => sum + s.remaining, 0);
+  const castsTotal = slotsUsable.reduce((sum, s) => sum + s.total, 0);
+  const missing = row.prepared - chosenPrepared;
   return (
     <div className="space-y-2.5">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -2248,6 +2919,60 @@ function SpellsTab({
           <p className="ddb-label">Bonus di attacco</p>
         </div>
       </div>
+
+      <section
+        aria-label="Quanti incantesimi preparare e usare"
+        className="rounded border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5"
+      >
+        <h3 className="ddb-label !text-[11.5px] !text-left">
+          Quanti preparare, quanti usare — livello {character.level}
+        </h3>
+        <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+          <p className="text-[14.5px] leading-relaxed">
+            <strong>Da preparare: {row.prepared}</strong> incantesimi a scelta
+            {alwaysPrepared > 0 && (
+              <>
+                {" "}più <strong>{alwaysPrepared} sempre preparati</strong> (Giuramento e
+                privilegi, non contano nel numero)
+              </>
+            )}
+            .<br />
+            <span role="status" className={missing === 0 ? "font-semibold text-[#4c7a34]" : "font-semibold text-[#8f1d14]"}>
+              Scelti ora: {chosenPrepared} su {row.prepared}
+              {missing > 0 && ` — te ne ${missing === 1 ? "manca" : "mancano"} ${missing} da preparare`}
+              {missing < 0 && ` — ${-missing} oltre il limite, togli ${-missing === 1 ? "un incantesimo" : `${-missing} incantesimi`}`}
+              {missing === 0 && " — lista completa"}
+            </span>
+          </p>
+          <p className="text-[14.5px] leading-relaxed">
+            <strong>Da usare (slot): {castsRemaining} su {castsTotal}</strong> lanci rimasti
+            {slotsUsable.length > 0 && (
+              <>
+                {" "}({slotsUsable.map((s) => `${s.remaining}/${s.total} di ${s.level}°`).join(" · ")})
+              </>
+            )}
+            . Ogni lancio consuma uno slot del livello dell'incantesimo o superiore; gli slot
+            tornano tutti con un riposo lungo.
+          </p>
+        </div>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#444]">
+          Come si calcola, dal manuale (SRD 5.2.1 / regole 2024): il numero di incantesimi
+          preparati <strong>non si calcola con una formula sul Carisma</strong>, ma si legge
+          nella colonna «Incantesimi preparati» della tabella Privilegi del paladino: al
+          livello {character.level} sono <strong>{row.prepared}</strong>
+          {character.level === 5 && " (l'esempio del manuale per il 5° livello dice proprio sei incantesimi di 1° e 2° livello in qualsiasi combinazione)"}
+          . Il Carisma ({character.abilities.cha}, modificatore {signed(chaMod)}) serve per la
+          CD {character.spellSaveDc} e il bonus di attacco {signed(character.spellAttackBonus)},
+          non per quanti ne prepari. Attenzione alla vecchia formula delle regole 2014
+          (modificatore di Carisma + metà del livello da paladino, arrotondata per difetto):
+          per Irath darebbe {signed(chaMod)} + {Math.floor(character.level / 2)} ={" "}
+          {Math.max(1, chaMod + Math.floor(character.level / 2))}, ma{" "}
+          <strong>non è più la regola in uso</strong>: con il manuale 2024/SRD il numero è
+          quello della tabella, cioè {row.prepared}. Dopo un riposo lungo puoi sostituire un
+          incantesimo
+          preparato con un altro della lista.
+        </p>
+      </section>
 
       <section aria-label="Slot incantesimo" className="rounded border border-[#dedede] px-3 py-2">
         <h3 className="ddb-label !text-[11.5px]">Slot incantesimo</h3>
@@ -2305,6 +3030,7 @@ function BackgroundTab({
           {field("Sottoclasse", text("Sottoclasse", character.subclass, 160, (subclass) => onSave({ subclass })))}
           {field("Allineamento", text("Allineamento", character.alignment, 120, (alignment) => onSave({ alignment })))}
           {field("Taglia", text("Taglia", character.size, 60, (size) => onSave({ size })))}
+          {field("Divinità", text("Divinità", character.deity, 200, (deity) => onSave({ deity })))}
         </div>
         <div className="mt-3">
           <p className="ddb-label">Aspetto</p>

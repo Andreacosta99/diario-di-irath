@@ -96,3 +96,483 @@
 - Nota in Contenuti extra dello Space: link alla web app e spiegazione del backup GitHub (token solo sul dispositivo).
 - Web app `workspace/dnd-irath/github-project/`: stesse descrizioni in `app.js` (catalogo per nome con alias), righe tutte espandibili, «Come si usa» anche nelle schede magiche; descrizioni aggiunte a `data/seed.json`/`data.js` (26 oggetti) e merge per nome in `normalizeState` per i dati già salvati sul dispositivo (riempie solo descrizioni mancanti, non sovrascrive modifiche locali).
 - Backup automatico GitHub pubblico nella web app: sezione «Backup GitHub» (Indice e Contenuti extra) con campo token fine-grained (solo repo Andreacosta99/diario-di-irath, Contents read/write) salvato solo in localStorage del dispositivo, mai nel codice/repo, istruzioni per crearlo, pulsanti Salva ora su GitHub / Ripristina da GitHub (lettura pubblica di `dati/backup.json` anche senza token, conferma prima di sovrascrivere) / Rimuovi token. Con token: a ogni salvataggio locale, debounce ~5 s, PUT `api.github.com/repos/Andreacosta99/diario-di-irath/contents/dati/backup.json` con sha corrente (retry su conflitto), commit datato, indicatore «Backup GitHub: salvato HH:MM / in corso / errore / in sospeso»; offline segna in sospeso e riprova alla riconnessione. Service worker cache v5. Nessun token reale incluso; verificato con mock dell'API GitHub in sandbox.
+
+## Aggiornamento 2026-12-27 — ricerca manuale e Famiglio
+
+- Ricerca nel manuale: indice termine→pagina generato localmente dal testo estratto
+  (`pdftotext`) dell'SRD 5.2.1 italiano fornito da Andrea (CC-BY-4.0, stesso PDF già
+  in `client/src/assets/IT_SRD_CC_v5.2.1.pdf`): `client/src/srd-search-index.ts`
+  (caricato al bisogno) e copia web `srd-search.js`. Nessuna fonte esterna nuova;
+  i risultati aprono il visore alla pagina (`#page=`), segnalibri e indice invariati.
+- Sezione Famiglio (Fido destriero, liv. 5): regole e valori base riassunti in parole
+  originali dall'SRD 5.2.1 (Trova cavalcatura sempre preparato; cavalcatura
+  ultraterrena CA 10+slot, PF 5+10×slot). Nome/forma vuoti da compilare, nessuna
+  invenzione; stato salvato in `character.familiar` (default per schede esistenti).
+
+## Edit 2026-12-27 — le 7 migliorie (sincronizzazione, sessione, correzioni, famiglio, mappe, recap rapido, pulizia)
+- Fonte più recente letta prima di modificare: backup pubblico aggiornato da Andrea https://raw.githubusercontent.com/Andreacosta99/diario-di-irath/main/dati/backup.json (character/entries/state). Dati già lì e rispettati: preparati 6/6 scelti da Andrea (Benedizione, Cura ferite, Eroismo, Favore divino, Preghiera di guarigione, Ristorare inferiore), CA 21, 3.911 MO + 45 MR, 11.110 PE, PF 60/60, slot 4×1°+2×2°, famiglio senza nome/forma (valori slot 2°), nessuna mappa caricata, competenze abilità ancora vuote, armi a +6/+7. In conflitto vince il backup per i dati di gioco; NON sovrascritti: famiglio, mappe, note, inventario, oggetti magici, titolo (testi Space più completi mantenuti), schizzo.
+- Allineamento una tantum `allineaBackupECorrezioni` (post-submit, marcatore `backupAlignedAt` in character_json, mai riapplicato): armi +9 (Forza +6 + competenza +3), Spezzamontagne +10; competenze Atletica/Storia/Religione/Intimidire; preparati del backup aggiunti se mancanti; CA 19→21; monete/PE/PF/slot/Imposizione/Incanalare dal backup; deduplica liste e voci diario identiche (in sandbox: 0 voci rimosse, nessun duplicato evidente). Stesse correzioni in web app via normalizeState con marcatore e seed aggiornato.
+- Sincronizzazione web app: all'apertura controlla dati/backup.json su GitHub; se più recente dei dati locali (campo `savedAt` aggiunto ai nuovi backup, compatibile con i vecchi che ne sono privi; per quelli confronto contenuto/hash già visto) avvisa con banner e offre ripristino con un tocco, mai automatico; dopo il ripristino il backup automatico continua. Timestamp locale in localStorage separato. Nello Space nota di stato in Extra → backup.
+- Modalità sessione (Space `client/src/sessione.tsx`, web app `sessionePage`): PF/temp, CA/iniziativa, slot e Incanalare a rombi, Imposizione, attacchi cliccabili 1d20, preparati con avviso se mancano, condizioni aggiungi/rimuovi, dadi rapidi, riposi; dal banner, Indice ed Extra. Stessi dati salvati della scheda.
+- Nuova sessione rapida: pulsante in Diario→Sessioni, Indice, Extra e Modalità sessione; crea recap con data di oggi e modello (luoghi, eventi, bottino, PE, domande aperte).
+- Famiglio: nome/forma vuoti nel backup, nessuna invenzione; forme a scelta rapida (cavallo da guerra/tiro, alce, cammello, lupo feroce, orso bruno; CA/PF da slot SRD) e immagine caricabile ridimensionata (`familiar.image`, default vuoto per schede esistenti).
+- Mappe luoghi chiave: 4 illustrazioni fantasy originali generate per l'occasione (Sonno del Drago, Veridiana/Foresta di Smeraldo, Zahar, Distesa di Glacis/Oros Vulk), in `client/src/assets/mappa-*.jpg` e `assets/` della web app; mostrate nelle voci Lore corrispondenti finché Andrea non carica una sua mappa, che ha sempre precedenza e non viene mai sovrascritta.
+- Web app `workspace/dnd-irath/github-project/`: stesse funzioni, service worker cache v11, sorgenti `app-source/` sincronizzati. `dati/backup.json` NON toccato.
+- Punto di ritorno (Andrea, 2026-12-27): copia locale `workspace/dnd-irath/rollback-2026-12-27-1644/` (web app + backup.json) e commit GitHub 16d802a7455302401ec702c45e825bc5c022b750 salvati dal parent; per tornare indietro ripristinare quei file e il backup.json, Space alla versione precedente. Modifiche non distruttive e compatibili con backup vecchi.
+
+## Edit 2026-12-27 — box trasparenti, sessione solo da Indice, barra uniforme
+- Box/pannelli con fondo bianco ~88-92% opaco (niente blur, per non appesantire tablet): sfondo fantasy più visibile tra i box, testo sempre leggibile.
+- Barra nera identica in tutte le pagine (componente unico `topbar.tsx`): Diario, Scheda, Manuale, Dadi, Extra, Indice sempre a destra; pagina attiva evidenziata senza spostamenti; sotto 820px riga da sei pulsanti con etichette intere. Gestisci e riposi spostati in una riga sotto la barra nella Scheda.
+- Modalità sessione raggiungibile solo dall'Indice (rimosse scorciatoie da barra ed Extra). Dentro: PF/condizioni, slot/Incanalare/Imposizione, statistiche cliccabili (valori chiave, caratteristiche, tiri salvezza, abilità, vantaggio/svantaggio), attacchi, tutti gli incantesimi usabili (preparati 6 + sempre preparati di Giuramento, Punizione divina e Trova cavalcatura = 12 al liv. 5) con livello, fonte, scelta slot/potenziamento, lancio che consuma slot, rituale e lanci gratuiti, dettagli espandibili, e dadi digitali completi incorporati.
+- Nuovo campo personaggio `steedFreeUsed` (default false, ripristinato dal riposo lungo): lancio gratuito di Trova cavalcatura tracciato come quello di Punizione divina; anche l'evocazione dalla tab Famiglio lo usa prima dello slot. Da rispecchiare nella web app GitHub insieme al resto (cache SW da incrementare, `assets.js` intatto).
+- «Nuova sessione» non crea più voci vuote: apre una bozza non salvata (titolo/data/modello); la voce nasce solo salvando con contenuto, il salvataggio di un recap vuoto viene bloccato con avviso, annullare non lascia traccia. Verificato nei dati attuali: nessuna bozza vuota esistente (33 sessioni tutte con contenuto), quindi nessuna rimozione necessaria.
+
+## Edit 2026-12-29 — podcast in Extra, competenze modificabili, evento Lendys
+- Fonte più recente letta prima di modificare: backup pubblico aggiornato da Andrea https://raw.githubusercontent.com/Andreacosta99/diario-di-irath/main/dati/backup.json (salvato 2026-12-29T14:20Z): titolo «Irath, Occhiosole di Lendys», 11.410 PE (non perdere), CA 21, PF 60/60, preparati 6/6, 68 voci. Rollback parent in `workspace/dnd-irath/rollback-2026-12-29-1521/`.
+- Podcast in Extra (nuova sezione prima di Progressione): due serie volute da Andrea — «Campagna — dal punto di vista di Irath» e «Per me — equipaggiamento e scheda». Episodi in `character.podcasts` (default zod con 3 episodi reali del 29/12/2026 e link condivisibili muse.ai forniti dal parent, in scadenza 31/12/2026: «Irath: la notte in mongolfiera», «Irath: dove eravamo rimasti», «Irath: equipaggiamento e scheda»); titolo/data/descrizione/link modificabili, aggiunta/eliminazione con conferma, player `<audio>` e pulsante «Condividi / copia link» per ogni episodio con link; nessun link inventato, validazione http(s) con errore inline.
+- Competenze modificabili con la matita: matita accanto a «Competenze» e «Tiri salvezza» nella scheda; modalità modifica con valori scrivibili, pallini competenza invariati, correzioni salvate in `character.skillOverrides`/`saveOverrides` (default {}), marker ● sui valori modificati, ripristino singolo e di tutti i valori calcolati; i tiri in scheda, Modalità sessione e tiri rapidi Dadi usano le correzioni (helper condivisi in `paladin.ts`); sensi passivi derivano dal bonus corretto.
+- Evento Lendys (testo fornito da Andrea, `workspace/dnd-irath/evento-lendys-2026-12-29.md`): azione idempotente `aggiungiEventoLendys` (post-submit) inserisce la voce speciale «La notte in mongolfiera — Lendys» (2026-12-29, dopo Oros Vulk) con risposta di Irath e titolo ricevuto, voce lore «Lendys, la Scaglia della Giustizia», tratto «Occhiosole di Lendys» (velo sull'occhio: giustizia/falsità e parlare con Lendys), campo Divinità nel Background (Lendys, non Io), gemma solare nell'aspetto, PE allineati a 11.410 solo in salita; titolo già presente non duplicato.
+- Web app `workspace/dnd-irath/github-project/`: stesse funzioni (normalizeState con marcatore `lendysEventAt` letto solo dai dati salvati, seed aggiornato a 70 voci/11.410 PE), service worker cache v16, sorgenti `app-source/` sincronizzati. `assets.js` e `dati/backup.json` NON toccati; pubblicazione su GitHub a cura del parent con verifica live.
+
+## Round 2026-12-29 (v25 / SW v17): anello +2, V/S, ricerca Manuale, via Modalità sessione
+
+- Richieste di Andrea: anello Sigillo +2 a tutti i tiri salvezza **non**
+  aggiunto direttamente sulla scheda; tiri salvezza modificabili con
+  competenza aggiunta in automatico dai pallini; pallini abilità/TS/
+  formazione sincronizzati; badge **V** (vantaggio) / **S** (svantaggio)
+  accanto alle singole abilità. Poi: barra ricerca Manuale che si bugga con
+  troppe lettere; rimozione per ora della Modalità sessione.
+- Implementazione (entrambe le copie): `saveExtraBonus` separato e
+  trasparente (default `{}`, non applicato finché Andrea non lo scrive o
+  preme «Anello: +2 a tutti i tiri salvezza»), scomposizione base +
+  competenza (pallino) + aura + extra nella matita Tiri salvezza;
+  `skillRollModes` con badge V/S ciclabile (nessuno→V→S), tiro 2d20
+  automatico; pallini già sincronizzati dai campi salvati condivisi.
+- Pallini Space allineati una tantum al backup di Andrea del 2026-12-29
+  (azione idempotente `sincronizzaPalliniBackup`, marcatore `dotsSyncedAt`):
+  abilità solo «Addestrare animali», TS Saggezza+Carisma. Sul web nessuna
+  sovrascrittura (i pallini sul dispositivo sono già i suoi).
+- Ricerca Manuale: causa web = iframe PDF ricaricato a ogni lettera
+  (`&search=` nell'URL) + render completo; causa Space = ricalcolo a ogni
+  lettera. Correzione: debounce 250 ms, query max 80 caratteri, eco
+  troncata, termini unici max 8 in `searchSrd`.
+- Modalità sessione rimossa per ora: voce Indice e pagina via in entrambe
+  le copie, codice conservato (`sessione.tsx` / `sessionePage`) per
+  riattivarla; recap del Diario intatti.
+- Rollback: `~/workspace/dnd-irath/rollback-2026-12-29-1552/`. Web SW v17;
+  file da ricaricare: `app.js`, `styles.css`, `sw.js`, `data.js`,
+  `data/seed.json`, `README.md`, `app-source/` (mai `assets.js` né backup).
+
+## Round 2026-12-29 (SW v18): pallino caratteristica → abilità, formule, × anello
+
+- Richieste di Andrea: pallino nero su una caratteristica in cui è competente
+  (esempio Carisma) deve aggiornare in automatico anche le abilità collegate
+  (Inganno, Intimidire, ecc.), per **tutte** le caratteristiche; al posto del
+  testo lungo precedente scrivere la **formula da manuale** nei tiri salvezza
+  e fare lo stesso nella sezione Competenze; per azzerare il bonus dell'anello
+  una piccola **×**, non un bottone grande.
+- Fonte dati: backup GitHub aggiornato da Andrea letto prima di modificare
+  (salvato 2026-12-29T15:00Z): 11.410 PE, pallini TS Saggezza+Carisma,
+  abilità segnata singolarmente «Addestrare animali», bonus extra anello +2
+  già attivo su tutti i tiri salvezza. Rollback precedente:
+  `~/workspace/dnd-irath/rollback-2026-12-29-1605/`.
+- Implementazione (entrambe le copie): competenza effettiva derivata
+  (`skillProficientFor` in `paladin.ts` / `skillProficientFor` in `app.js`):
+  pallino caratteristica attivo ⇒ abilità collegate competenti con bonus di
+  competenza (Carisma ⇒ Inganno/Intimidire/Intrattenere/Persuasione +6;
+  Saggezza ⇒ abilità SAG +2), spegnendolo si rimuove; abilità segnate
+  singolarmente restano; una singola abilità si spegne come eccezione
+  (`skillProficiencyExceptions`, default `[]`, backup vecchi compatibili) e
+  si riaccende togliendo l'eccezione, senza rompere la sincronizzazione.
+  Correzioni a mano con la matita (override) invariate e vincenti.
+  Percezione passiva derivata 10 + Percezione (= 12), correggibile come
+  correzione a mano di Percezione.
+- Formule in parole originali sotto Tiri salvezza e Competenze, con esempio
+  numerico dinamico: tiro salvezza = d20 + modificatore di caratteristica +
+  bonus di competenza (se competente) + altri bonus/malus (es. Carisma con
+  anello attivo: d20 +3 + competenza +3 + extra +2 = d20 +8); prova = d20 +
+  modificatore di caratteristica + bonus di competenza (se competente) +
+  altri bonus/malus, competenza doppia/maestria ×2 se prevista (es. Inganno:
+  d20 +3 + competenza +3 = d20 +6). Testo lungo precedente rimosso.
+- Azzeramento bonus extra anello: piccola × (28px, aria-label «Azzera il
+  bonus extra dell'anello») accanto a «Anello: +2 a tutti i tiri salvezza».
+- Web app: SW cache v18, seed con `skillProficiencyExceptions: []` e
+  Percezione passiva 12; file da ricaricare: `app.js`, `styles.css`, `sw.js`,
+  `data.js`, `data/seed.json`, `README.md`, `app-source/` (mai `assets.js`
+  né `dati/backup.json`). Pubblicazione e verifica live a cura del parent.
+
+## Round 2026-12-29 (SW v19): sincronizzazione bidirezionale TS ⇄ competenze, malus vista Bastione annotato
+
+- Richieste di Andrea: collegare in automatico i modificatori di tiri
+  salvezza e competenze/abilità («magari sì», con indicazione di quali
+  pallini spegnere a mano ed eventuali +1 da aggiungere); Bastione del
+  Sacrificio Eterno: il −2 ai tiri di vista non serve più ora che ha
+  l'occhio del dio, ma resta scritto nella descrizione dell'arma per
+  tracciabilità, annotato «non più applicato da quando Irath ha
+  l'occhio/gemma di Lendys (ora vede)», senza applicarlo a tiri/valori e
+  senza rimuovere gli altri effetti (Visione Perimetrale, Monolite).
+- Implementazione (entrambe le copie): pallino bidirezionale — accendere
+  una caratteristica accende tiro salvezza + abilità collegate, accendere
+  una singola abilità con la caratteristica spenta accende il pallino
+  della caratteristica e le abilità sorelle; spegnere una singola abilità
+  resta un'eccezione (`skillProficiencyExceptions`) che non spegne la
+  caratteristica e sopravvive a spegnimento/riaccensione della stessa.
+  Nuovo `abilityExtraBonus` (default `{}`, backup vecchi compatibili):
+  extra di caratteristica condiviso, modificabile da entrambe le matite,
+  vale per tiro salvezza e abilità di quella caratteristica (es. +1 CAR ⇒
+  TS Carisma e Inganno/Intimidire/Intrattenere/Persuasione). L'extra
+  anello +2 (`saveExtraBonus`) resta solo sui tiri salvezza, come da
+  oggetto; nessun +1 aggiunto di nascosto. Correzioni a mano singole (●)
+  invariate. Dati di Andrea non cambiati oltre la sincronizzazione:
+  pallini SAG+CAR e «Addestrare animali» come da suo backup, PE 11.410.
+- Bastione: testo del malus mantenuto in catalogo oggetto e nota arma
+  con l'annotazione di non applicazione; azione idempotente
+  `annotaMalusVistaBastione` (post-submit Space) e annotazione in
+  `normalizeState` (web) per i dati già salvati. Il −2 non era applicato
+  numericamente ad alcun tiro/valore e continua a non esserlo.
+- Da dire ad Andrea (quali spegnere a mano, se vuole la scheda da
+  manuale): con SAG+CAR accesi risultano competenti anche Addestrare
+  animali, Intuizione, Medicina, Percezione, Sopravvivenza (+2) e
+  Inganno, Intimidire, Intrattenere, Persuasione (+6); le competenze
+  abilità della sua scheda originale erano Atletica, Storia, Religione,
+  Intimidire. Per allinearsi: spegnere come eccezioni le SAG (tranne
+  eventuali scelte) e Inganno/Intrattenere/Persuasione; Atletica accesa
+  accende anche il TS Forza, Storia/Religione accese accendono il TS
+  Intelligenza e le altre abilità INT (Arcano/Indagare/Natura da
+  spegnere come eccezioni). Nessun +1 necessario da aggiungere.
+- Rollback: `~/workspace/dnd-irath/rollback-2026-12-29-1618/`. Web SW
+  v19; file da ricaricare: `app.js`, `sw.js`, `data.js`,
+  `data/seed.json`, `README.md`, `app-source/` (mai `assets.js` né
+  `dati/backup.json`). Pubblicazione e verifica live a cura del parent.
+
+## Round 2026-12-29 (SW v20): spiegazioni Tiri salvezza/Competenze nascoste
+
+- Andrea ha aggiornato il backup GitHub (Addestrare animali spento,
+  pallini corretti a mano): fonte più recente, pallini NON sovrascritti
+  in nessuna copia in questo round (solo interfaccia).
+- Scritte di spiegazione/formula da manuale sotto Tiri salvezza e
+  Competenze nascoste di default in entrambe le copie: box compatti,
+  testo visibile solo premendo la matita della sezione (insieme a
+  scomposizione, extra anello ed extra di caratteristica). Etichette
+  matita aggiornate («…e mostra la spiegazione»).
+- Rollback: `~/workspace/dnd-irath/rollback-2026-12-29-1640/`. Web SW
+  v20; file da ricaricare: `app.js`, `sw.js`, `README.md`,
+  `app-source/` (mai `assets.js`, `data.js`/`data/seed.json` invariati
+  in questo round, né `dati/backup.json`). Pubblicazione e verifica
+  live a cura del parent.
+- Stesso round v20: Podcast spostati da Extra a Diario (Diario → Podcast,
+  due serie/player/condividi invariati, rimossi da Extra senza duplicare;
+  indice aggiornato) e tabella Progressione del Paladino rifatta come vera
+  tabella a colonne proporzionali (Liv./PE/Competenza/Preparati/Slot
+  1°–5°/Incanalare/Privilegi), intera e allineata su desktop/tablet/
+  telefono senza slide orizzontale, riga del livello attuale evidenziata,
+  futuri in grigio. Valori 1–20 verificati sulla tabella SRD 5.2.1 pag. 70
+  (competenza, preparati, slot, Incanalare: già corretti); nella web app
+  corretti i campi letti dalla tabella (PE da xpForLevel, Incanalare da
+  channel: prima PE «NaN» e Incanalare sempre «—», tabella senza stili).
+  File web da ricaricare in più: `styles.css`.
+
+- Allineamento Space al backup aggiornato (2026-12-29, savedAt 15:38:11Z, letto da raw.githubusercontent.com/Andreacosta99/diario-di-irath/main/dati/backup.json): azione idempotente `allineaPalliniBackupAggiornato` (post-submit) imposta TS competenti SAG+CAR, abilità singole Atletica/Storia/Religione, eccezioni spente Addestrare animali (bonus -1), Inganno, Intuizione, Intrattenere, Medicina, Percezione, Persuasione, Sopravvivenza, extra anello +2 su tutti i TS, correzione Rapidità di mano +2, V Atletica, S Inganno/Persuasione. Web app invariata, cache resta v20.
+
+- Apertura grimorio (2026-12-29): video approvato da Andrea `grimorio-irath-apertura-senza-ripetizione.mp4` (11 MB, 720p, 8s) compresso muto 960x540 (~595 KB). Space: asset `client/src/assets/grimorio-apertura.mp4`, overlay autoplay muto una volta per sessione, tap per saltare, reduced-motion salta. Web app: `apertura.js` (~794 KB testuale) con video data URI incorporato (push GitHub solo testo), stessa logica; cache v21. Backup/rollback completo v20 prima della modifica: `~/workspace/dnd-irath/rollback-2026-12-29-1725-v20/` (web app + sorgenti Space).
+- Apertura grimorio v22 (2026-12-29): Andrea la vedeva sgranata e con qualche scatto; ricompressa da originale 1280x720 crf23 muto (~1,9 MB, prima 960x540 crf28 ~595 KB), poster grimorio immediato, dissolvenza 600ms con pointer-events off, timeout sicurezza 12s web, fallback poster. Backup v21 prima: `~/workspace/dnd-irath/rollback-2026-12-29-1730-v21/`. Cache web v22.
+- Apertura grimorio v23 (2026-12-29): telefono perfetto, PC/tablet sgranato e scorrimento laterale; video 1280x720 crf19 (~3,2 MB, originale 720p: niente upscale finto), poster HD 1280, overlay 100dvw/100dvh overflow nascosto, scroll body bloccato durante intro e ripristinato dopo, video absolute inset-0 object-contain. Backup v22 prima: `~/workspace/dnd-irath/rollback-2026-12-29-1738-v22/`. Cache web v23, apertura.js ~4,5 MB testuale.
+- Lore dalla chat Discord (2026-12-29): Andrea ha inoltrato l'enorme chat
+  Discord con VARYANON chiedendo prima solo un controllo senza modifiche,
+  poi «Sì, aggiungi alla lore le voci proposte». Fonte riassunta in
+  `~/workspace/dnd-irath/chat-discord-rilevanti-2026-12-29.md`. Otto voci
+  aggiunte alla Lore in entrambe le copie, solo lore (nessun valore di
+  scheda toccato): Zanna di Shurruth (poteri/rischi, incubo Sonno del
+  Drago), I Recisori e la moneta di Zarak, La perdita delle ali (portale
+  di Valerius), Il castello bruciato e la Foresta di Smeraldo, Hiril e
+  Argento Dio Volpe, La maledizione di Maglubiyet e Kragthor (arena di
+  Zahar, ginocchia frantumate), Titoli precedenti (Spezzacatene della
+  Cenere Viva, Scagliavelata della Giustizia), Ametista viola scuro nello
+  scudo (23/12/2026, effetto non dichiarato). Space: DISCORD_LORE_ENTRIES
+  in server/src/contenuti.ts (anche in LORE_ENTRIES) + azione idempotente
+  aggiungiLoreDiscord post-submit. Web: DISCORD_LORE in app.js, inserimento
+  una tantum in normalizeState con marcatore loreDiscordAt (cancellazioni
+  di Andrea rispettate; backup precedente all'evento le reinserisce).
+  Backup v23 prima: `~/workspace/dnd-irath/rollback-2026-12-29-1754-v23/`
+  (71 MB, web app + sorgenti Space). Cache web v24; file da ricaricare:
+  app.js, sw.js, README.md, app-source/ (DATA-PLAN, server/src/contenuti.ts,
+  server/src/actions.ts). Mai assets.js né dati/backup.json.
+
+## Round 2026-12-29 (SW v25): schede party aggiornate + foto party
+- Andrea: «hiril è la compagna della compagnia aggiorna la sua "scheda" con
+  i dati che hai, fai lo stesso con tutti gli altri 7» e poi «permettimi di
+  inserire foto anche per loro». Backup prima: rollback completo
+  `~/workspace/dnd-irath/rollback-2026-12-29-1802-v24/` (sorgenti Space +
+  web app cache v24).
+- Schede Personaggi e party aggiornate per Hiril (compagna della Compagnia
+  dei Sette, non più «alleata»: Bosco Frondoso, Veridiana, Argento Dio
+  Volpe, Marchio della Luna d'Argento, Morgath, collana di diaspro,
+  randello incantato) e per Thordak, Loki, Enel, Fiona, Zarak, Otto e
+  Boreas, solo con dati noti da riassunti sessioni, chat Discord e
+  materiali forniti da Andrea: ruolo/razza/classe solo se noti (Loki
+  aasimar diventato demoniaco, Zarak mezzelfo/drow figlio di un semidio,
+  Otto warlock, Boreas draconide bianco generale del Nord; per gli altri
+  razza/classe dichiarate non note), storia, relazione con Irath, oggetti
+  ed eventi noti. Nessun dato inventato. Campi nome/ruolo/testo restano
+  modificabili e salvati in entrambe le copie.
+- Space: PARTY_UPDATE_ENTRIES in server/src/contenuti.ts (anche in
+  PARTY_ENTRIES per import da zero) + azione idempotente
+  aggiornaSchedeParty post-submit: sostituisce le vecchie schede
+  predefinite; se Andrea ha già modificato una scheda, aggiunge
+  l'aggiornamento in fondo senza cancellare le sue modifiche. Foto party:
+  migrazione 0005 `photo_blob_key`, azioni uploadEntryPhoto/
+  removeEntryPhoto (solo voci party, firma immagine verificata, blob
+  storage), anteprima intera object-contain senza ritaglio forzato,
+  controlli Carica/Cambia/Rimuovi foto su ogni scheda party.
+- Web: PARTY_UPDATES in app.js con inserimento una tantum in
+  normalizeState (marcatore partySchedeAt, stesse regole di preservazione),
+  seed/data.js aggiornati, foto party come photoDataUrl ridimensionata
+  (lato lungo max 1200px, JPEG, senza ritaglio) salvata nel browser e
+  inclusa nel backup JSON/GitHub, anteprima intera e controlli
+  Carica/Cambia/Rimuovi. Cache web v25; file da ricaricare: app.js,
+  styles.css, sw.js, data.js, data/seed.json, README.md, app-source/
+  (App.tsx, server/src/actions.ts, server/src/contenuti.ts,
+  server/src/schema.ts, drizzle/0005_foto_schede_party.sql,
+  drizzle/meta/_journal.json, DATA-PLAN.md). Mai assets.js né
+  dati/backup.json. Pubblicazione e verifica live a cura del parent.
+
+## Round 2026-12-29 (SW v26): foto party fornite da Andrea
+- Andrea ha inviato 8 immagini con i nomi in quest'ordine: Zarak, Thordak,
+  Fiona, Enel, Loki, Otto, Hiril, Boreas. Backup prima: rollback completo
+  `~/workspace/dnd-irath/rollback-2026-12-29-1820-v25/` (sorgenti Space +
+  web app cache v25; non include database vivo/blob Space).
+- Foto ridimensionate in JPEG con lato lungo massimo 1200px, senza ritaglio
+  e senza upscale (Boreas resta 333x483): anteprime intere object-contain,
+  controlli Carica/Cambia/Rimuovi foto invariati.
+- Space: `server/src/party-photos.ts` con le JPEG ridimensionate incorporate,
+  migrazione 0006 `party_photos_at`, azione idempotente `inserisciFotoParty`
+  post-submit che salva le foto nel blob storage (`party-photos/...`) solo
+  nelle schede party senza foto: foto già caricate da Andrea non vengono
+  sovrascritte e il marcatore impedisce reinserimenti dopo cambio/rimozione.
+- Web: nuovo `party-photos.js` con le stesse JPEG come data URI, caricato da
+  `index.html` prima di `app.js` e incluso nella cache SW v26. Inserimento
+  una tantum in `normalizeState` (marcatore `partyPhotosAt`) come
+  `photoDataUrl`: salvata subito nel browser all'avvio e inclusa nel backup
+  JSON/GitHub; foto già presenti non sovrascritte, cambi/rimozioni rispettati.
+  Seed/data.js invariati: anche importando un backup precedente le foto
+  vengono inserite alla normalizzazione. Cache web v26; file da ricaricare:
+  `index.html`, `app.js`, `party-photos.js`, `sw.js`, `README.md`,
+  `app-source/` (DATA-PLAN.md, server/src/actions.ts,
+  server/src/party-photos.ts, server/src/schema.ts,
+  drizzle/0006_marcatore_foto_party_andrea.sql,
+  drizzle/0007_marcatore_dedupe_voci_diario.sql, drizzle/meta/_journal.json).
+  Mai `assets.js` né `dati/backup.json`. Pubblicazione e verifica live a
+  cura del parent.
+
+- Stesso round v26, ottimizzazione Diario richiesta da Andrea («ottimizza
+  anche le note se riesci luoghi eccetera»): backup aggiuntivo prima
+  `~/workspace/dnd-irath/rollback-2026-12-29-1823-v26-pre-note/`.
+  Riordino solo di visualizzazione, senza inventare e senza perdere dati:
+  lore raggruppata in Luoghi, Figure, Eventi, Oggetti, Fazioni, Titoli e
+  Altre voci (titolo A–Z dentro il gruppo); party con Irath, Thordak, Loki,
+  Enel, Fiona, Zarak, Otto, Hiril nella Compagnia dei Sette e Boreas/alleati
+  dopo; note raggruppate per categoria/tag (campo extra ora modificabile
+  come «Categoria o tag») e più recenti prima dentro il gruppo. Ricerca
+  senza accenti e multi-parola su titolo/campo extra/testo/data; filtri con
+  conteggi (lore tipo/area/mappa, party gruppo/foto, note categoria) e
+  ordine Consigliato/Titolo A–Z/Più recenti/Più vecchie con Azzera filtri.
+  Testi lunghi con anteprima e Leggi tutto/Mostra meno (ricerca attiva mostra
+  il testo intero). Duplicati: rimossi una sola volta solo duplicati esatti
+  (stesso tipo/titolo/data/testo/extra, conservando copia con foto/mappa;
+  marcatore entriesDedupeAt, migrazione 0007); stesso titolo con contenuto
+  diverso resta tutto, segnalato con avviso e badge «Possibile duplicato»;
+  creazione/rinomina lore-party con titolo già presente bloccata con
+  spiegazione. File web da ricaricare in più rispetto all'elenco foto:
+  `styles.css`; app-source in più: `client/src/App.tsx`. Cache resta v26.
+
+## Round 2026-12-29 (SW v27): Storia dettagliata di Irath caricata nel Diario
+- Andrea ha approvato il caricamento della storia dettagliata
+  (`~/workspace/dnd-irath/storia-irath-dettagliata.md`, riscritta da screen
+  avventura dove si vede Irath drago nero, note, riassunti sessioni e
+  luoghi salvati; prima mostrata e corretta in chat) con due condizioni:
+  NON mettere la sezione «Oggetti e segni di Irath» con il suo elenco, e
+  mantenere i luoghi con le mappe esistenti. Correzione Andrea integrata
+  nel Capitolo 11: occhio perso per una prova di coraggio, in cambio
+  ricevuta l'alabarda Bastione del Sacrificio Eterno (non acido/golem);
+  malus vista del Bastione lasciato scritto per tracciabilità, non più
+  applicato dopo l'occhio/gemma di Lendys. Backup prima:
+  `~/workspace/dnd-irath/rollback-2026-12-29-1930-v26-pre-storia-dettagliata/`
+  (web app v26 + sorgenti Space + testo storia).
+- Contenuto caricato in entrambe le copie, Diario → Storia di Irath:
+  prologo, 21 capitoli dettagliati (castello bruciato → ali → perdita ali
+  portale di Valerius → occhio/alabarda → Veridiana/Hiril → Zahar/Boreas →
+  Glacis/Oros Vulk → notte in mongolfiera/Lendys → ciò che resta da fare),
+  Appendice Luoghi e fili aperti (luoghi principali, podcast/appunti, fili
+  aperti; sezione oggetti rimossa) e Appendice Allineamento con le
+  sessioni (32 riassunti datati 25/03–23/12/2026 + domande aperte +
+  evento Lendys 29/12, capitolo corrispondente). Capitoli modificabili e
+  aggiornabili (titolo, periodo, capitolo/periodo, testo), ricerca nei
+  capitoli, ordine prologo → capitoli → appendici. Nel Capitolo 18
+  l'elenco oggetti è ridotto a racconto (armatura a piastre, ametista
+  nello scudo, Bastione) per rispettare la richiesta.
+- Space: `server/src/storia-dettagliata.ts` (24 voci) + azione idempotente
+  `caricaStoriaDettagliata` post-submit: sostituisce i 12 capitoli brevi
+  predefiniti non modificati, conserva intatti capitoli già modificati da
+  Andrea, marcatore `storiaAt = 2026-12-29-dettagliata` contro
+  reinserimenti dopo modifiche/eliminazioni. Luoghi con mappe, sessioni,
+  lore, party, note e scheda non toccati. Corretti anche tipo
+  `DiarioSection` (mancava «storia») e variabile inutilizzata in scheda.
+- Web: nuovo `storia.js` (stesse 24 voci) caricato da `index.html` e in
+  cache SW v27; sezione Diario → Storia di Irath (prima scheda, come nello
+  Space), inserimento una tantum in `normalizeState` con marcatore
+  `storiaDettagliataAt` letto solo dai dati salvati, salvataggio immediato
+  all'avvio come le foto party; periodo capitolo come testo modificabile.
+  Seed/data.js invariati (i capitoli arrivano dalla normalizzazione,
+  anche importando un backup precedente). Cache web v27; file da
+  ricaricare: `index.html`, `app.js`, `storia.js`, `sw.js`, `README.md`,
+  `app-source/` (DATA-PLAN.md, client/src/App.tsx, client/src/scheda.tsx,
+  server/src/actions.ts, server/src/contenuti.ts,
+  server/src/storia-dettagliata.ts, server/src/schema.ts,
+  drizzle/0008_storia_irath_capitoli.sql, drizzle/meta/_journal.json).
+  Mai `assets.js` né `dati/backup.json`. Pubblicazione e verifica live a
+  cura del parent; link con ?v=27.
+
+## Round 2026-12-29 (SW v28): unico podcast dai diari di Irath
+- Andrea: «per la sezione podcast fai un unico podcast con i diari di
+  irath», «rimuovi tutti gli altri», poi approvazione dopo l'ascolto:
+  «Sì, carica questo unico podcast e rimuovi gli altri, backup prima».
+  Episodio: «Irath: i diari del drago nero», 15 minuti e 8 secondi, voce
+  singola POV Irath dai diari (`storia-irath-dettagliata.md`, senza
+  sezione Oggetti e segni, occhio per prova di coraggio in cambio
+  dell'alabarda), file locale
+  `workspace/podcasts/irath-i-diari-del-drago-nero-2026-12-29/` (non
+  cancellato), link condivisibile muse.ai in scadenza 2026-12-31:
+  https://muse.ai/files/705922999279061/1660369328619060/45i9bz6ip4wgpam8ij92hh5k/irath-i-diari-del-drago-nero-2026-12-29.mp3
+  Backup prima:
+  `~/workspace/dnd-irath/rollback-2026-12-29-1955-v27-pre-podcast-unico/`
+  (web app v27 + sorgenti Space).
+- Rispettate le rimozioni fatte da Andrea stesso (Appunti del diario e
+  Fili aperti): nessuna voce di diario reinserita o toccata in questo
+  round; luoghi con mappe, sessioni, lore, party, note e scheda intatti.
+- Space: `PODCAST_UNICO` in server/src/contenuti.ts, `PODCAST_DEFAULT`
+  ridotto al solo episodio unico, marcatore `podcastUnicoAt` in
+  character_json (default vuoto per schede esistenti) e azione idempotente
+  `caricaPodcastUnico` post-submit: sostituisce tutti gli episodi con
+  l'unico podcast una sola volta; episodi aggiunti/rimossi da Andrea dopo
+  non vengono annullati.
+- Web: `PODCAST_UNICO`/`PODCAST_DEFAULT` in app.js, `applyPodcastUnico`
+  in normalizeState (marcatore letto solo dai dati salvati, salvataggio
+  immediato all'avvio), cache SW v28. Seed/data.js invariati (la
+  normalizzazione sostituisce gli episodi anche da backup precedente).
+  File da ricaricare: `app.js`, `sw.js`, `README.md`, `app-source/`
+  (DATA-PLAN.md, server/src/actions.ts, server/src/contenuti.ts). Mai
+  `assets.js` né `dati/backup.json`. Pubblicazione e verifica live a cura
+  del parent; link con ?v=28, controllo: Diario → Podcast, un solo
+  episodio «Irath: i diari del drago nero».
+
+## Round 2026-12-29 (SW v29): riparato ripristino da GitHub
+- Andrea: «quando faccio il ripristino da github ho questo errore»
+  (screenshot: «Backup GitHub: errore — Unexpected end of JSON input»).
+  Backup prima:
+  `~/workspace/dnd-irath/rollback-2026-12-29-2045-v28-pre-ripristino-github/`
+  (web app v28 + sorgenti Space).
+- Diagnosi verificata sul live: `dati/backup.json` è valido (100 voci,
+  savedAt 2026-12-29T19:42:15Z, 22 voci storia dopo le rimozioni di
+  Andrea, 1 podcast) ma pesa 1.608.337 byte; sopra 1 MB l'API Contents di
+  GitHub restituisce `content: ""` ed `encoding: "none"`, quindi
+  `JSON.parse(ghDecode(""))` esplodeva. Nessun dato perso: il backup su
+  GitHub era integro, era la lettura a essere rotta (anche il controllo
+  sincronizzazione all'apertura falliva in silenzio).
+- Correzione web app (`githubFetchBackup` in app.js): lettura grezza del
+  file con `Accept: application/vnd.github.raw+json` (token se presente,
+  valido fino a 100 MB), ripieghi su `download_url` e contenuto base64
+  per backup piccoli; parsing con messaggi in italiano chiaro per backup
+  vuoto/troncato/non valido, sempre dichiarando che i dati sul
+  dispositivo non sono stati toccati; mai più errori tecnici in inglese
+  nel pannello Backup GitHub. Verificato contro l'API live senza token:
+  backup letto, 100 voci. Space invariato funzionalmente (il ripristino
+  GitHub vive nella web app).
+- Cache web v29; file da ricaricare: `app.js`, `sw.js`, `README.md`,
+  `app-source/` (DATA-PLAN.md). Mai `assets.js` né `dati/backup.json`.
+  Pubblicazione e verifica live a cura del parent; link con ?v=29,
+  controllo: Extra/Indice → Backup GitHub → Ripristina da GitHub deve
+  mostrare «Backup trovato su GitHub» con conferma, senza errore.
+
+## Round 2026-12-29 (SW v30): competenza inclusa nel colpire con le armi
+- Andrea: «ma quando colpisco con le armi non si aggiunge la competenza
+  essendo io competente nel utilizzo?» poi «sono tutte così correggi»;
+  verifica richiesta anche sui tiri della sezione Dadi. Backup prima:
+  `~/workspace/dnd-irath/rollback-2026-12-29-2055-v29-pre-armi-competenza/`
+  (web app v29 + sorgenti Space).
+- Valori verificati nel backup live di Andrea (savedAt
+  2026-12-29T19:48:16Z, livello 5, competenza +3, Forza 22, formazione
+  armi semplici e da guerra): Bastione, Astro e Artigli mostravano
+  «+6 (Forza + competenza)» — etichetta giusta, numero senza competenza;
+  Spezzamontagne «+7 (+1 magico, Forza + competenza)». Corretti: +9
+  (Forza +6 + competenza +3) e +10 (Forza +6 + competenza +3 + 1 magico).
+  Danni invariati, senza competenza (Spezzamontagne 2d6 + 1 magico resta).
+  Soffio d'Acido resta tiro salvezza Destrezza, nessun colpire.
+- Meccanismo identico nelle due copie: helper `weaponAttackFor` (Space
+  `client/src/paladin.ts`, web `app.js`) calcola il colpire dai valori
+  correnti quando nel dettaglio è scritta la competenza, con
+  scomposizione trasparente mostrata in Scheda → Azioni; usato anche in
+  Modalità sessione e nei tiri rapidi Dadi. Senza «competenza» nel
+  dettaglio vale il numero scritto a mano. In più correzione una tantum
+  del testo salvato con marcatore `weaponsProficiencyAt` (azione Space
+  `correggiColpireArmi` post-submit; web `applyWeaponsProficiency` in
+  normalizeState, marcatore letto solo dai dati salvati): idempotente,
+  non annulla modifiche successive di Andrea, funziona anche dopo un
+  ripristino da backup vecchio con +6/+7.
+- Sezione Dadi verificata e completata: tiri rapidi con tutte le armi
+  (prima solo 4 e il Soffio entrava con bonus 0 nella web), abilità con
+  competenza corretta e badge V/S che tira davvero con vantaggio/
+  svantaggio (dai dati di Andrea: Atletica V, Persuasione e Inganno S),
+  tiri salvezza con competenza e anello Sigillo +2 solo sui TS
+  (`saveExtraBonus`, mai su abilità/armi). Corretto anche il testo
+  Spezzamontagne negli oggetti magici (+7 → +10 con scomposizione).
+- Cache web v30; file da ricaricare: `app.js`, `sw.js`, `README.md`,
+  `app-source/` (client/src/paladin.ts, scheda.tsx, dadi.tsx,
+  sessione.tsx, contenuti.tsx, server/src/actions.ts, DATA-PLAN.md).
+  Mai `assets.js` né `dati/backup.json`. Pubblicazione e verifica live a
+  cura del parent; link con ?v=30, controllo: Scheda → Azioni, Bastione/
+  Astro/Artigli +9 e Spezzamontagne +10 con scomposizione; Dadi → tiri
+  rapidi armi/abilità V-S/TS.
+
+## Round 2026-12-29 (SW v31): dadi 3D con fisica reale sopra la scheda
+- Andrea, dopo anteprime approvate: dadi 3D con fisica reale sopra la
+  scheda/pagina corrente sempre visibile sotto, neri più grandi e
+  definiti, numeri bianchi incisi nelle facce, pattern draconico a
+  scaglie con linee morbide (versione prima della semplificazione).
+  Critico: alert già presenti sulla scheda mantenuti esattamente come
+  sono (scomposizione, modificatori, V/S, critico), niente badge
+  «Risultato» dell'anteprima; i dadi NON devono uscire dalla scheda.
+  Backup prima: `~/workspace/dnd-irath/rollback-2026-12-29-2312-v30-pre-dadi-3d/`
+  (sorgenti Space + web app v30).
+- Motore proprio senza librerie esterne (offline/PWA ok, niente CDN):
+  Space `client/src/dadi3d.ts`, stesso codice traspirato in `app.js`
+  web. WebGL + fisica propria: gravità, rimbalzi sul foglio, attrito,
+  rotolamento, collisioni tra dadi e pareti interne ai bordi visibili
+  della scheda/pagina (`<main>`) con margine di sicurezza e zona libera
+  per l'alert in basso; overlay trasparente ancorato alla scheda (la
+  segue allo scroll, ritagliato sotto la barra nera), pointer-events
+  none, alert sopra i dadi (z 30 > 25). Risultato non predeterminato:
+  faccia che resta sopra a riposo (d4: numero all'apice come quello
+  vero; d100 = decine + unità, 00+0 = 100; facce opposte sommano
+  lati+1). Numero superiore raddrizzato verso chi guarda a fine tiro.
+- Tutti i tiri collegati: caratteristiche, competenze (badge V/S),
+  tiri salvezza, iniziativa, armi e attacco con incantesimo, famiglio
+  (iniziativa/prove/Schianto), sezione Dadi d4–d100 con quantità/
+  modificatore/V-S e tiri rapidi (risultato e cronologia invariati),
+  PF di livello (d10), Modalità sessione (dormiente) inclusa. Danni
+  ora tirabili: chip danni delle armi (desktop e mobile, formule reali
+  tipo «1d10 + 1d4», «2d6 contundenti +1» col modificatore letto anche
+  dopo il tipo di danno), Soffio d'Acido 2d10, Schianto ultraterreno
+  1d8 + slot; stesso alert con formula, dadi usciti, modificatore e
+  totale. Fallback WebGL assente o «riduci movimento»: tiro immediato
+  con gli stessi alert/cronologia.
+- Verifiche Space (probe telefono + desktop): Atletica vantaggio 2d20
+  (2, 18) tieni 18 +9 = 27 con dadi neri leggibili dentro la scheda e
+  alert identico; Dadi d100 = 70+2 = 72 dentro la pagina; parsing
+  formule danni reali verificato; audit pulito, niente overflow mobile.
+- Cache web v31; file da ricaricare: `app.js`, `styles.css`, `sw.js`,
+  `README.md`, `app-source/` (client/src/dadi3d.ts nuovo, scheda.tsx,
+  dadi.tsx, famiglio.tsx, sessione.tsx, DATA-PLAN.md). Mai `assets.js`
+  né `dati/backup.json`. Pubblicazione e verifica live a cura del
+  parent; link con ?v=31, controllo: Scheda → Atletica (V) o un'arma,
+  dadi neri sulla scheda senza uscire dai bordi e alert come prima;
+  Azioni → tocca i danni di un'arma; Dadi → d100.
