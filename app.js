@@ -844,6 +844,8 @@ function patchResources(patch) {
    v33: forme da set vero (d10 trapezoedro), spigoli smussati, pattern visibile.
    v34: metodo repo Luca: camera prospettica, luce diffusa/speculare/rim,
    numeri maschera alpha sull'inraggio, ombra di contatto, rotolamento coerente.
+   v35: metallo nero con draghi bianchi in rilievo, numeri gotici, overlay
+   persistente riusato per tiri rapidi senza accumulo.
    Il risultato e la faccia che resta sopra e alimenta gli alert esistenti,
    invariati. Nessuna libreria esterna: WebGL e fisica propri, offline ok.
    Senza WebGL o con "riduci movimento" restituisce null: tiro immediato. */
@@ -1084,9 +1086,9 @@ function buildGeometry(sides, tens) {
 }
 function drawScalePattern(ctx, size) {
   const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size * 0.72);
-  grad.addColorStop(0, "#232329");
-  grad.addColorStop(0.55, "#141418");
-  grad.addColorStop(1, "#0a0a0c");
+  grad.addColorStop(0, "#2b2d33");
+  grad.addColorStop(0.55, "#141519");
+  grad.addColorStop(1, "#060607");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   const r = size * 0.16;
@@ -1101,7 +1103,7 @@ function drawScalePattern(ctx, size) {
       const cy = row * stepY;
       ctx.beginPath();
       ctx.arc(cx, cy, r, Math.PI * 0.08, Math.PI * 0.92);
-      ctx.strokeStyle = "rgba(155,160,178,0.15)";
+      ctx.strokeStyle = "rgba(155,160,178,0.07)";
       ctx.lineWidth = size * 0.035;
       ctx.shadowColor = "rgba(0,0,0,0.40)";
       ctx.shadowBlur = size * 0.03;
@@ -1131,11 +1133,156 @@ function drawScalePattern(ctx, size) {
   }
   ctx.restore();
 }
+function drawDragonRelief(ctx, cell, seed, edgePts = []) {
+  let state = seed * 2654435761 >>> 0;
+  const rng = () => {
+    state = state * 1664525 + 1013904223 >>> 0;
+    return state / 4294967296;
+  };
+  const shapes = (fill, stroke) => {
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const pts = [];
+    for (let i = 0;i <= 24; i++) {
+      const t = i / 24;
+      const ang = Math.PI * (0.78 + t * 1.05);
+      const rad = cell * (0.4 - 0.05 * Math.sin(t * Math.PI));
+      pts.push([cell / 2 + Math.cos(ang) * rad, cell / 2 + Math.sin(ang) * rad]);
+    }
+    for (let i = 0;i < pts.length; i++) {
+      const t = i / (pts.length - 1);
+      const r = cell * (0.016 + 0.04 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.72));
+      ctx.beginPath();
+      ctx.arc(pts[i][0], pts[i][1], r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 3;i < pts.length - 3; i += 3) {
+      const [x, y] = pts[i];
+      const dx = x - cell / 2;
+      const dy = y - cell / 2;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      ctx.beginPath();
+      ctx.moveTo(x - uy * cell * 0.03, y + ux * cell * 0.03);
+      ctx.lineTo(x + ux * cell * 0.085, y + uy * cell * 0.085);
+      ctx.lineTo(x + uy * cell * 0.03, y - ux * cell * 0.03);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const wx = cell * 0.1;
+    const wy = cell * 0.12;
+    ctx.beginPath();
+    ctx.moveTo(wx, wy + cell * 0.2);
+    ctx.quadraticCurveTo(wx + cell * 0.02, wy, wx + cell * 0.2, wy - cell * 0.02);
+    ctx.quadraticCurveTo(wx + cell * 0.13, wy + cell * 0.07, wx + cell * 0.19, wy + cell * 0.13);
+    ctx.quadraticCurveTo(wx + cell * 0.11, wy + cell * 0.13, wx + cell * 0.13, wy + cell * 0.21);
+    ctx.quadraticCurveTo(wx + cell * 0.06, wy + cell * 0.17, wx, wy + cell * 0.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = cell * 0.012;
+    for (let i = 0;i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(wx + cell * 0.02, wy + cell * 0.18);
+      ctx.quadraticCurveTo(wx + cell * (0.08 + i * 0.04), wy + cell * (0.06 + i * 0.03), wx + cell * (0.15 + i * 0.025), wy + cell * (0.01 + i * 0.055));
+      ctx.stroke();
+    }
+    const hx = cell * 0.84;
+    const hy = cell * 0.16;
+    ctx.beginPath();
+    ctx.moveTo(hx - cell * 0.1, hy + cell * 0.05);
+    ctx.lineTo(hx - cell * 0.02, hy - cell * 0.01);
+    ctx.lineTo(hx + cell * 0.03, hy - cell * 0.09);
+    ctx.lineTo(hx + cell * 0.05, hy - cell * 0.01);
+    ctx.lineTo(hx + cell * 0.1, hy - cell * 0.05);
+    ctx.lineTo(hx + cell * 0.07, hy + cell * 0.03);
+    ctx.lineTo(hx + cell * 0.11, hy + cell * 0.08);
+    ctx.lineTo(hx + cell * 0.02, hy + cell * 0.09);
+    ctx.lineTo(hx - cell * 0.04, hy + cell * 0.13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = cell * 0.03;
+    ctx.beginPath();
+    for (let i = 0;i <= 28; i++) {
+      const t = i / 28;
+      const ang = t * Math.PI * 3.4;
+      const rad = cell * (0.085 * (1 - t * 0.72));
+      const x = cell * 0.82 + Math.cos(ang) * rad;
+      const y = cell * 0.84 + Math.sin(ang) * rad * 0.82;
+      if (i === 0)
+        ctx.moveTo(x, y);
+      else
+        ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    for (let i = 0;i < 3; i++) {
+      const y = cell * (0.38 + i * 0.13);
+      ctx.beginPath();
+      ctx.moveTo(cell * 0.97, y);
+      ctx.quadraticCurveTo(cell * 0.88, y + cell * 0.015, cell * 0.845, y + cell * 0.075);
+      ctx.quadraticCurveTo(cell * 0.905, y + cell * 0.055, cell * 0.97, y + cell * 0.045);
+      ctx.closePath();
+      ctx.fill();
+    }
+  };
+  ctx.save();
+  ctx.translate(cell / 2, cell / 2);
+  ctx.rotate(seed % 4 * (Math.PI / 2));
+  ctx.translate(-cell / 2, -cell / 2);
+  ctx.save();
+  ctx.translate(cell * 0.012, cell * 0.016);
+  shapes("rgba(0,0,0,0.85)", "rgba(0,0,0,0.85)");
+  ctx.restore();
+  const silver = ctx.createLinearGradient(0, 0, cell, cell);
+  silver.addColorStop(0, "#ffffff");
+  silver.addColorStop(0.45, "#dfe5ee");
+  silver.addColorStop(0.75, "#aab4c4");
+  silver.addColorStop(1, "#eef1f6");
+  shapes(silver, "rgba(120,130,148,0.9)");
+  ctx.save();
+  ctx.translate(-cell * 0.006, -cell * 0.008);
+  ctx.globalAlpha = 0.35;
+  shapes("rgba(255,255,255,0.9)", "rgba(255,255,255,0.9)");
+  ctx.restore();
+  ctx.restore();
+  const silverEdge = ctx.createLinearGradient(0, 0, cell, cell);
+  silverEdge.addColorStop(0, "#ffffff");
+  silverEdge.addColorStop(0.6, "#cfd8e4");
+  silverEdge.addColorStop(1, "#98a3b5");
+  for (let k = 0;k < edgePts.length; k++) {
+    const a = edgePts[k];
+    const b = edgePts[(k + 1) % edgePts.length];
+    const mx = (a[0] + b[0]) / 2 * cell;
+    const my = (a[1] + b[1]) / 2 * cell;
+    const dx = cell / 2 - mx;
+    const dy = cell / 2 - my;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const side = k % 2 === 0 ? 1 : -1;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (const [off, style, width] of [
+      [cell * 0.014, "rgba(0,0,0,0.85)", cell * 0.052],
+      [0, silverEdge, cell * 0.044]
+    ]) {
+      ctx.strokeStyle = style;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(mx - ux * cell * 0.05, my - uy * cell * 0.05 + off);
+      ctx.quadraticCurveTo(mx + ux * cell * 0.1 - uy * side * cell * 0.05, my + uy * cell * 0.1 + ux * side * cell * 0.05 + off, mx + ux * cell * 0.2 - uy * side * cell * 0.11, my + uy * cell * 0.2 + ux * side * cell * 0.11 + off);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
 function drawNumber(ctx, label, x, y, fontPx, angle = 0, mode = "mask") {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.font = `800 ${fontPx}px "Roboto Condensed", "Arial Narrow", Arial, sans-serif`;
+  ctx.font = `400 ${fontPx}px "Pirata One", "Cinzel", Georgia, serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   if (mode === "shadow") {
@@ -1176,9 +1323,10 @@ function buildAtlas(geo) {
     ctx.rect(0, 0, cell, cell);
     ctx.clip();
     drawScalePattern(ctx, cell);
+    drawDragonRelief(ctx, cell, fi + geo.sides * 7, face.verts.map((vi) => faceUv(geo, face, vi)));
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
-    veil.addColorStop(0, "rgba(0,0,0,0.84)");
-    veil.addColorStop(0.62, "rgba(0,0,0,0.66)");
+    veil.addColorStop(0, "rgba(0,0,0,0.72)");
+    veil.addColorStop(0.62, "rgba(0,0,0,0.45)");
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, cell, cell);
@@ -1213,7 +1361,7 @@ function buildAtlas(geo) {
       }
       const avail = cell * 0.488 * (inr / fr);
       const cap = face.label.length > 1 ? cell * 0.47 : cell * 0.6;
-      const fontPx = Math.min(cap, avail * 1.62 / (face.label.length > 1 ? 1.18 : 1));
+      const fontPx = Math.min(cap, avail * 1.55 / (face.label.length > 1 ? 1.25 : 1));
       drawNumber(ctx, face.label, cell / 2, cell / 2, fontPx, 0, "shadow");
       drawNumber(mctx, face.label, cell / 2, cell / 2, fontPx, 0, "mask");
     }
@@ -1891,6 +2039,58 @@ function drawTopHighlight(ring, bodies, rectW, rectH, dpr, alpha) {
   }
   ctx.restore();
 }
+var overlay = null;
+function getOverlay(rect, keepRaf = false) {
+  if (!overlay) {
+    const container = document.createElement("div");
+    container.setAttribute("aria-hidden", "true");
+    container.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;z-index:25;overflow:hidden;will-change:transform,opacity;";
+    const mk = (absolute) => {
+      const c = document.createElement("canvas");
+      c.style.cssText = `${absolute ? "position:absolute;left:0;top:0;" : ""}display:block;`;
+      container.appendChild(c);
+      return c;
+    };
+    const shadow = mk(true);
+    const canvas = mk(false);
+    const ring = mk(true);
+    document.body.appendChild(container);
+    let renderer;
+    try {
+      renderer = new Renderer(canvas);
+    } catch {
+      container.remove();
+      return null;
+    }
+    overlay = { container, canvas, shadow, ring, renderer, raf: 0, dprScale: 1, slowFrames: 0 };
+  }
+  if (!keepRaf) {
+    cancelAnimationFrame(overlay.raf);
+    overlay.raf = 0;
+    for (const c of [overlay.shadow, overlay.ring]) {
+      c.getContext("2d")?.clearRect(0, 0, c.width, c.height);
+    }
+    const gl = overlay.renderer.gl;
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  }
+  const dpr = Math.min(1.75, window.devicePixelRatio || 1) * overlay.dprScale;
+  overlay.container.style.width = `${rect.width}px`;
+  overlay.container.style.height = `${rect.height}px`;
+  overlay.container.style.display = "block";
+  overlay.container.style.opacity = "1";
+  for (const c of [overlay.shadow, overlay.canvas, overlay.ring]) {
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
+    }
+    c.style.width = `${rect.width}px`;
+    c.style.height = `${rect.height}px`;
+  }
+  return overlay;
+}
 function startRoll(specs, finish) {
   const { rect, headerBottom } = sheetRect();
   const visLeft = clamp(rect.left, 0, window.innerWidth);
@@ -1947,34 +2147,13 @@ function startRoll(specs, finish) {
     arena.minZ = localTop + margin + diameter * 0.8;
     arena.maxZ = localBottom - margin;
   }
-  const container = document.createElement("div");
-  container.setAttribute("aria-hidden", "true");
-  container.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;z-index:25;overflow:hidden;" + `width:${rect.width}px;height:${rect.height}px;will-change:transform,opacity;`;
-  const canvas = document.createElement("canvas");
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
-  canvas.style.cssText = `display:block;width:${rect.width}px;height:${rect.height}px;`;
-  const shadow = document.createElement("canvas");
-  shadow.width = Math.round(rect.width * dpr);
-  shadow.height = Math.round(rect.height * dpr);
-  shadow.style.cssText = `position:absolute;left:0;top:0;display:block;width:${rect.width}px;height:${rect.height}px;`;
-  container.appendChild(shadow);
-  container.appendChild(canvas);
-  const ring = document.createElement("canvas");
-  ring.width = Math.round(rect.width * dpr);
-  ring.height = Math.round(rect.height * dpr);
-  ring.style.cssText = `position:absolute;left:0;top:0;display:block;width:${rect.width}px;height:${rect.height}px;`;
-  container.appendChild(ring);
-  document.body.appendChild(container);
-  let renderer;
-  try {
-    renderer = new Renderer(canvas);
-  } catch {
-    container.remove();
+  const ov = getOverlay(rect);
+  if (!ov) {
     finish(null);
     return;
   }
+  const { container, shadow, ring, renderer } = ov;
+  const dpr = Math.min(1.75, window.devicePixelRatio || 1) * ov.dprScale;
   const sizeFactor = {
     4: 0.98,
     6: 1.12,
@@ -2015,24 +2194,33 @@ function startRoll(specs, finish) {
     };
     return body;
   });
-  let raf = 0;
   let last = performance.now();
   let simTime = 0;
   let resolved = false;
   let fadeStart = 0;
   const startedAt = performance.now();
   const cleanup = () => {
-    cancelAnimationFrame(raf);
-    renderer.dispose();
-    container.remove();
+    cancelAnimationFrame(ov.raf);
+    ov.raf = 0;
+    container.style.display = "none";
     if (active && active.bodies === bodies)
       active = null;
   };
   active = { finish, bodies, groupCount, cleanup };
   const frame = (now) => {
-    raf = requestAnimationFrame(frame);
-    const dt = clamp((now - last) / 1000, 0, 1 / 30);
+    ov.raf = requestAnimationFrame(frame);
+    const rawDt = (now - last) / 1000;
+    const dt = clamp(rawDt, 0, 1 / 30);
     last = now;
+    if (rawDt > 0.024 && ov.dprScale > 0.65) {
+      if (++ov.slowFrames >= 24) {
+        ov.slowFrames = 0;
+        ov.dprScale *= 0.8;
+        getOverlay(rect, true);
+      }
+    } else if (ov.slowFrames > 0) {
+      ov.slowFrames -= 1;
+    }
     const { rect: r2, headerBottom: hb2 } = sheetRect();
     container.style.transform = `translate(${r2.left}px, ${r2.top}px)`;
     const clipTop = clamp(Math.max(hb2, 0) - r2.top, 0, r2.height);
@@ -2101,7 +2289,7 @@ function startRoll(specs, finish) {
     drawContactShadows(shadow, bodies, rect.width, rect.height, dpr, alpha);
     drawTopHighlight(ring, bodies, rect.width, rect.height, dpr, resolved ? alpha : 0);
   };
-  raf = requestAnimationFrame(frame);
+  ov.raf = requestAnimationFrame(frame);
 }
 function parseDamageFormula(text) {
   const diceRe = /(\d*)\s*d\s*(100|20|12|10|8|6|4)\b/gi;
@@ -2138,7 +2326,9 @@ return { rollDice3D, parseDamageFormula };
 })();
 function doRoll(label, bonus, mode) {
   const adv = mode === "vantaggio" || mode === "svantaggio";
+  const seq = (ui.rollSeq = (ui.rollSeq || 0) + 1);
   rollDice3D([{ sides: 20, count: adv ? 2 : 1 }]).then((values) => {
+    if (seq !== ui.rollSeq) return;
     const first = values && values[0] !== undefined ? values[0] : 1 + Math.floor(Math.random() * 20);
     if (adv) {
       const second = values && values[1] !== undefined ? values[1] : 1 + Math.floor(Math.random() * 20);
@@ -2155,7 +2345,9 @@ function doRoll(label, bonus, mode) {
 function doDamageRoll(label, damageText) {
   const parsed = parseDamageFormula(damageText);
   if (!parsed) return;
+  const seq = (ui.rollSeq = (ui.rollSeq || 0) + 1);
   rollDice3D(parsed.specs).then((values) => {
+    if (seq !== ui.rollSeq) return;
     const dice = values || parsed.specs.flatMap((spec) =>
       Array.from({ length: spec.count }, () => 1 + Math.floor(Math.random() * spec.sides)));
     const total = dice.reduce((a, b) => a + b, 0) + parsed.modifier;
@@ -6011,10 +6203,12 @@ function dicePage(embedded) {
 }
 function throwDice(sides, qty, mod, mode, label) {
   const count = sides === 20 && mode !== "normale" ? 2 : qty;
+  const seq = (ui.rollSeq = (ui.rollSeq || 0) + 1);
   ui.diceRolling = true;
   ui.diceResult = null;
   render();
   rollDice3D([{ sides, count }]).then((values) => {
+    if (seq !== ui.rollSeq) return;
     const rolls = values || Array.from({ length: count },
       () => 1 + Math.floor(Math.random() * sides));
     let kept = rolls.reduce((a, b) => a + b, 0), keptIndex = -1, discarded = [];

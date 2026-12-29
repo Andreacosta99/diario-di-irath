@@ -262,6 +262,7 @@ export function SchedaPage({
   const setTab = onTabChange;
   const [editing, setEditing] = useState(false);
   const [roll, setRoll] = useState<Roll | null>(null);
+  const rollSeq = useRef(0);
   // Matita su Competenze e Tiri salvezza: valori corretti a mano (override).
   const [editingSkills, setEditingSkills] = useState(false);
   const [editingSaves, setEditingSaves] = useState(false);
@@ -275,8 +276,10 @@ export function SchedaPage({
      che resta sopra e alimenta questo stesso alert, invariato. Se WebGL
      non è disponibile si torna al tiro immediato di prima. */
   const doRoll = (label: string, bonus: number, mode?: "vantaggio" | "svantaggio" | null) => {
+    const seq = ++rollSeq.current;
     void (async () => {
       const values = await rollDice3D([{ sides: 20, count: mode ? 2 : 1 }]);
+      if (seq !== rollSeq.current) return; // tiro superato: alert solo dell'ultimo
       const first = values?.[0] ?? 1 + Math.floor(Math.random() * 20);
       if (!mode) {
         setRoll({ label, die: first, bonus, total: first + bonus });
@@ -293,12 +296,14 @@ export function SchedaPage({
   const doDamageRoll = (label: string, damageText: string) => {
     const parsed = parseDamageFormula(damageText);
     if (!parsed) return;
+    const seq = ++rollSeq.current;
     void (async () => {
       const values =
         (await rollDice3D(parsed.specs)) ??
         parsed.specs.flatMap((spec) =>
           Array.from({ length: spec.count }, () => 1 + Math.floor(Math.random() * spec.sides)),
         );
+      if (seq !== rollSeq.current) return;
       const total = values.reduce((a, b) => a + b, 0) + parsed.modifier;
       setRoll({
         label,

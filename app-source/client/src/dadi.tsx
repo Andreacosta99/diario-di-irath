@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Dices, Minus, Plus, Trash2 } from "lucide-react";
 import type { Character } from "./editable";
 import {
@@ -126,6 +126,7 @@ export function DicePage({
   const [result, setResult] = useState<RollResult | null>(null);
   const [history, setHistory] = useState<RollResult[]>([]);
   const [rolling, setRolling] = useState(false);
+  const rollSeq = useRef(0);
 
   const advantageActive = die === 20 && mode !== "normale";
 
@@ -139,11 +140,13 @@ export function DicePage({
     const useLabel = opts?.label ?? label;
     const useMode: Mode = useDie === 20 ? (opts?.mode ?? mode) : "normale";
     const count = useMode !== "normale" ? 2 : useQty;
+    const seq = ++rollSeq.current;
     setRolling(true);
     void (async () => {
       const rolls =
         (await rollDice3D([{ sides: useDie, count }])) ??
         Array.from({ length: count }, () => rollDie(useDie));
+      if (seq !== rollSeq.current) return; // superato: niente risultato/cronologia vecchi
       setRolling(false);
       const kept =
         useMode === "vantaggio"

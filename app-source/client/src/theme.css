@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Roboto+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Pirata+One&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Roboto+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap');
 @import "tailwindcss";
 @import "tailwindcss-safe-area";
 
@@ -155,7 +155,7 @@
 }
 .sheet-inline:hover, .sheet-inline:focus {
   border-bottom-color: var(--line, var(--gold));
-  background: rgba(255, 252, 240, 0.55);
+  background: #fffaf0;
 }
 input.sheet-inline::-webkit-outer-spin-button,
 input.sheet-inline::-webkit-inner-spin-button {
@@ -216,7 +216,13 @@ input.sheet-inline[type="number"] {
   color: var(--ddb-ink);
 }
 .ddb-cond { font-family: "Roboto Condensed", "Roboto", system-ui, sans-serif; }
-.ddb-scope { overflow-x: clip; }
+/* Niente overflow sull'antenato del banner: su tablet (Safari) rompeva position:sticky.
+   Il taglio orizzontale sta su html/body con clip, che non crea un contenitore di scorrimento. */
+html, body { overflow-x: clip; }
+/* Niente ancoraggio automatico: aprendo un espandibile la pagina e i box
+   scorrevoli restano dove sono (la posizione è anche ripristinata da App). */
+body, .box-scroll, .def-scroll { overflow-anchor: none; }
+.top-banner { position: -webkit-sticky; position: sticky; top: 0; }
 .ddb-scope img { max-width: 100%; }
 
 /* Pannello bianco con cornice rossa e angoli tagliati a 45° (reference D&D Beyond).
@@ -319,14 +325,6 @@ input.sheet-inline[type="number"] {
 @media (min-width: 640px) {
   .box-scroll { overscroll-behavior-y: contain; }
 }
-/* Barra delle schede: scorre in orizzontale con slider visibile */
-.tablist-scroll {
-  overflow-x: auto; overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-}
-.tablist-scroll::-webkit-scrollbar { height: 6px; }
-.tablist-scroll::-webkit-scrollbar-track { background: #f3e3e0; }
-.tablist-scroll::-webkit-scrollbar-thumb { background: #b42318; border-radius: 3px; }
 .ddb-hex {
   background: #fff;
   clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%);
@@ -440,7 +438,7 @@ input.sheet-inline[type="number"] {
 
 @media (max-width: 639px) { .hp-box .hp-controls { width: 150px; } }
 @supports not selector(::-webkit-scrollbar) {
-  .box-scroll, .tablist-scroll { scrollbar-width: thin; scrollbar-color: #b42318 #f3e3e0; }
+  .box-scroll { scrollbar-width: thin; scrollbar-color: #b42318 #f3e3e0; }
 }
 
 /* Tier tablet: box PF e colonna sinistra più larghi, niente overflow */
@@ -469,3 +467,174 @@ input.sheet-inline[type="number"] {
   cursor: grab; touch-action: none;
 }
 .scrollbox-thumb:hover, .scrollbox-thumb:active { background: #8f1d14; cursor: grabbing; }
+
+/* ---------- Rifinitura reference (2026-12-27) ----------
+   Box caratteristiche compatti come la reference: nome piccolo sopra,
+   modificatore in riquadro interno, ovale punteggio a cavallo del bordo.
+   L'altezza è fissa: non si allungano più con il box Punti Ferita. */
+.sheet-top .ddb-ability { height: 88px; min-height: 88px; }
+.sheet-top .ability-mod {
+  border: 1px solid #e2e2e2; border-radius: 6px; background: #fff;
+  margin: 3px 5px 11px; font-size: clamp(21px, 2.6vw, 27px); line-height: 1.1;
+}
+.sheet-top .ability-big, .sheet-top .ability-speed {
+  border: 1px solid #e2e2e2; border-radius: 6px; background: #fff;
+  margin: 3px 5px 4px; justify-content: center;
+}
+.sheet-top .ability-big { font-size: clamp(16px, 2.3vw, 23px); }
+.sheet-top .ability-big input { font-size: clamp(16px, 2.3vw, 23px); width: clamp(18px, 2.6vw, 25px); }
+.sheet-top .ability-speed input { font-size: clamp(14px, 2.1vw, 21px); }
+.sheet-top .ability-score { width: clamp(32px, 4vw, 40px); }
+.sheet-top .ability-score input { font-size: 13px; }
+.hp-box { min-height: 88px; }
+.death-pips button { height: 26px; width: 21px; }
+@media (min-width: 640px) {
+  .sheet-top .ddb-ability { height: clamp(80px, 8.4vw, 92px); min-height: clamp(80px, 8.4vw, 92px); }
+}
+
+/* Tiri salvezza: pillole leggermente più grandi, pallino/sigla/bonus
+   allineati e interi anche da tablet (niente tagli ai bordi a punta). */
+.save-pill { min-height: 40px; }
+.save-pill > button:first-of-type { width: 24px; height: 34px; margin-left: 0; }
+.save-pill .save-short { font-size: 13px; letter-spacing: 0.02em; white-space: nowrap; }
+.save-pill .save-bonus { font-size: 15px; line-height: 1.15; }
+@media (min-width: 640px) and (max-width: 1179px) {
+  .save-pill > button:first-of-type { width: 20px; }
+  .save-pill .save-short { font-size: 11.5px; }
+  .save-pill .save-bonus { min-width: 36px; font-size: 13.5px; padding-inline: 4px; }
+}
+
+/* ---------- Rifinitura 2026-12-27 (seconda passata) ----------
+   - Riga caratteristiche: i box si allungano fino al bordo inferiore del box
+     Punti Ferita (niente vuoti netti sotto), gap ridotto verso le colonne.
+   - Colonna sinistra: Tiri salvezza, Sensi e Competenze e formazione hanno
+     esattamente la stessa larghezza e gli stessi margini interni. */
+.sheet-top { align-items: stretch; }
+.sheet-top .ddb-ability { height: auto; }
+.sheet-top .hp-box { height: 100%; }
+.col-left > section { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (min-width: 640px) {
+  .sheet-top .ddb-ability { height: auto; min-height: clamp(80px, 8.4vw, 92px); }
+  .col-left { align-items: stretch; }
+  .col-left .ddb-panel { padding-inline: clamp(8px, 1.1vw, 12px); }
+}
+
+/* ---------- Box opachi (2026-12-27, ripristinati come prima) ----------
+   Fondo bianco pieno: niente trasparenza, testo inchiostro scuro su bianco. */
+.ddb-scope {
+  --box-bg: #ffffff;
+  --box-bg-panel: #ffffff;
+  --surface: #ffffff;
+}
+.ddb-panel::before { background: var(--box-bg-panel, #ffffff); }
+.ddb-ability::after { background: var(--box-bg, #ffffff); }
+.ddb-pill::before { background: var(--box-bg, #ffffff); }
+.ddb-scope .pbox { background: var(--box-bg); }
+.ddb-scope .book-page { background: var(--box-bg-panel); }
+.ddb-hex { background: var(--box-bg, #ffffff); }
+.sheet-top .ability-mod,
+.sheet-top .ability-big,
+.sheet-top .ability-speed { background: #ffffff; }
+.ddb-scope .paper { --paper: #ffffff; }
+.ddb-scope input:not(.sheet-inline):not([type="checkbox"]):not([type="radio"]),
+.ddb-scope textarea,
+.ddb-scope select { background: #ffffff; }
+
+/* ---------- Schede della scheda: una sola riga, niente slide orizzontale ----------
+   Nove tab (Azioni, Incantesimi, Inventario, Famiglio, Tratti, Background,
+   Note, Extra, Riposi) in una griglia a larghezza piena: colonne proporzionali
+   alla lunghezza dell'etichetta e carattere che scala con la larghezza del
+   pannello (cqw), così stanno tutte in linea su desktop, tablet e telefono
+   senza scorrimento laterale. */
+.scheda-tablist {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 0.72fr 1.22fr 1.14fr 0.94fr 0.68fr 1.24fr 0.52fr 0.62fr 0.72fr;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid #e0e0e0;
+  padding-inline: 2px;
+}
+.scheda-tab {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  min-height: 40px;
+  margin-bottom: -1px;
+  padding: 8px 1px 6px;
+  border-bottom: 2px solid transparent;
+  font-size: 9px;
+  font-size: clamp(7.5px, 2.3cqw, 11px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #6b6b6b;
+}
+.scheda-tab:hover { color: #242424; }
+.scheda-tab[aria-selected="true"] {
+  border-bottom-color: var(--ddb-red);
+  color: var(--ddb-red);
+}
+
+/* ---------- Tabella Progressione del Paladino (2026-12-29) ----------
+   Vera tabella a larghezza piena, colonne proporzionali: intera e
+   allineata su desktop, tablet e telefono, senza slide orizzontale. */
+.prog-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: clamp(11.5px, 2.4vw, 15px);
+  line-height: 1.35;
+}
+.prog-table th {
+  font-family: "Roboto Condensed", "Roboto", sans-serif;
+  font-size: clamp(9px, 1.9vw, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #666;
+  text-align: center;
+  vertical-align: bottom;
+  padding: 4px 2px 6px;
+  border-bottom: 1.5px solid var(--ddb-red, #b42318);
+  overflow-wrap: break-word;
+}
+.prog-table th.prog-feats-head { text-align: left; padding-left: 8px; }
+.prog-table td {
+  text-align: center;
+  vertical-align: top;
+  padding: 6px 2px;
+  border-bottom: 1px solid #e7e7e7;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+.prog-table td.prog-lvl { font-size: clamp(15px, 3.4vw, 20px); font-weight: 600; line-height: 1.15; }
+.prog-table .prog-tag {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ddb-red, #b42318);
+}
+.prog-table td.prog-slots { white-space: nowrap; font-weight: 600; }
+.prog-table td.prog-feats { text-align: left; padding-left: 8px; }
+.prog-table td.prog-feats ul { list-style: none; margin: 0; padding: 0; }
+.prog-table td.prog-feats li + li { margin-top: 2px; }
+.prog-table tr.prog-locked { color: #9a9a9a; }
+.prog-table tr.prog-current { background: #faf0ef; }
+.prog-table tr.prog-current td.prog-lvl { color: var(--ddb-red, #b42318); }
+.prog-table .prog-h-short { display: none; }
+@media (max-width: 639px) {
+  .prog-table .prog-h-full { display: none; }
+  .prog-table .prog-h-short { display: inline; }
+  .prog-table th { white-space: nowrap; letter-spacing: 0; font-size: 9.5px; padding-inline: 0; }
+  .prog-table td.prog-slots { font-size: 10.5px; letter-spacing: -0.04em; padding-inline: 0; }
+  .prog-table td.prog-feats { padding-left: 5px; }
+}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ChevronDown,
   Dices,
@@ -162,6 +162,7 @@ export function SessionePage({
   onGoIncantesimi: () => void;
 }) {
   const [roll, setRoll] = useState("");
+  const rollSeq = useRef(0);
   const [castMsg, setCastMsg] = useState("");
   const [condition, setCondition] = useState("");
   const [rollMode, setRollMode] = useState<RollMode>("normale");
@@ -181,8 +182,10 @@ export function SessionePage({
   const d20 = (label: string, bonus: number, forcedMode?: "vantaggio" | "svantaggio" | null) => {
     // Il V/S fisso dell'abilità vince sul modo generale scelto qui sopra.
     const mode = forcedMode ?? rollMode;
+    const seq = ++rollSeq.current;
     void (async () => {
       const values = await rollDice3D([{ sides: 20, count: mode === "normale" ? 1 : 2 }]);
+      if (seq !== rollSeq.current) return;
       const first = values?.[0] ?? 1 + Math.floor(Math.random() * 20);
       if (mode === "normale") {
         const crit = first === 20 ? " — 20 naturale!" : first === 1 ? " — 1 naturale!" : "";
@@ -200,12 +203,14 @@ export function SessionePage({
   const damageRoll = (label: string, damageText: string) => {
     const parsed = parseDamageFormula(damageText);
     if (!parsed) return;
+    const seq = ++rollSeq.current;
     void (async () => {
       const values =
         (await rollDice3D(parsed.specs)) ??
         parsed.specs.flatMap((spec) =>
           Array.from({ length: spec.count }, () => 1 + Math.floor(Math.random() * spec.sides)),
         );
+      if (seq !== rollSeq.current) return;
       const total = values.reduce((a, b) => a + b, 0) + parsed.modifier;
       setRoll(
         `${label}: ${parsed.formula} (${values.join(", ")})${parsed.modifier !== 0 ? ` ${signed(parsed.modifier)}` : ""} = ${total}`,

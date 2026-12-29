@@ -698,3 +698,40 @@ README aggiornato, `app-source/client/src/dadi3d.ts` e
 `sw.js`, `README.md`, `app-source/` (mai `assets.js` né `dati/backup.json`).
 Controllo per Andrea: `https://andreacosta99.github.io/diario-di-irath/?v=34`
 → Scheda → Atletica e Dadi → d100.
+
+## Round 2026-12-29 (SW v35): draghi bianchi su nero + tiri rapidi
+
+Andrea (foto set Wyrmgold oro/draghi rossi): «dadi così però neri con i
+draghi bianchi» e «I dadi rimangano se tiro più dadi velocemente potresti
+ottimizzare?». Backup prima:
+`~/workspace/dnd-irath/rollback-2026-12-29-2358-v34-pre-draghi/`.
+
+Aspetto (`client/src/dadi3d.ts`, identico in `app.js`):
+- Metallo nero lucido, draghi bianchi/argento in rilievo su ogni faccia:
+  corpo serpentino con pinne dorsali, ala membranosa, testa cornuta, coda
+  arricciata e artigli; rilievo con ombra portata e riflesso superiore.
+- Tratti di corpo che attraversano il punto medio di ogni spigolo della
+  faccia, così il drago prosegue sulla faccia adiacente come nella foto.
+- Numeri bianchi gotici (Pirata One, fallback Cinzel/Georgia) grandi al
+  centro faccia, dimensione sull'inraggio, faccia sopra contornata in oro.
+- Font Pirata One aggiunto a `theme.css` e `index.html` web app.
+
+Ottimizzazione tiri rapidi:
+- Overlay persistente riusato: un contenitore, tre canvas, un contesto
+  WebGL, buffer/texture in cache; nuovo tiro cancella RAF e pulisce i
+  canvas subito, dadi/ombre precedenti rimossi, nessun accumulo DOM.
+- DPR massimo 1.75 con riduzione adattiva se i frame restano lenti.
+- Guardie di sequenza nei chiamanti (scheda, danni, sezione Dadi,
+  sessione dormiente; stessi in `app.js`): alert/risultato/cronologia
+  solo dell'ultimo tiro.
+
+Verifica telefono: 10 tiri Atletica rapidi consecutivi, alla fine solo i
+2 dadi dell'ultimo tiro (5 e 12 contornati in oro), draghi bianchi visibili
+su metallo nero, numeri leggibili, dadi dentro la scheda. Audit pulito.
+
+Web app: motore rigenerato in `app.js` con guardie sequenza, `index.html`
+font Pirata One, `sw.js` cache `diario-irath-v35`, README aggiornato,
+sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
+`index.html`, `sw.js`, `README.md`, `app-source/` (mai `assets.js` né
+`dati/backup.json`). Controllo: `https://andreacosta99.github.io/diario-di-irath/?v=35`
+→ tira Atletica più volte di fila velocemente.

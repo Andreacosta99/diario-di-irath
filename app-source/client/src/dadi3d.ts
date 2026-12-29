@@ -286,9 +286,9 @@ function buildGeometry(sides: number, tens: boolean): DieGeometry {
 /* ---------------- texture: nero draconico, numeri bianchi ---------------- */
 function drawScalePattern(ctx: CanvasRenderingContext2D, size: number) {
   const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size * 0.72);
-  grad.addColorStop(0, "#232329");
-  grad.addColorStop(0.55, "#141418");
-  grad.addColorStop(1, "#0a0a0c");
+  grad.addColorStop(0, "#2b2d33");
+  grad.addColorStop(0.55, "#141519");
+  grad.addColorStop(1, "#060607");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   // Scaglie in rilievo con linee morbide: archi sfumati sovrapposti.
@@ -304,7 +304,7 @@ function drawScalePattern(ctx: CanvasRenderingContext2D, size: number) {
       const cy = row * stepY;
       ctx.beginPath();
       ctx.arc(cx, cy, r, Math.PI * 0.08, Math.PI * 0.92);
-      ctx.strokeStyle = "rgba(155,160,178,0.15)";
+      ctx.strokeStyle = "rgba(155,160,178,0.07)";
       ctx.lineWidth = size * 0.035;
       ctx.shadowColor = "rgba(0,0,0,0.40)";
       ctx.shadowBlur = size * 0.03;
@@ -336,6 +336,180 @@ function drawScalePattern(ctx: CanvasRenderingContext2D, size: number) {
   ctx.restore();
 }
 
+/** Drago bianco/argento in rilievo che si avvolge sulla faccia, come il
+ *  set Wyrmgold della foto di Andrea ma su metallo nero: corpo serpentino
+ *  lungo un bordo, ala membranosa in un angolo, coda arricciata, artigli
+ *  sul bordo opposto. Centro libero per il numero. Varia per faccia. */
+function drawDragonRelief(
+  ctx: CanvasRenderingContext2D,
+  cell: number,
+  seed: number,
+  edgePts: [number, number][] = [],
+) {
+  let state = (seed * 2654435761) >>> 0;
+  const rng = () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  const shapes = (fill: string, stroke: string) => {
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    // Corpo serpentino lungo il bordo inferiore-sinistro fino in alto.
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const ang = Math.PI * (0.78 + t * 1.05);
+      const rad = cell * (0.40 - 0.05 * Math.sin(t * Math.PI));
+      pts.push([cell / 2 + Math.cos(ang) * rad, cell / 2 + Math.sin(ang) * rad]);
+    }
+    for (let i = 0; i < pts.length; i++) {
+      const t = i / (pts.length - 1);
+      const r = cell * (0.016 + 0.040 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.72));
+      ctx.beginPath();
+      ctx.arc((pts[i] as [number, number])[0], (pts[i] as [number, number])[1], r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Pinne dorsali triangolari lungo il corpo.
+    for (let i = 3; i < pts.length - 3; i += 3) {
+      const [x, y] = pts[i] as [number, number];
+      const dx = x - cell / 2;
+      const dy = y - cell / 2;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      ctx.beginPath();
+      ctx.moveTo(x - uy * cell * 0.030, y + ux * cell * 0.030);
+      ctx.lineTo(x + ux * cell * 0.085, y + uy * cell * 0.085);
+      ctx.lineTo(x + uy * cell * 0.030, y - ux * cell * 0.030);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Ala membranosa nell'angolo in alto a sinistra.
+    const wx = cell * 0.10;
+    const wy = cell * 0.12;
+    ctx.beginPath();
+    ctx.moveTo(wx, wy + cell * 0.20);
+    ctx.quadraticCurveTo(wx + cell * 0.02, wy, wx + cell * 0.20, wy - cell * 0.02);
+    ctx.quadraticCurveTo(wx + cell * 0.13, wy + cell * 0.07, wx + cell * 0.19, wy + cell * 0.13);
+    ctx.quadraticCurveTo(wx + cell * 0.11, wy + cell * 0.13, wx + cell * 0.13, wy + cell * 0.21);
+    ctx.quadraticCurveTo(wx + cell * 0.06, wy + cell * 0.17, wx, wy + cell * 0.20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = cell * 0.012;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(wx + cell * 0.02, wy + cell * 0.18);
+      ctx.quadraticCurveTo(
+        wx + cell * (0.08 + i * 0.04),
+        wy + cell * (0.06 + i * 0.03),
+        wx + cell * (0.15 + i * 0.025),
+        wy + cell * (0.01 + i * 0.055),
+      );
+      ctx.stroke();
+    }
+    // Testa con corna in alto a destra, muso verso il centro.
+    const hx = cell * 0.84;
+    const hy = cell * 0.16;
+    ctx.beginPath();
+    ctx.moveTo(hx - cell * 0.10, hy + cell * 0.05);
+    ctx.lineTo(hx - cell * 0.02, hy - cell * 0.01);
+    ctx.lineTo(hx + cell * 0.03, hy - cell * 0.09);
+    ctx.lineTo(hx + cell * 0.05, hy - cell * 0.01);
+    ctx.lineTo(hx + cell * 0.10, hy - cell * 0.05);
+    ctx.lineTo(hx + cell * 0.07, hy + cell * 0.03);
+    ctx.lineTo(hx + cell * 0.11, hy + cell * 0.08);
+    ctx.lineTo(hx + cell * 0.02, hy + cell * 0.09);
+    ctx.lineTo(hx - cell * 0.04, hy + cell * 0.13);
+    ctx.closePath();
+    ctx.fill();
+    // Coda arricciata in basso a destra.
+    ctx.lineWidth = cell * 0.030;
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const t = i / 28;
+      const ang = t * Math.PI * 3.4;
+      const rad = cell * (0.085 * (1 - t * 0.72));
+      const x = cell * 0.82 + Math.cos(ang) * rad;
+      const y = cell * 0.84 + Math.sin(ang) * rad * 0.82;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // Artigli sul bordo destro.
+    for (let i = 0; i < 3; i++) {
+      const y = cell * (0.38 + i * 0.13);
+      ctx.beginPath();
+      ctx.moveTo(cell * 0.97, y);
+      ctx.quadraticCurveTo(cell * 0.88, y + cell * 0.015, cell * 0.845, y + cell * 0.075);
+      ctx.quadraticCurveTo(cell * 0.905, y + cell * 0.055, cell * 0.97, y + cell * 0.045);
+      ctx.closePath();
+      ctx.fill();
+    }
+  };
+  ctx.save();
+  void rng;
+  ctx.translate(cell / 2, cell / 2);
+  ctx.rotate((seed % 4) * (Math.PI / 2));
+  ctx.translate(-cell / 2, -cell / 2);
+  // Rilievo: ombra portata, corpo argento, riflesso superiore.
+  ctx.save();
+  ctx.translate(cell * 0.012, cell * 0.016);
+  shapes("rgba(0,0,0,0.85)", "rgba(0,0,0,0.85)");
+  ctx.restore();
+  const silver = ctx.createLinearGradient(0, 0, cell, cell);
+  silver.addColorStop(0, "#ffffff");
+  silver.addColorStop(0.45, "#dfe5ee");
+  silver.addColorStop(0.75, "#aab4c4");
+  silver.addColorStop(1, "#eef1f6");
+  shapes(silver as unknown as string, "rgba(120,130,148,0.9)");
+  ctx.save();
+  ctx.translate(-cell * 0.006, -cell * 0.008);
+  ctx.globalAlpha = 0.35;
+  shapes("rgba(255,255,255,0.9)", "rgba(255,255,255,0.9)");
+  ctx.restore();
+  ctx.restore();
+  // Continuità sugli spigoli: un tratto di corpo/artiglio attraversa il
+  // punto medio di ogni spigolo della faccia, così sulla faccia adiacente
+  // il drago prosegue invece di interrompersi (come nella foto).
+  const silverEdge = ctx.createLinearGradient(0, 0, cell, cell);
+  silverEdge.addColorStop(0, "#ffffff");
+  silverEdge.addColorStop(0.6, "#cfd8e4");
+  silverEdge.addColorStop(1, "#98a3b5");
+  for (let k = 0; k < edgePts.length; k++) {
+    const a = edgePts[k] as [number, number];
+    const b = edgePts[(k + 1) % edgePts.length] as [number, number];
+    const mx = ((a[0] + b[0]) / 2) * cell;
+    const my = ((a[1] + b[1]) / 2) * cell;
+    const dx = cell / 2 - mx;
+    const dy = cell / 2 - my;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const side = k % 2 === 0 ? 1 : -1;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (const [off, style, width] of [
+      [cell * 0.014, "rgba(0,0,0,0.85)", cell * 0.052],
+      [0, silverEdge as unknown as string, cell * 0.044],
+    ] as [number, string, number][]) {
+      ctx.strokeStyle = style;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(mx - ux * cell * 0.05, my - uy * cell * 0.05 + off);
+      ctx.quadraticCurveTo(
+        mx + ux * cell * 0.10 - uy * side * cell * 0.05,
+        my + uy * cell * 0.10 + ux * side * cell * 0.05 + off,
+        mx + ux * cell * 0.20 - uy * side * cell * 0.11,
+        my + uy * cell * 0.20 + ux * side * cell * 0.11 + off,
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
 function drawNumber(
   ctx: CanvasRenderingContext2D,
   label: string,
@@ -348,7 +522,7 @@ function drawNumber(
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.font = `800 ${fontPx}px "Roboto Condensed", "Arial Narrow", Arial, sans-serif`;
+  ctx.font = `400 ${fontPx}px "Pirata One", "Cinzel", Georgia, serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   if (mode === "shadow") {
@@ -396,10 +570,16 @@ function buildAtlas(geo: DieGeometry): Atlas {
     ctx.rect(0, 0, cell, cell);
     ctx.clip();
     drawScalePattern(ctx, cell);
-    // Velo scuro centrale: il numero resta leggibile sopra le scaglie.
+    drawDragonRelief(
+      ctx,
+      cell,
+      fi + geo.sides * 7,
+      face.verts.map((vi) => faceUv(geo, face, vi)),
+    );
+    // Velo scuro centrale: il numero resta leggibile sopra il drago.
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
-    veil.addColorStop(0, "rgba(0,0,0,0.84)");
-    veil.addColorStop(0.62, "rgba(0,0,0,0.66)");
+    veil.addColorStop(0, "rgba(0,0,0,0.72)");
+    veil.addColorStop(0.62, "rgba(0,0,0,0.45)");
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, cell, cell);
@@ -443,7 +623,7 @@ function buildAtlas(geo: DieGeometry): Atlas {
       }
       const avail = cell * 0.488 * (inr / fr);
       const cap = face.label.length > 1 ? cell * 0.47 : cell * 0.60;
-      const fontPx = Math.min(cap, (avail * 1.62) / (face.label.length > 1 ? 1.18 : 1));
+      const fontPx = Math.min(cap, (avail * 1.55) / (face.label.length > 1 ? 1.25 : 1));
       drawNumber(ctx, face.label, cell / 2, cell / 2, fontPx, 0, "shadow");
       drawNumber(mctx, face.label, cell / 2, cell / 2, fontPx, 0, "mask");
     }
@@ -1264,6 +1444,75 @@ function drawTopHighlight(
   ctx.restore();
 }
 
+/* Overlay persistente: un solo contenitore, tre canvas e un solo contesto
+ * WebGL riusati a ogni tiro. Tiri rapidi consecutivi sostituiscono subito
+ * i dadi precedenti senza accumulare DOM, canvas, RAF o contesti. */
+type Overlay = {
+  container: HTMLDivElement;
+  canvas: HTMLCanvasElement;
+  shadow: HTMLCanvasElement;
+  ring: HTMLCanvasElement;
+  renderer: Renderer;
+  raf: number;
+  dprScale: number;
+  slowFrames: number;
+};
+let overlay: Overlay | null = null;
+
+function getOverlay(rect: DOMRect, keepRaf = false): Overlay | null {
+  if (!overlay) {
+    const container = document.createElement("div");
+    container.setAttribute("aria-hidden", "true");
+    container.style.cssText =
+      "position:fixed;left:0;top:0;pointer-events:none;z-index:25;overflow:hidden;will-change:transform,opacity;";
+    const mk = (absolute: boolean) => {
+      const c = document.createElement("canvas");
+      c.style.cssText = `${absolute ? "position:absolute;left:0;top:0;" : ""}display:block;`;
+      container.appendChild(c);
+      return c;
+    };
+    const shadow = mk(true);
+    const canvas = mk(false);
+    const ring = mk(true);
+    document.body.appendChild(container);
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer(canvas);
+    } catch {
+      container.remove();
+      return null;
+    }
+    overlay = { container, canvas, shadow, ring, renderer, raf: 0, dprScale: 1, slowFrames: 0 };
+  }
+  if (!keepRaf) {
+    cancelAnimationFrame(overlay.raf);
+    overlay.raf = 0;
+    // Niente fotogramma del tiro precedente: canvas puliti subito.
+    for (const c of [overlay.shadow, overlay.ring]) {
+      c.getContext("2d")?.clearRect(0, 0, c.width, c.height);
+    }
+    const gl = overlay.renderer.gl;
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  }
+  const dpr = Math.min(1.75, window.devicePixelRatio || 1) * overlay.dprScale;
+  overlay.container.style.width = `${rect.width}px`;
+  overlay.container.style.height = `${rect.height}px`;
+  overlay.container.style.display = "block";
+  overlay.container.style.opacity = "1";
+  for (const c of [overlay.shadow, overlay.canvas, overlay.ring]) {
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
+    }
+    c.style.width = `${rect.width}px`;
+    c.style.height = `${rect.height}px`;
+  }
+  return overlay;
+}
+
 function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void) {
   const { rect, headerBottom } = sheetRect();
   const visLeft = clamp(rect.left, 0, window.innerWidth);
@@ -1326,39 +1575,13 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
     arena.maxZ = localBottom - margin;
   }
 
-  const container = document.createElement("div");
-  container.setAttribute("aria-hidden", "true");
-  container.style.cssText =
-    "position:fixed;left:0;top:0;pointer-events:none;z-index:25;overflow:hidden;" +
-    `width:${rect.width}px;height:${rect.height}px;will-change:transform,opacity;`;
-  const canvas = document.createElement("canvas");
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
-  canvas.style.cssText = `display:block;width:${rect.width}px;height:${rect.height}px;`;
-  const shadow = document.createElement("canvas");
-  shadow.width = Math.round(rect.width * dpr);
-  shadow.height = Math.round(rect.height * dpr);
-  shadow.style.cssText =
-    `position:absolute;left:0;top:0;display:block;width:${rect.width}px;height:${rect.height}px;`;
-  container.appendChild(shadow);
-  container.appendChild(canvas);
-  const ring = document.createElement("canvas");
-  ring.width = Math.round(rect.width * dpr);
-  ring.height = Math.round(rect.height * dpr);
-  ring.style.cssText =
-    `position:absolute;left:0;top:0;display:block;width:${rect.width}px;height:${rect.height}px;`;
-  container.appendChild(ring);
-  document.body.appendChild(container);
-
-  let renderer: Renderer;
-  try {
-    renderer = new Renderer(canvas);
-  } catch {
-    container.remove();
+  const ov = getOverlay(rect);
+  if (!ov) {
     finish(null);
     return;
   }
+  const { container, shadow, ring, renderer } = ov;
+  const dpr = Math.min(1.75, window.devicePixelRatio || 1) * ov.dprScale;
 
   // Misure bilanciate per tipo, come in un set vero: il cubo ha facce
   // larghe ma ingombro minore a parita di raggio, il d20 facce piccole.
@@ -1399,7 +1622,6 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
     return body;
   });
 
-  let raf = 0;
   let last = performance.now();
   let simTime = 0;
   let resolved = false;
@@ -1407,17 +1629,28 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
   const startedAt = performance.now();
 
   const cleanup = () => {
-    cancelAnimationFrame(raf);
-    renderer.dispose();
-    container.remove();
+    cancelAnimationFrame(ov.raf);
+    ov.raf = 0;
+    container.style.display = "none";
     if (active && active.bodies === bodies) active = null;
   };
   active = { finish, bodies, groupCount, cleanup };
 
   const frame = (now: number) => {
-    raf = requestAnimationFrame(frame);
-    const dt = clamp((now - last) / 1000, 0, 1 / 30);
+    ov.raf = requestAnimationFrame(frame);
+    const rawDt = (now - last) / 1000;
+    const dt = clamp(rawDt, 0, 1 / 30);
     last = now;
+    // DPR adattivo: se i frame restano lenti, risoluzione interna giu.
+    if (rawDt > 0.024 && ov.dprScale > 0.65) {
+      if (++ov.slowFrames >= 24) {
+        ov.slowFrames = 0;
+        ov.dprScale *= 0.8;
+        getOverlay(rect, true);
+      }
+    } else if (ov.slowFrames > 0) {
+      ov.slowFrames -= 1;
+    }
 
     // L'overlay segue la scheda se la pagina scorre: i dadi restano sopra
     // la scheda e vengono ritagliati ai bordi visibili (barra nera inclusa).
@@ -1489,7 +1722,7 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
     drawContactShadows(shadow, bodies, rect.width, rect.height, dpr, alpha);
     drawTopHighlight(ring, bodies, rect.width, rect.height, dpr, resolved ? alpha : 0);
   };
-  raf = requestAnimationFrame(frame);
+  ov.raf = requestAnimationFrame(frame);
 }
 
 /* ---------------- formule di danno ---------------- */
