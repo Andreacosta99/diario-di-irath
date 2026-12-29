@@ -420,7 +420,7 @@
     "levelNews": null,
     "magicItems": [],
     "name": "Irath il distratto",
-    "passivePerception": 9,
+    "passivePerception": 12,
     "preparedSpells": [
       "Benedizione",
       "Cura ferite",
@@ -453,7 +453,10 @@
         "name": "Immunità a paura e affascinato"
       }
     ],
-    "saveProficiencies": [],
+    "saveProficiencies": [
+      "wis",
+      "cha"
+    ],
     "size": "Media",
     "skillProficiencies": [],
     "skillProficiencyExceptions": [],
@@ -1430,5 +1433,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-29T15:32:51.066Z"
+  "savedAt": "2026-12-29T15:33:31.068Z"
 }
