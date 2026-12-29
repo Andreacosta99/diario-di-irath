@@ -653,3 +653,48 @@ File da ricaricare su GitHub: `app.js`, `sw.js`, `README.md`, `app-source/`
 (mai `assets.js` né `dati/backup.json`). Controllo per Andrea:
 `https://andreacosta99.github.io/diario-di-irath/?v=33` → Dadi → prova
 d4, d10 e d100: forme da set vero, pattern sulle facce, faccia sopra in oro.
+
+## Round 2026-12-29 (SW v34): realismo metodo repo Luca
+
+Andrea: i dadi «mantengono comunque un aspetto digitale» e ha indicato la
+repo condivisa con Luca Marra: https://github.com/Lucamar99/scheda-dnd-interattiva
+(copia locale `~/workspace/dnd-irath/repo-luca/app.js`, motore dadi righe
+~6250-7100). Backup prima:
+`~/workspace/dnd-irath/rollback-2026-12-29-2350-v33-pre-realismo/`.
+
+Metodo della repo adattato in `client/src/dadi3d.ts` (identico in `app.js`),
+mantenendo per Irath dadi neri, pattern draconico morbido visibile, numeri
+bianchi, faccia sopra contornata in oro, scheda sotto, alert invariati,
+dadi mai fuori dalla scheda e risultato dalla fisica reale (nella repo il
+risultato e deciso prima e l'orientamento finale lo mostra: qui NO, resta
+la faccia che si ferma sopra, come chiesto da Andrea):
+
+- Camera prospettica vera fov ~34 gradi inclinata sul foglio (tilt 0.42),
+  al posto della proiezione obliqua piatta; proiezione JS identica per
+  contorno oro e ombre.
+- Shader luce direzionale diffusa + speculare + rim caldo (valori repo:
+  dif 0.34+0.86, spec pow42 x0.22, rim pow3 x0.16).
+- Numeri come maschera alpha ancorata al piano di ogni faccia, mescolati
+  crema dopo la luce; dimensione sull'inraggio della faccia (repo), cosi
+  la cifra sta dentro la faccia senza tagli digitali; ombra incisione
+  nella texture materiale col pattern draconico.
+- Ombra di contatto morbida su canvas 2D separato sotto i dadi: ellisse
+  che segue altezza/rimbalzo con nucleo scuro a contatto (repo).
+- Spigoli sottili scuri alpha 0.32 con polygon offset (repo), via il filo
+  dorato; contorno oro solo sulla faccia sopra a riposo.
+- Moto coerente col rotolamento: attrito lineare costante (7R), omega=v/R
+  con blend piu forte a contatto, rimbalzo restituzione 0.45 e velocita
+  orizzontale x0.78 all'impatto (repo); margini pareti allargati (1.16R)
+  per la magnificazione prospettica ai bordi.
+
+Verifica telefono: Atletica vantaggio, d20 fermi 3 e 8 contornati in oro
+con prospettiva, sfumatura di luce e ombra di contatto sulla scheda;
+sezione Dadi d100 = 24 (decine 20 + unita 4) con forme ad aquilone e
+numeri dentro le facce. Audit pulito, nessun overflow mobile.
+
+Web app: motore rigenerato in `app.js`, `sw.js` cache `diario-irath-v34`,
+README aggiornato, `app-source/client/src/dadi3d.ts` e
+`app-source/DATA-PLAN.md` copiati. File da ricaricare su GitHub: `app.js`,
+`sw.js`, `README.md`, `app-source/` (mai `assets.js` né `dati/backup.json`).
+Controllo per Andrea: `https://andreacosta99.github.io/diario-di-irath/?v=34`
+→ Scheda → Atletica e Dadi → d100.

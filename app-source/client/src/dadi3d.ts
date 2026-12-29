@@ -343,6 +343,7 @@ function drawNumber(
   y: number,
   fontPx: number,
   angle = 0,
+  mode: "mask" | "shadow" = "mask",
 ) {
   ctx.save();
   ctx.translate(x, y);
@@ -350,24 +351,25 @@ function drawNumber(
   ctx.font = `800 ${fontPx}px "Roboto Condensed", "Arial Narrow", Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  // Incisione: ombra scura sotto, bianco pieno sopra.
-  ctx.fillStyle = "rgba(0,0,0,0.9)";
-  ctx.fillText(label, 0, fontPx * 0.045);
-  ctx.shadowColor = "rgba(0,0,0,0.75)";
-  ctx.shadowBlur = fontPx * 0.06;
-  ctx.shadowOffsetY = fontPx * 0.03;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(label, 0, 0);
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-  if (label === "6" || label === "9" || label === "60" || label === "90") {
-    const w = ctx.measureText(label).width;
-    ctx.fillRect(-w / 2, fontPx * 0.46, w, Math.max(3, fontPx * 0.055));
+  if (mode === "shadow") {
+    // Solo l'ombra dell'incisione nella texture del materiale; il bianco
+    // del numero e una maschera alpha separata, mescolata nello shader
+    // dopo la luce (metodo della repo scheda-dnd-interattiva): il numero
+    // resta crema e leggibile su ogni faccia, come inchiostro vero.
+    ctx.fillStyle = "rgba(0,0,0,0.85)";
+    ctx.fillText(label, 0, fontPx * 0.05);
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(label, 0, 0);
+    if (label === "6" || label === "9" || label === "60" || label === "90") {
+      const w = ctx.measureText(label).width;
+      ctx.fillRect(-w / 2, fontPx * 0.46, w, Math.max(3, fontPx * 0.055));
+    }
   }
   ctx.restore();
 }
 
-type Atlas = { canvas: HTMLCanvasElement; cols: number; rows: number };
+type Atlas = { canvas: HTMLCanvasElement; mask: HTMLCanvasElement; cols: number; rows: number };
 
 function buildAtlas(geo: DieGeometry): Atlas {
   const cell = 256;
@@ -379,8 +381,12 @@ function buildAtlas(geo: DieGeometry): Atlas {
   const canvas = document.createElement("canvas");
   canvas.width = cols * cell;
   canvas.height = rows * cell;
+  const mask = document.createElement("canvas");
+  mask.width = canvas.width;
+  mask.height = canvas.height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return { canvas, cols, rows };
+  const mctx = mask.getContext("2d");
+  if (!ctx || !mctx) return { canvas, mask, cols, rows };
   geo.faces.forEach((face, fi) => {
     const ox = (fi % cols) * cell;
     const oy = Math.floor(fi / cols) * cell;
@@ -397,6 +403,11 @@ function buildAtlas(geo: DieGeometry): Atlas {
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, cell, cell);
+    mctx.save();
+    mctx.translate(ox, oy);
+    mctx.beginPath();
+    mctx.rect(0, 0, cell, cell);
+    mctx.clip();
     if (geo.sides === 4) {
       // Numeri ai vertici, orientati verso il vertice: si legge l'apice.
       const pts = face.verts.map((vi) => faceUv(geo, face, vi));
@@ -405,15 +416,41 @@ function buildAtlas(geo: DieGeometry): Atlas {
         const x = cell * (0.5 + (p[0] - 0.5) * 0.62);
         const y = cell * (0.5 + (p[1] - 0.5) * 0.62);
         const angle = Math.atan2(y - cell / 2, x - cell / 2) + Math.PI / 2;
-        drawNumber(ctx, String(geo.vertexValues[vi] ?? 1), x, y, cell * 0.36, angle);
+        const label = String(geo.vertexValues[vi] ?? 1);
+        drawNumber(ctx, label, x, y, cell * 0.36, angle, "shadow");
+        drawNumber(mctx, label, x, y, cell * 0.36, angle, "mask");
       });
     } else {
-      const fontPx = face.label.length > 1 ? cell * 0.47 : cell * 0.60;
-      drawNumber(ctx, face.label, cell / 2, cell / 2, fontPx);
+      // Numero dimensionato sull'inraggio della faccia (repo Luca): sulle
+      // facce triangolari il font fisso veniva tagliato dagli spigoli,
+      // effetto digitale; cosi la cifra sta dentro la faccia come incisa.
+      const centroid = vScale(
+        face.verts
+          .map((i) => geo.vertices[i] as Vec3)
+          .reduce<Vec3>((acc, v) => vAdd(acc, v), [0, 0, 0]),
+        1 / face.verts.length,
+      );
+      let fr = 0.0001;
+      for (const i of face.verts) {
+        fr = Math.max(fr, vLen(vSub(geo.vertices[i] as Vec3, centroid)));
+      }
+      let inr = fr;
+      for (let k = 0; k < face.verts.length; k++) {
+        const a = geo.vertices[face.verts[k] as number] as Vec3;
+        const b = geo.vertices[face.verts[(k + 1) % face.verts.length] as number] as Vec3;
+        const e = vSub(b, a);
+        inr = Math.min(inr, vLen(vCross(vSub(centroid, a), e)) / (vLen(e) || 1));
+      }
+      const avail = cell * 0.488 * (inr / fr);
+      const cap = face.label.length > 1 ? cell * 0.47 : cell * 0.60;
+      const fontPx = Math.min(cap, (avail * 1.62) / (face.label.length > 1 ? 1.18 : 1));
+      drawNumber(ctx, face.label, cell / 2, cell / 2, fontPx, 0, "shadow");
+      drawNumber(mctx, face.label, cell / 2, cell / 2, fontPx, 0, "mask");
     }
+    mctx.restore();
     ctx.restore();
   });
-  return { canvas, cols, rows };
+  return { canvas, mask, cols, rows };
 }
 
 /** UV di un vertice dentro la cella della sua faccia (0..1). */
@@ -434,6 +471,10 @@ function faceUv(geo: DieGeometry, face: Face, vertexIndex: number): [number, num
 }
 
 /* ---------------- WebGL ---------------- */
+/* Camera prospettica vera (fov ~34 gradi, inclinata sul foglio) e luce
+   direzionale diffusa + speculare + rim, come nella repo condivisa con
+   Luca (scheda-dnd-interattiva): e questo che toglie l'aspetto digitale
+   della vecchia proiezione obliqua piatta. */
 const VERT = `
 attribute vec3 aPos;
 attribute vec3 aNormal;
@@ -443,54 +484,69 @@ uniform vec3 uOffset;
 uniform vec4 uQuat;
 uniform float uScale;
 varying vec3 vNormal;
+varying float vWorldY;
 varying vec2 vUv;
 vec3 qrot(vec4 q, vec3 v) {
   return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
 }
 void main() {
   vec3 world = uOffset + qrot(uQuat, aPos) * uScale;
-  vNormal = qrot(uQuat, aNormal);
+  vec3 n = qrot(uQuat, aNormal);
+  float dist = max(uRect.y, 420.0) * 1.65;
+  float tilt = 0.42;
+  vec3 center = vec3(uRect.x * 0.5, 0.0, uRect.y * 0.5);
+  vec3 eye = center + vec3(0.0, dist * cos(tilt), dist * sin(tilt));
+  vec3 f = normalize(center - eye);
+  vec3 r = normalize(cross(f, vec3(0.0, 1.0, 0.0)));
+  vec3 u = cross(r, f);
+  vec3 d = world - eye;
+  float xv = dot(d, r);
+  float yv = dot(d, u);
+  float zv = dot(d, f);
+  float focal = (uRect.y * 0.5) / tan(0.2967);
+  float sx = uRect.x * 0.5 + focal * xv / zv;
+  float sy = uRect.y * 0.5 - focal * yv / zv;
+  vNormal = vec3(dot(n, r), dot(n, u), -dot(n, f));
+  vWorldY = n.y;
   vUv = aUv;
-  float sx = world.x;
-  float sy = world.z - world.y * 0.58;
-  float persp = 1.0 + ((world.z - uRect.y * 0.5) * 0.10 + world.y * 0.20) / max(uRect.y, 420.0);
-  sx = uRect.x * 0.5 + (sx - uRect.x * 0.5) * persp;
-  sy = uRect.y * 0.5 + (sy - uRect.y * 0.5) * persp;
-  float depth = clamp(-(world.y * 0.8 + world.z * 0.6) / 2400.0, -0.9, 0.9);
+  float depth = clamp((zv - dist) / dist, -0.9, 0.9);
   gl_Position = vec4(sx / uRect.x * 2.0 - 1.0, 1.0 - sy / uRect.y * 2.0, depth, 1.0);
 }`;
 const FRAG = `
 precision mediump float;
 uniform sampler2D uTex;
+uniform sampler2D uMask;
 uniform float uAlpha;
 uniform float uFlat;
 uniform vec3 uFlatColor;
 uniform float uSettled;
 varying vec3 vNormal;
+varying float vWorldY;
 varying vec2 vUv;
 void main() {
   if (uFlat > 0.5) {
     gl_FragColor = vec4(uFlatColor, uAlpha);
     return;
   }
-  vec4 tex = texture2D(uTex, vUv);
   vec3 n = normalize(vNormal);
-  vec3 lightDir = normalize(vec3(-0.45, 0.85, 0.38));
-  float diff = max(dot(n, lightDir), 0.0);
-  vec3 viewDir = normalize(vec3(0.0, 0.86, 0.50));
-  vec3 halfDir = normalize(lightDir + viewDir);
-  float spec = pow(max(dot(n, halfDir), 0.0), 42.0) * 0.38;
-  float light = 0.42 + diff * 0.72;
-  vec3 color = tex.rgb * light + spec;
-  // A riposo la faccia sopra resta piena e luminosa, le altre si attenuano:
-  // si capisce a colpo d'occhio quale numero e uscito.
-  if (uSettled > 0.5 && n.y < 0.85) color *= 0.42;
+  vec3 ld = normalize(vec3(-0.42, 0.72, 0.62));
+  float dif = max(dot(n, ld), 0.0);
+  float spec = pow(max(dot(reflect(-ld, n), vec3(0.0, 0.0, 1.0)), 0.0), 42.0) * 0.22;
+  float rim = pow(1.0 - max(n.z, 0.0), 3.0) * 0.16;
+  vec4 tex = texture2D(uTex, vUv);
+  vec3 color = tex.rgb * (0.34 + 0.86 * dif) + spec + rim * vec3(1.0, 0.92, 0.80);
+  // Numero crema dalla maschera alpha, mescolato dopo la luce.
+  float mask = texture2D(uMask, vUv).a;
+  color = mix(color, vec3(1.0, 0.985, 0.945) * (0.82 + 0.18 * dif), smoothstep(0.25, 0.75, mask));
+  // A riposo la faccia sopra resta piena e luminosa, le altre si attenuano.
+  if (uSettled > 0.5 && vWorldY < 0.85) color *= 0.42;
   gl_FragColor = vec4(color, tex.a * uAlpha);
 }`;
 
 type GlDie = {
   geo: DieGeometry;
   texture: WebGLTexture;
+  maskTexture: WebGLTexture;
   posBuf: WebGLBuffer;
   normBuf: WebGLBuffer;
   uvBuf: WebGLBuffer;
@@ -517,10 +573,6 @@ class Renderer {
   loc: Record<string, number>;
   uni: Record<string, WebGLUniformLocation | null>;
   diceCache = new Map<string, GlDie>();
-  shadowTexture: WebGLTexture;
-  shadowPos: WebGLBuffer;
-  shadowUv: WebGLBuffer;
-  shadowNorm: WebGLBuffer;
 
   constructor(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext("webgl", {
@@ -546,26 +598,9 @@ class Renderer {
       aUv: gl.getAttribLocation(program, "aUv"),
     };
     this.uni = {};
-    for (const name of ["uRect", "uOffset", "uQuat", "uScale", "uTex", "uAlpha", "uFlat", "uFlatColor", "uSettled"]) {
+    for (const name of ["uRect", "uOffset", "uQuat", "uScale", "uTex", "uMask", "uAlpha", "uFlat", "uFlatColor", "uSettled"]) {
       this.uni[name] = gl.getUniformLocation(program, name);
     }
-    // Ombra morbida sul foglio.
-    const sc = document.createElement("canvas");
-    sc.width = 128;
-    sc.height = 128;
-    const sctx = sc.getContext("2d");
-    if (sctx) {
-      const g = sctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-      g.addColorStop(0, "rgba(10,6,4,0.55)");
-      g.addColorStop(0.65, "rgba(10,6,4,0.30)");
-      g.addColorStop(1, "rgba(10,6,4,0)");
-      sctx.fillStyle = g;
-      sctx.fillRect(0, 0, 128, 128);
-    }
-    this.shadowTexture = this.makeTexture(sc, false);
-    this.shadowPos = this.makeBuffer(new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, -1, 1, 0, 1, -1, 0, 1]));
-    this.shadowUv = this.makeBuffer(new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]));
-    this.shadowNorm = this.makeBuffer(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]));
   }
 
   makeBuffer(data: Float32Array): WebGLBuffer {
@@ -717,6 +752,7 @@ class Renderer {
     const die: GlDie = {
       geo,
       texture: this.makeTexture(atlas.canvas, true),
+      maskTexture: this.makeTexture(atlas.mask, true),
       posBuf: this.makeBuffer(new Float32Array(positions)),
       normBuf: this.makeBuffer(new Float32Array(normals)),
       uvBuf: this.makeBuffer(new Float32Array(uvs)),
@@ -757,27 +793,8 @@ class Renderer {
     gl.uniform1f(this.uni.uSettled as WebGLUniformLocation, 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    // Ombre sul foglio, sotto i dadi.
-    gl.disable(gl.DEPTH_TEST);
-    gl.depthMask(false);
-    gl.uniform1f(this.uni.uFlat as WebGLUniformLocation, 0);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.shadowTexture);
-    this.bindAttribs(this.shadowPos, this.shadowNorm, this.shadowUv);
-    for (const body of bodies) {
-      const h = clamp(body.pos[1] / (body.radius * 3), 0, 1);
-      gl.uniform3f(
-        this.uni.uOffset as WebGLUniformLocation,
-        body.pos[0] + body.pos[1] * 0.18,
-        0,
-        body.pos[2] + body.pos[1] * 0.10,
-      );
-      gl.uniform4f(this.uni.uQuat as WebGLUniformLocation, 0, 0, 0, 1);
-      gl.uniform1f(this.uni.uScale as WebGLUniformLocation, body.radius * body.displayScale * (1.12 + h * 0.35));
-      gl.uniform1f(this.uni.uAlpha as WebGLUniformLocation, alpha * (1 - h * 0.55));
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-    }
-    // Dadi.
+    gl.uniform1i(this.uni.uMask as WebGLUniformLocation, 1);
+    // Dadi (l'ombra di contatto e sul canvas 2D sotto, come nella repo).
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.enable(gl.CULL_FACE);
@@ -797,14 +814,20 @@ class Renderer {
         this.uni.uSettled as WebGLUniformLocation,
         settled && die.geo.sides !== 4 ? 1 : 0,
       );
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, die.texture);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, die.maskTexture);
       this.bindAttribs(die.posBuf, die.normBuf, die.uvBuf);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(1, 1);
       gl.drawArrays(gl.TRIANGLES, 0, die.vertCount);
-      // Spigoli definiti ma morbidi: filo dorato tenue.
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      // Spigoli sottili e scuri, come nella repo: definiti, non digitali.
       gl.uniform1f(this.uni.uSettled as WebGLUniformLocation, 0);
       gl.uniform1f(this.uni.uFlat as WebGLUniformLocation, 1);
-      gl.uniform3f(this.uni.uFlatColor as WebGLUniformLocation, 0.78, 0.66, 0.42);
-      gl.uniform1f(this.uni.uAlpha as WebGLUniformLocation, alpha * 0.5);
+      gl.uniform3f(this.uni.uFlatColor as WebGLUniformLocation, 0.10, 0.04, 0.04);
+      gl.uniform1f(this.uni.uAlpha as WebGLUniformLocation, alpha * 0.32);
       gl.bindBuffer(gl.ARRAY_BUFFER, die.edgeBuf);
       gl.vertexAttribPointer(this.loc.aPos as number, 3, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.LINES, 0, die.edgeCount);
@@ -816,12 +839,12 @@ class Renderer {
     const gl = this.gl;
     for (const die of this.diceCache.values()) {
       gl.deleteTexture(die.texture);
+      gl.deleteTexture(die.maskTexture);
       gl.deleteBuffer(die.posBuf);
       gl.deleteBuffer(die.normBuf);
       gl.deleteBuffer(die.uvBuf);
       gl.deleteBuffer(die.edgeBuf);
     }
-    gl.deleteTexture(this.shadowTexture);
     const ext = gl.getExtension("WEBGL_lose_context");
     if (ext) ext.loseContext();
   }
@@ -956,7 +979,7 @@ function stepBody(body: Body, dt: number, arena: Arena) {
     body.quat = qNorm(qMul(dq, body.quat));
   }
   // Pareti interne della scheda: il dado non esce mai.
-  const r = body.radius * 1.02;
+  const r = body.radius * 1.16;
   if (body.pos[0] < arena.minX + r) {
     body.pos[0] = arena.minX + r;
     if (body.vel[0] < 0) {
@@ -984,7 +1007,7 @@ function stepBody(body: Body, dt: number, arena: Arena) {
     }
   }
   // Il dado in volo non supera il bordo superiore visibile della scheda.
-  const maxY = (body.pos[2] - arena.topLocal - 8 - body.radius * 1.1) / 0.58;
+  const maxY = (body.pos[2] - arena.topLocal - 8 - body.radius * 1.1) / 0.95;
   if (body.pos[1] > maxY) {
     body.pos[1] = Math.max(restHeight(body), maxY);
     if (body.vel[1] > 0) body.vel[1] = 0;
@@ -994,21 +1017,26 @@ function stepBody(body: Body, dt: number, arena: Arena) {
   if (body.pos[1] <= rest + 0.5) {
     body.pos[1] = rest;
     if (body.vel[1] < -110) {
-      body.vel[1] = -body.vel[1] * 0.42;
-      body.vel[0] *= 0.82;
-      body.vel[2] *= 0.82;
+      // Impatto: rimbalzo con perdita di energia, come nella repo.
+      body.vel[1] = -body.vel[1] * 0.45;
+      body.vel[0] *= 0.78;
+      body.vel[2] *= 0.78;
       const kick = vScale(vCross([0, 1, 0], body.vel), 0.30 / body.radius);
       body.angVel = vAdd(vScale(body.angVel, 0.72), kick);
     } else {
       body.vel[1] = 0;
       const speed = Math.hypot(body.vel[0], body.vel[2]);
-      const friction = Math.exp(-1.9 * dt);
-      body.vel[0] *= friction;
-      body.vel[2] *= friction;
+      // Attrito lineare (decelerazione costante), non esponenziale:
+      // il dado rallenta come sul tavolo, senza effetto fluttuante.
+      if (speed > 0) {
+        const ns = Math.max(0, speed - 7 * body.radius * dt);
+        body.vel[0] *= ns / speed;
+        body.vel[2] *= ns / speed;
+      }
       if (speed > 55) {
-        // Rotolamento sul foglio.
+        // Rotolamento senza slittamento: omega = v/R.
         const rollW = vScale(vCross([0, 1, 0], body.vel), 1 / body.radius);
-        body.angVel = vAdd(vScale(body.angVel, 0.82), vScale(rollW, 0.18));
+        body.angVel = vAdd(vScale(body.angVel, 0.65), vScale(rollW, 0.35));
       } else {
         // Energia bassa: il dado si appoggia sulla faccia più vicina.
         body.angVel = vScale(body.angVel, Math.exp(-6 * dt));
@@ -1108,6 +1136,72 @@ function valuesOf(bodies: Body[], groupCount: number): number[] {
   return values.map((v) => (v === 0 ? 100 : v));
 }
 
+/** Proiezione prospettica identica a quella dello shader (fov 34, tilt 0.42). */
+function projectPoint(p: Vec3, rectW: number, rectH: number): [number, number] {
+  const dist = Math.max(rectH, 420) * 1.65;
+  const tilt = 0.42;
+  const center: Vec3 = [rectW * 0.5, 0, rectH * 0.5];
+  const eye: Vec3 = [center[0], dist * Math.cos(tilt), center[2] + dist * Math.sin(tilt)];
+  const f = vNorm(vSub(center, eye));
+  const r = vNorm(vCross(f, [0, 1, 0]));
+  const u = vCross(r, f);
+  const d = vSub(p, eye);
+  const focal = (rectH * 0.5) / Math.tan(0.2967);
+  const zv = vDot(d, f) || 1;
+  return [rectW * 0.5 + (focal * vDot(d, r)) / zv, rectH * 0.5 - (focal * vDot(d, u)) / zv];
+}
+
+let shadowSprite: HTMLCanvasElement | null = null;
+
+/** Ombra di contatto morbida su canvas separato sotto i dadi (repo Luca):
+ *  ellisse che si allarga e schiarisce con l'altezza, nucleo scuro a contatto. */
+function drawContactShadows(
+  shadow: HTMLCanvasElement,
+  bodies: Body[],
+  rectW: number,
+  rectH: number,
+  dpr: number,
+  alpha: number,
+) {
+  const ctx = shadow.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rectW, rectH);
+  if (alpha <= 0) return;
+  if (!shadowSprite) {
+    shadowSprite = document.createElement("canvas");
+    shadowSprite.width = shadowSprite.height = 256;
+    const sc = shadowSprite.getContext("2d");
+    if (sc) {
+      const gr = sc.createRadialGradient(128, 128, 8, 128, 128, 128);
+      gr.addColorStop(0, "rgba(15,9,4,0.85)");
+      gr.addColorStop(0.55, "rgba(15,9,4,0.45)");
+      gr.addColorStop(1, "rgba(15,9,4,0)");
+      sc.fillStyle = gr;
+      sc.fillRect(0, 0, 256, 256);
+    }
+  }
+  ctx.save();
+  for (const body of bodies) {
+    const lift = Math.min(2.2, body.pos[1] / body.radius);
+    const ground = projectPoint([body.pos[0], 0, body.pos[2]], rectW, rectH);
+    const R = body.radius * body.displayScale;
+    const sx = ground[0] + R * (0.07 + lift * 0.16);
+    const sy = ground[1] + R * (0.42 + lift * 0.10);
+    const sr = R * (0.95 + lift * 0.30);
+    const core = Math.exp(-lift * 2.6);
+    ctx.globalAlpha = alpha * Math.max(0.12, 0.55 + core * 0.35 - lift * 0.14);
+    const hh = sr * (0.30 + lift * 0.04);
+    ctx.drawImage(shadowSprite, sx - sr, sy - hh, sr * 2, hh * 2);
+    if (core > 0.05) {
+      ctx.globalAlpha = alpha * 0.45 * core;
+      const cr = R * 0.62;
+      ctx.drawImage(shadowSprite, sx - cr, sy - cr * 0.30, cr * 2, cr * 0.60);
+    }
+  }
+  ctx.restore();
+}
+
 /** Contorno luminoso della faccia sopra (d4: cerchio sull'apice). */
 function drawTopHighlight(
   ring: HTMLCanvasElement,
@@ -1122,14 +1216,7 @@ function drawTopHighlight(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, rectW, rectH);
   if (alpha <= 0) return;
-  const project = (p: Vec3): [number, number] => {
-    let sx = p[0];
-    let sy = p[2] - p[1] * 0.58;
-    const persp = 1 + ((p[2] - rectH * 0.5) * 0.10 + p[1] * 0.20) / Math.max(rectH, 420);
-    sx = rectW * 0.5 + (sx - rectW * 0.5) * persp;
-    sy = rectH * 0.5 + (sy - rectH * 0.5) * persp;
-    return [sx, sy];
-  };
+  const project = (p: Vec3): [number, number] => projectPoint(p, rectW, rectH);
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.lineJoin = "round";
@@ -1249,6 +1336,12 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
   canvas.width = Math.round(rect.width * dpr);
   canvas.height = Math.round(rect.height * dpr);
   canvas.style.cssText = `display:block;width:${rect.width}px;height:${rect.height}px;`;
+  const shadow = document.createElement("canvas");
+  shadow.width = Math.round(rect.width * dpr);
+  shadow.height = Math.round(rect.height * dpr);
+  shadow.style.cssText =
+    `position:absolute;left:0;top:0;display:block;width:${rect.width}px;height:${rect.height}px;`;
+  container.appendChild(shadow);
   container.appendChild(canvas);
   const ring = document.createElement("canvas");
   ring.width = Math.round(rect.width * dpr);
@@ -1288,9 +1381,9 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
       tens: plan.tens,
       radius: bodyRadius,
       pos: [
-        clamp(x, arena.minX + bodyRadius, arena.maxX - bodyRadius),
+        clamp(x, arena.minX + bodyRadius * 1.16, arena.maxX - bodyRadius * 1.16),
         diameter * rand(0.9, 1.35),
-        clamp(z, arena.minZ + bodyRadius, arena.maxZ - bodyRadius),
+        clamp(z, arena.minZ + bodyRadius * 1.16, arena.maxZ - bodyRadius * 1.16),
       ],
       vel: [
         rand(-190, 190) + ((arena.minX + arena.maxX) / 2 - x) * rand(0.4, 0.9),
@@ -1386,13 +1479,14 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
       // Ingrandimento dolce a riposo, restando dentro i bordi della scheda.
       for (const body of bodies) {
         body.displayScale += (1.16 - body.displayScale) * clamp(dt * 6, 0, 1);
-        const r = body.radius * body.displayScale * 1.02;
+        const r = body.radius * body.displayScale * 1.18;
         body.pos[0] = clamp(body.pos[0], arena.minX + r, arena.maxX - r);
         body.pos[2] = clamp(body.pos[2], arena.minZ + r, arena.maxZ - r);
         body.pos[1] = restHeight(body) * body.displayScale;
       }
     }
     renderer.draw(bodies, rect.width, rect.height, 1, resolved);
+    drawContactShadows(shadow, bodies, rect.width, rect.height, dpr, alpha);
     drawTopHighlight(ring, bodies, rect.width, rect.height, dpr, resolved ? alpha : 0);
   };
   raf = requestAnimationFrame(frame);
