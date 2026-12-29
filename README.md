@@ -112,10 +112,11 @@ scheda su un altro telefono o computer.
 | `dati/backup.json` | Backup automatico dei dati di gioco, scritto dalla web app (compare al primo salvataggio con token) |
 | Manuale SRD | SRD 5.2.1 in italiano (405 pagine), collegato alla copia ufficiale D&D Beyond |
 | `data.js` | Dati iniziali di Irath e elenco incantesimi, incorporati |
+| `storia.js` | Storia dettagliata di Irath (prologo, 21 capitoli e appendici luoghi/fili aperti e allineamento sessioni), inserita una sola volta in Diario → Storia di Irath e modificabile; senza la sezione «Oggetti e segni di Irath», luoghi con mappe mantenuti |
 | `party-photos.js` | Foto party fornite da Andrea (Zarak, Thordak, Fiona, Enel, Loki, Otto, Hiril, Boreas), JPEG ridimensionate senza ritaglio e inserite una sola volta nelle schede |
 | `data/seed.json` | Gli stessi dati iniziali in JSON, leggibili e riutilizzabili |
 | `manifest.webmanifest` | Manifest PWA («Diario di Irath», icone, tema) |
-| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v26`, network-first: online arriva subito la versione nuova) |
+| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v27`, network-first: online arriva subito la versione nuova) |
 | `assets.js`, `assets/icon.svg` | Icona, ritratto e sfondo fantasy incorporati come data URI |
 | `app-source/` | Sorgenti completi dell'app originale (client React + server actions + migrazioni), come riferimento |
 

@@ -1,4 +1,10 @@
 /* Diario di Irath — service worker: web app installabile e offline per la sessione.
+   v27: Storia dettagliata di Irath nel Diario (Diario → Storia di Irath):
+   prologo, 21 capitoli e appendici luoghi/fili aperti e allineamento
+   sessioni da storia.js, inseriti una sola volta (marcatore
+   storiaDettagliataAt) e modificabili; correzione occhio perso per prova
+   di coraggio in cambio dell'alabarda Bastione; niente sezione «Oggetti e
+   segni di Irath»; luoghi con mappe esistenti mantenuti.
    v26: foto party fornite da Andrea inserite nelle schede di Zarak, Thordak,
    Fiona, Enel, Loki, Otto, Hiril e Boreas (party-photos.js, JPEG ridimensionate
    lato lungo max 1200px senza ritaglio; inserimento una tantum come
@@ -56,9 +62,9 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v26";
+const CACHE = "diario-irath-v27";
 const ASSETS = [
-  ".", "index.html", "styles.css", "app.js", "data.js", "party-photos.js",
+  ".", "index.html", "styles.css", "app.js", "data.js", "party-photos.js", "storia.js",
   "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",
 ];
 /* Il manuale SRD è collegato alla copia ufficiale D&D Beyond e richiede rete. */

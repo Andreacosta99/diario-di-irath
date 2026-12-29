@@ -401,6 +401,37 @@ function insertDiscordLore(entries, character) {
   });
   character.loreDiscordAt = "2026-12-29";
 }
+/* Storia dettagliata di Irath (2026-12-29, storia.js): prologo, 21 capitoli
+   e appendici approvati da Andrea, inseriti una sola volta nel Diario
+   (marcatore storiaDettagliataAt). Correzione: occhio perso per una prova
+   di coraggio, in cambio l'alabarda Bastione. Niente sezione «Oggetti e
+   segni di Irath»; luoghi con mappe, sessioni, lore, party e note non si
+   toccano. Capitoli modificabili; modifiche/eliminazioni rispettate. */
+function insertStoriaDettagliata(entries, character) {
+  if (character.storiaDettagliataAt) return;
+  const chapters = Array.isArray(window.STORIA_IRATH) ? window.STORIA_IRATH : [];
+  const hasEntry = (title) => entries.some((e) =>
+    e.kind === "storia" && normalizeKey(e.title) === normalizeKey(title));
+  let nextId = entries.reduce((max, e) => Math.max(max, e.id || 0), 0) + 1;
+  chapters.forEach((chapter) => {
+    if (!hasEntry(chapter.title)) {
+      entries.push({ id: nextId++, kind: "storia", title: chapter.title,
+        dateText: chapter.dateText || "", body: chapter.body,
+        extra: chapter.extra || "", mapDataUrl: "", photoDataUrl: "",
+        createdAt: "", updatedAt: "" });
+    }
+  });
+  if (chapters.length) character.storiaDettagliataAt = "2026-12-29";
+}
+function storiaRank(entry) {
+  const text = String(entry.extra || "") + " " + String(entry.title || "");
+  if (/prologo/i.test(text)) return 0;
+  const match = /capitolo\s+(\d+)/i.exec(text);
+  if (match) return Number(match[1]);
+  if (/allineamento/i.test(text)) return 902;
+  if (/appendice/i.test(text)) return 901;
+  return 999;
+}
 const PODCAST_SERIES = [
   { id: "campagna", title: "Campagna — dal punto di vista di Irath",
     intro: "Recap e cronache della campagna raccontati da Irath, dopo ogni sessione.",
@@ -417,6 +448,7 @@ function normalizeState(raw) {
   if (!raw || typeof raw !== "object" || !raw.character || !Array.isArray(raw.entries)) {
     base.entries = dedupeExactEntries(base.entries, base.character);
     insertDiscordLore(base.entries, base.character);
+    insertStoriaDettagliata(base.entries, base.character);
     updatePartyEntries(base.entries, base.character);
     insertPartyPhotos(base.entries, base.character);
     return base;
@@ -512,6 +544,8 @@ function normalizeState(raw) {
     ? raw.character.partyPhotosAt : "";
   character.entriesDedupeAt = typeof raw.character.entriesDedupeAt === "string"
     ? raw.character.entriesDedupeAt : "";
+  character.storiaDettagliataAt = typeof raw.character.storiaDettagliataAt === "string"
+    ? raw.character.storiaDettagliataAt : "";
   character.podcasts = character.podcasts
     .filter((e) => e && typeof e === "object" && e.title)
     .map((e, i) => ({
@@ -553,7 +587,7 @@ function normalizeState(raw) {
   });
   let entries = raw.entries.map((e, i) => ({
     id: typeof e.id === "number" ? e.id : i + 1,
-    kind: ["session", "lore", "party", "note"].includes(e.kind) ? e.kind : "note",
+    kind: ["session", "lore", "party", "note", "storia"].includes(e.kind) ? e.kind : "note",
     title: String(e.title || ""), dateText: String(e.dateText || ""),
     body: String(e.body || ""), extra: String(e.extra || ""),
     mapDataUrl: typeof e.mapDataUrl === "string" && e.mapDataUrl.startsWith("data:image/")
@@ -593,6 +627,7 @@ function normalizeState(raw) {
     character.lendysEventAt = "2026-12-29";
   }
   insertDiscordLore(entries, character);
+  insertStoriaDettagliata(entries, character);
   updatePartyEntries(entries, character);
   insertPartyPhotos(entries, character);
   return { character, entries, state: resources };
@@ -639,8 +674,8 @@ const ui = {
   invError: "", invConfirmDelete: null,
   listEditing: null, listDraft: null, listError: "",
   listConfirmDelete: null, titleConfirmDelete: null,
-  entryQuery: { session: "", lore: "", party: "", note: "" }, entryEditing: null, entryDraft: null, entryError: "", entryConfirmDelete: null,
-  entrySort: { lore: "consigliato", party: "consigliato", note: "consigliato" },
+  entryQuery: { session: "", lore: "", party: "", note: "", storia: "" }, entryEditing: null, entryDraft: null, entryError: "", entryConfirmDelete: null,
+  entrySort: { lore: "consigliato", party: "consigliato", note: "consigliato", storia: "consigliato" },
   partyFilter: "", noteTag: "", entryExpanded: {},
   notesTab: "note", sketchTool: "pen", sketchColor: "#2b2016", sketchWidth: 4,
   sketchStrokes: null, sketchStatus: "", sketchConfirmClear: false,
@@ -3454,7 +3489,8 @@ function indexPage() {
   // Indice: soltanto le 5 sezioni. Il resto vive dentro Diario, Scheda ed Extra.
   const chapters = [
     { page: "diario", title: "Diario",
-      detail: "Sessioni e recap (" + count("session") + "), lore e luoghi (" + count("lore") +
+      detail: "Storia di Irath a capitoli (" + count("storia") + "), sessioni e recap (" +
+        count("session") + "), lore e luoghi (" + count("lore") +
         (maps ? ", " + maps + " con mappa" : "") + "), personaggi e party (" + count("party") +
         "), note e schizzi (" + count("note") + "), podcast della campagna e di equipaggiamento" },
     { page: "irath", title: "Scheda",
@@ -3503,7 +3539,8 @@ function sectionTabs(act, label, value, options) {
 }
 function diarioPage() {
   let body = "";
-  if (ui.diarioSection === "lore") body = entrySection("lore", false);
+  if (ui.diarioSection === "storia") body = entrySection("storia", false);
+  else if (ui.diarioSection === "lore") body = entrySection("lore", false);
   else if (ui.diarioSection === "party") body = entrySection("party", false);
   else if (ui.diarioSection === "note") body = notesSection();
   else if (ui.diarioSection === "podcast") body = podcastSection();
@@ -3513,9 +3550,9 @@ function diarioPage() {
       icon("notebook", 15) + ' Nuova sessione</button></div>' +
       '<p class="small muted" style="text-align:center">Apre il recap di oggi con il modello (luoghi, eventi, bottino, PE, domande aperte): si salva nel diario solo quando scrivi e premi «Salva nel diario». Se annulli, nessuna sessione vuota resta nel diario.</p>'
     : "";
-  return "<div>" + chapterHeading("Diario", "Cronache, lore, compagni, appunti e podcast della campagna.") +
+  return "<div>" + chapterHeading("Diario", "Storia di Irath, cronache, lore, compagni, appunti e podcast della campagna.") +
     sectionTabs("diario-section", "Sezioni del diario", ui.diarioSection, [
-      ["sessioni", "Sessioni e recap"], ["lore", "Lore e luoghi"],
+      ["storia", "Storia di Irath"], ["sessioni", "Sessioni e recap"], ["lore", "Lore e luoghi"],
       ["party", "Personaggi e party"], ["note", "Note e schizzi"], ["podcast", "Podcast"],
     ]) + quick + body + "</div>";
 }
@@ -3627,6 +3664,14 @@ function extraPage() {
     ]) + body + "</div>";
 }
 const ENTRY_CONFIG = {
+  storia: { heading: "Storia di Irath", intro: "Diario in prima persona da paladino, capitolo dopo capitolo: da aggiornare dopo ogni sessione.",
+    emptyTitle: "La storia è ancora da scrivere",
+    emptyText: "Aggiungi il primo capitolo della storia di Irath, dal castello bruciato alla gemma di Lendys.",
+    addLabel: "Aggiungi il primo capitolo", titleLabel: "Titolo del capitolo",
+    titlePlaceholder: "Es. Capitolo 22 — Dopo Oros Vulk", extraLabel: "Capitolo e periodo",
+    extraPlaceholder: "Es. Capitolo 22 · Gennaio 2027",
+    bodyLabel: "Capitolo", bodyPlaceholder: "Scrivi come Irath, in prima persona…",
+    showDate: true, dateAsText: true },
   session: { heading: "Sessioni e recap", intro: "La cronaca delle imprese del party, sessione dopo sessione.",
     emptyTitle: "Nessuna sessione ancora raccontata",
     emptyText: "Quando la prossima sessione finisce, scrivi qui il recap: cosa è successo, chi avete incontrato e il momento che non vuoi dimenticare.",
@@ -3797,7 +3842,7 @@ function entrySection(kind, withHeading) {
   const cfg = ENTRY_CONFIG[kind];
   const entries = state.entries.filter((e) => e.kind === kind);
   const query = ui.entryQuery[kind] || "";
-  const sort = kind === "session" ? "consigliato" : (ui.entrySort[kind] || "consigliato");
+  const sort = (kind === "session" || kind === "storia") ? "consigliato" : (ui.entrySort[kind] || "consigliato");
   const countBy = (values) => {
     const counts = new Map();
     values.filter(Boolean).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1));
@@ -3858,6 +3903,9 @@ function entrySection(kind, withHeading) {
       return partyRank(a) - partyRank(b) ||
         a.title.localeCompare(b.title, "it") || a.id - b.id;
     }
+    if (kind === "storia") {
+      return storiaRank(a) - storiaRank(b) || a.id - b.id;
+    }
     if (kind === "note") {
       const tagA = noteTags(a)[0] || "";
       const tagB = noteTags(b)[0] || "";
@@ -3868,7 +3916,7 @@ function entrySection(kind, withHeading) {
     return a.id - b.id;
   });
   const grouped = (() => {
-    if (cfg.chronological || sort !== "consigliato" || kind === "session") {
+    if (cfg.chronological || sort !== "consigliato" || kind === "session" || kind === "storia") {
       return [{ label: "", entries: visible }];
     }
     const groups = new Map();
@@ -3896,11 +3944,13 @@ function entrySection(kind, withHeading) {
     h += '<div class="entry-search' + (kind !== "session" ? " lore-filters" : "") +
       '"><label class="search-wrap">' + icon("search", 16) +
       '<input class="search-input" type="search" aria-label="' +
-      (kind === "session" ? "Cerca nei riassunti delle sessioni" :
+      (kind === "storia" ? "Cerca nei capitoli della storia" :
+        kind === "session" ? "Cerca nei riassunti delle sessioni" :
         kind === "lore" ? "Cerca in lore e luoghi" :
         kind === "party" ? "Cerca nei personaggi e party" : "Cerca nelle note") +
       '" placeholder="' +
-      (kind === "session" ? "Cerca nei riassunti (luogo, nome, evento)…" :
+      (kind === "storia" ? "Cerca nei capitoli (luogo, nome, evento)…" :
+        kind === "session" ? "Cerca nei riassunti (luogo, nome, evento)…" :
         kind === "lore" ? "Cerca un luogo, una figura, un evento…" :
         kind === "party" ? "Cerca un compagno, ruolo, oggetto…" :
         "Cerca nelle note (titolo, categoria, testo)…") +
@@ -3976,7 +4026,7 @@ function entrySection(kind, withHeading) {
   }
   if (!editing) {
     h += '<div class="add-entry"><button type="button" class="btn btn-red btn-big" data-act="entry-add" data-arg="' +
-      kind + '">' + icon("plus", 18) + " " + esc(entries.length === 0 ? cfg.addLabel : "Aggiungi una voce") + "</button></div>";
+      kind + '">' + icon("plus", 18) + " " + esc(entries.length === 0 ? cfg.addLabel : kind === "storia" ? "Aggiungi un capitolo" : "Aggiungi una voce") + "</button></div>";
   }
   if (editing && ui.entryDraft) {
     const d = ui.entryDraft;
@@ -3989,9 +4039,11 @@ function entrySection(kind, withHeading) {
       '<input class="field" id="' + kind + '-title" maxlength="160" placeholder="' + esc(cfg.titlePlaceholder) +
       '" value="' + esc(d.title) + '" data-draft="entryDraft.title"></div>' +
       (cfg.showDate
-        ? '<div><label class="field-label" for="' + kind + '-date">Data della sessione</label>' +
-          '<input class="field" id="' + kind + '-date" type="date" style="max-width:224px" value="' +
-          esc(d.dateText) + '" data-draft="entryDraft.dateText"></div>'
+        ? '<div><label class="field-label" for="' + kind + '-date">' +
+          (cfg.dateAsText ? "Periodo" : "Data della sessione") + '</label>' +
+          '<input class="field" id="' + kind + '-date" type="' + (cfg.dateAsText ? "text" : "date") +
+          '" style="max-width:224px"' + (cfg.dateAsText ? ' placeholder="Es. Gennaio 2027"' : "") +
+          ' value="' + esc(d.dateText) + '" data-draft="entryDraft.dateText"></div>'
         : "") +
       (cfg.extraLabel && !cfg.extraAsBlock
         ? '<div><label class="field-label" for="' + kind + '-extra">' + esc(cfg.extraLabel) + "</label>" +
@@ -4025,7 +4077,7 @@ function entrySection(kind, withHeading) {
           { day: "numeric", month: "long", year: "numeric" })
       : "";
     const metaParts = [
-      entry.dateText ? formatEntryDate(entry.dateText) : cfg.chronological ? "Prima del 25 marzo 2026" : "",
+      entry.dateText ? formatEntryDate(entry.dateText) : kind === "session" ? "Prima del 25 marzo 2026" : "",
       entry.extra && !cfg.extraAsBlock ? entry.extra : "",
       updated,
     ].filter(Boolean);
@@ -6026,7 +6078,9 @@ try {
   if ((state.character.partyPhotosAt &&
       !(savedRaw && savedRaw.character && savedRaw.character.partyPhotosAt)) ||
       (state.character.entriesDedupeAt &&
-      !(savedRaw && savedRaw.character && savedRaw.character.entriesDedupeAt))) {
+      !(savedRaw && savedRaw.character && savedRaw.character.entriesDedupeAt)) ||
+      (state.character.storiaDettagliataAt &&
+      !(savedRaw && savedRaw.character && savedRaw.character.storiaDettagliataAt))) {
     persist();
   }
 } catch (e) { /* le foto restano visibili e si salvano alla prossima modifica */ }
