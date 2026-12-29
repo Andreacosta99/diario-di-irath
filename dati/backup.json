@@ -130,7 +130,7 @@
         "description": "La migliore armatura non magica del manuale: piastre d'acciaio sagomate e incernierate che coprono tutto il corpo. CA base 18, senza modificatore di Destrezza; richiede Forza 15 (Irath la supera ampiamente; sotto quel punteggio la velocità cala di 3 metri) e impone svantaggio alle prove di Destrezza (Furtività). Chi la indossa senza competenza in armature pesanti ha svantaggio alle prove di Forza e Destrezza e non può lanciare incantesimi: il paladino è competente.\nCome si usa: 10 minuti per indossarla, 5 minuti per toglierla: non è un cambio da fare in combattimento. Calcolo potenziale per Irath: 18 (piastre) + 2 (scudo) + 1 (stile Difesa) + 1 (Pettorale di Corteccia Antica) = CA 22. Segnare «Indossata» in inventario non cambia automaticamente la CA in scheda.\nPeso 32,5 kg · valore di listino 1.500 mo · CA base 18 · Forza 15 · svantaggio a Furtività"
       }
     ],
-    "experiencePoints": 11110,
+    "experiencePoints": 11410,
     "feats": [
       {
         "detail": "da background",
@@ -1363,5 +1363,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-27T17:18:22.533Z"
+  "savedAt": "2026-12-29T13:53:26.490Z"
 }
