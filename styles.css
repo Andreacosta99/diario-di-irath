@@ -1959,3 +1959,9 @@ html,body{max-width:100%;overflow-x:clip}
 .quick-roll .bonus{max-width:52%;text-align:right;overflow-wrap:break-word}
 
 .index-icon svg{stroke:#fff;color:#fff}
+
+/* v72: titolo sottosezione più in basso, + rosso accanto alla lente */
+.chapter-head{margin-top:32px}
+.sf-plus{background:#b42318 !important;border-color:#b42318 !important;color:#fff !important}
+.sf-plus:hover{background:#8f1d14 !important}
+.podcast-series-title{display:flex;align-items:center;gap:8px}

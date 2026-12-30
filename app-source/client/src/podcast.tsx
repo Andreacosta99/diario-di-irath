@@ -315,9 +315,18 @@ export function PodcastSection({
           .sort((a, b) => (b.dateText || "").localeCompare(a.dateText || ""));
         return (
           <section key={series.id} aria-label={`Podcast: ${series.title}`}>
-            <h2 className="ddb-cond flex items-center gap-2 text-[16px] font-bold tracking-[0.04em] uppercase">
+            <h2 className="ddb-cond mt-8 flex items-center gap-2 text-[16px] font-bold tracking-[0.04em] uppercase">
               <Headphones size={18} aria-hidden className="shrink-0 text-[#b42318]" />
               {series.title}
+              <button
+                type="button"
+                onClick={() => startNew(series.id)}
+                aria-label={`Aggiungi episodio alla serie: ${series.title}`}
+                title="Aggiungi episodio"
+                className="search-filter-btn inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#b42318] bg-[#b42318] text-white hover:bg-[#8f1d14]"
+              >
+                <Plus size={16} aria-hidden strokeWidth={2.5} />
+              </button>
             </h2>
             <p className="mt-0.5 text-[14px] text-[#6b6b6b]">{series.intro}</p>
             {episodes.length === 0 && (
@@ -454,14 +463,6 @@ export function PodcastSection({
               ))}
             </ul>
             {draft && draft.id === null && draft.series === series.id && form}
-            <button
-              type="button"
-              onClick={() => startNew(series.id)}
-              aria-label={`Aggiungi episodio alla serie: ${series.title}`}
-              className="ddb-cond mt-3 inline-flex min-h-10 items-center gap-1.5 border border-[#b42318] px-4 py-2 text-[12px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
-            >
-              <Plus size={14} aria-hidden /> Aggiungi episodio
-            </button>
           </section>
         );
       })}

@@ -62,15 +62,17 @@ function SaveBar({
   );
 }
 
-/** «Aggiungi» come riga testuale discreta in fondo al riquadro. */
-function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
+/** Bottone + piccolo accanto al titolo/lente, stessa funzione di «Aggiungi». */
+export function PlusButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="mt-1 flex min-h-9 w-full items-center gap-1.5 px-0.5 text-left text-[13px] font-bold tracking-[0.08em] text-[var(--dim)] uppercase hover:text-[var(--accent)]"
+      aria-label={label}
+      title={label}
+      className="search-filter-btn inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#b42318] bg-[#b42318] text-white hover:bg-[#8f1d14]"
     >
-      <Plus size={14} aria-hidden /> {label}
+      <Plus size={16} aria-hidden strokeWidth={2.5} />
     </button>
   );
 }
@@ -343,7 +345,9 @@ export function ListEditor({
 
   return (
     <section aria-label={title} className={`pbox ${className}`}>
-      <h3 className="plabel">{title}</h3>
+      <h3 className="plabel flex items-center justify-center gap-2">{title}
+        {editing === null && <PlusButton label={addLabel} onClick={startNew} />}
+      </h3>
 
       {columns && items.length > 0 && (
         <div
@@ -474,7 +478,6 @@ export function ListEditor({
         ))}
       </ul>
 
-      {editing === null && <AddRow label={addLabel} onClick={startNew} />}
     </section>
   );
 }
@@ -1077,8 +1080,15 @@ function CustomSpells({
 
   return (
     <div className="mt-6">
-      <h3 className="plabel !text-left !text-[12px] border-b border-[var(--line,var(--border))] pb-0.5">
+      <h3 className="plabel !text-left !text-[12px] flex items-center gap-2 border-b border-[var(--line,var(--border))] pb-0.5">
         Incantesimi personalizzati
+        {editing === null && (
+          <PlusButton label="Aggiungi incantesimo" onClick={() => {
+            setDraft({ id: newId("spell"), name: "", level: 1, school: "", notes: "", prepared: false });
+            setError("");
+            setEditing("new");
+          }} />
+        )}
       </h3>
       <p className="mt-1 text-[14px] italic text-[var(--dim)]">
         Incantesimi homebrew o concessi dal DM: segna il rombo per prepararli.
@@ -1236,16 +1246,6 @@ function CustomSpells({
         ))}
       </ul>
 
-      {editing === null && (
-        <AddRow
-          label="Aggiungi incantesimo"
-          onClick={() => {
-            setDraft({ id: newId("spell"), name: "", level: 1, school: "", notes: "", prepared: false });
-            setError("");
-            setEditing("new");
-          }}
-        />
-      )}
     </div>
   );
 }
@@ -1354,6 +1354,7 @@ export function SearchFilterHeading({
   search,
   filters,
   align = "left",
+  addAction,
   trailing,
   hideTools = false,
   className = "",
@@ -1365,6 +1366,7 @@ export function SearchFilterHeading({
   search: ReactNode;
   filters: ReactNode;
   align?: "left" | "center";
+  addAction?: { label: string; onClick: () => void };
   trailing?: ReactNode;
   hideTools?: boolean;
   className?: string;
@@ -1407,6 +1409,7 @@ export function SearchFilterHeading({
                 <span aria-hidden className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#b42318] ring-2 ring-white" />
               )}
             </button>
+            {addAction && <PlusButton label={addAction.label} onClick={addAction.onClick} />}
           </span>
         )}
         {trailing && <span className="ml-auto shrink-0">{trailing}</span>}

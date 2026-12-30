@@ -2570,6 +2570,7 @@ function ActionsTab({
       {/* 1 · Armi e attacchi: titolo con lente e imbuto piccoli sulla stessa riga */}
       <SearchFilterHeading
         label="azioni"
+        addAction={{ label: "Aggiungi arma", onClick: () => setManaging(true) }}
         forceOpen={Boolean(query)}
         filterActive={filter !== "tutti"}
         className="border-b-2 border-[#e3c7c3] pb-1.5"

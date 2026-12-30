@@ -3649,7 +3649,11 @@ function skillsColumn() {
 /* Lente e imbuto piccoli (32px) sulla stessa riga del titolo, come nello
    Space: la lente apre la ricerca sotto, l'imbuto apre filtri e ordine.
    Entrambi chiusi di default. */
-function sfButtons(id, label, forceOpen, active, hideTools) {
+function plusBtn(act, arg, label) {
+  return '<button type="button" class="sf-btn sf-plus" title="' + esc(label) + '" aria-label="' + esc(label) +
+    '" data-act="' + act + '"' + (arg ? ' data-arg="' + esc(arg) + '"' : "") + '>' + icon("plus", 16) + "</button>";
+}
+function sfButtons(id, label, forceOpen, active, hideTools, addHtml) {
   if (hideTools) return "";
   const searchOpen = forceOpen || (ui.openSearch && ui.openSearch[id]);
   const filterOpen = ui.openFilters && ui.openFilters[id];
@@ -3660,7 +3664,7 @@ function sfButtons(id, label, forceOpen, active, hideTools) {
     '<button type="button" title="Filtri e ordine" class="sf-btn' + (filterOpen || active ? " active" : "") +
     '" aria-expanded="' + !!filterOpen + '" aria-label="' + (filterOpen ? "Chiudi" : "Apri") +
     ' filtri e ordine: ' + label + '" data-act="filter-toggle" data-arg="' + id + '">' + icon("funnel", 15) +
-    (active ? '<span class="sf-dot" aria-hidden="true"></span>' : "") + "</button></span>";
+    (active ? '<span class="sf-dot" aria-hidden="true"></span>' : "") + "</button>" + (addHtml || "") + "</span>";
 }
 function sfPanels(id, forceOpen, searchInner, filterInner, hideTools) {
   if (hideTools) return "";
@@ -3673,7 +3677,7 @@ function searchFilterHeading(id, label, heading, searchInner, filterInner, opts)
   const o = opts || {};
   return '<div class="sf-head' + (o.className ? " " + o.className : "") + '">' +
     '<div class="sf-row' + (o.center ? " sf-center" : "") + '">' + heading +
-    sfButtons(id, label, o.forceOpen, o.active, o.hideTools) + (o.trailing || "") + "</div>" +
+    sfButtons(id, label, o.forceOpen, o.active, o.hideTools, o.add) + (o.trailing || "") + "</div>" +
     sfPanels(id, o.forceOpen, searchInner, filterInner, o.hideTools) + "</div>";
 }
 function defensesPanel() {
@@ -3860,7 +3864,7 @@ function actionsTab() {
       filters.map(([id, label]) => '<button type="button" class="chip' + (filter === id ? " active" : "") +
         '" aria-pressed="' + (filter === id) + '" data-act="action-filter" data-arg="' + id + '">' + label + "</button>").join("") +
       "</div>",
-    { forceOpen: !!ui.actionQuery, active: filter !== "tutti", className: "actions-head",
+    { forceOpen: !!ui.actionQuery, active: filter !== "tutti", className: "actions-head", add: plusBtn("manage-weapons", "", "Aggiungi arma"),
       trailing: '<button type="button" class="manage-link" aria-expanded="' + ui.managingWeapons +
         '" data-act="manage-weapons">Gestisci personalizzato</button>' });
   if (ui.managingWeapons) {
@@ -4115,7 +4119,7 @@ function customSpellsSection() {
   const c = C();
   const spells = c.customSpells;
   let h = '<div style="margin-top:24px"><h3 class="label" style="font-size:12px;border-bottom:1px solid var(--red);padding-bottom:2px">' +
-    "Incantesimi personalizzati</h3>" +
+    "Incantesimi personalizzati " + (ui.customEditing === null ? plusBtn("custom-add", "", "Aggiungi incantesimo") : "") + "</h3>" +
     '<p class="small" style="margin:4px 0 0;font-style:italic;color:#555">Incantesimi homebrew o concessi dal DM: segna il rombo per prepararli.</p>';
   if (ui.customEditing !== null && ui.customDraft) {
     const d = ui.customDraft;
@@ -4161,7 +4165,7 @@ function customSpellsSection() {
         '<button type="button" class="btn" data-act="custom-delete-cancel">Annulla</button></div>'
       : "") + "</li>").join("") + "</ul>";
   if (ui.customEditing === null) {
-    h += '<button type="button" class="add-row" data-act="custom-add">' + icon("plus", 14) + " Aggiungi incantesimo</button>";
+
   }
   return h + "</div>";
 }
@@ -4301,7 +4305,8 @@ function spellsTab() {
 /* ---------- Liste modificabili (privilegi, tratti, talenti, resistenze, armi) ---------- */
 function listEditor(listKey, title, items, nameLabel, detailLabel, extraLabel, addLabel, emptyText, columns) {
   const editing = ui.listEditing && ui.listEditing.listKey === listKey ? ui.listEditing : null;
-  let h = '<section class="pbox list-box" aria-label="' + esc(title) + '"><h3 class="plabel">' + esc(title) + "</h3>";
+  let h = '<section class="pbox list-box" aria-label="' + esc(title) + '"><h3 class="plabel" style="display:flex;align-items:center;justify-content:center;gap:8px">' + esc(title) +
+    (editing === null ? plusBtn("list-add", listKey, addLabel) : "") + "</h3>";
   if (columns && items.length) {
     h += '<div aria-hidden="true" style="margin-top:6px;display:none" class="list-cols-head"></div>';
   }
@@ -4338,10 +4343,6 @@ function listEditor(listKey, title, items, nameLabel, detailLabel, extraLabel, a
         '<button type="button" class="btn btn-red" data-act="list-delete-confirm" data-arg="' + listKey + ":" + esc(item.id) + '">Sì, elimina</button>' +
         '<button type="button" class="btn" data-act="list-delete-cancel">Annulla</button></div>'
       : "") + "</li>").join("") + "</ul>";
-  if (editing === null) {
-    h += '<button type="button" class="add-row" data-act="list-add" data-arg="' + listKey + '">' +
-      icon("plus", 14) + " " + esc(addLabel) + "</button>";
-  }
   return h + "</section>";
 }
 function featuresTab() {
@@ -4508,7 +4509,7 @@ function inventoryTab() {
           '<button type="button" class="inv-filter' + (ui.invFilter === cat ? " active" : "") +
           '" aria-pressed="' + (ui.invFilter === cat) + '" data-act="inv-filter" data-arg="' + esc(cat) + '">' +
           esc(cat) + ' <span class="n">(' + countFor(cat) + ")</span></button>").join("") + "</div>",
-      { forceOpen: !!ui.invQuery, active: ui.invFilter !== "Tutti" }) +
+      { forceOpen: !!ui.invQuery, active: ui.invFilter !== "Tutti", add: plusBtn("inv-add", "", "Aggiungi oggetto") }) +
     '<div class="coins">' +
     coin("gold", "MO", "Monete d'oro", true) +
     '<span class="gold-label">monete d\'oro</span><span class="others">' +
@@ -4654,7 +4655,7 @@ function inventoryTab() {
       '<div class="save-bar"><button type="submit" class="btn btn-red">' + icon("check", 14) + " Aggiungi all'inventario</button>" +
       '<button type="button" class="btn" data-act="inv-add-cancel">' + icon("x", 14) + " Annulla</button></div></form>";
   } else {
-    h += '<button type="button" class="add-object" data-act="inv-add">' + icon("plus", 14) + " Aggiungi oggetto</button>";
+
   }
   return h + "</section>";
 }
@@ -5478,8 +5479,7 @@ function indexPage() {
       '<span class="name">' + esc(t.name) + "</span>" +
       (r.theme === t.id ? '<span class="inuse">' + icon("check", 13) + " in uso</span>" : "") + "</button>").join("") +
     "</div></div>" +
-    '<div class="sessione-actions" style="margin-top:16px">' +
-    '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 15) + ' Nuova sessione</button></div>';
+    '<div class="sessione-actions" style="margin-top:16px">' + plusBtn("new-session", "", "Nuova sessione") + "</div>";
   return h;
 }
 function sectionTabs(act, label, value, options) {
@@ -5497,10 +5497,7 @@ function diarioPage() {
   else if (ui.diarioSection === "note") body = notesSection();
   else if (ui.diarioSection === "podcast") body = podcastSection();
   else body = entrySection("session", false);
-  const quick = ui.diarioSection === "sessioni"
-    ? '<div class="sessione-actions"><button type="button" class="btn btn-red" data-act="new-session">' +
-      icon("notebook", 15) + ' Nuova sessione</button></div>'
-    : "";
+  const quick = "";
   return "<div>" + chapterHeading("Diario") +
     sectionTabs("diario-section", "Sezioni del diario", ui.diarioSection, [
       ["storia", "Storia di Irath"], ["sessioni", "Sessioni e recap"], ["lore", "Lore e luoghi"],
@@ -5588,7 +5585,8 @@ function podcastSection() {
     const episodes = (c.podcasts || []).filter((e) => e.series === series.id).slice()
       .sort((a, b) => String(b.dateText || "").localeCompare(String(a.dateText || "")));
     h += '<section aria-label="Podcast: ' + esc(series.title) + '" class="podcast-series">' +
-      '<h2 class="podcast-series-title">' + icon("headphones", 18) + " " + esc(series.title) + "</h2>" +
+      '<h2 class="podcast-series-title" style="margin-top:32px">' + icon("headphones", 18) + " " + esc(series.title) + " " +
+      plusBtn("podcast-add", series.id, "Aggiungi episodio alla serie: " + series.title) + "</h2>" +
       '<p class="podcast-series-intro">' + esc(series.intro) + "</p>";
     if (episodes.length === 0) {
       h += '<p class="podcast-empty">' + esc(series.empty) + "</p>";
@@ -5651,10 +5649,7 @@ function podcastSection() {
     if (ui.podcastDraft && !ui.podcastDraft.id && ui.podcastDraft.series === series.id) {
       h += podcastFormHtml();
     }
-    h += '<button type="button" class="btn btn-outline-red" style="margin-top:12px" ' +
-      'aria-label="Aggiungi episodio alla serie: ' + esc(series.title) +
-      '" data-act="podcast-add" data-arg="' + series.id + '">' +
-      icon("plus", 14) + " Aggiungi episodio</button></section>";
+    h += "</section>";
   });
   return h + "</div>";
 }
@@ -5662,7 +5657,7 @@ function extraPage() {
   const body = ui.extraSection === "backup"
     ? "<div>" + backupPanel() +
       '<div class="sessione-actions" style="margin-top:12px">' +
-      '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 14) + ' Nuova sessione</button>' +
+      plusBtn("new-session", "", "Nuova sessione") +
       '<button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></div></div>'
     : progressionPage();
   return "<div>" + chapterHeading("Extra") +
@@ -6015,7 +6010,8 @@ function entrySection(kind, withHeading) {
       h += '<div class="chapter-head">' +
         searchFilterHeading("diario-" + kind, cfg.heading || "voci del diario",
           "<h1>" + esc(cfg.heading || "") + "</h1>", sh, fh,
-          { center: true, forceOpen: !!query, active: hasActiveFilters, hideTools: !!editing }) +
+          { center: true, forceOpen: !!query, active: hasActiveFilters, hideTools: !!editing,
+            add: editing ? "" : plusBtn("entry-add", kind, entries.length === 0 ? cfg.addLabel : kind === "storia" ? "Aggiungi un capitolo" : kind === "session" ? "Nuova sessione" : "Aggiungi una voce") }) +
         (cfg.intro ? "<p>" + esc(cfg.intro) + "</p>" : "") + ornament() + "</div>";
     }
     if (!editing) {
@@ -6025,10 +6021,6 @@ function entrySection(kind, withHeading) {
         ". Non ho cancellato nulla: confronta le voci con lo stesso titolo ed elimina solo quella in più, se serve.</p>";
     }
     }
-  }
-  if (!editing) {
-    h += '<div class="add-entry"><button type="button" class="btn btn-red btn-big" data-act="entry-add" data-arg="' +
-      kind + '">' + icon("plus", 18) + " " + esc(entries.length === 0 ? cfg.addLabel : kind === "storia" ? "Aggiungi un capitolo" : "Aggiungi una voce") + "</button></div>";
   }
   if (editing && ui.entryDraft) {
     const d = ui.entryDraft;
@@ -8585,9 +8577,9 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v71")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v72")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v71", "1");
+    sessionStorage.setItem("sw-reloaded-v72", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {

@@ -993,3 +993,10 @@ Correzione v71: la verifica live v70 ha trovato i pulsanti Tiri rapidi
 vuoti nella web app (return a capo, ASI) e icone Indice non visibili;
 corretti e ripubblicati come asset v71 perché GitHub Pages serviva
 ancora il vecchio app-v70.js dalla cache. Contenuti v70 invariati.
+
+## v72 — Titoli più in basso, + accanto alla lente (2026-12-30)
+
+- Backup completo v71 prima (`rollback-2026-12-30-1556-repo-v71-completa`, 118 file; Space `rollback-2026-12-30-1556-v71-pre-titoli`), hash file protetti prima/dopo identici, solo codice interfaccia.
+- Sottosezioni Diario (Storia/Sessioni/Lore/Party/Note/Podcast): titolo spostato più in basso (`mt-8`/32px), icone lente/imbuto/+ piccole stessa riga titolo; via bottoni testuali Aggiungi/Nuova, sostituiti dal + accanto alla lente con stessa funzione (aria-label completo).
+- Stesso pattern dove l'aggiunta esiste: Azioni (+ Aggiungi arma), Inventario (+ Aggiungi oggetto), liste Tratti/Background/Note/Famiglio (ListEditor + accanto al titolo), Incantesimi personalizzati (+ accanto al titolo), Indice/Extra (+ Nuova sessione). Nessun + inventato in Manuale/Dadi.
+- Asset/cache v72, nessuna etichetta Versione visibile.

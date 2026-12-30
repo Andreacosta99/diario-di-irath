@@ -654,6 +654,7 @@ export function InventorySection({
       {/* Titolo con lente e imbuto piccoli sulla stessa riga */}
       <SearchFilterHeading
         label="inventario"
+        addAction={{ label: "Aggiungi oggetto", onClick: () => setAdding(true) }}
         forceOpen={Boolean(query)}
         filterActive={filter !== "Tutti"}
         className="mt-3"
@@ -1116,15 +1117,7 @@ export function InventorySection({
             </button>
           </div>
         </form>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="mt-3 flex min-h-11 w-full items-center gap-1.5 border border-dashed border-[#999] px-3 text-left text-[13.5px] font-bold tracking-[0.08em] text-[#333] uppercase hover:border-[#b42318] hover:text-[#b42318]"
-        >
-          <Plus size={14} aria-hidden /> Aggiungi oggetto
-        </button>
-      )}
+      ) : null}
     </section>
   );
 }

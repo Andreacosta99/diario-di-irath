@@ -27,7 +27,7 @@ import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import iconImage from "./assets/irath-icona.jpg";
 import portraitImage from "./assets/irath-ritratto.jpg";
-import { ProgressionPage, SearchFilterHeading, type Character } from "./editable";
+import { PlusButton, ProgressionPage, SearchFilterHeading, type Character } from "./editable";
 import { ManualPage } from "./manuale";
 import { DiaryBackdrop, SchedaPage, type SchedaTabId } from "./scheda";
 import { downloadSchedaPdf } from "./export-pdf";
@@ -744,13 +744,7 @@ function IndexPage({
       </nav>
 
       <div className="mt-3 flex flex-wrap justify-center gap-2">
-        <button
-          type="button"
-          onClick={onNewSession}
-          className="ddb-cond inline-flex min-h-11 items-center gap-2 border border-[#b42318] px-6 py-2.5 text-[13px] font-bold tracking-[0.07em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
-        >
-          <NotebookPen size={16} aria-hidden /> Nuova sessione
-        </button>
+        <PlusButton label="Nuova sessione" onClick={onNewSession} />
       </div>
 
       <Ornament />
@@ -911,16 +905,6 @@ function DiarioPage({
       )}
       {section === "sessioni" && (
         <>
-        <div className="mb-4 text-center">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={onNewSession}
-            className="ddb-cond inline-flex min-h-11 items-center gap-2 bg-[#b42318] px-6 py-2.5 text-[13px] font-bold tracking-[0.07em] text-white uppercase hover:bg-[#8f1d14] disabled:opacity-50"
-          >
-            <NotebookPen size={16} aria-hidden /> Nuova sessione
-          </button>
-        </div>
         <EntrySection
           kind="session"
           heading="Sessioni e recap"
@@ -1074,13 +1058,7 @@ function ExtraPage({
               monete e PE), senza toccare famiglio, mappe e note.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={onNewSession}
-                className="ddb-cond inline-flex min-h-10 items-center gap-2 border border-[#b42318] px-4 py-2 text-[12px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
-              >
-                <NotebookPen size={14} aria-hidden /> Nuova sessione
-              </button>
+              <PlusButton label="Nuova sessione" onClick={onNewSession} />
             </div>
             <button
               type="button"
@@ -1539,6 +1517,8 @@ function EntrySection({
           <SearchFilterHeading
             label={heading}
             align="center"
+            className="mt-8"
+            addAction={editing === null ? { label: entries.length === 0 ? addLabel : kind === "storia" ? "Aggiungi un capitolo" : kind === "session" ? "Nuova sessione" : "Aggiungi una voce", onClick: startNew } : undefined}
             forceOpen={Boolean(query)}
             filterActive={hasActiveFilters}
             hideTools={editing !== null}
@@ -1702,17 +1682,6 @@ function EntrySection({
         </div>
       )}
 
-      {editing === null && (
-        <div className="mb-5 text-center">
-          <button
-            type="button"
-            onClick={startNew}
-            className="ddb-cond inline-flex min-h-10 items-center gap-2 bg-[#b42318] px-6 py-2 text-[12.5px] font-bold tracking-[0.07em] text-white uppercase hover:bg-[#8f1d14]"
-          >
-            <Plus size={18} aria-hidden /> {entries.length === 0 ? addLabel : kind === "storia" ? "Aggiungi un capitolo" : "Aggiungi una voce"}
-          </button>
-        </div>
-      )}
 
       {editing !== null && (
         <form
