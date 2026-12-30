@@ -48,27 +48,3 @@ Il codice originale da cui viene generata la web app:
 2. Le modifiche alla scheda si salvano nel browser; con il backup GitHub attivo vengono scritte in `dati/backup.json` e all'apertura la web app avvisa se il backup è più recente dei dati locali.
 3. La pagina Manuale cerca nell'indice del Manuale del Giocatore e apre la lettura sul Drive del proprietario; l'SRD si legge direttamente nel Diario.
 4. A ogni nuova versione cambiano i nomi `app-vNN.js`/`styles-vNN.css` e la cache in `sw.js`, e i file delle versioni vecchie vengono rimossi.
-
-## v58 — Integrazione libri del Master (30/12/2026)
-
-Passato giovanile di Irath e dettagli narrativi nuovi nei capitoli esistenti,
-dossier compagni nelle schede party, con le esclusioni decise da Andrea.
-Podcast invariato in questa versione.
-
-## v58 — Cenere fredda visibile anche con dati locali (30/12/2026)
-
-Integrazioni incluse in `storia.js` e seed, migrazione client idempotente che inserisce capitoli mancanti e salva subito lo stato migrato. Podcast invariato.
-
-## v58 — Niente appendice, cenere fredda in testa al Capitolo 1 (30/12/2026)
-
-Appendice e «Ciò che resta da fare» rimossi anche dai dati locali; Capitolo 1 intitolato al giorno della cenere fredda con testo all'inizio. Podcast invariato.
-
-## v59 — Danni con bonus, padronanze, podcast aggiornato (30/12/2026)
-
-Danni armi con Forza +6 (competenza solo a colpire): Bastione 1d10+6 più
-attacco bonus del talento Maestro delle Armi su Asta (colpire +9, danni
-1d4+6 contundente separati), Astro 1d8+6 + 1d6 freddo, Spezzamontagne
-2d6+7, Artigli 1d4+6; alert con scomposizione. Sotto ogni arma proprietà
-e padronanza SRD modificabili (Alabarda Doppio fendente, Spada lunga
-Fiaccare, Maglio Rovesciamento). Podcast rigenerato dalla storia v58
-(16 minuti e 45 secondi) come unico episodio.
