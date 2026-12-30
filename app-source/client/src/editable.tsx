@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, ChevronDown, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Filter, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import type { ApiResponse } from "./api";
@@ -854,7 +854,7 @@ export function SpellsSection({
             className="w-full bg-transparent py-1 pr-1 pl-6 text-[16px] outline-none placeholder:italic placeholder:text-[var(--dim)]"
           />
         </label>
-        <div className="flex flex-wrap gap-x-3" role="group" aria-label="Filtra gli incantesimi">
+        <FilterPanel label="incantesimi" active={filter !== "tutti"}><div className="flex flex-wrap gap-x-3" role="group" aria-label="Filtra gli incantesimi">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -870,7 +870,7 @@ export function SpellsSection({
               {f.label}
             </button>
           ))}
-        </div>
+        </div></FilterPanel>
       </div>
 
       {[1, 2, 3, 4, 5].map((spellLevel) => {
@@ -1340,3 +1340,17 @@ export function SectionHelp({ title, items }: { title: string; items: { label: s
   );
 }
 
+
+export function FilterPanel({ label, active, children }: { label: string; active?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-2">
+      <button type="button" aria-expanded={open} aria-label={`${open ? "Chiudi" : "Apri"} filtri e ordine: ${label}`}
+        onClick={() => setOpen((v) => !v)}
+        className={`ddb-cond inline-flex min-h-10 items-center gap-1.5 border px-3 py-1.5 text-[11.5px] font-bold tracking-[0.06em] uppercase ${active ? "border-[#b42318] bg-[#b42318] text-white" : "border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318]"}`}>
+        <Filter size={15} aria-hidden /> Filtri e ordine {active ? "• attivi" : ""} {open ? "▴" : "▾"}
+      </button>
+      {open && <div className="mt-2 border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5">{children}</div>}
+    </div>
+  );
+}

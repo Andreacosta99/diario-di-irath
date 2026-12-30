@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
-import { Diamond, InlineNumber, InlineText, SectionHelp, newId, type Character } from "./editable";
+import { Diamond, FilterPanel, InlineNumber, InlineText, SectionHelp, newId, type Character } from "./editable";
 import { itemDescription } from "./oggetti-descrizioni";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -673,7 +673,7 @@ export function InventorySection({
           {visible.length} di {rows.length} oggetti
         </span>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Filtra l'inventario per categoria">
+      <FilterPanel label="inventario" active={filter !== "Tutti"}><div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra l'inventario per categoria">
         {(["Tutti", ...INVENTORY_CATEGORIES] as const).map((c) => (
           <button
             key={c}
@@ -689,7 +689,7 @@ export function InventorySection({
             {c} <span className="opacity-75">({countFor(c)})</span>
           </button>
         ))}
-      </div>
+      </div></FilterPanel>
 
       {/* Intestazione tabella in stile scheda digitale */}
       <div

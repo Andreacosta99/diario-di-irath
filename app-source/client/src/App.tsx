@@ -29,7 +29,7 @@ import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import iconImage from "./assets/irath-icona.jpg";
 import portraitImage from "./assets/irath-ritratto.jpg";
-import { ProgressionPage, type Character } from "./editable";
+import { FilterPanel, ProgressionPage, type Character } from "./editable";
 import { ManualPage } from "./manuale";
 import { DiaryBackdrop, SchedaPage, type SchedaTabId } from "./scheda";
 import { downloadSchedaPdf } from "./export-pdf";
@@ -459,7 +459,7 @@ export function App() {
           onGo={(next) => goPage(next)}
         />
 
-        <div className="mx-auto w-full max-w-[1240px] px-2 pt-3.5 pb-24 sm:px-3.5">
+        <div className="mx-auto w-full max-w-[1100px] px-3 pt-4 pb-24 sm:px-8">
           {notice && (
             <div role="status" className="ddb-panel mb-2 flex items-center justify-between gap-3 px-3 py-1.5 text-[14px]">
               <span>{notice}</span>
@@ -1365,7 +1365,7 @@ function EntrySection({
       );
     }
     return [...filtered].sort((a, b) => {
-      if (chronological) {
+      if (chronological && sort === "consigliato") {
         const ka = /^\d{4}-\d{2}-\d{2}$/.test(a.dateText) ? a.dateText : "";
         const kb = /^\d{4}-\d{2}-\d{2}$/.test(b.dateText) ? b.dateText : "";
         return ka.localeCompare(kb) || a.id - b.id;
@@ -1564,8 +1564,7 @@ function EntrySection({
               className="w-full rounded-[3px] border border-[#d9d9d9] bg-white py-2 pr-3 pl-9 text-[15px] outline-none placeholder:text-[#9a9a9a] focus:border-[#b42318]"
             />
           </label>
-          {kind !== "session" && (
-            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+          {(<FilterPanel label="voci del diario" active={hasActiveFilters}><div className="flex flex-wrap items-center justify-center gap-2">
               {kind === "lore" && (
                 <>
                   <label className="flex items-center gap-1.5 text-[13.5px] font-semibold">
@@ -1672,7 +1671,7 @@ function EntrySection({
                   Azzera filtri
                 </button>
               )}
-            </div>
+            </div></FilterPanel>
           )}
           <p className="mt-1 text-center text-[13px] text-[#6b6b6b]" role="status">
             {visibleEntries.length} {visibleEntries.length === 1 ? "voce" : "voci"}

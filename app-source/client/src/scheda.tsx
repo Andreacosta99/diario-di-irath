@@ -25,6 +25,7 @@ import bgImage from "./assets/scheda-bg.webp";
 import {
   CharacterForm,
   Diamond,
+  FilterPanel,
   InlineNumber,
   InlineText,
   ListEditor,
@@ -273,7 +274,7 @@ export function SchedaPage({
   const [editingSkills, setEditingSkills] = useState(false);
   const [editingSaves, setEditingSaves] = useState(false);
   const [sensesHelp, setSensesHelp] = useState(false);
-  const [caOpen, setCaOpen] = useState(true);
+  const [caOpen, setCaOpen] = useState(false);
 
   const row = progressionFor(character.level);
   const save = (patch: Partial<Character>) => onSaveCharacter({ ...character, ...patch });
@@ -2305,7 +2306,7 @@ function ChannelDivinitySection({
   onPatch: (patch: Patch) => void;
   onSaveCharacter: (patch: Partial<Character>) => void;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const row = progressionFor(character.level);
   const total = row.channel;
   const remaining = Math.min(state.channelDivinity, total);
@@ -2542,7 +2543,7 @@ function ActionsTab({
 
   return (
     <div>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra le azioni">
+      <FilterPanel label="azioni" active={filter !== "tutti"}><div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra le azioni">
         {ACTION_FILTERS.map((f) => (
           <button
             key={f.id}
@@ -2556,7 +2557,7 @@ function ActionsTab({
             {f.label}
           </button>
         ))}
-      </div>
+      </div></FilterPanel>
 
       {/* 1 · Armi e attacchi: unica sezione con tabella attacchi e gestione armi */}
       {(showWeapons || managing) && (

@@ -3646,6 +3646,10 @@ function skillsColumn() {
     '" data-act="skills-edit">' + icon("pencil", 13) + "</button></h2>" + sectionHelp("Condizioni", [["Competenza","bonus +3 aggiunto a tiri salvezza e abilità in cui sei competente."],["Vantaggio / Svantaggio","V: tiri 2d20 e tieni il più alto. S: tiri 2d20 e tieni il più basso."],["CA · Iniziativa · Velocità","CA: numero da eguagliare per colpirti. Iniziativa: ordine in combattimento. Velocità: metri per turno."]]) + "</section>";
   return h;
 }
+function filterPanel(id, label, active, inner) {
+  const open = ui.openFilters && ui.openFilters[id];
+  return '<div style="margin-top:8px"><button type="button" class="filter-toggle' + (active ? " active" : "") + '" aria-expanded="' + !!open + '" aria-label="' + (open ? "Chiudi" : "Apri") + ' filtri e ordine: ' + label + '" data-act="filter-toggle" data-arg="' + id + '">⧩ Filtri e ordine' + (active ? " • attivi" : "") + (open ? " ▴" : " ▾") + '</button>' + (open ? '<div class="filter-panel">' + inner + '</div>' : "") + '</div>';
+}
 function defensesPanel() {
   const c = C();
   let h = '<section class="panel defenses" aria-label="Difese e condizioni"><div class="half">' +
@@ -3697,8 +3701,8 @@ function initiativeArmor() {
     '<div class="shield"><svg aria-hidden="true" viewBox="0 0 78 86"><path d="M39 2 L74 10 V42 C74 63 59 77 39 84 C19 77 4 63 4 42 V10 Z" fill="#fff" stroke="#b42318" stroke-width="2"/></svg>' +
     '<div class="inner">' + inlineNumber("Classe Armatura", c.armorClass, 0, 99, "armor-class") +
     '<p class="label">Classe</p></div></div>' +
-    '<button type="button" aria-expanded="' + (ui.caOpen !== false) + '" aria-label="Espandi o chiudi il box cosa influenza la Classe Armatura" data-act="ca-toggle" style="margin-top:4px;width:150px;height:28px;border:1px solid #d9a49e;border-radius:3px;background:#fff;font-size:11px;font-weight:700;color:#8f1d14">Cosa influenza la CA ' + (ui.caOpen !== false ? "▴" : "▾") + '</button>' +
-    (ui.caOpen !== false ? '<textarea aria-label="Cosa influenza la Classe Armatura" data-field="armor-note" oninput="this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" maxlength="500" rows="' + Math.max(2, Math.ceil((c.armorNote.length || 1) / 22)) + '" style="margin-top:4px;width:150px;resize:none;overflow:hidden;border:1px solid #d9a49e;border-radius:3px;background:#fff;padding:4px 6px;text-align:center;font-size:11.5px;line-height:1.35;color:#555">' + esc(c.armorNote) + '</textarea>' : '') + '</div>';
+    '<button type="button" aria-expanded="' + (ui.caOpen === true) + '" aria-label="Espandi o chiudi il box cosa influenza la Classe Armatura" data-act="ca-toggle" style="margin-top:4px;width:150px;height:28px;border:1px solid #d9a49e;border-radius:3px;background:#fff;font-size:11px;font-weight:700;color:#8f1d14">Cosa influenza la CA ' + (ui.caOpen === true ? "▴" : "▾") + '</button>' +
+    (ui.caOpen === true ? '<textarea aria-label="Cosa influenza la Classe Armatura" data-field="armor-note" oninput="this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" maxlength="500" rows="' + Math.max(2, Math.ceil((c.armorNote.length || 1) / 22)) + '" style="margin-top:4px;width:150px;resize:none;overflow:hidden;border:1px solid #d9a49e;border-radius:3px;background:#fff;padding:4px 6px;text-align:center;font-size:11.5px;line-height:1.35;color:#555">' + esc(c.armorNote) + '</textarea>' : '') + '</div>';
 }
 
 /* ---------- Scheda: tab Azioni e Incanalare Divinità ---------- */
@@ -3806,10 +3810,10 @@ function actionsTab() {
   const filters = [["tutti", "Tutti"], ["attacco", "Attacco"], ["azione", "Azione"],
     ["azione bonus", "Azione bonus"], ["reazione", "Reazione"], ["altro", "Altro"],
     ["uso limitato", "Uso limitato"]];
-  let h = '<div><div class="chip-row" role="group" aria-label="Filtra le azioni">' +
+  let h = '<div>' + filterPanel("azioni", "azioni", filter !== "tutti", '<div class="chip-row" role="group" aria-label="Filtra le azioni">' +
     filters.map(([id, label]) => '<button type="button" class="chip' + (filter === id ? " active" : "") +
       '" aria-pressed="' + (filter === id) + '" data-act="action-filter" data-arg="' + id + '">' + label + "</button>").join("") +
-    "</div>" +
+    "</div>") +
     ((showWeapons || ui.managingWeapons)
       ? '<div class="actions-head"><h3><span class="kind">Armi e attacchi</span><span style="color:#444"> • Attacchi per azione: ' +
     (c.level >= 5 ? 2 : 1) + '</span>' + sectionHelp("Azioni", [["Azione","nel tuo turno: movimento, un'azione, eventuale azione bonus e una reazione per round."],["Attacco Extra","dal livello 5 attacchi due volte con l'azione di Attacco."],["A colpire / Danni","a colpire 1d20 + Forza + competenza; ai danni solo Forza (competenza no)."]]) + '</h3><button type="button" class="manage-link" aria-expanded="' +
@@ -4138,10 +4142,10 @@ function spellsSection() {
     '<div class="spell-toolbar"><label class="search-wrap">' + icon("search", 15) +
     '<input class="spell-search" type="search" aria-label="Cerca un incantesimo" placeholder="Cerca un incantesimo…" value="' +
     esc(ui.spellQuery) + '" data-search="spellQuery"></label>' +
-    '<div class="spell-filters" role="group" aria-label="Filtra gli incantesimi">' +
+    filterPanel("incantesimi", "incantesimi", ui.spellFilter !== "tutti", '<div class="spell-filters" role="group" aria-label="Filtra gli incantesimi">' +
     filters.map(([id, label]) => '<button type="button" class="spell-filter' + (ui.spellFilter === id ? " active" : "") +
       '" aria-pressed="' + (ui.spellFilter === id) + '" data-act="spell-filter" data-arg="' + id + '">' + label + "</button>").join("") +
-    "</div></div>";
+    "</div>") + "</div>";
   let anyVisible = false;
   [1, 2, 3, 4, 5].forEach((spellLevel) => {
     const spells = PALADIN_SPELLS.filter((s) => s.level === spellLevel && matches(s));
@@ -4428,11 +4432,11 @@ function inventoryTab() {
     '<input class="search-input" type="search" aria-label="Cerca un oggetto nell\'inventario" placeholder="Cerca un oggetto…" value="' +
     esc(ui.invQuery) + '" data-search="invQuery"></label>' +
     '<span class="inv-count" role="status">' + visible.length + " di " + rows.length + " oggetti</span></div>" +
-    '<div class="inv-filters" role="group" aria-label="Filtra l\'inventario per categoria">' +
+    filterPanel("inventario", "inventario", ui.invFilter !== "Tutti", '<div class="inv-filters" role="group" aria-label="Filtra l\'inventario per categoria">' +
     ["Tutti"].concat(INVENTORY_CATEGORIES).map((cat) =>
       '<button type="button" class="inv-filter' + (ui.invFilter === cat ? " active" : "") +
       '" aria-pressed="' + (ui.invFilter === cat) + '" data-act="inv-filter" data-arg="' + esc(cat) + '">' +
-      esc(cat) + ' <span class="n">(' + countFor(cat) + ")</span></button>").join("") + "</div>" +
+      esc(cat) + ' <span class="n">(' + countFor(cat) + ")</span></button>").join("") + "</div>") +
     '<div class="inv-head" aria-hidden="true"><span class="label">Oggetto</span><span class="label state">Stato</span></div>';
   if (visible.length === 0) {
     h += '<p class="center muted" style="padding:16px 0;font-size:14.5px">Nessun oggetto' +
@@ -5501,7 +5505,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v64</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v65</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -5885,10 +5889,10 @@ function entrySection(kind, withHeading) {
         kind === "party" ? "Cerca un compagno, ruolo, oggetto…" :
         "Cerca nelle note (titolo, categoria, testo)…") +
       '" value="' + esc(query) + '" data-search="entryQuery.' + kind + '"></label>';
-    if (kind !== "session") {
-      h += '<div class="lore-filter-row">';
+    if (true) {
+      let fh = '<div class="lore-filter-row">';
       if (kind === "lore") {
-        h += '<label class="lore-filter">Tipo <select aria-label="Filtra per tipo" data-lore-filter="loreType">' +
+        fh += '<label class="lore-filter">Tipo <select aria-label="Filtra per tipo" data-lore-filter="loreType">' +
           '<option value="">Tutti i tipi (' + entries.length + ')</option>' +
           loreTypes.map(([t, count]) => '<option value="' + esc(t) + '"' +
             (ui.loreType === t ? " selected" : "") + ">" + esc(t) + " (" + count + ")</option>").join("") +
@@ -5904,7 +5908,7 @@ function entrySection(kind, withHeading) {
           (ui.loreOnlyMaps ? " checked" : "") + "> Solo con mappa</label>";
       }
       if (kind === "party") {
-        h += '<label class="lore-filter">Gruppo <select aria-label="Filtra personaggi per gruppo" data-entry-filter="party:partyFilter">' +
+        fh += '<label class="lore-filter">Gruppo <select aria-label="Filtra personaggi per gruppo" data-entry-filter="party:partyFilter">' +
           '<option value=""' + (!ui.partyFilter ? " selected" : "") + ">Tutti (" + entries.length + ")</option>" +
           '<option value="compagnia"' + (ui.partyFilter === "compagnia" ? " selected" : "") +
             ">Compagnia dei Sette (" + entries.filter(isCompagniaEntry).length + ")</option>" +
@@ -5917,13 +5921,13 @@ function entrySection(kind, withHeading) {
           "</select></label>";
       }
       if (kind === "note" && noteTagOptions.length) {
-        h += '<label class="lore-filter">Categoria <select aria-label="Filtra note per categoria o tag" data-entry-filter="note:noteTag">' +
+        fh += '<label class="lore-filter">Categoria <select aria-label="Filtra note per categoria o tag" data-entry-filter="note:noteTag">' +
           '<option value=""' + (!ui.noteTag ? " selected" : "") + ">Tutte (" + entries.length + ")</option>" +
           noteTagOptions.map(([tag, count]) => '<option value="' + esc(tag) + '"' +
             (ui.noteTag === tag ? " selected" : "") + ">" + esc(tag) + " (" + count + ")</option>").join("") +
           "</select></label>";
       }
-      h += '<label class="lore-filter">Ordine <select aria-label="Ordina le voci" data-entry-filter="' +
+      fh += '<label class="lore-filter">Ordine <select aria-label="Ordina le voci" data-entry-filter="' +
         kind + ':sort">' +
         [["consigliato", "Consigliato"], ["titolo", "Titolo A–Z"],
          ["recenti", "Più recenti"], ["vecchie", "Più vecchie"]]
@@ -5935,6 +5939,7 @@ function entrySection(kind, withHeading) {
             kind + '">Azzera filtri</button>'
           : "") +
         "</div>";
+      h += filterPanel("diario-" + kind, "voci del diario", hasActiveFilters, fh);
     }
     h += '<p class="count" role="status">' + visible.length +
       (visible.length === 1 ? " voce" : " voci") +
@@ -6358,7 +6363,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v64</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v65</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6384,6 +6389,7 @@ function manualPage() {
       " incantesimi per «" + esc(shortManualQuery()) + "» nelle sezioni qui sotto.</p>" : "") +
     "</div>" + phbSectionHtml() + srdSearchResultsHtml() +
      '<section class="srd-section" aria-label="SRD 5.2.1, riferimento secondario">' +
+    filterPanel("manuale", "manuale", !!ui.srdOpen, '<button type="button" class="btn" aria-pressed="' + !!ui.srdOpen + '" data-act="manual-srd-toggle">' + (ui.srdOpen ? "Nascondi" : "Mostra") + ' SRD 5.2.1</button>') +
     '<button type="button" class="srd-toggle" aria-expanded="' + ui.srdOpen +
     '" aria-label="' + (ui.srdOpen ? "Chiudi la sezione SRD 5.2.1" : "Apri la sezione SRD 5.2.1") +
     '" data-act="manual-srd-toggle">' + icon("book", 20) +
@@ -6695,7 +6701,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v64</p></div>';
+    "</section>" + '<p class="dice-version">Versione v65</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7536,7 +7542,7 @@ function handleAction(act, arg, el) {
   if (act === "clear-notice") { ui.notice = ""; render(); }
   else if (act === "clear-roll") { ui.roll = null; render(); }
   else if (act === "senses-help") { ui.sensesHelp = !ui.sensesHelp; render(); }
-  else if (act === "ca-toggle") { ui.caOpen = ui.caOpen === false ? true : false; render(); }
+  else if (act === "ca-toggle") { ui.caOpen = ui.caOpen !== true; render(); }
   else if (act === "section-help") { ui.sectionHelp = ui.sectionHelp === arg ? "" : arg; render(); }
   else if (act === "go") goPage(arg);
   else if (act === "go-tab") { ui.tab = arg; goPage("irath"); }
@@ -7928,6 +7934,7 @@ function handleAction(act, arg, el) {
     ui.listConfirmDelete = null;
     savePatch({ [listKey]: c[listKey].filter((i) => i.id !== id) }, "Voce eliminata dalla scheda.");
   }
+  else if (act === "filter-toggle") { ui.openFilters = ui.openFilters || {}; ui.openFilters[arg] = !ui.openFilters[arg]; render(); }
   else if (act === "inv-filter") { ui.invFilter = arg; render(); }
   else if (act === "inv-open") { ui.invOpen = ui.invOpen === arg ? null : arg; render(); }
   else if (act === "inv-delete") { ui.invConfirmDelete = arg; render(); }
