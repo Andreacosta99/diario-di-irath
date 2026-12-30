@@ -1149,184 +1149,102 @@ function drawScalePattern(ctx, size) {
   ctx.restore();
 }
 function drawDragonRelief(ctx, cell, seed, edgePts = []) {
-  const P = (x, y) => [x * cell, y * cell];
-  const shapes = (fill, detail) => {
+  const cx = cell * 0.5;
+  const cy = cell * 0.54;
+  const ringR = cell * 0.285;
+  const segR = cell * 0.072;
+  const draw = (fill, voidColor) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    ctx.lineWidth = cell * 0.062;
     ctx.beginPath();
-    ctx.moveTo(...P(0.46, 0.4));
-    ctx.quadraticCurveTo(...P(0.34, 0.18), ...P(0.16, 0.1));
-    ctx.quadraticCurveTo(...P(0.24, 0.24), ...P(0.2, 0.34));
-    ctx.quadraticCurveTo(...P(0.3, 0.3), ...P(0.31, 0.42));
-    ctx.quadraticCurveTo(...P(0.39, 0.34), ...P(0.46, 0.4));
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = detail;
-    ctx.lineWidth = cell * 0.018;
+    ctx.arc(cx, cy, ringR, Math.PI * -0.42, Math.PI * 1.38);
     ctx.stroke();
-    ctx.strokeStyle = detail;
-    ctx.lineWidth = cell * 0.016;
-    for (const [tx, ty] of [[0.17, 0.12], [0.21, 0.32], [0.31, 0.4]]) {
+    const segs = 11;
+    for (let i = 0;i < segs; i++) {
+      const ang = Math.PI * (-0.38 + i / (segs - 1) * 1.76);
+      const x = cx + Math.cos(ang) * ringR;
+      const y = cy + Math.sin(ang) * ringR;
+      const ux = Math.cos(ang);
+      const uy = Math.sin(ang);
       ctx.beginPath();
-      ctx.moveTo(...P(0.45, 0.39));
-      ctx.quadraticCurveTo(...P((0.45 + tx) / 2, (0.39 + ty) / 2 - 0.03), ...P(tx, ty));
-      ctx.stroke();
-    }
-    ctx.strokeStyle = fill;
-    const spine = [];
-    for (let i = 0;i <= 40; i++) {
-      const t = i / 40;
-      const ang = Math.PI * (-0.32 + t * 1.62);
-      const rad = 0.345 - 0.035 * Math.sin(t * Math.PI);
-      spine.push([0.5 + Math.cos(ang) * rad, 0.5 + Math.sin(ang) * rad]);
-    }
-    for (let i = 1;i <= 16; i++) {
-      const t = i / 16;
-      const ang = Math.PI * (1.3 + t * 1.15);
-      const rad = 0.31 * (1 - t * 0.55);
-      spine.push([0.5 + Math.cos(ang) * rad, 0.52 + Math.sin(ang) * rad]);
-    }
-    const traceSpine = (from, to) => {
-      ctx.beginPath();
-      for (let i = from;i <= to; i++) {
-        const [x, y] = spine[i];
-        if (i === from)
-          ctx.moveTo(x * cell, y * cell);
-        else
-          ctx.lineTo(x * cell, y * cell);
-      }
-      ctx.stroke();
-    };
-    ctx.strokeStyle = detail;
-    ctx.lineWidth = cell * 0.118;
-    traceSpine(0, 44);
-    ctx.lineWidth = cell * 0.082;
-    traceSpine(40, spine.length - 1);
-    ctx.strokeStyle = fill;
-    ctx.lineWidth = cell * 0.092;
-    traceSpine(0, 44);
-    ctx.lineWidth = cell * 0.056;
-    traceSpine(40, spine.length - 1);
-    const tail = spine[spine.length - 1];
-    ctx.beginPath();
-    ctx.moveTo(...P(tail[0] - 0.055, tail[1] + 0.01));
-    ctx.lineTo(...P(tail[0] + 0.015, tail[1] - 0.045));
-    ctx.lineTo(...P(tail[0] + 0.03, tail[1] + 0.055));
-    ctx.closePath();
-    ctx.fill();
-    for (let i = 5;i < 38; i += 6) {
-      const [x, y] = spine[i];
-      const dx = x - 0.5;
-      const dy = y - 0.5;
-      const len = Math.hypot(dx, dy) || 1;
-      const ux = dx / len;
-      const uy = dy / len;
-      ctx.beginPath();
-      ctx.moveTo(...P(x - uy * 0.045, y + ux * 0.045));
-      ctx.lineTo(...P(x + ux * 0.075, y + uy * 0.075));
-      ctx.lineTo(...P(x + uy * 0.045, y - ux * 0.045));
+      ctx.moveTo(x - uy * segR * 0.55, y + ux * segR * 0.55);
+      ctx.lineTo(x + ux * segR * 1.75, y + uy * segR * 1.75);
+      ctx.lineTo(x + uy * segR * 0.55, y - ux * segR * 0.55);
       ctx.closePath();
       ctx.fill();
-    }
-    const leg = (hx, hy, kx, ky, fx, fy) => {
-      ctx.lineWidth = cell * 0.058;
       ctx.beginPath();
-      ctx.moveTo(...P(hx, hy));
-      ctx.quadraticCurveTo(...P(kx, ky), ...P(fx, fy));
-      ctx.stroke();
-      for (let i = -1;i <= 1; i++) {
-        ctx.beginPath();
-        ctx.moveTo(...P(fx, fy));
-        ctx.lineTo(...P(fx + 0.075, fy + i * 0.045 + 0.02));
-        ctx.lineTo(...P(fx + 0.01, fy + i * 0.04 + 0.035));
-        ctx.closePath();
-        ctx.fill();
-      }
-    };
-    leg(0.8, 0.52, 0.9, 0.62, 0.86, 0.74);
-    leg(0.52, 0.84, 0.6, 0.93, 0.72, 0.92);
+      ctx.arc(x, y, segR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = voidColor;
+      ctx.beginPath();
+      ctx.arc(x, y, segR * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.arc(x, y, segR * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const hx = cell * 0.5;
+    const hy = cell * 0.205;
     ctx.beginPath();
-    ctx.moveTo(...P(0.6, 0.3));
-    ctx.lineTo(...P(0.68, 0.2));
-    ctx.lineTo(...P(0.76, 0.1));
-    ctx.lineTo(...P(0.79, 0.2));
-    ctx.lineTo(...P(0.9, 0.12));
-    ctx.lineTo(...P(0.86, 0.26));
-    ctx.lineTo(...P(0.94, 0.3));
-    ctx.lineTo(...P(0.85, 0.36));
-    ctx.lineTo(...P(0.88, 0.44));
-    ctx.lineTo(...P(0.74, 0.4));
-    ctx.lineTo(...P(0.66, 0.44));
-    ctx.lineTo(...P(0.64, 0.36));
+    ctx.moveTo(hx - cell * 0.155, hy - cell * 0.055);
+    ctx.lineTo(hx - cell * 0.105, hy - cell * 0.115);
+    ctx.lineTo(hx - cell * 0.075, hy - cell * 0.045);
+    ctx.lineTo(hx - cell * 0.03, hy - cell * 0.135);
+    ctx.lineTo(hx + cell * 0.005, hy - cell * 0.055);
+    ctx.lineTo(hx + cell * 0.075, hy - cell * 0.125);
+    ctx.lineTo(hx + cell * 0.085, hy - cell * 0.04);
+    ctx.lineTo(hx + cell * 0.15, hy - cell * 0.085);
+    ctx.lineTo(hx + cell * 0.125, hy + cell * 0.01);
+    ctx.lineTo(hx + cell * 0.165, hy + cell * 0.045);
+    ctx.lineTo(hx + cell * 0.095, hy + cell * 0.075);
+    ctx.lineTo(hx + cell * 0.02, hy + cell * 0.085);
+    ctx.lineTo(hx - cell * 0.015, hy + cell * 0.185);
+    ctx.lineTo(hx - cell * 0.055, hy + cell * 0.105);
+    ctx.lineTo(hx - cell * 0.105, hy + cell * 0.125);
+    ctx.lineTo(hx - cell * 0.085, hy + cell * 0.045);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = detail;
-    ctx.lineWidth = cell * 0.018;
-    ctx.stroke();
-    ctx.fillStyle = detail;
-    for (const [tx, ty] of [[0.63, 0.345], [0.68, 0.36], [0.73, 0.375]]) {
+    ctx.fillStyle = voidColor;
+    for (const [tx, ty, dir] of [
+      [-0.145, -0.03, 1],
+      [-0.115, -0.018, 1],
+      [-0.085, -0.006, 1],
+      [-0.095, 0.095, -1],
+      [-0.07, 0.075, -1]
+    ]) {
       ctx.beginPath();
-      ctx.moveTo(...P(tx, ty));
-      ctx.lineTo(...P(tx + 0.018, ty + 0.045));
-      ctx.lineTo(...P(tx + 0.036, ty));
+      ctx.moveTo(hx + cell * tx, hy + cell * ty);
+      ctx.lineTo(hx + cell * (tx + 0.016), hy + cell * (ty + dir * 0.038));
+      ctx.lineTo(hx + cell * (tx + 0.032), hy + cell * ty);
       ctx.closePath();
       ctx.fill();
     }
     ctx.beginPath();
-    ctx.arc(...P(0.755, 0.265), cell * 0.02, 0, Math.PI * 2);
+    ctx.arc(hx + cell * 0.035, hy - cell * 0.005, cell * 0.042, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(hx + cell * 0.035, hy - cell * 0.005, cell * 0.019, 0, Math.PI * 2);
     ctx.fill();
   };
   ctx.save();
   ctx.translate(cell / 2, cell / 2);
   ctx.rotate(seed % 2 * Math.PI);
-  ctx.scale(0.72, 0.72);
   ctx.translate(-cell / 2, -cell / 2);
   ctx.save();
-  ctx.translate(cell * 0.014, cell * 0.018);
-  shapes("rgba(0,0,0,0.9)", "rgba(0,0,0,0.9)");
+  ctx.translate(cell * 0.01, cell * 0.014);
+  draw("rgba(0,0,0,0.9)", "rgba(0,0,0,0.9)");
   ctx.restore();
-  const silver = ctx.createLinearGradient(0, 0, cell, cell);
-  silver.addColorStop(0, "#ffffff");
-  silver.addColorStop(0.45, "#e6ebf2");
-  silver.addColorStop(0.78, "#aeb9c9");
-  silver.addColorStop(1, "#f4f6fa");
-  shapes(silver, "rgba(38,44,56,0.85)");
-  ctx.save();
-  ctx.translate(-cell * 0.007, -cell * 0.009);
-  ctx.globalAlpha = 0.28;
-  shapes("rgba(255,255,255,0.95)", "rgba(255,255,255,0.0)");
+  const white = ctx.createLinearGradient(0, 0, cell, cell);
+  white.addColorStop(0, "#ffffff");
+  white.addColorStop(0.55, "#eef1f6");
+  white.addColorStop(1, "#c3ccd9");
+  draw(white, "#0a0a0c");
   ctx.restore();
-  ctx.restore();
-  const silverEdge = ctx.createLinearGradient(0, 0, cell, cell);
-  silverEdge.addColorStop(0, "#ffffff");
-  silverEdge.addColorStop(0.6, "#d7dee9");
-  silverEdge.addColorStop(1, "#9aa6b8");
-  for (let k = 0;k < edgePts.length; k += 2) {
-    const a = edgePts[k];
-    const b = edgePts[(k + 1) % edgePts.length];
-    const mx = (a[0] + b[0]) / 2 * cell;
-    const my = (a[1] + b[1]) / 2 * cell;
-    const dx = cell / 2 - mx;
-    const dy = cell / 2 - my;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const side = k % 4 === 0 ? 1 : -1;
-    for (const [off, style] of [
-      [cell * 0.012, "rgba(0,0,0,0.9)"],
-      [0, silverEdge]
-    ]) {
-      ctx.fillStyle = style;
-      ctx.beginPath();
-      ctx.moveTo(mx - uy * cell * 0.055 - ux * cell * 0.05, my + ux * cell * 0.055 - uy * cell * 0.05 + off);
-      ctx.quadraticCurveTo(mx + ux * cell * 0.1 - uy * side * cell * 0.06, my + uy * cell * 0.1 + ux * side * cell * 0.06 + off, mx + ux * cell * 0.23 - uy * side * cell * 0.13, my + uy * cell * 0.23 + ux * side * cell * 0.13 + off);
-      ctx.quadraticCurveTo(mx + ux * cell * 0.09 + uy * side * cell * 0.02, my + uy * cell * 0.09 - ux * side * cell * 0.02 + off, mx + uy * cell * 0.055 - ux * cell * 0.05, my - ux * cell * 0.055 - uy * cell * 0.05 + off);
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
 }
 function drawNumber(ctx, label, x, y, fontPx, angle = 0, mode = "mask") {
   ctx.save();
@@ -1375,7 +1293,7 @@ function buildAtlas(geo) {
     drawScalePattern(ctx, cell);
     drawDragonRelief(ctx, cell, fi + geo.sides * 7, face.verts.map((vi) => faceUv(geo, face, vi)));
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
-    veil.addColorStop(0, "rgba(0,0,0,0.52)");
+    veil.addColorStop(0, "rgba(0,0,0,0.30)");
     veil.addColorStop(0.62, "rgba(0,0,0,0.18)");
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
@@ -2097,17 +2015,6 @@ function drawTopHighlight(ring, bodies, rectW, rectH, dpr, alpha) {
       });
       ctx.closePath();
     }
-    ctx.fillStyle = "rgba(255,214,110,0.14)";
-    ctx.fill();
-    ctx.shadowColor = "rgba(245,197,66,0.95)";
-    ctx.shadowBlur = 18;
-    ctx.strokeStyle = "#f5c542";
-    ctx.lineWidth = 4.5;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
   }
   ctx.restore();
 }

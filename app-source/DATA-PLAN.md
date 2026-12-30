@@ -797,3 +797,10 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Backup prima: `~/workspace/dnd-irath/rollback-2026-12-30-0020-v40-pre-drago-intero/`. Cache web app `diario-irath-v41`, entrambe le copie aggiornate (motore rigenerato in app.js, node --check OK).
 - File da ricaricare su GitHub: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/`. Mai `assets.js` né `dati/backup.json`.
 - Verifica probe desktop ingrandita: pool 1d4+1d6+1d8+1d10+1d12+1d20+1d100 in rotolamento, tutte forme solide, numeri bianchi, drago argento intero sulle facce con artigli sugli spigoli, dadi dentro la pagina. Audit pulito salvo font Google da lockdown, nessun overflow mobile. Controllo Andrea: link `?v=41` → Dadi, da tablet.
+
+## Round v42 — pattern ad anello di Andrea, niente bordo dorato (2026-12-30)
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0027-v41-pre-pattern-anello/`.
+- Andrea: «non vorrei neanche il bordo dorato e il drago non sembra un drago» + pattern fornito (drago ad anello, testa in alto, segmenti circolari con punte). Applicato bianco su nero intorno al numero: segmenti con vuoto scuro e punto bianco, punte esterne, testa con muso/denti/cresta/occhio in alto; vecchio drago a spirale rimosso.
+- Bordo dorato/glow faccia sopra rimosso del tutto; bordo oro chip risultato → grigio.
+- Entrambe copie, cache `diario-irath-v42`, node --check OK. Probe desktop: d20 a riposo 20 critico, pattern segmentato visibile, nessun contorno oro.
+- File da ricaricare: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js`, mai `dati/backup.json`). Controllo Andrea: `?v=42` da tablet.

@@ -489,7 +489,7 @@ export function DicePage({
                               ? "border-[#7ba05b] bg-[#eef5e6] text-[#4c7a34]"
                               : isNat
                                 ? "border-[#d9a49e] bg-[#faf0ef] text-[#b42318]"
-                                : "border-[#c9a24d] bg-white text-[#242424]"
+                                : "border-[#dedede] bg-white text-[#242424]"
                         }`}
                       >
                         {value}

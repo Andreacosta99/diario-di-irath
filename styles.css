@@ -1735,3 +1735,6 @@ button.damage-box:hover{border-color:var(--red);color:var(--red)}
 .die-shape.kept .num{color:#242424}
 .pool-chip-label{bottom:6px;color:#8f1d14;font-size:13px}
 .pool-die svg{opacity:1}
+
+/* v42: niente bordo dorato */
+.die-shape{border-color:#dedede}
