@@ -6224,7 +6224,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section></div>";
+    "</section>" + '<p class="dice-version">Versione v47</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7821,13 +7821,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v46")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v47")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v46", "1");
+    sessionStorage.setItem("sw-reloaded-v47", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=46", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=47", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

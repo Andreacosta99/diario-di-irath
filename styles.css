@@ -1755,3 +1755,24 @@ button.damage-box:hover{border-color:var(--red);color:var(--red)}
 .die-shape.d12 .num{top:19px}
 .die-shape.d10 .num{top:14px}
 .pool-chip-label{text-align:center}
+
+/* v47: pagina Dadi intera a larghezza tablet, niente tagli ai lati */
+.dice-page{width:100%;max-width:min(1020px,100%);box-sizing:border-box;overflow-x:clip}
+.pool-main,.pool-grid,.pool-cell,.dice-controls,.pool-actions,.dice-result{box-sizing:border-box;min-width:0;max-width:100%}
+.pool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:768px){.pool-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.pool-stepper{max-width:100%}
+.pool-stepper button{flex:0 1 32px;min-width:0}
+.pool-stepper .value{flex:0 1 auto}
+@media(min-width:640px) and (max-width:1024px){
+  .page-wrap{padding-left:8px;padding-right:8px}
+  .page-panel{padding-left:10px;padding-right:10px}
+  .pool-main{padding:10px 8px}
+  .pool-grid{gap:4px}
+  .pool-cell{padding:6px 2px}
+  .pool-stepper{gap:2px}
+  .pool-stepper button{width:26px;height:40px}
+  .pool-stepper .value{min-width:15px;font-size:15px}
+  .dice-controls{gap:8px 12px}
+}
+.dice-version{margin:14px 0 0;text-align:center;font-size:12px;color:#9a9a9a}

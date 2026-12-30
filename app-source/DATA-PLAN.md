@@ -834,3 +834,13 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Problema: sul tablet il service worker serviva la copia vecchia perché index.html richiamava app.js/styles.css senza versione (file live GitHub identici ai locali v45).
 - Fix: asset versionati `?v=46` in index.html, cache `diario-irath-v46`, network-first no-store per html/js/css con fallback offline, skipWaiting+clients.claim, cancellazione cache vecchie, registrazione `sw.js?v=46` con updateViaCache none + reg.update() e reload una volta a controllerchange.
 - File da ricaricare: `index.html`, `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js` contenuti, mai `dati/backup.json`). Controllo Andrea: link `?v=46`.
+
+## Round v47 — layout tablet anti-taglio + asset rinominati anti-cache (2026-12-30)
+
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0103-v46-pre-layout-tablet/`.
+- Foto Andrea (v46): pagina Dadi tablet tagliata a sinistra/destra, card d4/d100 fuori schermo, modificatore tagliato; pattern ancora grande/meno trasparente perché il dispositivo eseguiva app.js vecchio.
+- Web app `styles.css`: blocco v47 anti-taglio: `.dice-page` 100%/max min(1020px,100%), overflow-x clip; pool/celle/controlli min-width 0; griglia forme 4 colonne, da 768px 7 colonne minmax(0,1fr); stepper flessibili stretti 640-1024; padding ridotti tablet.
+- Etichetta visibile «Versione v47» in fondo alla pagina Dadi (web app e Space) per verifica Andrea.
+- Asset rinominati mai in cache: `app-v47.js`, `styles-v47.css` richiamati da index.html e precache SW; cache `diario-irath-v47`; registrazione `sw.js?v=47`. Pattern piccolo/trasparente v45 mantenuto.
+- File da ricaricare su GitHub: `index.html`, `app-v47.js`, `styles-v47.css`, `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/`; mai `dati/backup.json`.
+- Controllo Andrea: link `?v=47` → Dadi → etichetta «Versione v47» in fondo, 7 forme intere senza tagli, pattern piccolo e tenue.
