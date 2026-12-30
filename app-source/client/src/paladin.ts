@@ -547,3 +547,30 @@ export function weaponSpecialtyDefault(name: string): string {
   if (/soffio/i.test(name)) return "Arma a soffio · nessuna padronanza";
   return "";
 }
+
+/** Spiegazioni brevi (parole nostre, regole SRD 5.2.1 pp. 102-103)
+ *  delle proprietà e padronanze di ogni arma di Irath. */
+export function weaponSpecialtyHelp(name: string): { term: string; text: string }[] {
+  if (/bastione|alabarda/i.test(name)) return [
+    { term: "Pesante", text: "Svantaggio ai tiri per colpire se la Forza è inferiore a 13 (Irath ha 22: nessun problema)." },
+    { term: "Due mani", text: "Serve impugnarla con entrambe le mani per attaccare." },
+    { term: "Portata", text: "+1,5 m alla portata: colpisci e fai attacchi di opportunità fino a 3 m." },
+    { term: "Padronanza: Doppio fendente", text: "Se colpisci una creatura, puoi fare un altro attacco con la stessa arma contro un'altra creatura entro 1,5 m dalla prima e a portata; se va a segno, niente modificatore di caratteristica ai danni (salvo se negativo). Una volta per turno. Usabile solo se hai scelto l'alabarda con Padronanza d'armi." },
+  ];
+  if (/astro|spada lunga/i.test(name)) return [
+    { term: "Versatile (1d8/1d10)", text: "A una mano fa 1d8, a due mani 1d10 (più Forza +6 in entrambi i casi)." },
+    { term: "Padronanza: Fiaccare", text: "Se colpisci una creatura, avrà svantaggio al prossimo tiro per colpire prima dell'inizio del tuo prossimo turno. Usabile solo se hai scelto la spada lunga con Padronanza d'armi." },
+  ];
+  if (/spezzamontagne|maglio/i.test(name)) return [
+    { term: "Pesante", text: "Svantaggio ai tiri per colpire se la Forza è inferiore a 13 (Irath ha 22: nessun problema)." },
+    { term: "Due mani", text: "Serve impugnarlo con entrambe le mani per attaccare." },
+    { term: "Padronanza: Rovesciamento", text: "Se colpisci una creatura, puoi costringerla a un tiro salvezza su Costituzione CD 17 (8 + Forza +6 + competenza +3): se fallisce, cade prona. Usabile solo se hai scelto il maglio con Padronanza d'armi." },
+  ];
+  if (/artigli/i.test(name)) return [
+    { term: "Attacco senz'armi", text: "Colpisci con gli artigli retrattili: 1d4 + Forza +6 taglienti. Nessuna proprietà di padronanza." },
+  ];
+  if (/soffio/i.test(name)) return [
+    { term: "Arma a soffio", text: "Linea di acido 9 m × 1,5 m: tiro salvezza su Destrezza CD 13, 2d10 danni da acido se fallisce. Nessuna proprietà di padronanza." },
+  ];
+  return [];
+}

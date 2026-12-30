@@ -215,6 +215,30 @@ function weaponDamageFor(c, weapon) {
     (cold ? " · dado freddo separato" : "") + " · competenza non ai danni";
   return { display, formulaText, breakdown };
 }
+function weaponSpecialtyHelp(name) {
+  if (/bastione|alabarda/i.test(name)) return [
+    ["Pesante", "Svantaggio ai tiri per colpire se la Forza è inferiore a 13 (Irath ha 22: nessun problema)."],
+    ["Due mani", "Serve impugnarla con entrambe le mani per attaccare."],
+    ["Portata", "+1,5 m alla portata: colpisci e fai attacchi di opportunità fino a 3 m."],
+    ["Padronanza: Doppio fendente", "Se colpisci una creatura, puoi fare un altro attacco con la stessa arma contro un'altra creatura entro 1,5 m dalla prima e a portata; se va a segno, niente modificatore di caratteristica ai danni (salvo se negativo). Una volta per turno. Usabile solo se hai scelto l'alabarda con Padronanza d'armi."],
+  ];
+  if (/astro|spada lunga/i.test(name)) return [
+    ["Versatile (1d8/1d10)", "A una mano fa 1d8, a due mani 1d10 (più Forza +6 in entrambi i casi)."],
+    ["Padronanza: Fiaccare", "Se colpisci una creatura, avrà svantaggio al prossimo tiro per colpire prima dell'inizio del tuo prossimo turno. Usabile solo se hai scelto la spada lunga con Padronanza d'armi."],
+  ];
+  if (/spezzamontagne|maglio/i.test(name)) return [
+    ["Pesante", "Svantaggio ai tiri per colpire se la Forza è inferiore a 13 (Irath ha 22: nessun problema)."],
+    ["Due mani", "Serve impugnarlo con entrambe le mani per attaccare."],
+    ["Padronanza: Rovesciamento", "Se colpisci una creatura, puoi costringerla a un tiro salvezza su Costituzione CD 17 (8 + Forza +6 + competenza +3): se fallisce, cade prona. Usabile solo se hai scelto il maglio con Padronanza d'armi."],
+  ];
+  if (/artigli/i.test(name)) return [
+    ["Attacco senz'armi", "Colpisci con gli artigli retrattili: 1d4 + Forza +6 taglienti. Nessuna proprietà di padronanza."],
+  ];
+  if (/soffio/i.test(name)) return [
+    ["Arma a soffio", "Linea di acido 9 m × 1,5 m: tiro salvezza su Destrezza CD 13, 2d10 danni da acido se fallisce. Nessuna proprietà di padronanza."],
+  ];
+  return [];
+}
 function weaponSpecialtyDefault(name) {
   if (/bastione|alabarda/i.test(name)) return "Alabarda · Pesante, Due mani, Portata 3 m · Padronanza: Doppio fendente";
   if (/astro|spada lunga/i.test(name)) return "Spada lunga · Versatile (1d8/1d10) · Padronanza: Fiaccare";
@@ -3797,29 +3821,58 @@ function actionsTab() {
           '" data-act="damage-roll" data-arg="' + esc("Danni: " + weapon.name) +
           '" data-damage="' + esc(dmg.formulaText) + '" data-breakdown="' + esc(dmg.breakdown) + '">' + esc(damage) + "</button>"
         : esc(damage);
+      const isBastione = /bastione/i.test(weapon.name) && bonus !== null;
+      const strMod = abilityMod(c.abilities.str);
+      const bastioneD4Box = isBastione
+        ? ' <button type="button" class="damage-box" aria-label="Tira i danni dell\'estremità opposta del Bastione (azione bonus, colpire ' +
+          signed(bonus) + '): 1d4 ' + signed(strMod) + ' contundente" title="Talento Maestro delle Armi su Asta: azione bonus, estremità opposta" ' +
+          'data-act="damage-roll" data-arg="Danni bonus: Bastione (estremità opposta)" data-damage="1d4 + ' + strMod +
+          '" data-breakdown="Forza ' + signed(strMod) + ' · competenza non ai danni">1d4' + signed(strMod) + ' contundente</button>' +
+          ' <button type="button" class="bonus-btn" aria-label="Tira per colpire con l\'estremità opposta del Bastione: 1d20 ' + signed(bonus) +
+          '" title="Colpire azione bonus estremità opposta" data-act="roll" data-arg="Attacco bonus: Bastione (estremità opposta)" data-bonus="' +
+          bonus + '">bonus ' + signed(bonus) + '</button>'
+        : "";
+      const bastioneD4Mobile = isBastione
+        ? ' · <button type="button" class="damage-link" aria-label="Tira i danni dell\'estremità opposta del Bastione (azione bonus, colpire ' +
+          signed(bonus) + '): 1d4 ' + signed(strMod) + ' contundente" data-act="damage-roll" ' +
+          'data-arg="Danni bonus: Bastione (estremità opposta)" data-damage="1d4 + ' + strMod +
+          '" data-breakdown="Forza ' + signed(strMod) + ' · competenza non ai danni">1d4' + signed(strMod) + ' contundente</button>' +
+          ' (azione bonus, colpire <button type="button" class="damage-link" aria-label="Tira per colpire con l\'estremità opposta del Bastione: 1d20 ' +
+          signed(bonus) + '" data-act="roll" data-arg="Attacco bonus: Bastione (estremità opposta)" data-bonus="' + bonus + '">' +
+          signed(bonus) + '</button>)'
+        : "";
       return '<li class="weapon-row"><div style="min-width:0">' +
         '<p class="weapon-name">' + icon("swords", 14) + "<span>" + esc(weapon.name) + "</span></p>" +
         '<p class="weapon-sub">' + esc(subtitle) + '<span class="mobile-extra"> · ' +
         (isBreath ? "CD " + breathDc + " Des." : bonus !== null ? "Bonus " + signed(bonus) : "") +
-        " · Danni " + damageMobile + (note ? " · " + esc(note) : "") + "</span></p>" +
+        " · Danni " + damageMobile + bastioneD4Mobile + (note ? " · " + esc(note) : "") + "</span></p>" +
+        (weaponSpecialtyHelp(weapon.name).length
+          ? '<p class="weapon-sub weapon-chips">' + weaponSpecialtyHelp(weapon.name).map((h) =>
+              '<button type="button" class="weapon-chip' + (h[0].startsWith("Padronanza") ? " mastery" : "") +
+              '" aria-expanded="' + (ui.openHelp === weapon.id) + '" aria-label="' +
+              (ui.openHelp === weapon.id ? "Chiudi" : "Apri") + ' spiegazione ' + esc(h[0]) + ' di ' + esc(weapon.name) +
+              '" data-act="weapon-help" data-arg="' + esc(weapon.id) + '">' + esc(h[0]) + "</button>").join(" ") + "</p>"
+          : "") +
         '<p class="weapon-sub"><label class="sr-only" for="specialty-' + esc(weapon.id) +
         '">Proprietà e padronanza di ' + esc(weapon.name) + '</label>' +
         '<input id="specialty-' + esc(weapon.id) + '" class="sheet-inline" style="text-align:left" maxlength="300" value="' +
         esc(weapon.specialty || weaponSpecialtyDefault(weapon.name)) +
-        '" data-commit="weapon-specialty:' + esc(weapon.id) + '"></p>' +
-        (/bastione/i.test(weapon.name) && bonus !== null
-          ? '<p class="weapon-sub">Talento Maestro delle Armi su Asta — azione bonus, estremità opposta: ' +
-            '<button type="button" class="damage-link" aria-label="Tira per colpire con l\'estremità opposta del Bastione: 1d20 ' + signed(bonus) +
-            '" data-act="roll" data-arg="Attacco bonus: Bastione (estremità opposta)" data-bonus="' + bonus + '">colpire ' + signed(bonus) + "</button> · " +
-            '<button type="button" class="damage-link" aria-label="Tira i danni dell\'estremità opposta del Bastione: 1d4 ' +
-            signed(abilityMod(c.abilities.str)) + ' contundente" data-act="damage-roll" ' +
-            'data-arg="Danni bonus: Bastione (estremità opposta)" data-damage="1d4 + ' + abilityMod(c.abilities.str) +
-            '" data-breakdown="Forza ' + signed(abilityMod(c.abilities.str)) + ' · competenza non ai danni">danni 1d4' +
-            signed(abilityMod(c.abilities.str)) + " contundente</button></p>"
-          : "") + "</div>" +
+        '" data-commit="weapon-specialty:' + esc(weapon.id) + '">' +
+        (weaponSpecialtyHelp(weapon.name).length
+          ? ' <button type="button" class="help-btn" aria-expanded="' + (ui.openHelp === weapon.id) +
+            '" aria-label="' + (ui.openHelp === weapon.id ? "Chiudi" : "Apri") +
+            ' spiegazione proprietà e padronanza di ' + esc(weapon.name) +
+            '" data-act="weapon-help" data-arg="' + esc(weapon.id) + '">' +
+            (ui.openHelp === weapon.id ? "−" : "?") + "</button>"
+          : "") + "</p>" +
+        (ui.openHelp === weapon.id
+          ? '<ul class="weapon-help">' + weaponSpecialtyHelp(weapon.name).map((h) =>
+              "<li><strong>" + esc(h[0]) + ":</strong> " + esc(h[1]) + "</li>").join("") + "</ul>"
+          : "") +
+        "</div>" +
         '<span class="weapon-cell">' + (isBreath ? "CD " + breathDc + '<span class="sub">Destrezza</span>' : "—") + "</span>" +
         '<span class="weapon-cell">' + rollBtn + "</span>" +
-        '<span class="weapon-cell">' + damageBtn + "</span>" +
+        '<span class="weapon-cell">' + damageBtn + bastioneD4Box + "</span>" +
         '<span class="weapon-note">' + esc(note || "—") + "</span>" +
         (bonus !== null ? '<span class="weapon-roll-mobile">' + rollBtn + "</span>" : "") +
         "</li>";
@@ -5366,7 +5419,7 @@ function diarioPage() {
 }
 /* ---------- Podcast in Diario: due serie, episodi modificabili ---------- */
 function podcastPlayable(url) { return /^https?:\/\/\S+$/i.test(String(url || "").trim()); }
-const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=59#podcast";
+const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=60#podcast";
 function podcastIsGithub(episode) {
   return /\/podcast\.js(?:[?#].*)?$/i.test(String(episode.audioUrl || "").trim());
 }
@@ -5436,7 +5489,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v59</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v60</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -6291,7 +6344,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v59</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v60</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6638,7 +6691,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v59</p></div>';
+    "</section>" + '<p class="dice-version">Versione v60</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7575,6 +7628,7 @@ function handleAction(act, arg, el) {
         ? el.dataset.rollMode
         : el.dataset.rollMode === "session" ? ui.sessionRollMode : "normale");
   }
+  else if (act === "weapon-help") { ui.openHelp = ui.openHelp === arg ? null : arg; render(); }
   else if (act === "damage-roll") { doDamageRoll(arg, el.dataset.damage || "", el.dataset.breakdown || ""); }
   else if (act === "session-roll-mode") { ui.sessionRollMode = arg; render(); }
   else if (act === "session-spell-open") {
@@ -8255,7 +8309,7 @@ try {
     persist();
   }
 } catch (e) { /* le foto restano visibili e si salvano alla prossima modifica */ }
-/* Link condiviso della pagina Podcast: ?v=59#podcast apre Diario → Podcast. */
+/* Link condiviso della pagina Podcast: ?v=60#podcast apre Diario → Podcast. */
 function applyPodcastHash() {
   if (window.location.hash === "#podcast") {
     ui.page = "diario";
@@ -8275,7 +8329,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=59", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=60", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });
