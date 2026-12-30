@@ -281,7 +281,7 @@ export function ManualPage({
       <div className="text-center">
         <h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>
         <p className="mx-auto mt-1 max-w-lg text-[14.5px] text-[#444]">
-          Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
+          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v53</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
           da leggere qui dentro o aprire a tutto schermo, fuori dalla scheda. Irath è al livello{" "}
           {character.level}: CD incantesimi {character.spellSaveDc}, attacco con incantesimo{" "}
           {signed(character.spellAttackBonus)}, {row.prepared} incantesimi preparabili, slot{" "}

@@ -6008,7 +6008,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v53</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "il file che hai caricato tu. Qui sotto trovi il visore completo, i segnalibri rapidi, l'indice per capitoli, " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
     "<strong>Manuale del Giocatore 2024</strong> nel tuo Google Drive.</p>" +
@@ -6303,7 +6303,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v52</p></div>';
+    "</section>" + '<p class="dice-version">Versione v53</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7900,13 +7900,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v52")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v53")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v52", "1");
+    sessionStorage.setItem("sw-reloaded-v53", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=52", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=53", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

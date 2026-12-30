@@ -889,3 +889,11 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Etichetta «Versione v52», asset app-v52.js/styles-v52.css, cache diario-irath-v52.
 - File da ricaricare: index.html, app-v52.js, styles-v52.css, app.js, styles.css, sw.js, indice-manuale.json, README.md, app-source/; mai dati/backup.json né il PDF.
 - Controllo Andrea: link ?v=52 → Manuale → Paladino pag. 134: si apre il visore, nessun download.
+
+## Round v53 — Ricarica completa, etichetta anche in Manuale (2026-12-30)
+
+- Andrea non vedeva le modifiche su GitHub; verifica parent: live v52 identico locale, commit 8c8cddedd5.
+- Ricarica come v53 stessi contenuti: etichetta «Versione v53» in fondo pagina Dadi e in alto pagina Manuale, entrambe copie; asset nuovi app-v53.js/styles-v53.css, cache diario-irath-v53.
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0143-v52-pre-ricarica-v53/`.
+- File da ricaricare TUTTI: index.html, app-v53.js, styles-v53.css, app.js, styles.css, sw.js, indice-manuale.json, assets.js, data.js, party-photos.js, storia.js, apertura.js, README.md, app-source/; mai dati/backup.json né il PDF.
+- Controllo Andrea: link ?v=53 → Manuale: in alto «Versione v53», segnalibri PHB aprono anteprima Drive senza download.
