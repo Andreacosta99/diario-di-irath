@@ -920,24 +920,22 @@ export function InventorySection({
                       {noteValue || "Scheda completa: tocca il nome"}
                     </span>
                   ) : (
-                    <input
-                      {...FIELDS.updateCharacter.character.inventory.note}
+                    <textarea
                       key={`${row.key}-note-${noteValue}`}
                       aria-label={`Note su ${name}`}
                       title="Note — tocca per modificare"
                       defaultValue={noteValue}
                       disabled={saving}
                       placeholder="Note…"
+                      rows={2}
+                      maxLength={600}
                       onBlur={(e) => {
                         const v = e.target.value.trim();
                         if (v === noteValue) return;
                         if (row.source === "inventory") updateInventory(row.item.id, { note: v });
                         else if (row.source === "equipment") updateEquipment(row.item.id, { extra: v });
                       }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-                      }}
-                      className="h-10 w-full min-w-0 border border-[#d9d9d9] bg-white px-2 text-[15px] text-[#242424] outline-none placeholder:text-[#666] focus:border-[#b42318]"
+                      className="min-h-16 w-full min-w-0 resize-y border border-[#d9d9d9] bg-white px-2 py-2 text-[15px] leading-snug text-[#242424] outline-none placeholder:text-[#666] focus:border-[#b42318]"
                     />
                   )}
                 </div>
