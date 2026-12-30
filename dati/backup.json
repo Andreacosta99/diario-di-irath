@@ -626,7 +626,7 @@
     "abilityExtraBonus": {},
     "familiar": {
       "name": "",
-      "form": "",
+      "form": "Leone",
       "creatureType": "celestiale",
       "summoned": false,
       "slotLevel": 2,
@@ -1864,5 +1864,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-30T14:52:19.042Z"
+  "savedAt": "2026-12-30T15:45:33.199Z"
 }
