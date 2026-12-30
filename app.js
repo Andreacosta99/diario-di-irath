@@ -191,6 +191,38 @@ function weaponAttackFor(c, weapon) {
       (magic ? " + " + magic + " magico" : ""),
   };
 }
+/* Danno arma con bonus: dado + caratteristica (Forza +6) + magico;
+   competenza mai ai danni. Astro 1d8+6 +1d6 freddo; Bastione 1d10+6
+   (1d4 talento = attacco bonus separato); Spezzamontagne 2d6+7. */
+function weaponDamageFor(c, weapon) {
+  const raw = (weapon.extra.replace(/^danno\s*/i, "").split("·")[0] || "").trim() || "—";
+  if (/soffio/i.test(weapon.name)) return { display: raw, formulaText: raw, breakdown: "nessun bonus ai danni" };
+  const dice = [...raw.matchAll(/(\d*)\s*d\s*(100|20|12|10|8|6|4)\b/gi)].map((m) => (m[1] || "1") + "d" + m[2]);
+  if (!dice.length) return { display: raw, formulaText: raw, breakdown: "" };
+  const ability = ABILITIES.find((a) => new RegExp(a.name, "i").test(weapon.detail)) || ABILITIES[0];
+  const mod = abilityMod(c.abilities[ability.key]);
+  const magicMatch = /\+\s*(\d+)\s*magico/i.exec(weapon.detail);
+  const magic = magicMatch ? Number.parseInt(magicMatch[1], 10) : 0;
+  const totalMod = mod + magic;
+  const mainDice = /bastione/i.test(weapon.name) ? dice.slice(0, 1) : dice;
+  const cold = /freddo/i.test(raw) && mainDice.length > 1;
+  const display = cold
+    ? mainDice[0] + signed(totalMod) + " + " + mainDice.slice(1).join(" + ") + " freddo"
+    : mainDice.join(" + ") + (totalMod !== 0 ? signed(totalMod) : "");
+  const formulaText = mainDice.join(" + ") +
+    (totalMod !== 0 ? " " + (totalMod > 0 ? "+" : "-") + " " + Math.abs(totalMod) : "");
+  const breakdown = ability.name + " " + signed(mod) + (magic ? " + " + magic + " magico" : "") +
+    (cold ? " · dado freddo separato" : "") + " · competenza non ai danni";
+  return { display, formulaText, breakdown };
+}
+function weaponSpecialtyDefault(name) {
+  if (/bastione|alabarda/i.test(name)) return "Alabarda · Pesante, Due mani, Portata 3 m · Padronanza: Doppio fendente";
+  if (/astro|spada lunga/i.test(name)) return "Spada lunga · Versatile (1d8/1d10) · Padronanza: Fiaccare";
+  if (/spezzamontagne|maglio/i.test(name)) return "Maglio · Pesante, Due mani · Padronanza: Rovesciamento";
+  if (/artigli/i.test(name)) return "Attacco senz'armi · nessuna padronanza";
+  if (/soffio/i.test(name)) return "Arma a soffio · nessuna padronanza";
+  return "";
+}
 /* Correzione una tantum del testo salvato (2026-12-29): riscrive il
    dettaglio delle armi competenti con totale e scomposizione corretti.
    Marcatore weaponsProficiencyAt letto solo dai dati salvati: dopo,
@@ -477,7 +509,7 @@ const PODCAST_SERIES = [
     intro: "Episodi pratici su equipaggiamento, oggetti magici e scheda, da riascoltare prima di giocare.",
     empty: "Nessun episodio ancora: aggiungi il primo episodio su equipaggiamento e scheda." },
 ];
-const PODCAST_UNICO = {"id": "pod-campagna-diari-drago-nero", "series": "campagna", "title": "Irath: i diari del drago nero", "dateText": "2026-12-29", "description": "Unico podcast dai diari di Irath: 15 minuti, voce singola dal punto di vista di Irath, dal castello bruciato e le ali perdute alla notte in mongolfiera con Lendys. Occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Audio salvato nel repository GitHub pubblico, come il backup: usa «Condividi / copia link» per mandare la pagina Podcast a chi vuoi.", "audioUrl": "https://andreacosta99.github.io/diario-di-irath/podcast.js"};
+const PODCAST_UNICO = {"id": "pod-campagna-diari-drago-nero", "series": "campagna", "title": "Irath: i diari del drago nero", "dateText": "2026-12-29", "description": "Unico podcast dai diari di Irath: 16 minuti e 45 secondi, voce singola dal punto di vista di Irath, dal giorno della cenere fredda e dal castello bruciato e le ali perdute alla notte in mongolfiera con Lendys. Occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Audio salvato nel repository GitHub pubblico, come il backup: usa «Condividi / copia link» per mandare la pagina Podcast a chi vuoi.", "audioUrl": "https://andreacosta99.github.io/diario-di-irath/podcast.js"};
 /* Unico podcast dai diari di Irath (2026-12-29, approvato da Andrea).
    Dal 2026-12-30, su sua scelta, l'audio sta nel repository GitHub
    pubblico come il backup: podcast.js (MP3 ricompresso) si carica solo
@@ -513,6 +545,14 @@ function applyPodcastGithub(character) {
     });
   });
   character.podcastGithubAt = "2026-12-30";
+}
+/* Podcast rigenerato v59 (16:45): aggiorna descrizione/data episodio
+   unico se ancora con vecchia durata; non reinserisce se eliminato. */
+function applyPodcastV59(character) {
+  character.podcasts = (character.podcasts || []).map((episode) =>
+    episode && episode.id === PODCAST_UNICO.id && /15 minuti/.test(episode.description || "")
+      ? Object.assign({}, episode, { description: PODCAST_UNICO.description, dateText: "2026-12-30" })
+      : episode);
 }
 /* Integrazione libri del Master (2026-12-30, v56, approvata da Andrea dopo
    lettura delle differenze): passato giovanile di Irath e dettagli nuovi in
@@ -602,6 +642,7 @@ function normalizeState(raw) {
     applyLibriMaster(base.entries, base.character);
     applyPodcastUnico(base.character);
     applyPodcastGithub(base.character);
+    applyPodcastV59(base.character);
     applyWeaponsProficiency(base.character);
     updatePartyEntries(base.entries, base.character);
     insertPartyPhotos(base.entries, base.character);
@@ -793,6 +834,7 @@ function normalizeState(raw) {
   applyLibriMaster(entries, character);
   applyPodcastUnico(character);
   applyPodcastGithub(character);
+  applyPodcastV59(character);
   applyWeaponsProficiency(character);
   updatePartyEntries(entries, character);
   insertPartyPhotos(entries, character);
@@ -2444,7 +2486,7 @@ function doRoll(label, bonus, mode) {
 }
 /* Tiro di danno (armi, Schianto ultraterreno): stessi dadi 3D e stesso
    alert, con formula, dadi usciti, modificatore e totale. */
-function doDamageRoll(label, damageText) {
+function doDamageRoll(label, damageText, breakdown) {
   const parsed = parseDamageFormula(damageText);
   if (!parsed) return;
   const seq = (ui.rollSeq = (ui.rollSeq || 0) + 1);
@@ -2455,7 +2497,7 @@ function doDamageRoll(label, damageText) {
     const total = dice.reduce((a, b) => a + b, 0) + parsed.modifier;
     ui.roll = {
       label, die: dice[0] || 0, diceValues: dice, formula: parsed.formula,
-      bonus: parsed.modifier, total,
+      breakdown: breakdown || "", bonus: parsed.modifier, total,
     };
     render();
   });
@@ -2564,8 +2606,8 @@ function rollToastHtml() {
   const r = ui.roll;
   if (r.formula) {
     return '<div role="status" class="roll-toast">' + icon("dices", 20) + "<p><strong>" + esc(r.label) +
-      '</strong> <span class="dim2">' + esc(r.formula) + " (" + (r.diceValues || []).join(", ") + ")" +
-      (r.bonus !== 0 ? " " + signed(r.bonus) : "") + ' =</span> <span class="total">' + r.total + "</span>" +
+      '</strong> <span class="dim2">' + esc(r.formula) + " — dadi " + (r.diceValues || []).join(" + ") +
+      (r.breakdown ? " · " + esc(r.breakdown) : "") + ' =</span> <span class="total">' + r.total + "</span>" +
       '</p><button type="button" aria-label="Chiudi risultato del tiro" data-act="clear-roll">' + icon("x", 16) + "</button></div>";
   }
   const diceText = r.dice
@@ -3734,7 +3776,8 @@ function actionsTab() {
       const attack = weaponAttackFor(c, weapon);
       const bonus = attack ? attack.bonus : null;
       const isBreath = /soffio/i.test(weapon.name);
-      const damage = (weapon.extra.replace(/^danno\s*/i, "").split("·")[0] || "").trim() || "—";
+      const dmg = weaponDamageFor(c, weapon);
+      const damage = dmg.display;
       const note = weapon.extra.split("·").slice(1).join("·").trim();
       const subtitle = isBreath ? "Arma a soffio" : bonus === null ? weapon.detail
         : "Attacco con arma" + (attack.breakdown ? " · " + attack.breakdown : "");
@@ -3746,18 +3789,34 @@ function actionsTab() {
       const damageBtn = parseDamageFormula(damage)
         ? '<button type="button" class="damage-box" aria-label="Tira i danni di ' + esc(weapon.name) + ": " + esc(damage) +
           '" title="Danni di ' + esc(weapon.name) + ": tira " + esc(damage) + '" data-act="damage-roll" data-arg="' +
-          esc("Danni: " + weapon.name) + '" data-damage="' + esc(damage) + '">' + esc(damage) + "</button>"
+          esc("Danni: " + weapon.name) + '" data-damage="' + esc(dmg.formulaText) +
+          '" data-breakdown="' + esc(dmg.breakdown) + '">' + esc(damage) + "</button>"
         : '<span class="damage-box">' + esc(damage) + "</span>";
       const damageMobile = parseDamageFormula(damage)
         ? '<button type="button" class="damage-link" aria-label="Tira i danni di ' + esc(weapon.name) + ": " + esc(damage) +
           '" data-act="damage-roll" data-arg="' + esc("Danni: " + weapon.name) +
-          '" data-damage="' + esc(damage) + '">' + esc(damage) + "</button>"
+          '" data-damage="' + esc(dmg.formulaText) + '" data-breakdown="' + esc(dmg.breakdown) + '">' + esc(damage) + "</button>"
         : esc(damage);
       return '<li class="weapon-row"><div style="min-width:0">' +
         '<p class="weapon-name">' + icon("swords", 14) + "<span>" + esc(weapon.name) + "</span></p>" +
         '<p class="weapon-sub">' + esc(subtitle) + '<span class="mobile-extra"> · ' +
         (isBreath ? "CD " + breathDc + " Des." : bonus !== null ? "Bonus " + signed(bonus) : "") +
-        " · Danni " + damageMobile + (note ? " · " + esc(note) : "") + "</span></p></div>" +
+        " · Danni " + damageMobile + (note ? " · " + esc(note) : "") + "</span></p>" +
+        '<p class="weapon-sub"><label class="sr-only" for="specialty-' + esc(weapon.id) +
+        '">Proprietà e padronanza di ' + esc(weapon.name) + '</label>' +
+        '<input id="specialty-' + esc(weapon.id) + '" class="sheet-inline" style="text-align:left" maxlength="300" value="' +
+        esc(weapon.specialty || weaponSpecialtyDefault(weapon.name)) +
+        '" data-commit="weapon-specialty:' + esc(weapon.id) + '"></p>' +
+        (/bastione/i.test(weapon.name) && bonus !== null
+          ? '<p class="weapon-sub">Talento Maestro delle Armi su Asta — azione bonus, estremità opposta: ' +
+            '<button type="button" class="damage-link" aria-label="Tira per colpire con l\'estremità opposta del Bastione: 1d20 ' + signed(bonus) +
+            '" data-act="roll" data-arg="Attacco bonus: Bastione (estremità opposta)" data-bonus="' + bonus + '">colpire ' + signed(bonus) + "</button> · " +
+            '<button type="button" class="damage-link" aria-label="Tira i danni dell\'estremità opposta del Bastione: 1d4 ' +
+            signed(abilityMod(c.abilities.str)) + ' contundente" data-act="damage-roll" ' +
+            'data-arg="Danni bonus: Bastione (estremità opposta)" data-damage="1d4 + ' + abilityMod(c.abilities.str) +
+            '" data-breakdown="Forza ' + signed(abilityMod(c.abilities.str)) + ' · competenza non ai danni">danni 1d4' +
+            signed(abilityMod(c.abilities.str)) + " contundente</button></p>"
+          : "") + "</div>" +
         '<span class="weapon-cell">' + (isBreath ? "CD " + breathDc + '<span class="sub">Destrezza</span>' : "—") + "</span>" +
         '<span class="weapon-cell">' + rollBtn + "</span>" +
         '<span class="weapon-cell">' + damageBtn + "</span>" +
@@ -5103,7 +5162,8 @@ function sessionePage() {
   c.weapons.forEach((w) => {
     const attack = weaponAttackFor(c, w);
     const bonus = attack ? attack.bonus : null;
-    const damage = (w.extra.replace(/^danno\s*/i, "").split("·")[0] || "").trim();
+    const dmg = weaponDamageFor(c, w);
+    const damage = dmg.display;
     h += '<li class="sessione-attack-row"><button type="button" class="sessione-attack"' +
       (bonus === null ? " disabled" : ' data-act="roll" data-arg="' + esc(w.name) + '" data-bonus="' + bonus + '" data-roll-mode="session"') +
       ' aria-label="' + (bonus === null ? esc(w.name + ": " + w.detail)
@@ -5113,7 +5173,7 @@ function sessionePage() {
       (parseDamageFormula(damage)
         ? '<button type="button" class="damage-box" aria-label="Tira i danni di ' + esc(w.name) + ": " + esc(damage) +
           '" data-act="damage-roll" data-arg="' + esc("Danni: " + w.name) +
-          '" data-damage="' + esc(damage) + '">' + esc(damage) + "</button>"
+          '" data-damage="' + esc(dmg.formulaText) + '" data-breakdown="' + esc(dmg.breakdown) + '">' + esc(damage) + "</button>"
         : "") + "</li>";
   });
   h += "</ul></section>";
@@ -5306,7 +5366,7 @@ function diarioPage() {
 }
 /* ---------- Podcast in Diario: due serie, episodi modificabili ---------- */
 function podcastPlayable(url) { return /^https?:\/\/\S+$/i.test(String(url || "").trim()); }
-const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=58#podcast";
+const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=59#podcast";
 function podcastIsGithub(episode) {
   return /\/podcast\.js(?:[?#].*)?$/i.test(String(episode.audioUrl || "").trim());
 }
@@ -5376,7 +5436,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v58</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v59</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -6231,7 +6291,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v58</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v59</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6435,10 +6495,28 @@ function dicePage(embedded) {
   const quick = [{ label: "Iniziativa", bonus: c.initiative }]
     .concat(c.weapons.flatMap((w) => {
       const attack = weaponAttackFor(c, w);
-      return attack === null ? [] : [{
+      const dmg = weaponDamageFor(c, w);
+      const parsed = parseDamageFormula(dmg.formulaText);
+      const items = [];
+      if (attack !== null) items.push({
         label: "Attacco: " + w.name.split(" (")[0],
         bonus: attack.bonus, hint: attack.breakdown,
-      }];
+      });
+      if (parsed) items.push({
+        label: "Danni: " + w.name.split(" (")[0], bonus: parsed.modifier,
+        hint: dmg.breakdown, damage: dmg,
+      });
+      if (/bastione/i.test(w.name) && attack !== null) {
+        const strMod = abilityMod(c.abilities.str);
+        items.push({ label: "Attacco bonus: Bastione (estremità opposta)",
+          bonus: attack.bonus, hint: "Talento Maestro delle Armi su Asta, azione bonus" });
+        items.push({ label: "Danni bonus: Bastione (estremità opposta)",
+          bonus: strMod, hint: "Forza " + signed(strMod) + " · competenza non ai danni",
+          damage: { display: "1d4" + signed(strMod) + " contundente",
+            formulaText: "1d4 + " + strMod,
+            breakdown: "Forza " + signed(strMod) + " · competenza non ai danni" } });
+      }
+      return items;
     }))
     .concat([{ label: "Attacco incantesimi", bonus: c.spellAttackBonus }])
     .concat(SKILLS.map((skill) => {
@@ -6537,11 +6615,14 @@ function dicePage(embedded) {
     (singleD20 && mode !== "normale" ? " (con " + mode + ")" : "") + ".</p>" +
     '<div class="quick-rolls">' +
     quick.map((q, i) =>
-      '<button type="button" class="quick-roll" aria-label="Tira ' + esc(q.label) + ": 1d20 " + signed(q.bonus) +
+      '<button type="button" class="quick-roll" aria-label="Tira ' + esc(q.label) + ": " +
+      (q.damage ? esc(q.damage.display) : "1d20 " + signed(q.bonus)) +
       (q.hint ? " (" + esc(q.hint) + ")" : "") +
       '" title="' + esc(q.hint || "") + '" data-act="dice-quick" data-arg="' + i + '" data-label="' + esc(q.label) +
-      '" data-bonus="' + q.bonus + '" data-mode="' + esc(q.mode || "") + '">' +
-      '<span class="name">' + esc(q.label) + '</span><span class="bonus">' + signed(q.bonus) + "</span></button>").join("") +
+      '" data-bonus="' + q.bonus + '" data-mode="' + esc(q.mode || "") + '"' +
+      (q.damage ? ' data-damage="' + esc(q.damage.formulaText) + '" data-breakdown="' + esc(q.damage.breakdown) + '"' : "") + '>' +
+      '<span class="name">' + esc(q.label) + '</span><span class="bonus">' +
+      (q.damage ? esc(q.damage.display) : signed(q.bonus)) + "</span></button>").join("") +
     "</div></section>" +
     '<section aria-label="Cronologia dei tiri"><div class="history-head"><h2 class="section-title">Cronologia</h2>' +
     (ui.diceHistory.length
@@ -6557,7 +6638,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v58</p></div>';
+    "</section>" + '<p class="dice-version">Versione v59</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7087,7 +7168,11 @@ function handleCommit(commit, el) {
   const value = el.value;
   const parts = commit.split(":");
   const head = parts[0];
-  if (head === "level") {
+  if (head === "weapon-specialty") {
+    const wid = parts.slice(1).join(":");
+    savePatch({ weapons: c.weapons.map((w) =>
+      w.id === wid ? Object.assign({}, w, { specialty: value.trim().slice(0, 300) }) : w) });
+  } else if (head === "level") {
     const level = clampInt(parseItInt(value), 1, 20, c.level);
     if (level !== c.level) saveCharacter(Object.assign({}, c, { level }));
     else render();
@@ -7490,7 +7575,7 @@ function handleAction(act, arg, el) {
         ? el.dataset.rollMode
         : el.dataset.rollMode === "session" ? ui.sessionRollMode : "normale");
   }
-  else if (act === "damage-roll") { doDamageRoll(arg, el.dataset.damage || ""); }
+  else if (act === "damage-roll") { doDamageRoll(arg, el.dataset.damage || "", el.dataset.breakdown || ""); }
   else if (act === "session-roll-mode") { ui.sessionRollMode = arg; render(); }
   else if (act === "session-spell-open") {
     ui.sessionSpellOpen = ui.sessionSpellOpen === arg ? null : arg; render();
@@ -7853,6 +7938,12 @@ function handleAction(act, arg, el) {
   }
   else if (act === "dice-mod") { ui.diceMod = clampInt(ui.diceMod + Number(arg), -99, 99, 0); render(); }
   else if (act === "dice-mode") { ui.diceMode = arg; render(); }
+  else if (act === "dice-quick" && el.dataset.damage) {
+    const parsed = parseDamageFormula(el.dataset.damage);
+    if (parsed) throwLaunch(parsed.specs, parsed.modifier, "normale",
+      el.dataset.label + " — " + parsed.formula +
+      (el.dataset.breakdown ? " · " + el.dataset.breakdown : ""));
+  }
   else if (act === "dice-quick") {
     const quickMode = el.dataset.mode === "vantaggio" || el.dataset.mode === "svantaggio"
       ? el.dataset.mode : ui.diceMode;
@@ -8164,7 +8255,7 @@ try {
     persist();
   }
 } catch (e) { /* le foto restano visibili e si salvano alla prossima modifica */ }
-/* Link condiviso della pagina Podcast: ?v=58#podcast apre Diario → Podcast. */
+/* Link condiviso della pagina Podcast: ?v=59#podcast apre Diario → Podcast. */
 function applyPodcastHash() {
   if (window.location.hash === "#podcast") {
     ui.page = "diario";
@@ -8184,7 +8275,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=58", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=59", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

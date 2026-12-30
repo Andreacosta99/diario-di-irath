@@ -54,6 +54,8 @@ import {
   unlockAt,
   xpForLevel,
   weaponAttackFor,
+  weaponDamageFor,
+  weaponSpecialtyDefault,
 } from "./paladin";
 import { TopBar, type NavPage } from "./topbar";
 import { parseDamageFormula, rollDice3D } from "./dadi3d";
@@ -128,6 +130,7 @@ type Roll = {
   /** Solo tiri di danno: formula e dadi usciti, stesso alert. */
   formula?: string;
   diceValues?: number[];
+  breakdown?: string;
 };
 
 /** Box con scorrimento interno e slider sempre visibile e trascinabile
@@ -293,7 +296,7 @@ export function SchedaPage({
 
   /* Tiro di danno (armi, Schianto ultraterreno): stessi dadi 3D e stesso
      alert, con formula, dadi usciti, modificatore e totale. */
-  const doDamageRoll = (label: string, damageText: string) => {
+  const doDamageRoll = (label: string, damageText: string, breakdown?: string) => {
     const parsed = parseDamageFormula(damageText);
     if (!parsed) return;
     const seq = ++rollSeq.current;
@@ -310,6 +313,7 @@ export function SchedaPage({
         die: values[0] ?? 0,
         diceValues: values,
         formula: parsed.formula,
+        breakdown,
         bonus: parsed.modifier,
         total,
       });
@@ -1173,8 +1177,8 @@ export function SchedaPage({
             {roll.formula ? (
               <>
                 <span className="text-[#bdbdbd]">
-                  {roll.formula} ({(roll.diceValues ?? []).join(", ")})
-                  {roll.bonus !== 0 ? ` ${signed(roll.bonus)}` : ""} =
+                  {roll.formula} — dadi {(roll.diceValues ?? []).join(" + ")}
+                  {roll.breakdown ? ` · ${roll.breakdown}` : ""} =
                 </span>{" "}
                 <span className="text-[20px] font-bold">{roll.total}</span>
               </>
@@ -2442,7 +2446,7 @@ function ActionsTab({
   onPatch: (patch: Patch) => void;
   onSaveCharacter: (patch: Partial<Character>) => void;
   onRoll: (label: string, bonus: number) => void;
-  onDamageRoll: (label: string, damageText: string) => void;
+  onDamageRoll: (label: string, damageText: string, breakdown?: string) => void;
   onGoFamiliar: () => void;
 }) {
   const [filter, setFilter] = useState<ActionFilter>("tutti");
@@ -2528,7 +2532,8 @@ function ActionsTab({
               const attack = weaponAttackFor(character, weapon);
               const bonus = attack?.bonus ?? null;
               const isBreath = /soffio/i.test(weapon.name);
-              const damage = weapon.extra.replace(/^danno\s*/i, "").split("·")[0]?.trim() || "—";
+              const dmg = weaponDamageFor(character, weapon);
+              const damage = dmg.display;
               const extraNote = weapon.extra.split("·").slice(1).join("·").trim();
               const subtitle = isBreath
                 ? "Arma a soffio"
@@ -2552,7 +2557,7 @@ function ActionsTab({
                           <button
                             type="button"
                             aria-label={`Tira i danni di ${weapon.name}: ${damage}`}
-                            onClick={() => onDamageRoll(`Danni: ${weapon.name}`, damage)}
+                            onClick={() => onDamageRoll(`Danni: ${weapon.name}`, dmg.formulaText, dmg.breakdown)}
                             className="min-h-0 font-semibold text-[#8f1d14] underline decoration-dotted underline-offset-2"
                           >
                             {damage}
@@ -2563,6 +2568,35 @@ function ActionsTab({
                         {note && <> · {note}</>}
                       </span>
                     </p>
+                    <p className="pl-5 text-[12.5px] text-[#555]">
+                      <label className="sr-only" htmlFor={`specialty-${weapon.id}`}>Proprietà e padronanza di {weapon.name}</label>
+                      <input id={`specialty-${weapon.id}`} className="sheet-inline !text-left"
+                        defaultValue={weapon.specialty || weaponSpecialtyDefault(weapon.name)}
+                        key={weapon.specialty || weaponSpecialtyDefault(weapon.name)}
+                        maxLength={300}
+                        onBlur={(e) => {
+                          const v = e.target.value.trim();
+                          if (v !== (weapon.specialty || weaponSpecialtyDefault(weapon.name))) {
+                            onSaveCharacter({ weapons: character.weapons.map((w) =>
+                              w.id === weapon.id ? { ...w, specialty: v } : w) });
+                          }
+                        }} />
+                    </p>
+                    {/bastione/i.test(weapon.name) && bonus !== null && (
+                      <p className="pl-5 text-[12.5px] text-[#555]">
+                        Talento Maestro delle Armi su Asta — azione bonus, estremità opposta:{" "}
+                        <button type="button" aria-label={`Tira per colpire con l'estremità opposta del Bastione: 1d20 ${signed(bonus)}`}
+                          onClick={() => onRoll("Attacco bonus: Bastione (estremità opposta)", bonus)}
+                          className="min-h-0 font-semibold text-[#8f1d14] underline decoration-dotted underline-offset-2">
+                          colpire {signed(bonus)}
+                        </button>{" · "}
+                        <button type="button" aria-label={`Tira i danni dell'estremità opposta del Bastione: 1d4 ${signed(abilityMod(character.abilities.str))} contundente`}
+                          onClick={() => onDamageRoll("Danni bonus: Bastione (estremità opposta)", `1d4 + ${abilityMod(character.abilities.str)}`, `Forza ${signed(abilityMod(character.abilities.str))} · competenza non ai danni`)}
+                          className="min-h-0 font-semibold text-[#8f1d14] underline decoration-dotted underline-offset-2">
+                          danni 1d4{signed(abilityMod(character.abilities.str))} contundente
+                        </button>
+                      </p>
+                    )}
                   </div>
                   <span className="hidden text-[13.5px] @min-[560px]:block">
                     {isBreath ? <>CD {breathDc}<span className="block text-[11.5px] text-[#6b6b6b]">Destrezza</span></> : "—"}
@@ -2588,7 +2622,7 @@ function ActionsTab({
                         type="button"
                         aria-label={`Tira i danni di ${weapon.name}: ${damage}`}
                         title={`Danni di ${weapon.name}: tira ${damage}`}
-                        onClick={() => onDamageRoll(`Danni: ${weapon.name}`, damage)}
+                        onClick={() => onDamageRoll(`Danni: ${weapon.name}`, dmg.formulaText, dmg.breakdown)}
                         className="inline-block max-w-full rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-1 text-[13.5px] break-words hover:border-[#b42318] hover:text-[#b42318]"
                       >
                         {damage}

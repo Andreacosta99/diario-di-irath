@@ -1851,3 +1851,5 @@ html,body{max-width:100%;overflow-x:clip}
   .srd-content{padding:12px 10px}
   .srd-controls .btn{max-width:100%;white-space:normal;text-align:center}
 }
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

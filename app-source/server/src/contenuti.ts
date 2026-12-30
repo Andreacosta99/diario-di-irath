@@ -469,7 +469,7 @@ export const LENDYS_APPEARANCE_ADD =
 
 /* ---------- Podcast (Diario, 2026-12-29; repository pubblico 2026-12-30) ----------
    Unico episodio dai diari di Irath, approvato da Andrea il 2026-12-29
-   (15 minuti, voce singola POV Irath). Dal 2026-12-30, su scelta di Andrea,
+   (16 minuti e 45 secondi, voce singola POV Irath, rigenerato dalla storia v58 il 2026-12-30). Dal 2026-12-30, su scelta di Andrea,
    l'audio sta nel repository GitHub pubblico come il backup dei dati di
    gioco: podcast.js contiene l'MP3 ricompresso e viene caricato solo
    quando Andrea apre Podcast e preme Ascolta. Gli altri episodi sono
@@ -489,7 +489,7 @@ export const PODCAST_UNICO: PodcastEpisode = {
   title: "Irath: i diari del drago nero",
   dateText: "2026-12-29",
   description:
-    "Unico podcast dai diari di Irath: 15 minuti, voce singola dal punto di vista di Irath, dal castello bruciato e le ali perdute alla notte in mongolfiera con Lendys. Occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Audio salvato nel repository GitHub pubblico, come il backup: usa «Condividi / copia link» per mandare la pagina Podcast a chi vuoi.",
+    "Unico podcast dai diari di Irath: 16 minuti e 45 secondi, voce singola dal punto di vista di Irath, dal giorno della cenere fredda e dal castello bruciato e le ali perdute alla notte in mongolfiera con Lendys. Occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Audio salvato nel repository GitHub pubblico, come il backup: usa «Condividi / copia link» per mandare la pagina Podcast a chi vuoi.",
   audioUrl: "https://andreacosta99.github.io/diario-di-irath/podcast.js",
 };
 

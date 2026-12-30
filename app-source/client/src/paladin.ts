@@ -222,3 +222,328 @@ export function abilityMod(score: number): number {
 export function signed(value: number): string {
   return value >= 0 ? `+${value}` : `−${Math.abs(value)}`;
 }
+
+/** Caratteristiche e abilità (nomi italiani della scheda 2024). */
+export const ABILITIES = [
+  { key: "str", name: "Forza", short: "FOR" },
+  { key: "dex", name: "Destrezza", short: "DES" },
+  { key: "con", name: "Costituzione", short: "COS" },
+  { key: "int", name: "Intelligenza", short: "INT" },
+  { key: "wis", name: "Saggezza", short: "SAG" },
+  { key: "cha", name: "Carisma", short: "CAR" },
+] as const;
+export type AbilityKey = (typeof ABILITIES)[number]["key"];
+
+export const SKILLS: { name: string; ability: AbilityKey }[] = [
+  { name: "Acrobazia", ability: "dex" },
+  { name: "Addestrare animali", ability: "wis" },
+  { name: "Arcano", ability: "int" },
+  { name: "Atletica", ability: "str" },
+  { name: "Furtività", ability: "dex" },
+  { name: "Indagare", ability: "int" },
+  { name: "Inganno", ability: "cha" },
+  { name: "Intimidire", ability: "cha" },
+  { name: "Intuizione", ability: "wis" },
+  { name: "Intrattenere", ability: "cha" },
+  { name: "Medicina", ability: "wis" },
+  { name: "Natura", ability: "int" },
+  { name: "Percezione", ability: "wis" },
+  { name: "Persuasione", ability: "cha" },
+  { name: "Rapidità di mano", ability: "dex" },
+  { name: "Religione", ability: "int" },
+  { name: "Sopravvivenza", ability: "wis" },
+  { name: "Storia", ability: "int" },
+];
+
+/* ---------- Bonus di abilità e tiri salvezza ----------
+   Valore calcolato: modificatore di caratteristica + bonus di competenza
+   se competente (+ Aura di protezione sui tiri salvezza dal livello 6).
+   Andrea può correggere ogni valore a mano con la matita nella scheda:
+   la correzione (skillOverrides/saveOverrides) vince sul calcolato in
+   scheda, Modalità sessione e tiri rapidi, finché non la ripristina. */
+export type BonusSource = {
+  abilities: Record<AbilityKey, number>;
+  proficiencyBonus: number;
+  level: number;
+  saveProficiencies: readonly string[];
+  skillProficiencies: readonly string[];
+  /* Eccezioni singole alla sincronizzazione caratteristica → abilità:
+     un'abilità qui elencata resta non competente anche se il pallino della
+     sua caratteristica (nei tiri salvezza) è attivo. */
+  skillProficiencyExceptions?: readonly string[];
+  skillOverrides?: Record<string, number>;
+  saveOverrides?: Partial<Record<AbilityKey, number>>;
+  /* Bonus extra per tiro salvezza (es. anello Sigillo +2): separato e
+     trasparente, NON applicato finché Andrea non lo scrive/attiva.
+     Vale SOLO per i tiri salvezza, come l'oggetto che lo concede. */
+  saveExtraBonus?: Partial<Record<AbilityKey, number>>;
+  /* Extra di caratteristica condiviso: vale per il tiro salvezza E per
+     tutte le abilità di quella caratteristica, in entrambe le direzioni
+     (scritto dalla matita Tiri salvezza o dalla matita Competenze è lo
+     stesso valore). Default vuoto: nessun +1 aggiunto di nascosto. */
+  abilityExtraBonus?: Partial<Record<AbilityKey, number>>;
+  /* Vantaggio/svantaggio fisso per abilità (badge V/S accanto al nome). */
+  skillRollModes?: Record<string, "vantaggio" | "svantaggio">;
+};
+
+export function auraBonusFor(character: BonusSource): number {
+  return character.level >= 6 ? Math.max(1, abilityMod(character.abilities.cha)) : 0;
+}
+
+export function computedSaveBonus(character: BonusSource, key: AbilityKey): number {
+  return saveBreakdownFor(character, key).total;
+}
+
+/** Extra di caratteristica condiviso tra tiro salvezza e abilità. */
+export function abilityExtraFor(character: BonusSource, key: AbilityKey): number {
+  return character.abilityExtraBonus?.[key] ?? 0;
+}
+
+/** Scomposizione trasparente del tiro salvezza: caratteristica + competenza
+ *  (solo se il pallino è attivo) + Aura di protezione + bonus extra scritto
+ *  a mano (anello). Il bonus extra è 0 finché Andrea non lo attiva. */
+export function saveBreakdownFor(
+  character: BonusSource,
+  key: AbilityKey,
+): {
+  base: number;
+  proficiency: number;
+  aura: number;
+  extra: number;
+  sharedExtra: number;
+  total: number;
+} {
+  const base = abilityMod(character.abilities[key]);
+  const proficiency = character.saveProficiencies.includes(key)
+    ? character.proficiencyBonus
+    : 0;
+  const aura = auraBonusFor(character);
+  const extra = character.saveExtraBonus?.[key] ?? 0;
+  const sharedExtra = abilityExtraFor(character, key);
+  return {
+    base,
+    proficiency,
+    aura,
+    extra,
+    sharedExtra,
+    total: base + proficiency + aura + extra + sharedExtra,
+  };
+}
+
+/** Modo di tiro fisso di un'abilità: "vantaggio", "svantaggio" o null. */
+export function skillRollModeFor(
+  character: BonusSource,
+  skillName: string,
+): "vantaggio" | "svantaggio" | null {
+  return character.skillRollModes?.[skillName] ?? null;
+}
+
+export function saveBonusFor(character: BonusSource, key: AbilityKey): number {
+  return character.saveOverrides?.[key] ?? computedSaveBonus(character, key);
+}
+
+/** Competenza effettiva in un'abilità (sincronizzazione voluta da Andrea):
+ *  pallino nero su una caratteristica nei tiri salvezza ⇒ tutte le abilità
+ *  di quella caratteristica sono competenti (es. Carisma ⇒ Inganno,
+ *  Intimidire, Intrattenere, Persuasione), e viceversa spegnendolo.
+ *  Restano competenti anche le abilità segnate singolarmente, e una singola
+ *  abilità si può spegnere come eccezione senza rompere la sincronizzazione. */
+export function skillProficientFor(
+  character: BonusSource,
+  skill: { name: string; ability: AbilityKey },
+): boolean {
+  if (character.skillProficiencyExceptions?.includes(skill.name)) return false;
+  return (
+    character.skillProficiencies.includes(skill.name) ||
+    character.saveProficiencies.includes(skill.ability)
+  );
+}
+
+/** true se la competenza dell'abilità viene dal pallino della caratteristica. */
+export function skillProficiencyFromAbility(
+  character: BonusSource,
+  skill: { name: string; ability: AbilityKey },
+): boolean {
+  return (
+    character.saveProficiencies.includes(skill.ability) &&
+    !character.skillProficiencyExceptions?.includes(skill.name)
+  );
+}
+
+/** Tocca il pallino di una caratteristica (nei tiri salvezza): accenderlo
+ *  rende competenti il tiro salvezza e tutte le abilità collegate (salvo le
+ *  eccezioni singole già segnate); spegnerlo spegne anche le abilità di
+ *  quella caratteristica segnate singolarmente, così i due lati restano
+ *  coerenti. Le eccezioni restano memorizzate e tornano se riaccendi. */
+export function toggleSaveProficiency(
+  character: BonusSource,
+  key: AbilityKey,
+): { saveProficiencies: AbilityKey[]; skillProficiencies: string[] } {
+  const abilitySkillNames = new Set(
+    SKILLS.filter((s) => s.ability === key).map((s) => s.name),
+  );
+  const skillProficiencies = character.skillProficiencies.filter(
+    (n) => !abilitySkillNames.has(n),
+  );
+  const saveProficiencies = character.saveProficiencies.includes(key)
+    ? (character.saveProficiencies.filter((k) => k !== key) as AbilityKey[])
+    : ([...character.saveProficiencies, key] as AbilityKey[]);
+  return { saveProficiencies, skillProficiencies };
+}
+
+/** Tocca il pallino di una singola abilità, sincronizzazione in entrambe
+ *  le direzioni:
+ *  - accendere un'abilità con la caratteristica spenta accende anche il
+ *    pallino della caratteristica (tiro salvezza + abilità sorelle);
+ *  - spegnere una singola abilità la segna come eccezione e lascia acceso
+ *    il pallino della caratteristica (eccezione spegnibile a mano);
+ *  - riaccenderla toglie l'eccezione. */
+export function toggleSkillProficiency(
+  character: BonusSource,
+  skill: { name: string; ability: AbilityKey },
+): {
+  saveProficiencies: AbilityKey[];
+  skillProficiencies: string[];
+  skillProficiencyExceptions: string[];
+} {
+  const exceptions = (character.skillProficiencyExceptions ?? []).filter(
+    (n) => n !== skill.name,
+  );
+  const saveOn = character.saveProficiencies.includes(skill.ability);
+  if (skillProficientFor(character, skill)) {
+    if (saveOn) exceptions.push(skill.name);
+    return {
+      saveProficiencies: [...character.saveProficiencies] as AbilityKey[],
+      skillProficiencies: character.skillProficiencies.filter((n) => n !== skill.name),
+      skillProficiencyExceptions: exceptions,
+    };
+  }
+  if (saveOn) {
+    return {
+      saveProficiencies: [...character.saveProficiencies] as AbilityKey[],
+      skillProficiencies: character.skillProficiencies.filter((n) => n !== skill.name),
+      skillProficiencyExceptions: exceptions,
+    };
+  }
+  // Direzione inversa: l'abilità accende la caratteristica e le sorelle.
+  const abilitySkillNames = new Set(
+    SKILLS.filter((s) => s.ability === skill.ability).map((s) => s.name),
+  );
+  return {
+    saveProficiencies: [...character.saveProficiencies, skill.ability] as AbilityKey[],
+    skillProficiencies: character.skillProficiencies.filter(
+      (n) => !abilitySkillNames.has(n),
+    ),
+    skillProficiencyExceptions: exceptions,
+  };
+}
+
+export function computedSkillBonus(
+  character: BonusSource,
+  skill: { name: string; ability: AbilityKey },
+): number {
+  return (
+    abilityMod(character.abilities[skill.ability]) +
+    (skillProficientFor(character, skill) ? character.proficiencyBonus : 0) +
+    abilityExtraFor(character, skill.ability)
+  );
+}
+
+export function skillBonusFor(
+  character: BonusSource,
+  skill: { name: string; ability: AbilityKey },
+): number {
+  return character.skillOverrides?.[skill.name] ?? computedSkillBonus(character, skill);
+}
+
+/** Senso passivo: 10 + bonus dell'abilità (con eventuale correzione a mano). */
+/** Bonus per colpire con un'arma, scomposto in modo trasparente.
+ *  Se nel dettaglio dell'arma è scritta la competenza (es. «+6 (Forza +
+ *  competenza)»), il bonus si calcola dai valori correnti: modificatore di
+ *  caratteristica + bonus di competenza + eventuale bonus magico scritto
+ *  («+1 magico»). Così la competenza +3 non può mancare dal totale anche
+ *  se il testo salvato è vecchio (backup ripristinato con +6/+7): Forza
+ *  +6 + competenza +3 = +9, Spezzamontagne +1 magico = +10. I danni non
+ *  includono la competenza. Senza la parola «competenza» nel dettaglio
+ *  vale il numero scritto a mano da Andrea. */
+export function weaponAttackFor(
+  character: BonusSource,
+  weapon: { name: string; detail: string },
+): { bonus: number; breakdown: string } | null {
+  const match = /([+-]\d+)/.exec(weapon.detail);
+  if (!match?.[1]) return null;
+  const written = Number.parseInt(match[1], 10);
+  if (!/competenza/i.test(weapon.detail)) return { bonus: written, breakdown: "" };
+  const ability = ABILITIES.find((a) =>
+    new RegExp(a.name, "i").test(weapon.detail),
+  ) ?? ABILITIES[0];
+  const mod = abilityMod(character.abilities[ability.key]);
+  const magicMatch = /\+\s*(\d+)\s*magico/i.exec(weapon.detail);
+  const magic = magicMatch?.[1] ? Number.parseInt(magicMatch[1], 10) : 0;
+  const bonus = mod + character.proficiencyBonus + magic;
+  const breakdown =
+    `${ability.name} ${signed(mod)} + competenza ${signed(character.proficiencyBonus)}` +
+    (magic ? ` + ${magic} magico` : "");
+  return { bonus, breakdown };
+}
+
+export function passiveFor(
+  character: BonusSource,
+  skillName: string,
+  key: AbilityKey,
+): number {
+  return 10 + skillBonusFor(character, { name: skillName, ability: key });
+}
+
+/** Danno di un'arma con bonus, scomposto: dado + modificatore di
+ *  caratteristica (Forza +6 per Irath) + eventuale bonus magico.
+ *  La competenza NON va ai danni. Astro: 1d8+6 più 1d6 freddo separato.
+ *  Bastione: 1d10+6; il 1d4 del talento Maestro delle Armi su Asta è un
+ *  attacco separato in azione bonus, non sommato al danno principale.
+ *  Spezzamontagne: 2d6+7 (+6 Forza, +1 magico). Soffio: nessun bonus. */
+export function weaponDamageFor(
+  character: BonusSource,
+  weapon: { name: string; detail: string; extra: string },
+): { display: string; formulaText: string; breakdown: string } {
+  const raw = weapon.extra.replace(/^danno\s*/i, "").split("·")[0]?.trim() || "—";
+  if (/soffio/i.test(weapon.name)) {
+    return { display: raw, formulaText: raw, breakdown: "nessun bonus ai danni" };
+  }
+  const dice = [...raw.matchAll(/(\d*)\s*d\s*(100|20|12|10|8|6|4)\b/gi)].map(
+    (m) => `${m[1] || "1"}d${m[2]}`,
+  );
+  if (!dice.length) return { display: raw, formulaText: raw, breakdown: "" };
+  const ability = ABILITIES.find((a) => new RegExp(a.name, "i").test(weapon.detail)) ?? ABILITIES[0];
+  const mod = abilityMod(character.abilities[ability.key]);
+  const magicMatch = /\+\s*(\d+)\s*magico/i.exec(weapon.detail);
+  const magic = magicMatch?.[1] ? Number.parseInt(magicMatch[1], 10) : 0;
+  const totalMod = mod + magic;
+  const isBastione = /bastione/i.test(weapon.name);
+  const mainDice = isBastione ? dice.slice(0, 1) : dice;
+  const cold = /freddo/i.test(raw) && mainDice.length > 1;
+  const display = cold
+    ? `${mainDice[0]}${signed(totalMod)} + ${mainDice.slice(1).join(" + ")} freddo`
+    : `${mainDice.join(" + ")}${totalMod !== 0 ? signed(totalMod) : ""}`;
+  const formulaText = `${mainDice.join(" + ")}${totalMod !== 0 ? ` ${totalMod > 0 ? "+" : "-"} ${Math.abs(totalMod)}` : ""}`;
+  const breakdown =
+    `${ability.name} ${signed(mod)}` +
+    (magic ? ` + ${magic} magico` : "") +
+    (cold ? " · dado freddo separato" : "") +
+    " · competenza non ai danni";
+  return { display, formulaText, breakdown };
+}
+
+/** Proprietà + padronanza SRD 5.2.1 (italiano) per le armi di Irath.
+ *  Padronanza utilizzabile solo se scelta con Padronanza d'armi (paladino:
+ *  due tipi di armi): qui è etichetta modificabile, non attiva su tutte. */
+export function weaponSpecialtyDefault(name: string): string {
+  if (/bastione|alabarda/i.test(name))
+    return "Alabarda · Pesante, Due mani, Portata 3 m · Padronanza: Doppio fendente";
+  if (/astro|spada lunga/i.test(name))
+    return "Spada lunga · Versatile (1d8/1d10) · Padronanza: Fiaccare";
+  if (/spezzamontagne|maglio/i.test(name))
+    return "Maglio · Pesante, Due mani · Padronanza: Rovesciamento";
+  if (/artigli/i.test(name)) return "Attacco senz'armi · nessuna padronanza";
+  if (/soffio/i.test(name)) return "Arma a soffio · nessuna padronanza";
+  return "";
+}

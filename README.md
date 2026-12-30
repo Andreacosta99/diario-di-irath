@@ -62,3 +62,13 @@ Integrazioni incluse in `storia.js` e seed, migrazione client idempotente che in
 ## v58 — Niente appendice, cenere fredda in testa al Capitolo 1 (30/12/2026)
 
 Appendice e «Ciò che resta da fare» rimossi anche dai dati locali; Capitolo 1 intitolato al giorno della cenere fredda con testo all'inizio. Podcast invariato.
+
+## v59 — Danni con bonus, padronanze, podcast aggiornato (30/12/2026)
+
+Danni armi con Forza +6 (competenza solo a colpire): Bastione 1d10+6 più
+attacco bonus del talento Maestro delle Armi su Asta (colpire +9, danni
+1d4+6 contundente separati), Astro 1d8+6 + 1d6 freddo, Spezzamontagne
+2d6+7, Artigli 1d4+6; alert con scomposizione. Sotto ogni arma proprietà
+e padronanza SRD modificabili (Alabarda Doppio fendente, Spada lunga
+Fiaccare, Maglio Rovesciamento). Podcast rigenerato dalla storia v58
+(16 minuti e 45 secondi) come unico episodio.

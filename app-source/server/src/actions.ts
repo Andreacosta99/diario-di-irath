@@ -62,6 +62,8 @@ const listItemSchema = z.object({
   extra: z.string().trim().max(600),
   // Indossato/impugnato: usato dall'inventario unico (default per schede già salvate).
   equipped: z.boolean().default(false),
+  // Proprietà/padronanza arma (modificabile, default SRD in scheda).
+  specialty: z.string().trim().max(300).optional(),
 });
 
 const customSpellSchema = z.object({
@@ -345,7 +347,7 @@ const characterSchema = z.object({
 
 type Character = z.infer<typeof characterSchema>;
 
-const item = (id: string, name: string, detail = "", extra = "") => ({ id, name, detail, extra, equipped: false });
+const item = (id: string, name: string, detail = "", extra = "") => ({ id, name, detail, extra, equipped: false, specialty: "" });
 
 // Valori iniziali dalla scheda PDF di Irath fornita dall'utente (livello 5).
 const DEFAULT_CHARACTER: Character = {
@@ -1203,7 +1205,14 @@ export const Actions = {
           .where(eq(schema.journalEntries.id, entry.id));
         partyUpdated += 1;
       }
-      character.libriMasterAt = "2026-12-30-v58";
+      // v59: podcast rigenerato (16:45) — aggiorna solo descrizione/data
+      // dell'episodio unico se ancora con la vecchia durata.
+      character.podcasts = character.podcasts.map((episode) =>
+        episode.id === PODCAST_UNICO.id && /15 minuti/.test(episode.description)
+          ? { ...episode, description: PODCAST_UNICO.description, dateText: "2026-12-30" }
+          : episode,
+      );
+      character.libriMasterAt = "2026-12-30-v59";
       await db
         .update(schema.diaryState)
         .set({ characterJson: JSON.stringify(character) })

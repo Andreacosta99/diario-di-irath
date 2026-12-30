@@ -9,8 +9,9 @@ import {
   skillBonusFor,
   skillRollModeFor,
   weaponAttackFor,
+  weaponDamageFor,
 } from "./paladin";
-import { rollDice3D } from "./dadi3d";
+import { parseDamageFormula, rollDice3D } from "./dadi3d";
 
 const DICE = [4, 6, 8, 10, 12, 20, 100] as const;
 type Die = (typeof DICE)[number];
@@ -236,13 +237,34 @@ export function DicePage({
   /* Tiri rapidi con gli stessi bonus della scheda: armi con competenza
      inclusa e scomposizione, abilità con competenza e badge V/S, tiri
      salvezza con competenza e anello solo sui TS (saveBonusFor). */
-  const quick: { label: string; bonus: number; mode?: Mode; hint?: string }[] = [
+  const quick: { label: string; bonus: number; mode?: Mode; hint?: string;
+    damage?: { specs: { sides: Die; count: number }[]; modifier: number; display: string } }[] = [
     { label: "Iniziativa", bonus: character.initiative },
     ...character.weapons.flatMap((w) => {
       const attack = weaponAttackFor(character, w);
-      return attack === null
-        ? []
-        : [{ label: `Attacco: ${w.name}`, bonus: attack.bonus, hint: attack.breakdown }];
+      const dmg = weaponDamageFor(character, w);
+      const parsed = parseDamageFormula(dmg.formulaText);
+      const items: typeof quick = [];
+      if (attack !== null) {
+        items.push({ label: `Attacco: ${w.name}`, bonus: attack.bonus, hint: attack.breakdown });
+      }
+      if (parsed) {
+        items.push({
+          label: `Danni: ${w.name}`, bonus: parsed.modifier, hint: dmg.breakdown,
+          damage: { specs: parsed.specs as { sides: Die; count: number }[],
+            modifier: parsed.modifier, display: dmg.display },
+        });
+      }
+      if (/bastione/i.test(w.name) && attack !== null) {
+        const strMod = abilityMod(character.abilities.str);
+        items.push({ label: "Attacco bonus: Bastione (estremità opposta)",
+          bonus: attack.bonus, hint: "Talento Maestro delle Armi su Asta, azione bonus" });
+        items.push({ label: "Danni bonus: Bastione (estremità opposta)",
+          bonus: strMod, hint: `Forza ${signed(strMod)} · competenza non ai danni`,
+          damage: { specs: [{ sides: 4, count: 1 }], modifier: strMod,
+            display: `1d4${signed(strMod)} contundente` } });
+      }
+      return items;
     }),
     { label: "Attacco con incantesimo", bonus: character.spellAttackBonus },
     ...SKILLS.map((skill) => {
@@ -546,15 +568,17 @@ export function DicePage({
                 <button
                   key={q.label}
                   type="button"
-                  aria-label={`Tira ${q.label}: 1d20 ${signed(q.bonus)}${q.hint ? ` (${q.hint})` : ""}`}
+                  aria-label={`Tira ${q.label}: ${q.damage ? q.damage.display : `1d20 ${signed(q.bonus)}`}${q.hint ? ` (${q.hint})` : ""}`}
                   title={q.hint || undefined}
                   disabled={rolling}
-                  onClick={() => quickRoll(q.label, q.bonus, q.mode ?? mode)}
+                  onClick={() => q.damage
+                    ? launch({ specs: q.damage.specs, modifier: q.damage.modifier, label: q.label, mode: "normale" })
+                    : quickRoll(q.label, q.bonus, q.mode ?? mode)}
                   className="flex min-h-10 items-center justify-between gap-2 rounded border border-[#dedede] bg-white px-2.5 py-1 text-left hover:border-[#b42318] disabled:opacity-50"
                 >
                   <span className="min-w-0 text-[13.5px] leading-tight font-medium">{q.label}</span>
                   <span className="shrink-0 rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-0.5 text-[15px] font-bold text-[#8f1d14]">
-                    {signed(q.bonus)}
+                    {q.damage ? q.damage.display : signed(q.bonus)}
                   </span>
                 </button>
               ))}
@@ -623,7 +647,7 @@ export function DicePage({
           </section>
         </div>
       </div>
-      <p className="mt-3 text-center text-[12px] text-[#9a9a9a]">Versione v58</p>
+      <p className="mt-3 text-center text-[12px] text-[#9a9a9a]">Versione v59</p>
       {result && !rolling && alertClosedFor !== result.time + result.label + result.total && (
         <div role="status" className="sticky bottom-4 z-30 mx-auto mt-3 flex w-max max-w-[calc(100%-1rem)] items-center gap-3 rounded border border-[#b42318] bg-[#262626] px-4 py-2.5 text-white shadow-[0_6px_24px_rgba(0,0,0,.55)]">
           <Dices size={20} aria-hidden className="shrink-0 text-[#e0655a]" />
