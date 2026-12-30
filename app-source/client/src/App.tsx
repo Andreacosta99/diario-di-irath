@@ -459,7 +459,7 @@ export function App() {
           onGo={(next) => goPage(next)}
         />
 
-        <div className="mx-auto w-full max-w-[1100px] px-3 pt-4 pb-24 sm:px-8">
+        <div className="mx-auto w-full max-w-[1040px] px-3 pt-4 pb-24 sm:px-8">
           {notice && (
             <div role="status" className="ddb-panel mb-2 flex items-center justify-between gap-3 px-3 py-1.5 text-[14px]">
               <span>{notice}</span>

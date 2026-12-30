@@ -2186,11 +2186,11 @@ function DefensesConditions({
         </ScrollBox>
       </div>
       <div className="def-half border-t border-[#e7e7e7] px-3 py-2 min-[1180px]:border-t-0 min-[1180px]:border-l">
-        <h2 className="ddb-cond text-[12.5px] font-bold tracking-[0.06em] uppercase">Condizioni</h2>
+        <h2 className="ddb-cond flex items-center gap-2 text-[12.5px] font-bold tracking-[0.06em] uppercase">Condizioni
         <SectionHelp title="Condizioni" items={[
           { label: "Condizioni", text: "stati come Prono o Spaventato: applica i loro effetti finché restano segnati." },
           { label: "Concentrazione", text: "un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi." },
-        ]} />
+        ]} /></h2>
         <ScrollBox className="flex-1" innerClassName="def-scroll" label="Condizioni attive, contenuto scorrevole">
         {character.conditions.length === 0 ? (
           <p className="mt-1 text-[13px] text-[#6b6b6b]">Aggiungi condizioni attive</p>

@@ -109,6 +109,7 @@ const ICON_PATHS = {
   trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/>',
   pencil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  funnel: '<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   chevL: '<path d="m15 18-6-6 6-6"/>',
   chevR: '<path d="m9 18 6-6-6-6"/>',
@@ -3677,7 +3678,7 @@ function defensesPanel() {
       '<li><span style="color:var(--green)">' + icon("shield", 13) + "</span><span>" + esc(r.name) +
       (r.detail ? ' <span class="muted">(' + esc(r.detail) + ")</span>" : "") + "</span></li>").join("") + "</ul>";
   }
-  h += '</div></div><div class="half"><h2>Condizioni</h2>' + sectionHelp("Incantesimi", [["Condizioni","stati come Prono o Spaventato: applica i loro effetti finché restano segnati."],["Concentrazione","un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi."]]) +
+  h += '</div></div><div class="half"><h2>Condizioni ' + sectionHelp("Condizioni", [["Condizioni","stati come Prono o Spaventato: applica i loro effetti finché restano segnati."],["Concentrazione","un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi."]]) + '</h2>' +
     '<div class="box-scroll def-scroll" tabindex="0" role="region" aria-label="Condizioni attive, contenuto scorrevole" data-scroll-key="conditions">';
   if (c.conditions.length === 0) {
     h += '<p class="small muted" style="margin:4px 0 0">Aggiungi condizioni attive</p>';
@@ -5511,7 +5512,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v66</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v67</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -6370,7 +6371,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v66</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v67</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6707,7 +6708,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v66</p></div>';
+    "</section>" + '<p class="dice-version">Versione v67</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7944,7 +7945,7 @@ function handleAction(act, arg, el) {
     (async () => {
       try { if ("caches" in window) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); } } catch (e) {}
       try { if ("serviceWorker" in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map((r) => r.unregister())); } } catch (e) {}
-      window.location.href = window.location.pathname + "?v=66&aggiorna=" + Date.now();
+      window.location.href = window.location.pathname + "?v=67&aggiorna=" + Date.now();
     })();
   }
   else if (act === "search-toggle") { ui.openSearch = ui.openSearch || {}; ui.openSearch[arg] = !ui.openSearch[arg]; render(); }
@@ -8461,7 +8462,7 @@ window.setTimeout(checkGithubSync, 900);
   try {
     fetch("index.html?cb=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((html) => {
       const m = html.match(/app-v(\d+)\.js/);
-      if (m && Number(m[1]) > 66 && !sessionStorage.getItem("app-updated-" + m[1])) {
+      if (m && Number(m[1]) > 67 && !sessionStorage.getItem("app-updated-" + m[1])) {
         sessionStorage.setItem("app-updated-" + m[1], "1");
         window.location.href = window.location.pathname + "?v=" + m[1];
       }
@@ -8471,13 +8472,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v66")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v67")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v66", "1");
+    sessionStorage.setItem("sw-reloaded-v67", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=66", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=67", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

@@ -675,8 +675,8 @@ body, .box-scroll, .def-scroll { overflow-anchor: none; }
 .page-optimized button { font-family: "Roboto Condensed", "Roboto", sans-serif; font-weight: 700; letter-spacing: .04em; }
 
 /* v65: Difese scorrevole davvero, pagine centrate con sfondo visibile */
-.defenses-box { height: 300px; max-height: 300px; overflow: hidden; grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
+.defenses-box { height: 340px; max-height: 340px; overflow: hidden; grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
 .defenses-box .def-half { min-height: 0; overflow: hidden; }
 .defenses-box .scrollbox { min-height: 0; }
 .defenses-box .def-scroll { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-@media (min-width: 1180px) { .defenses-box { height: 210px; max-height: 210px; grid-template-rows: minmax(0,1fr); } }
+@media (min-width: 1180px) { .defenses-box { height: 248px; max-height: 248px; grid-template-rows: minmax(0,1fr); } }
