@@ -989,3 +989,7 @@ Incantesimi e iniziativa, valori invariati. Extra: via frase
 progressione (tabella resta), backup in gruppi richiudibili. Indice:
 cinque sezioni in schede leggibili con icone coerenti. Asset
 app-v70.js/styles-v70.css, cache diario-irath-v70.
+Correzione v71: la verifica live v70 ha trovato i pulsanti Tiri rapidi
+vuoti nella web app (return a capo, ASI) e icone Indice non visibili;
+corretti e ripubblicati come asset v71 perché GitHub Pages serviva
+ancora il vecchio app-v70.js dalla cache. Contenuti v70 invariati.
