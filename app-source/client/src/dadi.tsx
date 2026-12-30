@@ -482,21 +482,25 @@ export function DicePage({
                       <span
                         key={i}
                         title={discarded ? "Dado scartato" : undefined}
-                        className={`flex h-[68px] min-w-14 flex-col items-center justify-center gap-1 rounded border px-2 pt-1 text-[23px] leading-none font-bold ${
-                          discarded
-                            ? "border-[#dedede] bg-white text-[#b5b5b5] line-through"
-                            : isNat && value === 20
-                              ? "border-[#7ba05b] bg-[#eef5e6] text-[#4c7a34]"
-                              : isNat
-                                ? "border-[#d9a49e] bg-[#faf0ef] text-[#b42318]"
-                                : "border-[#dedede] bg-white text-[#242424]"
-                        }`}
+                        className={`flex w-16 flex-col items-center ${discarded ? "opacity-40" : ""}`}
                       >
-                        {value}
-                        <span className="flex items-center gap-1 pb-0.5">
-                          {sides !== 0 && <DieShape die={sides} active={false} size={22} showLabel={false} />}
-                          <span className="text-[13px] font-bold tracking-wide text-[#8f1d14] uppercase">d{sides}</span>
+                        <span className="relative flex h-14 w-14 items-center justify-center">
+                          {sides !== 0 && <DieShape die={sides} active={!discarded} size={56} showLabel={false} />}
+                          <span
+                            className={`absolute text-[22px] leading-none font-bold ${
+                              discarded
+                                ? "text-[#9a9a9a] line-through"
+                                : isNat && value === 20
+                                  ? "text-[#4c7a34]"
+                                  : isNat
+                                    ? "text-[#b42318]"
+                                    : "text-[#242424]"
+                            }`}
+                          >
+                            {value}
+                          </span>
                         </span>
+                        <span className="text-[13px] font-bold tracking-wide text-[#8f1d14] uppercase">d{sides}</span>
                       </span>
                     );
                   })}

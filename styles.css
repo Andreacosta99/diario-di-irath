@@ -1738,3 +1738,9 @@ button.damage-box:hover{border-color:var(--red);color:var(--red)}
 
 /* v42: niente bordo dorato */
 .die-shape{border-color:#dedede}
+
+/* v43: risultati solo sagoma + numero dentro + label, niente rettangoli */
+.die-shape{width:64px;height:auto;background:transparent;border:none;border-radius:0;padding-top:0}
+.die-shape svg{width:56px;height:56px}
+.die-shape .num{top:17px;font-size:22px}
+.pool-chip-label{position:static;margin-top:2px}

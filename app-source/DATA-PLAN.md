@@ -804,3 +804,11 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Bordo dorato/glow faccia sopra rimosso del tutto; bordo oro chip risultato → grigio.
 - Entrambe copie, cache `diario-irath-v42`, node --check OK. Probe desktop: d20 a riposo 20 critico, pattern segmentato visibile, nessun contorno oro.
 - File da ricaricare: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js`, mai `dati/backup.json`). Controllo Andrea: `?v=42` da tablet.
+
+## Round v43 — pattern per faccia, forme, risultati senza rettangoli (2026-12-30)
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0038-v42-pre-pattern-forme-risultati/`.
+- Pattern ad anello scalato entro inraggio per tipo faccia (triangoli 0.60, d6 0.80, d10 0.74, d12 0.92) e ispessito (segmenti/arco più spessi): niente tagli su d4/d8/d12.
+- Camera più inclinata (tilt 0.42→0.58, shader+proiezione): d6/d8/d10 mostrano facce laterali, niente lastre frontali.
+- Risultati stampati senza rettangoli/box/bordi: solo sagoma forma con numero dentro e label D sotto, sfondo trasparente (Space + web app).
+- Entrambe copie, cache `diario-irath-v43`, node --check OK. Probe desktop pool una forma per tipo: totale 54, chip sagoma, pattern visibile, dadi dentro pagina.
+- File da ricaricare: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js`, mai `dati/backup.json`). Controllo Andrea: `?v=43` da tablet.

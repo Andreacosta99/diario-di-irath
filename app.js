@@ -1148,17 +1148,18 @@ function drawScalePattern(ctx, size) {
   }
   ctx.restore();
 }
-function drawDragonRelief(ctx, cell, seed, edgePts = []) {
+function drawDragonRelief(ctx, cell, seed, edgePts = [], sides = 20) {
+  const fit = sides === 12 ? 0.92 : sides === 6 ? 0.8 : sides === 10 ? 0.74 : 0.6;
   const cx = cell * 0.5;
   const cy = cell * 0.54;
-  const ringR = cell * 0.285;
-  const segR = cell * 0.072;
+  const ringR = cell * 0.285 * fit;
+  const segR = cell * 0.084 * Math.max(fit, 0.72);
   const draw = (fill, voidColor) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = cell * 0.062;
+    ctx.lineWidth = cell * 0.076 * Math.max(fit, 0.72);
     ctx.beginPath();
     ctx.arc(cx, cy, ringR, Math.PI * -0.42, Math.PI * 1.38);
     ctx.stroke();
@@ -1188,24 +1189,24 @@ function drawDragonRelief(ctx, cell, seed, edgePts = []) {
       ctx.fill();
     }
     const hx = cell * 0.5;
-    const hy = cell * 0.205;
+    const hy = cy - ringR - cell * 0.055 * fit;
     ctx.beginPath();
-    ctx.moveTo(hx - cell * 0.155, hy - cell * 0.055);
-    ctx.lineTo(hx - cell * 0.105, hy - cell * 0.115);
-    ctx.lineTo(hx - cell * 0.075, hy - cell * 0.045);
-    ctx.lineTo(hx - cell * 0.03, hy - cell * 0.135);
-    ctx.lineTo(hx + cell * 0.005, hy - cell * 0.055);
-    ctx.lineTo(hx + cell * 0.075, hy - cell * 0.125);
-    ctx.lineTo(hx + cell * 0.085, hy - cell * 0.04);
-    ctx.lineTo(hx + cell * 0.15, hy - cell * 0.085);
-    ctx.lineTo(hx + cell * 0.125, hy + cell * 0.01);
-    ctx.lineTo(hx + cell * 0.165, hy + cell * 0.045);
-    ctx.lineTo(hx + cell * 0.095, hy + cell * 0.075);
-    ctx.lineTo(hx + cell * 0.02, hy + cell * 0.085);
-    ctx.lineTo(hx - cell * 0.015, hy + cell * 0.185);
-    ctx.lineTo(hx - cell * 0.055, hy + cell * 0.105);
-    ctx.lineTo(hx - cell * 0.105, hy + cell * 0.125);
-    ctx.lineTo(hx - cell * 0.085, hy + cell * 0.045);
+    ctx.moveTo(hx - cell * 0.155 * fit, hy - cell * 0.055 * fit);
+    ctx.lineTo(hx - cell * 0.105 * fit, hy - cell * 0.115 * fit);
+    ctx.lineTo(hx - cell * 0.075 * fit, hy - cell * 0.045 * fit);
+    ctx.lineTo(hx - cell * 0.03 * fit, hy - cell * 0.135 * fit);
+    ctx.lineTo(hx + cell * 0.005 * fit, hy - cell * 0.055 * fit);
+    ctx.lineTo(hx + cell * 0.075 * fit, hy - cell * 0.125 * fit);
+    ctx.lineTo(hx + cell * 0.085 * fit, hy - cell * 0.04 * fit);
+    ctx.lineTo(hx + cell * 0.15 * fit, hy - cell * 0.085 * fit);
+    ctx.lineTo(hx + cell * 0.125 * fit, hy + cell * 0.01 * fit);
+    ctx.lineTo(hx + cell * 0.165 * fit, hy + cell * 0.045 * fit);
+    ctx.lineTo(hx + cell * 0.095 * fit, hy + cell * 0.075 * fit);
+    ctx.lineTo(hx + cell * 0.02 * fit, hy + cell * 0.085 * fit);
+    ctx.lineTo(hx - cell * 0.015 * fit, hy + cell * 0.185 * fit);
+    ctx.lineTo(hx - cell * 0.055 * fit, hy + cell * 0.105 * fit);
+    ctx.lineTo(hx - cell * 0.105 * fit, hy + cell * 0.125 * fit);
+    ctx.lineTo(hx - cell * 0.085 * fit, hy + cell * 0.045 * fit);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = voidColor;
@@ -1217,18 +1218,18 @@ function drawDragonRelief(ctx, cell, seed, edgePts = []) {
       [-0.07, 0.075, -1]
     ]) {
       ctx.beginPath();
-      ctx.moveTo(hx + cell * tx, hy + cell * ty);
-      ctx.lineTo(hx + cell * (tx + 0.016), hy + cell * (ty + dir * 0.038));
-      ctx.lineTo(hx + cell * (tx + 0.032), hy + cell * ty);
+      ctx.moveTo(hx + cell * tx * fit, hy + cell * ty * fit);
+      ctx.lineTo(hx + cell * (tx + 0.016) * fit, hy + cell * (ty + dir * 0.038) * fit);
+      ctx.lineTo(hx + cell * (tx + 0.032) * fit, hy + cell * ty);
       ctx.closePath();
       ctx.fill();
     }
     ctx.beginPath();
-    ctx.arc(hx + cell * 0.035, hy - cell * 0.005, cell * 0.042, 0, Math.PI * 2);
+    ctx.arc(hx + cell * 0.035 * fit, hy - cell * 0.005 * fit, cell * 0.046 * fit, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.arc(hx + cell * 0.035, hy - cell * 0.005, cell * 0.019, 0, Math.PI * 2);
+    ctx.arc(hx + cell * 0.035 * fit, hy - cell * 0.005 * fit, cell * 0.021 * fit, 0, Math.PI * 2);
     ctx.fill();
   };
   ctx.save();
@@ -1291,7 +1292,7 @@ function buildAtlas(geo) {
     ctx.rect(0, 0, cell, cell);
     ctx.clip();
     drawScalePattern(ctx, cell);
-    drawDragonRelief(ctx, cell, fi + geo.sides * 7, face.verts.map((vi) => faceUv(geo, face, vi)));
+    drawDragonRelief(ctx, cell, fi + geo.sides * 7, face.verts.map((vi) => faceUv(geo, face, vi)), geo.sides);
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
     veil.addColorStop(0, "rgba(0,0,0,0.30)");
     veil.addColorStop(0.62, "rgba(0,0,0,0.18)");
@@ -1369,7 +1370,7 @@ void main() {
   vec3 world = uOffset + qrot(uQuat, aPos) * uScale;
   vec3 n = qrot(uQuat, aNormal);
   float dist = max(uRect.y, 420.0) * 1.65;
-  float tilt = 0.42;
+  float tilt = 0.58;
   vec3 center = vec3(uRect.x * 0.5, 0.0, uRect.y * 0.5);
   vec3 eye = center + vec3(0.0, dist * cos(tilt), dist * sin(tilt));
   vec3 f = normalize(center - eye);
@@ -1909,7 +1910,7 @@ function valuesOf(bodies, groupCount) {
 }
 function projectPoint(p, rectW, rectH) {
   const dist = Math.max(rectH, 420) * 1.65;
-  const tilt = 0.42;
+  const tilt = 0.58;
   const center = [rectW * 0.5, 0, rectH * 0.5];
   const eye = [center[0], dist * Math.cos(tilt), center[2] + dist * Math.sin(tilt)];
   const f = vNorm(vSub(center, eye));

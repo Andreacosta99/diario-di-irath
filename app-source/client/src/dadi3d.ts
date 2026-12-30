@@ -362,19 +362,22 @@ function drawDragonRelief(
   cell: number,
   seed: number,
   edgePts: [number, number][] = [],
+  sides = 20,
 ) {
   void edgePts;
+  // Scala entro l'inraggio della faccia: triangoli piccoli, pentagono pieno.
+  const fit = sides === 12 ? 0.92 : sides === 6 ? 0.80 : sides === 10 ? 0.74 : 0.60;
   const cx = cell * 0.5;
   const cy = cell * 0.54;
-  const ringR = cell * 0.285;
-  const segR = cell * 0.072;
+  const ringR = cell * 0.285 * fit;
+  const segR = cell * 0.084 * Math.max(fit, 0.72);
   const draw = (fill: string, voidColor: string) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     // Corpo ad anello: arco spesso che collega i segmenti.
-    ctx.lineWidth = cell * 0.062;
+    ctx.lineWidth = cell * 0.076 * Math.max(fit, 0.72);
     ctx.beginPath();
     ctx.arc(cx, cy, ringR, Math.PI * -0.42, Math.PI * 1.38);
     ctx.stroke();
@@ -410,24 +413,24 @@ function drawDragonRelief(
     }
     // Testa in alto: muso a sinistra con denti, cresta a punte, mascella.
     const hx = cell * 0.50;
-    const hy = cell * 0.205;
+    const hy = cy - ringR - cell * 0.055 * fit;
     ctx.beginPath();
-    ctx.moveTo(hx - cell * 0.155, hy - cell * 0.055); // punta muso superiore
-    ctx.lineTo(hx - cell * 0.105, hy - cell * 0.115); // fronte
-    ctx.lineTo(hx - cell * 0.075, hy - cell * 0.045);
-    ctx.lineTo(hx - cell * 0.030, hy - cell * 0.135); // punta cresta
-    ctx.lineTo(hx + cell * 0.005, hy - cell * 0.055);
-    ctx.lineTo(hx + cell * 0.075, hy - cell * 0.125); // punta cresta
-    ctx.lineTo(hx + cell * 0.085, hy - cell * 0.040);
-    ctx.lineTo(hx + cell * 0.150, hy - cell * 0.085); // punta posteriore
-    ctx.lineTo(hx + cell * 0.125, hy + cell * 0.010);
-    ctx.lineTo(hx + cell * 0.165, hy + cell * 0.045); // pinna guancia
-    ctx.lineTo(hx + cell * 0.095, hy + cell * 0.075);
-    ctx.lineTo(hx + cell * 0.020, hy + cell * 0.085);
-    ctx.lineTo(hx - cell * 0.015, hy + cell * 0.185); // mascella inferiore lunga
-    ctx.lineTo(hx - cell * 0.055, hy + cell * 0.105);
-    ctx.lineTo(hx - cell * 0.105, hy + cell * 0.125);
-    ctx.lineTo(hx - cell * 0.085, hy + cell * 0.045); // bocca aperta
+    ctx.moveTo(hx - cell * 0.155 * fit, hy - cell * 0.055 * fit); // punta muso superiore
+    ctx.lineTo(hx - cell * 0.105 * fit, hy - cell * 0.115 * fit); // fronte
+    ctx.lineTo(hx - cell * 0.075 * fit, hy - cell * 0.045 * fit);
+    ctx.lineTo(hx - cell * 0.030 * fit, hy - cell * 0.135 * fit); // punta cresta
+    ctx.lineTo(hx + cell * 0.005 * fit, hy - cell * 0.055 * fit);
+    ctx.lineTo(hx + cell * 0.075 * fit, hy - cell * 0.125 * fit); // punta cresta
+    ctx.lineTo(hx + cell * 0.085 * fit, hy - cell * 0.040 * fit);
+    ctx.lineTo(hx + cell * 0.150 * fit, hy - cell * 0.085 * fit); // punta posteriore
+    ctx.lineTo(hx + cell * 0.125 * fit, hy + cell * 0.010 * fit);
+    ctx.lineTo(hx + cell * 0.165 * fit, hy + cell * 0.045 * fit); // pinna guancia
+    ctx.lineTo(hx + cell * 0.095 * fit, hy + cell * 0.075 * fit);
+    ctx.lineTo(hx + cell * 0.020 * fit, hy + cell * 0.085 * fit);
+    ctx.lineTo(hx - cell * 0.015 * fit, hy + cell * 0.185 * fit); // mascella inferiore lunga
+    ctx.lineTo(hx - cell * 0.055 * fit, hy + cell * 0.105 * fit);
+    ctx.lineTo(hx - cell * 0.105 * fit, hy + cell * 0.125 * fit);
+    ctx.lineTo(hx - cell * 0.085 * fit, hy + cell * 0.045 * fit); // bocca aperta
     ctx.closePath();
     ctx.fill();
     // Denti superiori e inferiori (vuoti scuri nella bocca).
@@ -437,19 +440,19 @@ function drawDragonRelief(
       [-0.095, 0.095, -1], [-0.070, 0.075, -1],
     ] as [number, number, number][]) {
       ctx.beginPath();
-      ctx.moveTo(hx + cell * tx, hy + cell * ty);
-      ctx.lineTo(hx + cell * (tx + 0.016), hy + cell * (ty + dir * 0.038));
-      ctx.lineTo(hx + cell * (tx + 0.032), hy + cell * ty);
+      ctx.moveTo(hx + cell * tx * fit, hy + cell * ty * fit);
+      ctx.lineTo(hx + cell * (tx + 0.016) * fit, hy + cell * (ty + dir * 0.038) * fit);
+      ctx.lineTo(hx + cell * (tx + 0.032) * fit, hy + cell * ty);
       ctx.closePath();
       ctx.fill();
     }
     // Occhio: anello scuro con pupilla bianca, come nel pattern invertito.
     ctx.beginPath();
-    ctx.arc(hx + cell * 0.035, hy - cell * 0.005, cell * 0.042, 0, Math.PI * 2);
+    ctx.arc(hx + cell * 0.035 * fit, hy - cell * 0.005 * fit, cell * 0.046 * fit, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.arc(hx + cell * 0.035, hy - cell * 0.005, cell * 0.019, 0, Math.PI * 2);
+    ctx.arc(hx + cell * 0.035 * fit, hy - cell * 0.005 * fit, cell * 0.021 * fit, 0, Math.PI * 2);
     ctx.fill();
   };
   ctx.save();
@@ -533,6 +536,7 @@ function buildAtlas(geo: DieGeometry): Atlas {
       cell,
       fi + geo.sides * 7,
       face.verts.map((vi) => faceUv(geo, face, vi)),
+      geo.sides,
     );
     // Velo scuro centrale: il numero resta leggibile sopra il drago.
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
@@ -631,7 +635,7 @@ void main() {
   vec3 world = uOffset + qrot(uQuat, aPos) * uScale;
   vec3 n = qrot(uQuat, aNormal);
   float dist = max(uRect.y, 420.0) * 1.65;
-  float tilt = 0.42;
+  float tilt = 0.58;
   vec3 center = vec3(uRect.x * 0.5, 0.0, uRect.y * 0.5);
   vec3 eye = center + vec3(0.0, dist * cos(tilt), dist * sin(tilt));
   vec3 f = normalize(center - eye);
@@ -1290,7 +1294,7 @@ function valuesOf(bodies: Body[], groupCount: number): number[] {
 /** Proiezione prospettica identica a quella dello shader (fov 34, tilt 0.42). */
 function projectPoint(p: Vec3, rectW: number, rectH: number): [number, number] {
   const dist = Math.max(rectH, 420) * 1.65;
-  const tilt = 0.42;
+  const tilt = 0.58;
   const center: Vec3 = [rectW * 0.5, 0, rectH * 0.5];
   const eye: Vec3 = [center[0], dist * Math.cos(tilt), center[2] + dist * Math.sin(tilt)];
   const f = vNorm(vSub(center, eye));
