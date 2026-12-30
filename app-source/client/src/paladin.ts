@@ -519,7 +519,16 @@ export function weaponDamageFor(
   const magic = magicMatch?.[1] ? Number.parseInt(magicMatch[1], 10) : 0;
   const totalMod = mod + magic;
   const isBastione = /bastione/i.test(weapon.name);
-  const mainDice = isBastione ? dice.slice(0, 1) : dice;
+  if (isBastione) {
+    // Andrea lancia i due dadi insieme: tagliente + contundente (talento),
+    // ognuno con Forza, subtotali separati nell'alert.
+    return {
+      display: `1d10${signed(mod)} tagliente · 1d4${signed(mod)} contundente`,
+      formulaText: `1d10 + 1d4 + ${mod * 2}`,
+      breakdown: `tagliente {d10} ${signed(mod)} = {sub10} · contundente {d4} ${signed(mod)} = {sub4} · competenza non ai danni`,
+    };
+  }
+  const mainDice = dice;
   const cold = /freddo/i.test(raw) && mainDice.length > 1;
   const display = cold
     ? `${mainDice[0]}${signed(totalMod)} + ${mainDice.slice(1).join(" + ")} freddo`

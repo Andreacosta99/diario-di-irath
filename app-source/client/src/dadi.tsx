@@ -255,15 +255,6 @@ export function DicePage({
             modifier: parsed.modifier, display: dmg.display },
         });
       }
-      if (/bastione/i.test(w.name) && attack !== null) {
-        const strMod = abilityMod(character.abilities.str);
-        items.push({ label: "Attacco bonus: Bastione (estremità opposta)",
-          bonus: attack.bonus, hint: "Talento Maestro delle Armi su Asta, azione bonus" });
-        items.push({ label: "Danni bonus: Bastione (estremità opposta)",
-          bonus: strMod, hint: `Forza ${signed(strMod)} · competenza non ai danni`,
-          damage: { specs: [{ sides: 4, count: 1 }], modifier: strMod,
-            display: `1d4${signed(strMod)} contundente` } });
-      }
       return items;
     }),
     { label: "Attacco con incantesimo", bonus: character.spellAttackBonus },
@@ -647,7 +638,7 @@ export function DicePage({
           </section>
         </div>
       </div>
-      <p className="mt-3 text-center text-[12px] text-[#9a9a9a]">Versione v60</p>
+      <p className="mt-3 text-center text-[12px] text-[#9a9a9a]">Versione v61</p>
       {result && !rolling && alertClosedFor !== result.time + result.label + result.total && (
         <div role="status" className="sticky bottom-4 z-30 mx-auto mt-3 flex w-max max-w-[calc(100%-1rem)] items-center gap-3 rounded border border-[#b42318] bg-[#262626] px-4 py-2.5 text-white shadow-[0_6px_24px_rgba(0,0,0,.55)]">
           <Dices size={20} aria-hidden className="shrink-0 text-[#e0655a]" />

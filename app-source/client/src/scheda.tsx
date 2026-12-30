@@ -314,7 +314,11 @@ export function SchedaPage({
         die: values[0] ?? 0,
         diceValues: values,
         formula: parsed.formula,
-        breakdown,
+        breakdown: breakdown
+          ?.replace("{d10}", String(values[0] ?? 0))
+          .replace("{d4}", String(values[1] ?? 0))
+          .replace("{sub10}", String((values[0] ?? 0) + parsed.modifier / 2))
+          .replace("{sub4}", String((values[1] ?? 0) + parsed.modifier / 2)),
         bonus: parsed.modifier,
         total,
       });
@@ -2567,25 +2571,6 @@ function ActionsTab({
                         ) : (
                           damage
                         )}
-                        {/bastione/i.test(weapon.name) && bonus !== null && (
-                          <>
-                            {" · "}
-                            <button type="button"
-                              aria-label={`Tira i danni dell'estremità opposta del Bastione (azione bonus, colpire ${signed(bonus)}): 1d4 ${signed(abilityMod(character.abilities.str))} contundente`}
-                              onClick={() => onDamageRoll("Danni bonus: Bastione (estremità opposta)", `1d4 + ${abilityMod(character.abilities.str)}`, `Forza ${signed(abilityMod(character.abilities.str))} · competenza non ai danni`)}
-                              className="min-h-0 font-semibold text-[#8f1d14] underline decoration-dotted underline-offset-2">
-                              1d4{signed(abilityMod(character.abilities.str))} contundente
-                            </button>
-                            {" (azione bonus, colpire "}
-                            <button type="button"
-                              aria-label={`Tira per colpire con l'estremità opposta del Bastione: 1d20 ${signed(bonus)}`}
-                              onClick={() => onRoll("Attacco bonus: Bastione (estremità opposta)", bonus)}
-                              className="min-h-0 font-semibold text-[#8f1d14] underline decoration-dotted underline-offset-2">
-                              {signed(bonus)}
-                            </button>
-                            {")"}
-                          </>
-                        )}
                         {note && <> · {note}</>}
                       </span>
                     </p>
@@ -2652,31 +2637,7 @@ function ActionsTab({
                     )}
                   </span>
                   <span className="hidden @min-[560px]:block">
-                    {/bastione/i.test(weapon.name) && bonus !== null ? (
-                      <span className="flex flex-wrap items-center gap-1">
-                        <button type="button"
-                          aria-label={`Tira i danni di ${weapon.name}: ${damage} tagliente`}
-                          title={`Danni di ${weapon.name}: tira ${damage} tagliente`}
-                          onClick={() => onDamageRoll(`Danni: ${weapon.name}`, dmg.formulaText, dmg.breakdown)}
-                          className="inline-block rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-1 text-[13.5px] hover:border-[#b42318] hover:text-[#b42318]">
-                          {damage} tagliente
-                        </button>
-                        <button type="button"
-                          aria-label={`Tira i danni dell'estremità opposta del Bastione (azione bonus, colpire ${signed(bonus)}): 1d4 ${signed(abilityMod(character.abilities.str))} contundente`}
-                          title="Talento Maestro delle Armi su Asta: azione bonus, estremità opposta"
-                          onClick={() => onDamageRoll("Danni bonus: Bastione (estremità opposta)", `1d4 + ${abilityMod(character.abilities.str)}`, `Forza ${signed(abilityMod(character.abilities.str))} · competenza non ai danni`)}
-                          className="inline-block rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-1 text-[13.5px] hover:border-[#b42318] hover:text-[#b42318]">
-                          1d4{signed(abilityMod(character.abilities.str))} contundente
-                        </button>
-                        <button type="button"
-                          aria-label={`Tira per colpire con l'estremità opposta del Bastione: 1d20 ${signed(bonus)}`}
-                          title="Colpire azione bonus estremità opposta"
-                          onClick={() => onRoll("Attacco bonus: Bastione (estremità opposta)", bonus)}
-                          className="inline-block rounded border border-[#d9d9d9] px-1.5 py-1 text-[12px] font-semibold hover:border-[#b42318] hover:text-[#b42318]">
-                          bonus {signed(bonus)}
-                        </button>
-                      </span>
-                    ) : parseDamageFormula(damage) ? (
+                    {parseDamageFormula(damage) ? (
                       <button
                         type="button"
                         aria-label={`Tira i danni di ${weapon.name}: ${damage}`}

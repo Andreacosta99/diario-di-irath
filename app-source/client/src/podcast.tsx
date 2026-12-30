@@ -45,7 +45,7 @@ function isPlayable(url: string): boolean {
 }
 
 const PODCAST_FILE_URL = "https://andreacosta99.github.io/diario-di-irath/podcast.js";
-const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=60#podcast";
+const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=61#podcast";
 
 function isGithubPodcast(episode: PodcastEpisode): boolean {
   return /\/podcast\.js(?:[?#].*)?$/i.test(episode.audioUrl.trim());
@@ -303,7 +303,7 @@ export function PodcastSection({
     <div className="mx-auto max-w-2xl space-y-5">
       <div className="text-center">
         <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">
-          Versione v60
+          Versione v61
         </span>
         <p className="mt-1 text-[14.5px] leading-relaxed text-[#555]">
           Due serie audio del diario: la campagna raccontata da Irath e gli episodi pratici

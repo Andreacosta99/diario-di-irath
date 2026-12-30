@@ -204,7 +204,15 @@ function weaponDamageFor(c, weapon) {
   const magicMatch = /\+\s*(\d+)\s*magico/i.exec(weapon.detail);
   const magic = magicMatch ? Number.parseInt(magicMatch[1], 10) : 0;
   const totalMod = mod + magic;
-  const mainDice = /bastione/i.test(weapon.name) ? dice.slice(0, 1) : dice;
+  if (/bastione/i.test(weapon.name)) {
+    return {
+      display: "1d10" + signed(mod) + " tagliente · 1d4" + signed(mod) + " contundente",
+      formulaText: "1d10 + 1d4 + " + mod * 2,
+      breakdown: "tagliente {d10} " + signed(mod) + " = {sub10} · contundente {d4} " +
+        signed(mod) + " = {sub4} · competenza non ai danni",
+    };
+  }
+  const mainDice = dice;
   const cold = /freddo/i.test(raw) && mainDice.length > 1;
   const display = cold
     ? mainDice[0] + signed(totalMod) + " + " + mainDice.slice(1).join(" + ") + " freddo"
@@ -2521,7 +2529,11 @@ function doDamageRoll(label, damageText, breakdown) {
     const total = dice.reduce((a, b) => a + b, 0) + parsed.modifier;
     ui.roll = {
       label, die: dice[0] || 0, diceValues: dice, formula: parsed.formula,
-      breakdown: breakdown || "", bonus: parsed.modifier, total,
+      breakdown: String(breakdown || "")
+        .replace("{d10}", dice[0] || 0).replace("{d4}", dice[1] || 0)
+        .replace("{sub10}", (dice[0] || 0) + parsed.modifier / 2)
+        .replace("{sub4}", (dice[1] || 0) + parsed.modifier / 2),
+      bonus: parsed.modifier, total,
     };
     render();
   });
@@ -3821,31 +3833,11 @@ function actionsTab() {
           '" data-act="damage-roll" data-arg="' + esc("Danni: " + weapon.name) +
           '" data-damage="' + esc(dmg.formulaText) + '" data-breakdown="' + esc(dmg.breakdown) + '">' + esc(damage) + "</button>"
         : esc(damage);
-      const isBastione = /bastione/i.test(weapon.name) && bonus !== null;
-      const strMod = abilityMod(c.abilities.str);
-      const bastioneD4Box = isBastione
-        ? ' <button type="button" class="damage-box" aria-label="Tira i danni dell\'estremità opposta del Bastione (azione bonus, colpire ' +
-          signed(bonus) + '): 1d4 ' + signed(strMod) + ' contundente" title="Talento Maestro delle Armi su Asta: azione bonus, estremità opposta" ' +
-          'data-act="damage-roll" data-arg="Danni bonus: Bastione (estremità opposta)" data-damage="1d4 + ' + strMod +
-          '" data-breakdown="Forza ' + signed(strMod) + ' · competenza non ai danni">1d4' + signed(strMod) + ' contundente</button>' +
-          ' <button type="button" class="bonus-btn" aria-label="Tira per colpire con l\'estremità opposta del Bastione: 1d20 ' + signed(bonus) +
-          '" title="Colpire azione bonus estremità opposta" data-act="roll" data-arg="Attacco bonus: Bastione (estremità opposta)" data-bonus="' +
-          bonus + '">bonus ' + signed(bonus) + '</button>'
-        : "";
-      const bastioneD4Mobile = isBastione
-        ? ' · <button type="button" class="damage-link" aria-label="Tira i danni dell\'estremità opposta del Bastione (azione bonus, colpire ' +
-          signed(bonus) + '): 1d4 ' + signed(strMod) + ' contundente" data-act="damage-roll" ' +
-          'data-arg="Danni bonus: Bastione (estremità opposta)" data-damage="1d4 + ' + strMod +
-          '" data-breakdown="Forza ' + signed(strMod) + ' · competenza non ai danni">1d4' + signed(strMod) + ' contundente</button>' +
-          ' (azione bonus, colpire <button type="button" class="damage-link" aria-label="Tira per colpire con l\'estremità opposta del Bastione: 1d20 ' +
-          signed(bonus) + '" data-act="roll" data-arg="Attacco bonus: Bastione (estremità opposta)" data-bonus="' + bonus + '">' +
-          signed(bonus) + '</button>)'
-        : "";
       return '<li class="weapon-row"><div style="min-width:0">' +
         '<p class="weapon-name">' + icon("swords", 14) + "<span>" + esc(weapon.name) + "</span></p>" +
         '<p class="weapon-sub">' + esc(subtitle) + '<span class="mobile-extra"> · ' +
         (isBreath ? "CD " + breathDc + " Des." : bonus !== null ? "Bonus " + signed(bonus) : "") +
-        " · Danni " + damageMobile + bastioneD4Mobile + (note ? " · " + esc(note) : "") + "</span></p>" +
+        " · Danni " + damageMobile + (note ? " · " + esc(note) : "") + "</span></p>" +
         (weaponSpecialtyHelp(weapon.name).length
           ? '<p class="weapon-sub weapon-chips">' + weaponSpecialtyHelp(weapon.name).map((h) =>
               '<button type="button" class="weapon-chip' + (h[0].startsWith("Padronanza") ? " mastery" : "") +
@@ -3872,7 +3864,7 @@ function actionsTab() {
         "</div>" +
         '<span class="weapon-cell">' + (isBreath ? "CD " + breathDc + '<span class="sub">Destrezza</span>' : "—") + "</span>" +
         '<span class="weapon-cell">' + rollBtn + "</span>" +
-        '<span class="weapon-cell">' + damageBtn + bastioneD4Box + "</span>" +
+        '<span class="weapon-cell">' + damageBtn + "</span>" +
         '<span class="weapon-note">' + esc(note || "—") + "</span>" +
         (bonus !== null ? '<span class="weapon-roll-mobile">' + rollBtn + "</span>" : "") +
         "</li>";
@@ -5419,7 +5411,7 @@ function diarioPage() {
 }
 /* ---------- Podcast in Diario: due serie, episodi modificabili ---------- */
 function podcastPlayable(url) { return /^https?:\/\/\S+$/i.test(String(url || "").trim()); }
-const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=60#podcast";
+const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=61#podcast";
 function podcastIsGithub(episode) {
   return /\/podcast\.js(?:[?#].*)?$/i.test(String(episode.audioUrl || "").trim());
 }
@@ -5489,7 +5481,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v60</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v61</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -6344,7 +6336,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v60</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v61</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6559,16 +6551,6 @@ function dicePage(embedded) {
         label: "Danni: " + w.name.split(" (")[0], bonus: parsed.modifier,
         hint: dmg.breakdown, damage: dmg,
       });
-      if (/bastione/i.test(w.name) && attack !== null) {
-        const strMod = abilityMod(c.abilities.str);
-        items.push({ label: "Attacco bonus: Bastione (estremità opposta)",
-          bonus: attack.bonus, hint: "Talento Maestro delle Armi su Asta, azione bonus" });
-        items.push({ label: "Danni bonus: Bastione (estremità opposta)",
-          bonus: strMod, hint: "Forza " + signed(strMod) + " · competenza non ai danni",
-          damage: { display: "1d4" + signed(strMod) + " contundente",
-            formulaText: "1d4 + " + strMod,
-            breakdown: "Forza " + signed(strMod) + " · competenza non ai danni" } });
-      }
       return items;
     }))
     .concat([{ label: "Attacco incantesimi", bonus: c.spellAttackBonus }])
@@ -6691,7 +6673,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v60</p></div>';
+    "</section>" + '<p class="dice-version">Versione v61</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -8309,7 +8291,7 @@ try {
     persist();
   }
 } catch (e) { /* le foto restano visibili e si salvano alla prossima modifica */ }
-/* Link condiviso della pagina Podcast: ?v=60#podcast apre Diario → Podcast. */
+/* Link condiviso della pagina Podcast: ?v=61#podcast apre Diario → Podcast. */
 function applyPodcastHash() {
   if (window.location.hash === "#podcast") {
     ui.page = "diario";
@@ -8329,7 +8311,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=60", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=61", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });
