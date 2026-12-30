@@ -871,3 +871,21 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Etichetta «Versione v50», asset app-v50.js/styles-v50.css, cache diario-irath-v50.
 - File da ricaricare: index.html, app-v50.js, styles-v50.css, app.js, styles.css, sw.js, indice-manuale.json, README.md, app-source/; mai dati/backup.json né il PDF del manuale.
 - Controllo Andrea: link ?v=50 → Manuale → cerca «paladino» → risultati con pagine, tocca uno e si apre il tuo Drive alla pagina giusta.
+
+## Round v51 — Manuale pulito: PHB in alto, SRD secondario separato (2026-12-30)
+
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0133-v50-pre-manuale-pulito/`.
+- Foto Andrea v50: segnalibri PHB e SRD mescolati, layout spostato/tagliato a destra su tablet.
+- Fix entrambe copie: sezione PHB in alto con ricerca, Leggi a tutto schermo, capitoli e segnalibri rapidi tutti PHB su Drive (Combattimento 26, Condizioni e riposi 31, Paladino 134, Giuramento di Devozione 138, Equipaggiamento 216, Incantesimi 238, verificati sull'indice); SRD sotto in sezione «SRD 5.2.1 · riferimento secondario» con segnalibri etichettati SRD; layout Manuale centrato max 860px, segnalibri wrap centrati, niente tagli tablet.
+- Etichetta «Versione v51», asset app-v51.js/styles-v51.css, cache diario-irath-v51.
+- File da ricaricare: index.html, app-v51.js, styles-v51.css, app.js, styles.css, sw.js, indice-manuale.json, README.md, app-source/; mai dati/backup.json né il PDF.
+- Controllo Andrea: link ?v=51 → Manuale → segnalibri Paladino pag. 134 apre il tuo Drive; SRD separato sotto.
+
+## Round v52 — Link anteprima Drive, niente download (2026-12-30)
+
+- Andrea: premendo i segnalibri del Manuale 2024 glielo faceva scaricare di nuovo.
+- Fix entrambe copie: URL PHB da `/view` a `/preview` (`https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/preview#page=N`) per segnalibri, ricerca e Leggi a tutto schermo; mai link download/export, apre il visore Drive senza scaricare.
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0136-v51-pre-preview-drive/`.
+- Etichetta «Versione v52», asset app-v52.js/styles-v52.css, cache diario-irath-v52.
+- File da ricaricare: index.html, app-v52.js, styles-v52.css, app.js, styles.css, sw.js, indice-manuale.json, README.md, app-source/; mai dati/backup.json né il PDF.
+- Controllo Andrea: link ?v=52 → Manuale → Paladino pag. 134: si apre il visore, nessun download.

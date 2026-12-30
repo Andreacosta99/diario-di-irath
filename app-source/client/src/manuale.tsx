@@ -9,7 +9,7 @@ import srdPdfUrl from "./assets/IT_SRD_CC_v5.2.1.pdf";
 /** Manuale del Giocatore 2024 di Andrea su Drive: manuale principale.
  * Il PDF resta sul suo Drive; qui c'e solo l'indice parola->pagine. */
 export const PHB_DRIVE_URL =
-  "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view";
+  "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/preview";
 const PHB_CHAPTERS: { name: string; page: number }[] = [
   { name: "Capitolo 1 · Giocare a D&D", page: 10 },
   { name: "Capitolo 2 · Creazione del personaggio", page: 36 },
@@ -18,6 +18,14 @@ const PHB_CHAPTERS: { name: string; page: number }[] = [
   { name: "Capitolo 5 · Talenti", page: 202 },
   { name: "Capitolo 6 · Equipaggiamento", page: 216 },
   { name: "Capitolo 7 · Incantesimi", page: 238 },
+];
+const PHB_BOOKMARKS: { name: string; page: number }[] = [
+  { name: "Combattimento", page: 26 },
+  { name: "Condizioni e riposi", page: 31 },
+  { name: "Paladino", page: 134 },
+  { name: "Giuramento di Devozione", page: 138 },
+  { name: "Equipaggiamento", page: 216 },
+  { name: "Incantesimi", page: 238 },
 ];
 type PhbIndex = { pages: number; index: Record<string, number[]>; titles: string[] };
 function normalizePhb(value: string): string {
@@ -43,7 +51,7 @@ function searchPhb(data: PhbIndex, query: string) {
   })) };
 }
 export const MANUAL_DRIVE_URL =
-  "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view?usp=drivesdk";
+  "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/preview?usp=drivesdk";
 
 /** SRD 5.2.1 italiano (CC-BY-4.0) fornito da Andrea: manuale consultabile principale. */
 export const SRD_PDF_URL = srdPdfUrl;
@@ -322,6 +330,15 @@ export function ManualPage({
             </a>
           ))}
         </div>
+        <p className="ddb-cond mt-3 text-[12px] font-bold tracking-[0.06em] text-[#555] uppercase">Segnalibri rapidi · Manuale del Giocatore</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {PHB_BOOKMARKS.map((b) => (
+            <a key={b.name} href={`${PHB_DRIVE_URL}#page=${b.page}`} target="_blank" rel="noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] bg-[#fdf6f5] px-2.5 py-1 text-[13px] font-semibold text-[#242424]">
+              {b.name} <span className="text-[#8f1d14]">pag. {b.page}</span>
+            </a>
+          ))}
+        </div>
         {debouncedQuery.trim().length >= 3 && (
           <div aria-label="Risultati nel Manuale del Giocatore 2024" className="mt-2 border border-[#dedede] bg-white">
             <p className="border-b border-[#e7e7e7] px-3 py-2 text-[13.5px] font-semibold text-[#444]" role="status">
@@ -442,7 +459,9 @@ export function ManualPage({
         </button>
       </div>
 
-      <div aria-label="Segnalibri rapidi dell'SRD" className="mt-3 flex flex-wrap justify-center gap-1.5">
+      <h2 className="ddb-cond mt-6 text-center text-[15px] font-bold tracking-[0.06em] uppercase">SRD 5.2.1 · riferimento secondario</h2>
+      <p className="ddb-cond mt-2 text-center text-[12px] font-bold tracking-[0.06em] text-[#555] uppercase">Segnalibri rapidi SRD</p>
+      <div aria-label="Segnalibri rapidi dell'SRD" className="mt-1.5 flex flex-wrap justify-center gap-1.5">
         {SRD_BOOKMARKS.map((bookmark) => (
           <button
             key={bookmark.name}

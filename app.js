@@ -5,7 +5,7 @@
    Dati salvati nel browser (localStorage), backup JSON esportabile/importabile. */
 
 const KEY = "diario-irath-v1";
-const MANUAL_DRIVE_URL = "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view?usp=drivesdk";
+const MANUAL_DRIVE_URL = "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/preview?usp=drivesdk";
 /* SRD 5.2.1 italiano (CC-BY-4.0): copia ufficiale D&D Beyond, manuale principale. */
 const SRD_URL = "https://media.dndbeyond.com/compendium-images/srd/5.2/IT_SRD_CC_v5.2.1.pdf";
 const SRD_TOTAL_PAGES = 405;
@@ -5912,7 +5912,7 @@ function srdSearchResultsHtml() {
 /* ---------- Manuale del Giocatore 2024 (copia Drive di Andrea) ----------
    Il PDF resta sul Drive di Andrea: qui c'e solo l'indice parola->pagine,
    nessun estratto di testo. Lettura a tutto schermo su Drive alla pagina. */
-const PHB_DRIVE_URL = "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view";
+const PHB_DRIVE_URL = "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/preview";
 const PHB_CHAPTERS = [
   { name: "Capitolo 1 · Giocare a D&D", page: 10 },
   { name: "Capitolo 2 · Creazione del personaggio", page: 36 },
@@ -5921,6 +5921,14 @@ const PHB_CHAPTERS = [
   { name: "Capitolo 5 · Talenti", page: 202 },
   { name: "Capitolo 6 · Equipaggiamento", page: 216 },
   { name: "Capitolo 7 · Incantesimi", page: 238 },
+];
+const PHB_BOOKMARKS = [
+  { name: "Combattimento", page: 26 },
+  { name: "Condizioni e riposi", page: 31 },
+  { name: "Paladino", page: 134 },
+  { name: "Giuramento di Devozione", page: 138 },
+  { name: "Equipaggiamento", page: 216 },
+  { name: "Incantesimi", page: 238 },
 ];
 function ensurePhbIndex() {
   if (ui.phbIndex || ui.phbState === "loading" || ui.phbState === "error") return;
@@ -5956,7 +5964,11 @@ function phbSectionHtml() {
     icon("book", 15) + " Leggi a tutto schermo</a></div>" +
     '<div class="bookmarks">' + PHB_CHAPTERS.map((ch) =>
       '<a class="bookmark" href="' + PHB_DRIVE_URL + "#page=" + ch.page + '" target="_blank" rel="noreferrer">' +
-      esc(ch.name) + '<span class="p">pag. ' + ch.page + "</span></a>").join("") + "</div>";
+      esc(ch.name) + '<span class="p">pag. ' + ch.page + "</span></a>").join("") + "</div>" +
+    '<p class="label" style="text-align:left;margin:12px 0 4px">Segnalibri rapidi · Manuale del Giocatore</p>' +
+    '<div class="bookmarks">' + PHB_BOOKMARKS.map((b) =>
+      '<a class="bookmark" href="' + PHB_DRIVE_URL + "#page=" + b.page + '" target="_blank" rel="noreferrer">' +
+      esc(b.name) + '<span class="p">pag. ' + b.page + "</span></a>").join("") + "</div>";
   if (query.length >= 3) {
     ensurePhbIndex();
     const found = searchPhb(query);
@@ -6022,7 +6034,8 @@ function manualPage() {
       matchingSections.reduce((n, s) => n + s.entries.length, 0) + " regole, " + matchingSpells.length +
       " incantesimi per «" + esc(shortManualQuery()) + "» nelle sezioni qui sotto.</p>" : "") +
     "</div>" + phbSectionHtml() + srdSearchResultsHtml() +
-    '<section aria-label="Segnalibri rapidi dell\'SRD"><h2 class="section-title">Segnalibri rapidi</h2>' +
+     '<section aria-label="SRD 5.2.1 riferimento secondario"><h2 class="section-title">SRD 5.2.1 · riferimento secondario</h2>' +
+    '<p class="label" style="text-align:left;margin:8px 0 4px">Segnalibri rapidi SRD</p>' +
     '<div class="bookmarks">' +
     SRD_BOOKMARKS.map((b) =>
       '<button type="button" class="bookmark' + (ui.manualPage === b.page ? " active" : "") +
@@ -6290,7 +6303,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v50</p></div>';
+    "</section>" + '<p class="dice-version">Versione v52</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7887,13 +7900,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v50")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v52")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v50", "1");
+    sessionStorage.setItem("sw-reloaded-v52", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=50", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=52", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });
