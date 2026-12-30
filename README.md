@@ -16,9 +16,14 @@ paladino con dettaglio completo (futuri in grigio), inventario unico di 33
 oggetti, ognuno espandibile con la descrizione dal manuale SRD (cosa fa,
 come si usa, azione richiesta, peso e valore) e oggetti magici con cariche, diario con 33 sessioni,
 party, lore, note e schizzi, progressione del paladino 1–20 e dadi digitali.
-In **Extra → Podcast** ci sono le due serie audio (campagna dal punto di vista
+In **Diario → Podcast** ci sono le due serie audio (campagna dal punto di vista
 di Irath; equipaggiamento e scheda) con episodi modificabili, player e pulsante
-«Condividi / copia link». I valori di competenze e tiri salvezza si correggono
+«Condividi / copia link». Dalla **v55** l'unico episodio dai diari,
+«Irath: i diari del drago nero», sta in questo repository pubblico come il
+backup: `podcast.js` carica in sequenza `podcast-1.js` e `podcast-2.js`
+(MP3 ricompresso 48 kbps mono in data URI, diviso in due parti perché il
+file unico supera il limite di caricamento GitHub) solo premendo Ascolta; la condivisione manda alla pagina stabile
+https://andreacosta99.github.io/diario-di-irath/?v=55#podcast. I valori di competenze e tiri salvezza si correggono
 a mano con la **matita** accanto ai titoli «Competenze» e «Tiri salvezza»
 (ripristino dei valori calcolati incluso). Il **pallino nero su una
 caratteristica** nei tiri salvezza accende in automatico le abilità collegate
@@ -64,8 +69,9 @@ Non serve build: `index.html`, `styles.css`, `app.js` e `data.js` sono già pron
 
 L'app si apre a tutto schermo con l'icona di Irath e, grazie al service worker
 (`sw.js`), dopo la prima apertura funziona **offline** in sessione.
-Il manuale SRD è collegato alla copia ufficiale italiana su D&D Beyond e
-richiede rete per aprirsi, come il Manuale del Giocatore 2024 su Drive.
+Il Manuale del Giocatore 2024 si legge dal Drive di Andrea. L'SRD secondario
+si legge nel Diario come testo pagina per pagina (`srd-pages.js`, caricato
+solo aprendo la sezione) e il PDF ufficiale resta apribile a tutto schermo.
 
 ## Dati, salvataggio e backup
 
@@ -110,13 +116,14 @@ scheda su un altro telefono o computer.
 | `styles.css` | Stile identico allo Space: sfondo fantasy, barra antracite, box D&D Beyond |
 | `app.js` | Logica: scheda, inventario con descrizioni dal manuale, incantesimi, diario, manuale SRD, dadi, backup JSON e backup automatico GitHub |
 | `dati/backup.json` | Backup automatico dei dati di gioco, scritto dalla web app (compare al primo salvataggio con token) |
-| Manuale SRD | SRD 5.2.1 in italiano (405 pagine), collegato alla copia ufficiale D&D Beyond |
+| `srd-pages.js` | Testo SRD 5.2.1 in italiano pagina per pagina (405 pagine), caricato solo aprendo la sezione SRD |
+| `podcast.js`, `podcast-1.js`, `podcast-2.js` | Unico podcast dai diari di Irath, MP3 ricompresso in data URI diviso in due parti, caricato solo premendo Ascolta |
 | `data.js` | Dati iniziali di Irath e elenco incantesimi, incorporati |
 | `storia.js` | Storia dettagliata di Irath (prologo, 21 capitoli e appendici luoghi/fili aperti e allineamento sessioni), inserita una sola volta in Diario → Storia di Irath e modificabile; senza la sezione «Oggetti e segni di Irath», luoghi con mappe mantenuti |
 | `party-photos.js` | Foto party fornite da Andrea (Zarak, Thordak, Fiona, Enel, Loki, Otto, Hiril, Boreas), JPEG ridimensionate senza ritaglio e inserite una sola volta nelle schede |
 | `data/seed.json` | Gli stessi dati iniziali in JSON, leggibili e riutilizzabili |
 | `manifest.webmanifest` | Manifest PWA («Diario di Irath», icone, tema) |
-| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v47`, network-first: online arriva subito la versione nuova) |
+| `sw.js` | Service worker per l'uso offline (cache `diario-irath-v55`, network-first: online arriva subito la versione nuova) |
 | `assets.js`, `assets/icon.svg` | Icona, ritratto e sfondo fantasy incorporati come data URI |
 | `app-source/` | Sorgenti completi dell'app originale (client React + server actions + migrazioni), come riferimento |
 
@@ -138,12 +145,13 @@ installazione PWA e offline richiedono HTTPS o `localhost`.)
 
 ## Manuale
 
-La pagina **Manuale** usa come riferimento principale l'SRD 5.2.1 in italiano
-collegato alla copia ufficiale D&D Beyond: visore incorporato,
-apertura a tutto schermo, segnalibri rapidi (combattimento, condizioni,
-paladino, incantesimi, equipaggiamento, riposi…), indice per capitoli con
-rimando alla pagina e ricerca nel testo dal visore PDF. Il Manuale del
-Giocatore 2024 su Drive resta collegato come riferimento secondario.
+La pagina **Manuale** usa come riferimento principale il **Manuale del
+Giocatore 2024** dal Drive di Andrea (8 parti, lettura senza download).
+Sotto, l'**SRD 5.2.1 · riferimento secondario** è una sezione chiudibile:
+segnalibri rapidi, testo leggibile pagina per pagina con precedente/
+successiva e «vai a pagina», indice per capitoli, ricerca nel testo e
+pulsante per il PDF ufficiale a tutto schermo. Il visore non usa più
+l'iframe con `#page`, che Safari ignorava mostrando pagina 1.
 
 Quest'opera include materiale tratto dal System Reference Document 5.2.1
 ("SRD 5.2.1") di Wizards of the Coast LLC, disponibile all'indirizzo

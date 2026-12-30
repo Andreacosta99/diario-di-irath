@@ -128,6 +128,7 @@ const ICON_PATHS = {
   map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
   headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/><path d="M21 19a4 4 0 0 1-4 3h-3"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+  play: '<polygon points="6 4 20 12 6 20 6 4"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
 };
 function icon(name, size) {
@@ -476,9 +477,12 @@ const PODCAST_SERIES = [
     intro: "Episodi pratici su equipaggiamento, oggetti magici e scheda, da riascoltare prima di giocare.",
     empty: "Nessun episodio ancora: aggiungi il primo episodio su equipaggiamento e scheda." },
 ];
-const PODCAST_UNICO = {"id": "pod-campagna-diari-drago-nero", "series": "campagna", "title": "Irath: i diari del drago nero", "dateText": "2026-12-29", "description": "Unico podcast dai diari di Irath: 15 minuti, voce singola dal punto di vista di Irath, dal castello bruciato e le ali perdute alla notte in mongolfiera con Lendys. Occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Link condivisibile (scade il 31 dicembre 2026): usa «Condividi / copia link» per mandarlo a chi vuoi.", "audioUrl": "https://muse.ai/files/705922999279061/1660369328619060/45i9bz6ip4wgpam8ij92hh5k/irath-i-diari-del-drago-nero-2026-12-29.mp3"};
-/* Unico podcast dai diari di Irath (2026-12-29, approvato da Andrea):
-   gli episodi precedenti sono rimossi dal diario, i file locali restano. */
+const PODCAST_UNICO = {"id": "pod-campagna-diari-drago-nero", "series": "campagna", "title": "Irath: i diari del drago nero", "dateText": "2026-12-29", "description": "Unico podcast dai diari di Irath: 15 minuti, voce singola dal punto di vista di Irath, dal castello bruciato e le ali perdute alla notte in mongolfiera con Lendys. Occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Audio salvato nel repository GitHub pubblico, come il backup: usa «Condividi / copia link» per mandare la pagina Podcast a chi vuoi.", "audioUrl": "https://andreacosta99.github.io/diario-di-irath/podcast.js"};
+/* Unico podcast dai diari di Irath (2026-12-29, approvato da Andrea).
+   Dal 2026-12-30, su sua scelta, l'audio sta nel repository GitHub
+   pubblico come il backup: podcast.js (MP3 ricompresso) si carica solo
+   quando Andrea preme Ascolta. Gli episodi precedenti sono rimossi dal
+   diario, i file locali restano. */
 const PODCAST_DEFAULT = [PODCAST_UNICO];
 /* Podcast unico (2026-12-29): sostituisce tutti gli episodi con «Irath: i
    diari del drago nero» una sola volta (marcatore podcastUnicoAt); dopo,
@@ -489,6 +493,27 @@ function applyPodcastUnico(character) {
   character.podcasts = [clone(PODCAST_UNICO)];
   character.podcastUnicoAt = "2026-12-29";
 }
+/* Podcast nel repository pubblico (2026-12-30): sposta una sola volta
+   l'episodio unico dal link temporaneo in scadenza a podcast.js, solo se
+   è ancora presente con quel link. Non lo reinserisce se Andrea lo ha
+   eliminato e non sovrascrive un diverso link scelto da lui. */
+function applyPodcastGithub(character) {
+  if (character.podcastGithubAt) return;
+  character.podcasts = (character.podcasts || []).map((episode) => {
+    if (!episode || episode.id !== PODCAST_UNICO.id) return episode;
+    const oldTemporaryLink = /muse\.ai\/files\//i.test(episode.audioUrl || "");
+    const expiryText = /scade il 31 dicembre 2026/i.test(episode.description || "");
+    if (!oldTemporaryLink && !expiryText) return episode;
+    return Object.assign({}, episode, {
+      audioUrl: oldTemporaryLink ? PODCAST_UNICO.audioUrl : episode.audioUrl,
+      description: String(episode.description || "")
+        .replace(/Link condivisibile \(scade il 31 dicembre 2026\): usa «Condividi \/ copia link» per mandarlo a chi vuoi\./i,
+          "Audio salvato nel repository GitHub pubblico, come il backup: usa «Condividi / copia link» per mandare la pagina Podcast a chi vuoi.")
+        .replace(/\s*\(scade il 31 dicembre 2026\)/i, ""),
+    });
+  });
+  character.podcastGithubAt = "2026-12-30";
+}
 function normalizeState(raw) {
   const seed = clone(window.IRATH_SEED);
   if (!seed.character.familiar) seed.character.familiar = defaultFamiliar();
@@ -498,6 +523,7 @@ function normalizeState(raw) {
     insertDiscordLore(base.entries, base.character);
     insertStoriaDettagliata(base.entries, base.character);
     applyPodcastUnico(base.character);
+    applyPodcastGithub(base.character);
     applyWeaponsProficiency(base.character);
     updatePartyEntries(base.entries, base.character);
     insertPartyPhotos(base.entries, base.character);
@@ -598,6 +624,8 @@ function normalizeState(raw) {
     ? raw.character.storiaDettagliataAt : "";
   character.podcastUnicoAt = typeof raw.character.podcastUnicoAt === "string"
     ? raw.character.podcastUnicoAt : "";
+  character.podcastGithubAt = typeof raw.character.podcastGithubAt === "string"
+    ? raw.character.podcastGithubAt : "";
   character.weaponsProficiencyAt = typeof raw.character.weaponsProficiencyAt === "string"
     ? raw.character.weaponsProficiencyAt : "";
   character.podcasts = character.podcasts
@@ -683,6 +711,7 @@ function normalizeState(raw) {
   insertDiscordLore(entries, character);
   insertStoriaDettagliata(entries, character);
   applyPodcastUnico(character);
+  applyPodcastGithub(character);
   applyWeaponsProficiency(character);
   updatePartyEntries(entries, character);
   insertPartyPhotos(entries, character);
@@ -737,6 +766,7 @@ const ui = {
   sketchStrokes: null, sketchStatus: "", sketchConfirmClear: false,
   manualQuery: "", manualQueryApplied: "", manualPage: 14, manualPageDraft: "14",
   manualChaptersOpen: false, manualOpenSections: {},
+  srdOpen: false, srdPagesState: "idle",
   diceMod: 0, diceMode: "normale",
   dicePool: { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 1, 100: 0 },
   diceResult: null, diceHistory: [], diceRolling: false, diceFace: 20,
@@ -747,6 +777,7 @@ const ui = {
   entryDraftIsNewSession: false,
   editingSkills: false, editingSaves: false,
   podcastDraft: null, podcastError: "", podcastConfirmDelete: null, podcastShareStatus: {},
+  podcastLoaded: {}, podcastLoading: {}, podcastAudioError: {},
 };
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -5191,6 +5222,47 @@ function diarioPage() {
 }
 /* ---------- Podcast in Diario: due serie, episodi modificabili ---------- */
 function podcastPlayable(url) { return /^https?:\/\/\S+$/i.test(String(url || "").trim()); }
+const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=55#podcast";
+function podcastIsGithub(episode) {
+  return /\/podcast\.js(?:[?#].*)?$/i.test(String(episode.audioUrl || "").trim());
+}
+let podcastAudioPromise = null;
+function loadGithubPodcastAudio() {
+  if (window.PODCAST_IRATH) return Promise.resolve(window.PODCAST_IRATH);
+  if (podcastAudioPromise) return podcastAudioPromise;
+  podcastAudioPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "podcast.js";
+    script.async = true;
+    script.onload = () => {
+      if (window.PODCAST_IRATH) resolve(window.PODCAST_IRATH);
+      else if (window.PODCAST_IRATH_READY) {
+        window.PODCAST_IRATH_READY.then(resolve).catch(() => {
+          podcastAudioPromise = null;
+          reject(new Error("audio non caricato dalle parti podcast"));
+        });
+      } else { podcastAudioPromise = null; script.remove(); reject(new Error("audio mancante")); }
+    };
+    script.onerror = () => {
+      podcastAudioPromise = null; script.remove();
+      reject(new Error("caricamento podcast fallito"));
+    };
+    document.head.appendChild(script);
+  });
+  return podcastAudioPromise;
+}
+function prepareGithubPodcast(episode) {
+  if (!episode || ui.podcastLoaded[episode.id] || ui.podcastLoading[episode.id]) return;
+  ui.podcastLoading[episode.id] = true;
+  ui.podcastAudioError[episode.id] = "";
+  render();
+  loadGithubPodcastAudio()
+    .then((src) => { ui.podcastLoaded[episode.id] = src; })
+    .catch(() => {
+      ui.podcastAudioError[episode.id] = "Audio non caricato: controlla la connessione e riprova.";
+    })
+    .finally(() => { ui.podcastLoading[episode.id] = false; render(); });
+}
 function podcastFormHtml() {
   const d = ui.podcastDraft;
   if (!d) return "";
@@ -5220,10 +5292,11 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="podcast-intro">Due serie audio del diario: ' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v55</p>' +
+    '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
-    "Ogni episodio si può modificare: quando una registrazione è pronta, incolla il suo link " +
-    "con «Modifica episodio» e compariranno player e pulsante per condividerlo.</p>";
+    "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
+    "quando premi Ascolta.</p>";
   PODCAST_SERIES.forEach((series) => {
     const episodes = (c.podcasts || []).filter((e) => e.series === series.id).slice()
       .sort((a, b) => String(b.dateText || "").localeCompare(String(a.dateText || "")));
@@ -5240,14 +5313,29 @@ function podcastSection() {
         "</div>" +
         (episode.description ? '<p class="podcast-desc">' + esc(episode.description) + "</p>" : "");
       if (podcastPlayable(episode.audioUrl)) {
-        item += '<audio controls preload="none" src="' + esc(episode.audioUrl.trim()) +
-          '" aria-label="Ascolta: ' + esc(episode.title) + '" class="podcast-player"></audio>' +
+        if (podcastIsGithub(episode) && !ui.podcastLoaded[episode.id]) {
+          item += '<div class="podcast-actions"><button type="button" class="btn btn-red" ' +
+            (ui.podcastLoading[episode.id] ? "disabled " : "") +
+            'aria-label="Ascolta: ' + esc(episode.title) + '" data-act="podcast-play" data-arg="' +
+            esc(episode.id) + '">' + icon("play", 15) + " " +
+            (ui.podcastLoading[episode.id] ? "Carico l'audio…" : "Ascolta l'episodio") +
+            "</button></div>" +
+            (ui.podcastAudioError[episode.id]
+              ? '<p role="alert" class="podcast-error">' + esc(ui.podcastAudioError[episode.id]) + "</p>"
+              : "");
+        } else {
+          item += '<audio controls ' + (podcastIsGithub(episode) ? 'autoplay preload="auto" ' : 'preload="none" ') +
+            'src="' + esc(podcastIsGithub(episode) ? ui.podcastLoaded[episode.id] : episode.audioUrl.trim()) +
+            '" aria-label="Ascolta: ' + esc(episode.title) + '" class="podcast-player"></audio>';
+        }
+        item +=
           '<div class="podcast-actions">' +
           '<button type="button" class="btn btn-red" aria-label="Condividi o copia il link di: ' +
           esc(episode.title) + '" data-act="podcast-share" data-arg="' + esc(episode.id) + '">' +
           icon("share", 14) + " Condividi / copia link</button>" +
-          '<a href="' + esc(episode.audioUrl.trim()) + '" target="_blank" rel="noreferrer" ' +
-          'class="podcast-open">Apri l\'audio</a></div>' +
+          '<a href="' + esc(podcastIsGithub(episode) ? PODCAST_PAGE_URL : episode.audioUrl.trim()) +
+          '" target="_blank" rel="noreferrer" class="podcast-open">' +
+          (podcastIsGithub(episode) ? "Apri pagina Podcast" : "Apri l'audio") + "</a></div>" +
           (ui.podcastShareStatus[episode.id]
             ? '<p role="status" class="podcast-share-status">' + esc(ui.podcastShareStatus[episode.id]) + "</p>"
             : "");
@@ -5823,6 +5911,45 @@ function ensureSrdSearchIndex() {
   script.onerror = () => { ui.srdSearchState = "error"; render(); };
   document.head.appendChild(script);
 }
+/* Testo SRD pagina per pagina (srd-pages.js, estratto dal PDF ufficiale):
+   caricato solo aprendo la sezione SRD. Safari ignora #page nell'iframe e
+   mostrava sempre pagina 1: il visore è testo, non dipende dal PDF. */
+function ensureSrdPages() {
+  if (window.SRD_PAGES || ui.srdPagesState === "loading" || ui.srdPagesState === "error") return;
+  ui.srdPagesState = "loading";
+  const script = document.createElement("script");
+  script.src = "srd-pages.js";
+  script.onload = () => { ui.srdPagesState = "ready"; render(); };
+  script.onerror = () => { ui.srdPagesState = "error"; render(); };
+  document.head.appendChild(script);
+}
+function srdPageHtml() {
+  if (!window.SRD_PAGES) {
+    return ui.srdPagesState === "error"
+      ? '<p role="alert" class="srd-status srd-error">Testo SRD non caricato: usa «PDF ufficiale a tutto schermo» qui sopra.</p>'
+      : '<p role="status" class="srd-status">Carico il testo dell\'SRD…</p>';
+  }
+  const blocks = window.SRD_PAGES[ui.manualPage - 1] || [];
+  return '<div class="srd-page-text">' + blocks.map(([type, text], index) => {
+    if (type === "h") {
+      return '<h3 class="srd-h' + (index === 0 ? " srd-h-first" : "") + '">' + esc(text) + "</h3>";
+    }
+    if (type === "l") {
+      return '<div class="srd-lines">' + String(text).split("\n").map((line) =>
+        "<p>" + esc(line) + "</p>").join("") + "</div>";
+    }
+    if (type === "r") return '<p class="srd-row">' + esc(text) + "</p>";
+    return '<p class="srd-p">' + esc(text) + "</p>";
+  }).join("") + "</div>";
+}
+function scrollToSrdSection() {
+  window.setTimeout(() => {
+    const section = document.querySelector(".srd-section");
+    if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    const content = document.querySelector(".srd-content");
+    if (content) content.scrollTop = 0;
+  }, 60);
+}
 function searchSrd(query) {
   const index = window.SRD_SEARCH_INDEX;
   if (!index) return null;
@@ -6007,8 +6134,7 @@ function manualPage() {
   /* La ricerca usa la query "applicata" dopo il debounce: digitando, il
      visore PDF non si ricarica a ogni lettera (era il blocco segnalato). */
   const q = ui.manualQueryApplied.trim().toLowerCase();
-  const viewerSrc = SRD_URL + "#page=" + ui.manualPage +
-    (q ? "&search=" + encodeURIComponent(ui.manualQueryApplied.trim()) : "");
+  if (ui.srdOpen) ensureSrdPages();
   const matchingChapters = q
     ? SRD_CHAPTERS.filter((ch) => ch.name.toLowerCase().includes(q))
     : SRD_CHAPTERS;
@@ -6021,8 +6147,9 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v54</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
-    "il file che hai caricato tu. Qui sotto trovi il visore completo, i segnalibri rapidi, l'indice per capitoli, " +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v55</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
+    "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
     "<strong>Manuale del Giocatore 2024</strong> nel tuo Google Drive.</p>" +
     '<div class="manual-stats">' +
@@ -6034,8 +6161,6 @@ function manualPage() {
     esc(prog.slots.map((n, i) => (n > 0 ? n + "×" + (i + 1) + "°" : null)).filter(Boolean).join(" · ") || "nessuno") +
     "</strong></span></div>" +
     '<div class="manual-actions">' +
-    '<a class="btn btn-red" href="' + SRD_URL + "#page=" + ui.manualPage + '" target="_blank" rel="noreferrer">' +
-    icon("book", 15) + " Apri l'SRD a tutto schermo</a>" +
     '<a class="btn" href="' + phbUrl(1) + '" target="_blank" rel="noreferrer">' +
     icon("book", 15) + " Manuale del Giocatore 2024 su Drive</a>" +
     '<button type="button" class="btn" data-act="go" data-arg="irath">Torna alla scheda</button>' +
@@ -6047,37 +6172,69 @@ function manualPage() {
       matchingSections.reduce((n, s) => n + s.entries.length, 0) + " regole, " + matchingSpells.length +
       " incantesimi per «" + esc(shortManualQuery()) + "» nelle sezioni qui sotto.</p>" : "") +
     "</div>" + phbSectionHtml() + srdSearchResultsHtml() +
-     '<section aria-label="SRD 5.2.1 riferimento secondario"><h2 class="section-title">SRD 5.2.1 · riferimento secondario</h2>' +
-    '<p class="label" style="text-align:left;margin:8px 0 4px">Segnalibri rapidi SRD</p>' +
-    '<div class="bookmarks">' +
-    SRD_BOOKMARKS.map((b) =>
-      '<button type="button" class="bookmark' + (ui.manualPage === b.page ? " active" : "") +
-      '" aria-pressed="' + (ui.manualPage === b.page) + '" data-act="manual-page" data-arg="' + b.page + '">' +
-      esc(b.name) + '<span class="p">pag. ' + b.page + "</span></button>").join("") +
-    "</div></section>" +
-    '<section aria-label="Visore del manuale SRD"><div class="viewer-head">' +
-    '<h2 class="section-title">SRD 5.2.1 — pagina ' + ui.manualPage + "</h2>" +
-    '<form class="page-form" data-form="manual-page">' +
-    '<input aria-label="Numero di pagina del manuale" type="number" inputmode="numeric" min="1" max="500" value="' +
-    esc(ui.manualPageDraft) + '" data-draft="manualPageDraft">' +
-    '<button type="submit" class="btn">Vai</button></form></div>' +
-    '<iframe class="srd-frame" title="Manuale SRD 5.2.1 in italiano" src="' + esc(viewerSrc) + '"></iframe>' +
-    '<p class="viewer-note">Se il visore non si carica (per esempio senza rete), apri l\'SRD a tutto schermo: ' +
-    "nella web app il manuale si legge dalla copia ufficiale D&amp;D Beyond e richiede la connessione.</p></section>" +
-    '<section aria-label="Indice per capitoli"><h2 class="section-title">Indice per capitoli</h2>' +
-    (matchingChapters.length === 0
-      ? '<p class="small muted">Nessun capitolo corrisponde a «' + esc(shortManualQuery()) + "».</p>"
-      : '<button type="button" class="chapter-toggle" aria-expanded="' + (ui.manualChaptersOpen || !!q) +
-        '" data-act="manual-chapters">' +
-        (ui.manualChaptersOpen || q ? "Chiudi l'indice dei capitoli" : "Mostra i " + SRD_CHAPTERS.length + " capitoli") +
-        '<span style="display:inline-flex;transition:transform .15s;' +
-        ((ui.manualChaptersOpen || q) ? "transform:rotate(180deg)" : "") + '">' + icon("chevron", 16) + "</span></button>" +
-        (ui.manualChaptersOpen || q
-          ? '<ol class="chapter-list">' + matchingChapters.map((ch) =>
-              '<li><button type="button" class="chapter-row' + (ui.manualPage === ch.page ? " active" : "") +
-              '" data-act="manual-page" data-arg="' + ch.page + '"><span class="t">' + esc(ch.name) +
-              '</span><span class="p">pag. ' + ch.page + "</span></button></li>").join("") + "</ol>"
-          : "")) +
+     '<section class="srd-section" aria-label="SRD 5.2.1, riferimento secondario">' +
+    '<button type="button" class="srd-toggle" aria-expanded="' + ui.srdOpen +
+    '" aria-label="' + (ui.srdOpen ? "Chiudi la sezione SRD 5.2.1" : "Apri la sezione SRD 5.2.1") +
+    '" data-act="manual-srd-toggle">' + icon("book", 20) +
+    '<span class="srd-toggle-text"><span class="srd-toggle-title">SRD 5.2.1 · riferimento secondario</span>' +
+    '<span class="srd-toggle-sub">' + (ui.srdOpen
+      ? "Testo leggibile qui dentro, pagina " + ui.manualPage + " di " + SRD_TOTAL_PAGES + ". Tocca per chiudere."
+      : "Tocca per aprirlo: segnalibri, testo pagina per pagina e PDF ufficiale.") +
+    '</span></span><span class="srd-chevron' + (ui.srdOpen ? " open" : "") + '">' +
+    icon("chevron", 20) + "</span></button>" +
+    (ui.srdOpen
+      ? '<div class="srd-body">' +
+        '<p class="label" style="text-align:center;margin:0 0 4px">Segnalibri rapidi SRD</p>' +
+        '<div class="bookmarks">' +
+        SRD_BOOKMARKS.map((b) =>
+          '<button type="button" class="bookmark' + (ui.manualPage === b.page ? " active" : "") +
+          '" aria-label="Vai a ' + esc(b.name) + ", pagina " + b.page + " dell'SRD" + '"' +
+          (ui.manualPage === b.page ? ' aria-current="page"' : "") +
+          ' data-act="manual-page" data-arg="' + b.page + '">' +
+          esc(b.name) + '<span class="p">pag. ' + b.page + "</span></button>").join("") +
+        "</div>" +
+        '<div class="srd-viewer"><div class="srd-controls">' +
+        '<button type="button" class="btn" data-act="manual-page" data-arg="' + (ui.manualPage - 1) +
+        '" aria-label="Pagina precedente dell\'SRD"' + (ui.manualPage <= 1 ? " disabled" : "") + ">‹ Prec.</button>" +
+        '<form class="page-form" data-form="manual-page"><label>Pagina ' +
+        '<input aria-label="Numero di pagina dell\'SRD" type="number" inputmode="numeric" min="1" max="' +
+        SRD_TOTAL_PAGES + '" value="' + esc(ui.manualPageDraft) + '" data-draft="manualPageDraft"></label>' +
+        "<span>di " + SRD_TOTAL_PAGES + '</span><button type="submit" class="btn btn-outline-red">Vai alla pagina</button></form>' +
+        '<button type="button" class="btn" data-act="manual-page" data-arg="' + (ui.manualPage + 1) +
+        '" aria-label="Pagina successiva dell\'SRD"' + (ui.manualPage >= SRD_TOTAL_PAGES ? " disabled" : "") + ">Succ. ›</button>" +
+        '<a class="btn btn-red" href="' + SRD_URL + "#page=" + ui.manualPage +
+        '" target="_blank" rel="noreferrer" aria-label="Apri il PDF ufficiale SRD a tutto schermo, pagina ' +
+        ui.manualPage + '">' + icon("external", 15) + " PDF ufficiale a tutto schermo</a></div>" +
+        '<div class="srd-content box-scroll" aria-label="Testo della pagina ' + ui.manualPage +
+        " dell'SRD 5.2.1" + '">' +
+        '<p class="label srd-page-label">SRD 5.2.1 · Pagina ' + ui.manualPage + " di " + SRD_TOTAL_PAGES + "</p>" +
+        srdPageHtml() + "</div>" +
+        '<div class="srd-controls srd-controls-bottom">' +
+        '<button type="button" class="btn" data-act="manual-page" data-arg="' + (ui.manualPage - 1) +
+        '" aria-label="Pagina precedente dell\'SRD"' + (ui.manualPage <= 1 ? " disabled" : "") +
+        ">‹ Pagina " + Math.max(1, ui.manualPage - 1) + "</button>" +
+        '<span class="srd-page-count">Pagina ' + ui.manualPage + " di " + SRD_TOTAL_PAGES + "</span>" +
+        '<button type="button" class="btn" data-act="manual-page" data-arg="' + (ui.manualPage + 1) +
+        '" aria-label="Pagina successiva dell\'SRD"' + (ui.manualPage >= SRD_TOTAL_PAGES ? " disabled" : "") +
+        ">Pagina " + Math.min(SRD_TOTAL_PAGES, ui.manualPage + 1) + " ›</button></div></div>" +
+        '<section aria-label="Indice dei capitoli dell\'SRD" class="srd-chapters">' +
+        '<button type="button" class="chapter-toggle" aria-expanded="' + (ui.manualChaptersOpen || !!q) +
+        '" aria-label="Apri o chiudi l\'indice dei capitoli dell\'SRD" data-act="manual-chapters">' +
+        '<span class="srd-chapters-title">Indice dell\'SRD per capitoli</span>' +
+        '<span class="srd-chevron' + ((ui.manualChaptersOpen || q) ? " open" : "") + '">' +
+        icon("chevron", 18) + "</span></button>" +
+        ((ui.manualChaptersOpen || q)
+          ? (matchingChapters.length === 0
+              ? '<p class="small muted">Nessun capitolo corrisponde a «' + esc(shortManualQuery()) + "».</p>"
+              : '<ol class="chapter-list">' + matchingChapters.map((ch) =>
+                  '<li><button type="button" class="chapter-row' + (ui.manualPage === ch.page ? " active" : "") +
+                  '" aria-label="Apri ' + esc(ch.name) + " a pagina " + ch.page + " dell'SRD" + '"' +
+                  (ui.manualPage === ch.page ? ' aria-current="page"' : "") +
+                  ' data-act="manual-page" data-arg="' + ch.page + '"><span class="t">' + esc(ch.name) +
+                  '</span><span class="p">pag. ' + ch.page + "</span></button></li>").join("") + "</ol>")
+          : "") +
+        "</section></div>"
+      : "") +
     "</section>" +
     '<section aria-label="Regole rapide per Irath"><h2 class="section-title">Regole rapide per Irath</h2>' +
     (matchingSections.length === 0
@@ -6316,7 +6473,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v54</p></div>';
+    "</section>" + '<p class="dice-version">Versione v55</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7020,7 +7177,7 @@ function openManage() {
   ui.editingManage = true;
 }
 function sharePodcast(episode) {
-  const url = String(episode.audioUrl || "").trim();
+  const url = podcastIsGithub(episode) ? PODCAST_PAGE_URL : String(episode.audioUrl || "").trim();
   const done = (text) => { ui.podcastShareStatus[episode.id] = text; render(); };
   const copy = () => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -7320,6 +7477,10 @@ function handleAction(act, arg, el) {
     if (ui.podcastDraft && ui.podcastDraft.id === arg) ui.podcastDraft = null;
     savePatch({ podcasts: (c.podcasts || []).filter((e) => e.id !== arg) }, "Episodio eliminato.");
   }
+  else if (act === "podcast-play") {
+    const episode = (c.podcasts || []).find((e) => e.id === arg);
+    if (episode) prepareGithubPodcast(episode);
+  }
   else if (act === "podcast-share") {
     const episode = (c.podcasts || []).find((e) => e.id === arg);
     if (episode) sharePodcast(episode);
@@ -7588,12 +7749,18 @@ function handleAction(act, arg, el) {
     const fam = c.familiar || defaultFamiliar();
     saveFamiliar({ bonusActionUsed: !fam.bonusActionUsed });
   }
-  else if (act === "manual-page") {
-    ui.manualPage = clampInt(Number(arg), 1, 500, 1);
-    ui.manualPageDraft = String(ui.manualPage);
+  else if (act === "manual-srd-toggle") {
+    ui.srdOpen = !ui.srdOpen;
+    if (ui.srdOpen) ensureSrdPages();
     render();
-    const frame = document.querySelector(".srd-frame");
-    if (frame) frame.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  else if (act === "manual-page") {
+    ui.manualPage = clampInt(Number(arg), 1, SRD_TOTAL_PAGES, 1);
+    ui.manualPageDraft = String(ui.manualPage);
+    ui.srdOpen = true;
+    ensureSrdPages();
+    render();
+    scrollToSrdSection();
   }
   else if (act === "manual-chapters") { ui.manualChaptersOpen = !ui.manualChaptersOpen; render(); }
   else if (act === "manual-section") {
@@ -7781,9 +7948,12 @@ function handleForm(form, arg) {
     persist();
     render();
   } else if (form === "manual-page") {
-    ui.manualPage = clampInt(parseItInt(ui.manualPageDraft), 1, 500, ui.manualPage);
+    ui.manualPage = clampInt(parseItInt(ui.manualPageDraft), 1, SRD_TOTAL_PAGES, ui.manualPage);
     ui.manualPageDraft = String(ui.manualPage);
+    ui.srdOpen = true;
+    ensureSrdPages();
     render();
+    scrollToSrdSection();
   }
 }
 
@@ -7903,23 +8073,34 @@ try {
       !(savedRaw && savedRaw.character && savedRaw.character.storiaDettagliataAt)) ||
       (state.character.podcastUnicoAt &&
       !(savedRaw && savedRaw.character && savedRaw.character.podcastUnicoAt)) ||
+      (state.character.podcastGithubAt &&
+      !(savedRaw && savedRaw.character && savedRaw.character.podcastGithubAt)) ||
       (state.character.weaponsProficiencyAt &&
       !(savedRaw && savedRaw.character && savedRaw.character.weaponsProficiencyAt))) {
     persist();
   }
 } catch (e) { /* le foto restano visibili e si salvano alla prossima modifica */ }
+/* Link condiviso della pagina Podcast: ?v=55#podcast apre Diario → Podcast. */
+function applyPodcastHash() {
+  if (window.location.hash === "#podcast") {
+    ui.page = "diario";
+    ui.diarioSection = "podcast";
+  }
+}
+applyPodcastHash();
+window.addEventListener("hashchange", () => { applyPodcastHash(); render(); });
 render();
 window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v54")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v55")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v54", "1");
+    sessionStorage.setItem("sw-reloaded-v55", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=54", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=55", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });
