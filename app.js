@@ -3650,11 +3650,11 @@ function skillsColumn() {
 }
 function filterPanel(id, label, active, inner) {
   const open = ui.openFilters && ui.openFilters[id];
-  return '<div style="margin-top:4px;display:inline-block;vertical-align:top"><button type="button" title="Filtri e ordine" class="filter-toggle' + (active ? " active" : "") + '" aria-expanded="' + !!open + '" aria-label="' + (open ? "Chiudi" : "Apri") + ' filtri e ordine: ' + label + '" data-act="filter-toggle" data-arg="' + id + '">⧩' + (active ? "•" : "") + '</button>' + (open ? '<div class="filter-panel">' + inner + '</div>' : "") + '</div>';
+  return '<div style="margin-top:4px;display:inline-block;vertical-align:top"><button type="button" title="Filtri e ordine" class="filter-toggle' + (active ? " active" : "") + '" aria-expanded="' + !!open + '" aria-label="' + (open ? "Chiudi" : "Apri") + ' filtri e ordine: ' + label + '" data-act="filter-toggle" data-arg="' + id + '">' + icon("funnel", 17) + '' + (active ? "•" : "") + '</button>' + (open ? '<div class="filter-panel">' + inner + '</div>' : "") + '</div>';
 }
 function searchPanel(id, label, forceOpen, inner) {
   const open = forceOpen || (ui.openSearch && ui.openSearch[id]);
-  return '<div><button type="button" title="Cerca" class="filter-toggle' + (open ? " active" : "") + '" aria-expanded="' + !!open + '" aria-label="' + (open ? "Chiudi" : "Apri") + ' ricerca: ' + label + '" data-act="search-toggle" data-arg="' + id + '">🔍</button>' + (open ? '<div style="margin-top:8px;display:flex;align-items:flex-start;gap:8px">' + inner + '</div>' : "") + '</div>';
+  return '<div><button type="button" title="Cerca" class="filter-toggle' + (open ? " active" : "") + '" aria-expanded="' + !!open + '" aria-label="' + (open ? "Chiudi" : "Apri") + ' ricerca: ' + label + '" data-act="search-toggle" data-arg="' + id + '">' + icon("search", 17) + '</button>' + (open ? '<div style="margin-top:8px;display:flex;align-items:flex-start;gap:8px">' + inner + '</div>' : "") + '</div>';
 }
 function defensesPanel() {
   const c = C();
