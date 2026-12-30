@@ -3272,7 +3272,7 @@ function abilitiesRow() {
       esc("Prova di " + a.name) + '" data-bonus="' + mod + '">' + signed(mod) + "</button>" +
       '<span class="score">' + inlineNumber("Punteggio di " + a.name, score, 1, 40, "ability:" + a.key) + "</span></div>";
   });
-  h += '<div class="ability flat"><p class="label">Competenza</p>' +
+  h += '<div class="ability flat"><p class="label">Competenza' + sectionHelp("Caratteristiche", [["Caratteristiche","Forza, Destrezza, Costituzione, Intelligenza, Saggezza, Carisma: il modificatore si aggiunge a prove, attacchi e tiri salvezza collegati."],["Competenza","bonus +3 al livello 5, aggiunto dove sei competente."],["Velocità","metri che puoi percorrere in un turno."]]) + '</p>' +
     '<span class="big"><span aria-hidden="true" style="font-size:22px">+</span>' +
     inlineNumber("Bonus di competenza", c.proficiencyBonus, 0, 20, "proficiency") + "</span>" +
     '<p class="label" style="font-size:10px">Bonus</p></div>';
@@ -3515,7 +3515,7 @@ function leftColumn() {
     '" aria-expanded="' + ui.editingSaves + '" aria-label="' +
     (ui.editingSaves ? "Chiudi la modifica dei valori dei tiri salvezza" : "Modifica i valori dei tiri salvezza con la matita e mostra la spiegazione") +
     '" title="' + (ui.editingSaves ? "Fatto" : "Modifica i valori a mano") +
-    '" data-act="saves-edit">' + icon("pencil", 13) + "</button></h2></section>";
+    '" data-act="saves-edit">' + icon("pencil", 13) + "</button>" + sectionHelp("Tiri salvezza", [["Tiro salvezza","1d20 + modificatore della caratteristica; se sei competente aggiungi +3. Serve a resistere a incantesimi, trappole ed effetti."],["Pallino","indica la competenza in quel tiro salvezza e nelle abilità collegate."]]) + "</h2></section>";
   const senseRow = (label, inner) =>
     '<div class="sense-row"><span class="num">' + inner + '</span><span class="name">' + label + "</span></div>";
   h += '<section class="panel side-panel" aria-label="Sensi">' +
@@ -3546,14 +3546,12 @@ function leftColumn() {
   return h + "</div>";
 }
 
-function helpChips(items) {
-  const open = ui.helpChip || "";
-  const cur = items.find((i) => i[0] === open);
-  return '<div style="margin-top:6px"><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-    items.map((i) => '<button type="button" aria-expanded="' + (open === i[0]) + '" aria-label="Spiegazione: ' + esc(i[0]) + '" data-act="help-chip" data-arg="' + esc(i[0]) + '" style="border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;border:1px solid ' + (open === i[0] ? '#b42318;background:#b42318;color:#fff' : '#d9a49e;background:#faf0ef;color:#8f1d14') + '">' + esc(i[0]) + '</button>').join("") +
-    '</div>' + (cur ? '<p style="margin-top:6px;font-size:13px;line-height:1.4;color:#444"><strong>' + esc(cur[0]) + ':</strong> ' + esc(cur[1]) + '</p>' : "") + '</div>';
+function sectionHelp(title, items) {
+  const open = ui.sectionHelp === title;
+  return '<button type="button" aria-label="Spiegazione della sezione ' + esc(title) + '" aria-expanded="' + open + '" data-act="section-help" data-arg="' + esc(title) + '" style="margin-left:4px;width:24px;height:24px;border-radius:999px;border:1px solid #ccc;color:#b42318;font-weight:700;vertical-align:middle">?</button>' +
+    (open ? '<span style="display:block;margin-top:6px;font-size:13px;font-weight:400;text-transform:none;letter-spacing:normal;line-height:1.45;color:#444;text-align:left">' +
+      items.map((i) => '<span style="display:block"><strong>' + esc(i[0]) + ':</strong> ' + esc(i[1]) + '</span>').join("") + '</span>' : "");
 }
-
 function languagesBox(c) {
   const list = String(c.languages || "").split(/[,;\n]/).map((l) => l.trim()).filter(Boolean);
   let h = '<div class="lang-box"><div class="lang-head"><h3 class="label" style="font-size:11px">Lingue</h3>' +
@@ -3645,7 +3643,7 @@ function skillsColumn() {
     '" aria-expanded="' + ui.editingSkills + '" aria-label="' +
     (ui.editingSkills ? "Chiudi la modifica dei valori delle competenze" : "Modifica i valori delle competenze con la matita e mostra la spiegazione") +
     '" title="' + (ui.editingSkills ? "Fatto" : "Modifica i valori a mano") +
-    '" data-act="skills-edit">' + icon("pencil", 13) + "</button></h2>" + helpChips([["Competenza","bonus +3 aggiunto a tiri salvezza e abilità in cui sei competente."],["Vantaggio / Svantaggio","V: tiri 2d20 e tieni il più alto. S: tiri 2d20 e tieni il più basso."],["CA · Iniziativa · Velocità","CA: numero da eguagliare per colpirti. Iniziativa: ordine in combattimento. Velocità: metri per turno."]]) + "</section>";
+    '" data-act="skills-edit">' + icon("pencil", 13) + "</button></h2>" + sectionHelp("Condizioni", [["Competenza","bonus +3 aggiunto a tiri salvezza e abilità in cui sei competente."],["Vantaggio / Svantaggio","V: tiri 2d20 e tieni il più alto. S: tiri 2d20 e tieni il più basso."],["CA · Iniziativa · Velocità","CA: numero da eguagliare per colpirti. Iniziativa: ordine in combattimento. Velocità: metri per turno."]]) + "</section>";
   return h;
 }
 function defensesPanel() {
@@ -3653,7 +3651,7 @@ function defensesPanel() {
   let h = '<section class="panel defenses" aria-label="Difese e condizioni"><div class="half">' +
     '<h2>Difese <button type="button" class="icon-btn" style="width:28px;height:28px;color:#9a9a9a" ' +
     'aria-label="Modifica difese e resistenze" title="Modifica difese e resistenze" data-act="tab" data-arg="caratteristiche">' +
-    icon("pencil", 13) + '</button></h2><div class="box-scroll def-scroll" tabindex="0" role="region" aria-label="Elenco difese, scorrevole" data-scroll-key="defenses"><ul>';
+    icon("pencil", 13) + '</button>' + sectionHelp("Difese", [["Resistenza","subisci metà dei danni di quel tipo."],["Immunità","non subisci danni o effetti di quel tipo."],["Occhio di Lendys","5 danni radiosi in meno subiti; 5 danni necrotici in più subiti."]]) + '</h2><div class="box-scroll def-scroll" tabindex="0" role="region" aria-label="Elenco difese, scorrevole" data-scroll-key="defenses"><ul>';
   if (c.title.prefixEffect) {
     h += '<li><span style="color:var(--green)">' + icon("shield", 13) + "</span><span>" + esc(c.title.prefixEffect) +
       (c.title.prefix ? ' <span class="muted">(titolo: ' + esc(c.title.prefix) + ")</span>" : "") + "</span></li>";
@@ -3670,7 +3668,7 @@ function defensesPanel() {
       '<li><span style="color:var(--green)">' + icon("shield", 13) + "</span><span>" + esc(r.name) +
       (r.detail ? ' <span class="muted">(' + esc(r.detail) + ")</span>" : "") + "</span></li>").join("") + "</ul>";
   }
-  h += '</div></div><div class="half"><h2>Condizioni</h2>' + helpChips([["Condizioni","stati come Prono o Spaventato: applica i loro effetti finché restano segnati."],["Concentrazione","un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi."]]) +
+  h += '</div></div><div class="half"><h2>Condizioni</h2>' + sectionHelp("Incantesimi", [["Condizioni","stati come Prono o Spaventato: applica i loro effetti finché restano segnati."],["Concentrazione","un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi."]]) +
     '<div class="box-scroll def-scroll" tabindex="0" role="region" aria-label="Condizioni attive, contenuto scorrevole" data-scroll-key="conditions">';
   if (c.conditions.length === 0) {
     h += '<p class="small muted" style="margin:4px 0 0">Aggiungi condizioni attive</p>';
@@ -3699,7 +3697,7 @@ function initiativeArmor() {
     '<div class="shield"><svg aria-hidden="true" viewBox="0 0 78 86"><path d="M39 2 L74 10 V42 C74 63 59 77 39 84 C19 77 4 63 4 42 V10 Z" fill="#fff" stroke="#b42318" stroke-width="2"/></svg>' +
     '<div class="inner">' + inlineNumber("Classe Armatura", c.armorClass, 0, 99, "armor-class") +
     '<p class="label">Classe</p></div></div>' +
-    '<span class="armor-note">' + inlineText("Nota sulla Classe Armatura", c.armorNote, 160, "armor-note") + "</span></div>";
+    '<textarea aria-label="Cosa influenza la Classe Armatura" data-field="armor-note" oninput="this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" maxlength="500" rows="' + Math.max(2, Math.ceil((c.armorNote.length || 1) / 22)) + '" style="margin-top:4px;width:150px;resize:none;overflow:hidden;border:1px solid #d9a49e;border-radius:3px;background:#fff;padding:4px 6px;text-align:center;font-size:11.5px;line-height:1.35;color:#555">' + esc(c.armorNote) + '</textarea></div>';
 }
 
 /* ---------- Scheda: tab Azioni e Incanalare Divinità ---------- */
@@ -3778,7 +3776,7 @@ function channelSection() {
     if (total > 0 && remaining <= 0) {
       h += '<p role="status" class="bold darkred" style="margin:0;font-size:14px">Nessun uso rimasto: un riposo breve ne recupera 1, un riposo lungo li ripristina tutti.</p>';
     }
-    h += '<div class="prepared-box"><h4 class="label" style="font-size:11.5px">Incantesimi preparati ora (' + prepared.length + ")</h4>" + helpChips([["CD incantesimi","8 + competenza + Carisma: il bersaglio deve eguagliarla col tiro salvezza."],["Slot","usi per lanciare incantesimi di quel livello; tornano col riposo lungo."],["Rituale","lancio più lungo senza consumare lo slot, se l'incantesimo lo permette."],["Concentrazione","un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi."]]);
+    h += '<div class="prepared-box"><h4 class="label" style="font-size:11.5px">Incantesimi preparati ora (' + prepared.length + ")</h4>" + sectionHelp("Risorse", [["CD incantesimi","8 + competenza + Carisma: il bersaglio deve eguagliarla col tiro salvezza."],["Slot","usi per lanciare incantesimi di quel livello; tornano col riposo lungo."],["Rituale","lancio più lungo senza consumare lo slot, se l'incantesimo lo permette."],["Concentrazione","un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi."]]);
     if (prepared.length === 0) {
       h += '<p style="margin:4px 0 0;font-size:14px;color:#444">Nessun incantesimo preparato: segnali nella scheda Incantesimi.</p>';
     } else {
@@ -3813,7 +3811,7 @@ function actionsTab() {
     "</div>" +
     ((showWeapons || ui.managingWeapons)
       ? '<div class="actions-head"><h3><span class="kind">Armi e attacchi</span><span style="color:#444"> • Attacchi per azione: ' +
-    (c.level >= 5 ? 2 : 1) + '</span></h3><button type="button" class="manage-link" aria-expanded="' +
+    (c.level >= 5 ? 2 : 1) + '</span>' + sectionHelp("Azioni", [["Azione","nel tuo turno: movimento, un'azione, eventuale azione bonus e una reazione per round."],["Attacco Extra","dal livello 5 attacchi due volte con l'azione di Attacco."],["A colpire / Danni","a colpire 1d20 + Forza + competenza; ai danni solo Forza (competenza no)."]]) + '</h3><button type="button" class="manage-link" aria-expanded="' +
     ui.managingWeapons + '" data-act="manage-weapons">Gestisci personalizzato</button></div>'
       : "");
   if (ui.managingWeapons) {
@@ -3893,7 +3891,7 @@ function actionsTab() {
   }
   if (showResources) {
     h += '<section class="actions-section" aria-label="Risorse e opzioni speciali">' +
-      '<h3 class="actions-section-title">Risorse e opzioni speciali</h3>' + helpChips([["Imposizione delle Mani","riserva di PF da donare toccando; torna col riposo lungo."],["Incanalare Divinità","usi per effetti divini; 1 torna col riposo breve, tutti col lungo."],["Punizione Divina","dopo un colpo in mischia, spendi uno slot per danni radiosi extra."]]) + '<div class="resources-list">';
+      '<h3 class="actions-section-title">Risorse e opzioni speciali</h3>' + sectionHelp("Riposi", [["Imposizione delle Mani","riserva di PF da donare toccando; torna col riposo lungo."],["Incanalare Divinità","usi per effetti divini; 1 torna col riposo breve, tutti col lungo."],["Punizione Divina","dopo un colpo in mischia, spendi uno slot per danni radiosi extra."]]) + '<div class="resources-list">';
   }
   if (resourceVisible("azione bonus")) {
     h += resourceRow("Imposizione delle Mani",
@@ -4271,7 +4269,7 @@ function listEditor(listKey, title, items, nameLabel, detailLabel, extraLabel, a
 }
 function featuresTab() {
   const c = C();
-  return '<div><div class="features-grid">' +
+  return '<div>' + sectionHelp("Tratti", [["Privilegi di classe","capacità del paladino sbloccate col livello."],["Tratti della specie","capacità del draconide: soffio, scurovisione, volo."],["Talenti","vantaggi speciali scelti o da background, come Sentinella."]]) + '<div class="features-grid">' +
     listEditor("features", "Privilegi di classe", c.features, "Nome del privilegio", "Dettagli / note", null,
       "Aggiungi privilegio", "Nessun privilegio segnato: aggiungi il primo.") +
     listEditor("traits", "Tratti della specie", c.traits, "Nome del tratto", "Dettagli / usi", null,
@@ -4421,7 +4419,7 @@ function inventoryTab() {
     fmt(coins[key]) + '" data-commit="coin:' + key + '"></label>';
   let h = '<section class="inventory" aria-label="Inventario"><div class="coins">' +
     coin("gold", "MO", "Monete d'oro", true) +
-    '<span class="gold-label">monete d\'oro</span><span class="others">' +
+    '<span class="gold-label">monete d\'oro</span>' + sectionHelp("Inventario", [["Inventario","tutto ciò che porti: armi, armature, oggetti magici e consumabili."],["Sintonizzazione","alcuni oggetti magici vanno sintonizzati per usarne i poteri (massimo 3)."],["Monete","10 monete d'argento = 1 d'oro; 10 di rame = 1 d'argento."]]) + '<span class="others">' +
     coin("platinum", "MP", "Monete di platino") + coin("electrum", "ME", "Monete di electrum") +
     coin("silver", "MA", "Monete d'argento") + coin("copper", "MR", "Monete di rame") +
     "</span></div>" +
@@ -4686,7 +4684,7 @@ function familiarTab() {
   const field = (label, inner) => '<div><p class="label" style="font-size:11px">' + label + "</p>" + inner + "</div>";
   let h = '<div class="familiar">';
   h += '<section class="fam-state" aria-label="Stato del famiglio"><h3>' + icon("sparkles", 17) +
-    " Fido destriero — " + esc(displayName) +
+    " Fido destriero — " + esc(displayName) + sectionHelp("Famiglio", [["Fido destriero","evocazione del paladino dal livello 5: 1 lancio gratuito per riposo lungo, poi consuma uno slot."],["Valori","CA 10 + livello dello slot; PF 5 + 10 per livello dello slot."]]) +
     ' <span class="fam-badge' + (fam.summoned ? " on" : "") + '">' +
     (fam.summoned ? "Evocato" : "Non evocato") + "</span></h3>" +
     '<p>Dal livello 5 da paladino, <strong>Trova cavalcatura</strong> (2° livello) è ' +
@@ -4821,7 +4819,7 @@ function restsTab() {
     .map((max, i) => (max > 0 ? (i + 1) + "° " + (slotsNow[i] || 0) + "/" + max : null))
     .filter(Boolean).join(" · ");
   let h = '<div class="rest-grid">';
-  h += helpChips([["Riposo breve","1 ora: spendi Dadi Vita per guarire e recuperi alcune risorse."],["Riposo lungo","8 ore: PF pieni, slot e risorse ripristinati, metà Dadi Vita recuperati."],["Dadi Vita","dadi da spendere nel riposo breve: dado + Costituzione in PF."]]) + '<section class="rest-card" aria-label="Riposo breve">' +
+  h += sectionHelp("Competenze", [["Riposo breve","1 ora: spendi Dadi Vita per guarire e recuperi alcune risorse."],["Riposo lungo","8 ore: PF pieni, slot e risorse ripristinati, metà Dadi Vita recuperati."],["Dadi Vita","dadi da spendere nel riposo breve: dado + Costituzione in PF."]]) + '<section class="rest-card" aria-label="Riposo breve">' +
     '<h3 class="rest-title">' + icon("flame", 17) + ' Riposo breve <span class="rest-dur">1 ora</span></h3>' +
     '<ul class="rest-list">' +
     "<li>Puoi spendere Dadi Vita (" + esc(c.hitDice) + "): ciascuno restituisce 1d10 " +
@@ -5502,7 +5500,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v62</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v63</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -6357,7 +6355,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v62</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v63</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6694,7 +6692,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v62</p></div>';
+    "</section>" + '<p class="dice-version">Versione v63</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7535,7 +7533,7 @@ function handleAction(act, arg, el) {
   if (act === "clear-notice") { ui.notice = ""; render(); }
   else if (act === "clear-roll") { ui.roll = null; render(); }
   else if (act === "senses-help") { ui.sensesHelp = !ui.sensesHelp; render(); }
-  else if (act === "help-chip") { ui.helpChip = ui.helpChip === arg ? "" : arg; render(); }
+  else if (act === "section-help") { ui.sectionHelp = ui.sectionHelp === arg ? "" : arg; render(); }
   else if (act === "go") goPage(arg);
   else if (act === "go-tab") { ui.tab = arg; goPage("irath"); }
   else if (act === "go-extra-progressione") { ui.extraSection = "progressione"; goPage("extra"); }

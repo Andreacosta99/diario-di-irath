@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
-import { Diamond, InlineNumber, InlineText, newId, type Character } from "./editable";
+import { Diamond, InlineNumber, InlineText, SectionHelp, newId, type Character } from "./editable";
 import { itemDescription } from "./oggetti-descrizioni";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -643,6 +643,11 @@ export function InventorySection({
         <span className="ddb-cond text-[13px] font-bold tracking-wide text-[#333] uppercase">
           monete d'oro
         </span>
+        <SectionHelp title="Inventario" items={[
+          { label: "Inventario", text: "tutto ciò che porti: armi, armature, oggetti magici e consumabili." },
+          { label: "Sintonizzazione", text: "alcuni oggetti magici vanno sintonizzati per usarne i poteri (massimo 3)." },
+          { label: "Monete", text: "10 monete d'argento = 1 d'oro; 10 di rame = 1 d'argento." },
+        ]} />
         <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
           <CoinInput key={`pp-${coins.platinum}`} label="Monete di platino" abbr="MP" value={coins.platinum} onCommit={(v) => setCoin("platinum", v)} />
           <CoinInput key={`ep-${coins.electrum}`} label="Monete di electrum" abbr="ME" value={coins.electrum} onCommit={(v) => setCoin("electrum", v)} />
@@ -1138,7 +1143,7 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     description:
       "Imponente maglio cerimoniale forgiato in granito scuro e ossidiana, inciso con rune naniche che pulsano di una fredda luce dorata. Testa pesante e finiture in ferro grezzo: apparteneva al Re di Pietra. È anche nella tabella degli attacchi.",
     usage:
-      "Si impugna a due mani come arma da mischia da guerra (è anche nella tabella degli attacchi): +7 per colpire, 2d6 + 1 danni contundenti. Con lo scudo riposto si perde il suo +2 alla CA ma l'arma a due mani dà +1 alla CA. Sintonizzazione richiesta per i suoi effetti.",
+      "Si impugna a due mani come arma da mischia da guerra (è anche nella tabella degli attacchi): +10 per colpire (Forza +6 + competenza +3 + 1 magico), 2d6 + 1 danni contundenti (danni senza competenza). Con lo scudo riposto si perde il suo +2 alla CA ma l'arma a due mani dà +1 alla CA. Sintonizzazione richiesta per i suoi effetti.",
     bonuses: [
       "Impatto Sismico: +1 ai tiri per colpire e ai tiri per i danni con quest'arma.",
       "Al colpo critico l'impatto scuote il terreno: il bersaglio e ogni creatura di taglia Media o inferiore entro 1,5 m devono superare un tiro salvezza su Forza CD 14 o cadere Prone.",
@@ -1210,13 +1215,13 @@ export const MAGIC_CATALOG: MagicCatalogItem[] = [
     description:
       "Alabarda intagliata in un pezzo unico di solido basalto, dalla lucentezza scura e compatta. Sulla sommità un occhio scolpito e incastonato guarda costantemente in ogni direzione, infondendo vigile protezione.",
     usage:
-      "Alabarda da impugnare in combattimento (tabella degli attacchi): la Visione Perimetrale è passiva. Il Monolite del Custode è un'azione bonus, 1 carica per riposo lungo (carica qui sotto): pianti il calcio nel terreno e resti immobile per 3 round mentre la barriera protegge gli alleati.",
+      "Alabarda da impugnare in combattimento (tabella degli attacchi): la Visione Perimetrale è passiva. Il malus −2 alla vista resta scritto qui sotto per tracciabilità, ma non più applicato da quando Irath ha l'occhio/gemma di Lendys (ora vede) e non è applicato ai tiri/valori. Il Monolite del Custode è un'azione bonus, 1 carica per riposo lungo (carica qui sotto): pianti il calcio nel terreno e resti immobile per 3 round mentre la barriera protegge gli alleati.",
     bonuses: [
       "Visione Perimetrale: i nemici non possono ottenere Vantaggio ai tiri per colpire contro Irath o gli alleati entro 1,5 m da lui.",
       "Monolite del Custode (azione bonus, 1 carica per riposo lungo): piantando il calcio di basalto nel terreno, l'occhio si chiude e si crea una barriera invisibile di raggio 3 m per 3 round. Gli alleati nella zona riducono di 1d6 i danni da attacchi a distanza e magici. Termina se l'alabarda viene rimossa dal suolo.",
     ],
     maluses: [
-      "-2 permanente a tutti i tiri relativi alla vista.",
+      "-2 permanente a tutti i tiri relativi alla vista — non più applicato da quando Irath ha l'occhio/gemma di Lendys (ora vede).",
       "Durante il Monolite del Custode Irath è immobile: non può attaccare, muoversi o compiere reazioni.",
     ],
     charges: { label: "Monolite del Custode", max: 1, recharge: "lungo" },

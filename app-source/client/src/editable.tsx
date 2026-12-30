@@ -11,6 +11,7 @@ import {
   PROGRESSION,
   abilityMod,
   formatXp,
+  passiveFor,
   progressionFor,
   signed,
   unlockAt,
@@ -505,7 +506,7 @@ export function CharacterForm({
 
   const text = (
     label: string,
-    key: "name" | "species" | "background" | "className" | "subclass" | "alignment" | "size" | "armorNote" | "speed" | "hitDice" | "spellAbility" | "languages",
+    key: "name" | "species" | "background" | "className" | "subclass" | "alignment" | "size" | "deity" | "armorNote" | "speed" | "hitDice" | "spellAbility" | "languages",
     _maxLength = 160,
   ) => (
     <div>
@@ -559,7 +560,6 @@ export function CharacterForm({
       ["Punti esperienza", draft.experiencePoints, 0, 9999999],
       ["Classe Armatura", draft.armorClass, 0, 99],
       ["Iniziativa", draft.initiative, -20, 20],
-      ["Percezione passiva", draft.passivePerception, 0, 99],
       ["Bonus di competenza", draft.proficiencyBonus, 0, 20],
       ["CD incantesimi", draft.spellSaveDc, 0, 99],
       ["Attacco incantesimi", draft.spellAttackBonus, -20, 30],
@@ -577,7 +577,12 @@ export function CharacterForm({
       }
     }
     onSave(
-      { ...draft, name: draft.name.trim() },
+      {
+        ...draft,
+        name: draft.name.trim(),
+        // Percezione passiva derivata: 10 + bonus di Percezione.
+        passivePerception: passiveFor(draft, "Percezione", "wis"),
+      },
       { ...hpDraft, hpCurrent: Math.min(hpDraft.hpCurrent, hpDraft.hpMax) },
     );
   };
@@ -610,6 +615,7 @@ export function CharacterForm({
         {text("Sottoclasse / Giuramento", "subclass")}
         {text("Allineamento", "alignment", 120)}
         {text("Taglia", "size", 60)}
+        {text("Divinità", "deity", 200)}
       </div>
 
       <h3 className="mt-6 border-t border-[var(--border)] pt-3 plabel !text-left !text-[12px]">
@@ -642,7 +648,15 @@ export function CharacterForm({
         {text("Nota sulla CA", "armorNote")}
         {number("Iniziativa", draft.initiative, (v) => set("initiative", v), -20, 20)}
         {text("Velocità", "speed", 60)}
-        {number("Percezione passiva", draft.passivePerception, (v) => set("passivePerception", v), 0, 99)}
+        <div>
+          <span className={labelClass}>Percezione passiva (10 + Percezione)</span>
+          <p className={`${inputClass} mt-1`} aria-label={`Percezione passiva calcolata: ${passiveFor(draft, "Percezione", "wis")}`}>
+            {passiveFor(draft, "Percezione", "wis")}
+          </p>
+          <p className="mt-1 text-[14px] italic text-[var(--dim)]">
+            Si calcola da sola; per correggerla usa la matita in Competenze su Percezione.
+          </p>
+        </div>
         {number("Bonus di competenza", draft.proficiencyBonus, (v) => set("proficiencyBonus", v), 0, 20,
           `Suggerito al livello ${suggested.level}: ${signed(suggested.proficiency)}`)}
         {text("Dadi Vita", "hitDice", 60)}
@@ -802,8 +816,10 @@ export function SpellsSection({
       <h2 className="plabel !text-[12px]">Tutti gli incantesimi del paladino</h2>
       <p className="mt-1 text-[15px] text-[var(--dim)]">
         Sempre tutti visibili: quelli da sbloccare sono in grigio, con il livello a cui si aprono.
-        Al livello {level} prepari {row.prepared} incantesimi (più gli sempre preparati), slot{" "}
-        {row.slots.filter((s) => s > 0).join(" / ") || "—"}. Segna il rombo per preparare e tocca
+        Al livello {level} prepari {row.prepared} incantesimi a scelta (colonna «Incantesimi
+        preparati» della tabella del paladino nel manuale, più gli sempre preparati che non
+        contano nel numero), slot {row.slots.filter((s) => s > 0).join(" / ") || "—"}. Segna il
+        rombo per preparare e tocca
         il nome di un incantesimo per aprirne la scheda completa: tempo, gittata, componenti,
         durata, effetto nel dettaglio e potenziamento con slot superiori.
       </p>
@@ -812,7 +828,16 @@ export function SpellsSection({
         <span className="font-normal text-[var(--dim)]"> · Sempre preparati: {alwaysCount}</span>
         {manualPrepared + customPrepared > row.prepared && (
           <span className="block text-[14px] font-normal italic text-[var(--accent)]">
-            Oltre il numero per il livello {level}: in gioco il limite è {row.prepared}.
+            Oltre il numero per il livello {level}: in gioco il limite è {row.prepared}, togli{" "}
+            {manualPrepared + customPrepared - row.prepared}{" "}
+            {manualPrepared + customPrepared - row.prepared === 1 ? "incantesimo" : "incantesimi"}.
+          </span>
+        )}
+        {manualPrepared + customPrepared < row.prepared && (
+          <span className="block text-[14px] font-normal italic text-[var(--accent)]">
+            Te ne {row.prepared - manualPrepared - customPrepared === 1 ? "manca" : "mancano"}{" "}
+            {row.prepared - manualPrepared - customPrepared} da preparare per completare la lista
+            del livello {level}.
           </span>
         )}
       </p>
@@ -1227,72 +1252,67 @@ export function ProgressionPage({ character }: { character: Character }) {
       <h1 className="plabel !text-[13px]">Progressione del Paladino</h1>
       <p className="mx-auto mt-1 max-w-lg text-center text-[15px] text-[var(--dim)]">
         Privilegi, slot e incantesimi preparati dal livello 1 al 20, con il Giuramento di
-        Devozione. {character.name} è al livello {level}: i livelli futuri restano visibili, in grigio.
+        Devozione. {character.name} è al livello {level}: la riga è evidenziata, i livelli
+        futuri restano visibili in grigio.
       </p>
 
-      <div
-        aria-hidden
-        className="mt-3 hidden grid-cols-[3.4rem_5.2rem_4.6rem_4.6rem_6.5rem_5.5rem_1fr] gap-2 border-b border-[var(--line)] pb-1 md:grid"
-      >
-        <span className="plabel">Liv.</span>
-        <span className="plabel">PE richiesti</span>
-        <span className="plabel">Competenza</span>
-        <span className="plabel">Preparati</span>
-        <span className="plabel">Slot 1°–5°</span>
-        <span className="plabel">Incanalare</span>
-        <span className="plabel !text-left">Privilegi</span>
-      </div>
-
-      <ol>
-        {PROGRESSION.map((row) => {
-          const locked = row.level > level;
-          const current = row.level === level;
-          return (
-            <li
-              key={row.level}
-              className={`prow grid grid-cols-[3.4rem_1fr] gap-x-2 py-1.5 md:grid-cols-[3.4rem_5.2rem_4.6rem_4.6rem_6.5rem_5.5rem_1fr] md:items-baseline ${
-                locked ? "text-[#9a9a9a]" : ""
-              } ${current ? "bg-[var(--paper-alt)]/70" : ""}`}
-            >
-              <p className="text-center">
-                <span className={`hand text-[24px] leading-none ${current ? "text-[var(--accent)]" : ""}`}>
+      <table className="prog-table" aria-label="Progressione del paladino dal livello 1 al 20">
+        <colgroup>
+          <col style={{ width: "7%" }} />
+          <col style={{ width: "10%" }} />
+          <col style={{ width: "9%" }} />
+          <col style={{ width: "9%" }} />
+          <col style={{ width: "17%" }} />
+          <col style={{ width: "9%" }} />
+          <col style={{ width: "39%" }} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Liv.</th>
+            <th scope="col"><span className="prog-h-full">PE richiesti</span><span className="prog-h-short">PE</span></th>
+            <th scope="col"><span className="prog-h-full">Competenza</span><span className="prog-h-short">Comp.</span></th>
+            <th scope="col"><span className="prog-h-full">Preparati</span><span className="prog-h-short">Prep.</span></th>
+            <th scope="col"><span className="prog-h-full">Slot 1°–5°</span><span className="prog-h-short">Slot</span></th>
+            <th scope="col"><span className="prog-h-full">Incanalare</span><span className="prog-h-short">Incan.</span></th>
+            <th scope="col" className="prog-feats-head">Privilegi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PROGRESSION.map((row) => {
+            const locked = row.level > level;
+            const current = row.level === level;
+            return (
+              <tr
+                key={row.level}
+                aria-current={current ? "true" : undefined}
+                className={`${locked ? "prog-locked" : ""} ${current ? "prog-current" : ""}`}
+              >
+                <td className="prog-lvl">
                   {row.level}
-                </span>
-                {current && (
-                  <span className="block text-[10px] font-bold tracking-[0.1em] text-[var(--accent)] uppercase">
-                    attuale
-                  </span>
-                )}
-                {locked && (
-                  <span className="block text-[10px] font-bold tracking-[0.1em] uppercase">
-                    dal liv. {row.level}
-                  </span>
-                )}
-              </p>
-              <p className="text-[14.5px] md:hidden">
-                {formatXp(xpForLevel(row.level))} PE · Competenza {signed(row.proficiency)} · {row.prepared} preparati · slot{" "}
-                {row.slots.map((s) => (s === 0 ? "—" : s)).join("/")} · Incanalare{" "}
-                {row.channel === 0 ? "—" : `${row.channel} usi`}
-              </p>
-              <p className="hidden text-center text-[15px] font-semibold md:block">{formatXp(xpForLevel(row.level))}</p>
-              <p className="hidden text-center text-[16px] font-semibold md:block">{signed(row.proficiency)}</p>
-              <p className="hidden text-center text-[16px] font-semibold md:block">{row.prepared}</p>
-              <p className="hidden text-center text-[16px] font-semibold md:block">
-                {row.slots.map((s) => (s === 0 ? "—" : s)).join(" / ")}
-              </p>
-              <p className="hidden text-center text-[16px] font-semibold md:block">
-                {row.channel === 0 ? "—" : `${row.channel} usi`}
-              </p>
-              <ul className="col-start-2 text-[15px] leading-snug md:col-start-auto">
-                {row.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-                {row.level > 1 && <li>Imposizione delle Mani: riserva di {5 * row.level} punti</li>}
-              </ul>
-            </li>
-          );
-        })}
-      </ol>
+                  {current && <span className="prog-tag">attuale</span>}
+                </td>
+                <td>{formatXp(xpForLevel(row.level))}</td>
+                <td>{signed(row.proficiency)}</td>
+                <td>{row.prepared}</td>
+                <td className="prog-slots">
+                  {row.slots.map((s) => (s === 0 ? "—" : s)).join("/")}
+                </td>
+                <td>{row.channel === 0 ? "—" : `${row.channel} usi`}</td>
+                <td className="prog-feats">
+                  <ul>
+                    {row.features.map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                    {row.level > 1 && (
+                      <li>Imposizione delle Mani: riserva di {5 * row.level} punti</li>
+                    )}
+                  </ul>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
       <p className="mt-3 text-center text-[14px] italic text-[var(--dim)]">
         Per cambiare livello tocca il numero del livello sulla scheda di {character.name}:
         sblocchi, slot e preparati si aggiornano da soli.
@@ -1300,3 +1320,23 @@ export function ProgressionPage({ character }: { character: Character }) {
     </div>
   );
 }
+
+/** Piccolo (?) come nei Sensi: apre la spiegazione completa della sezione da manuale. */
+export function SectionHelp({ title, items }: { title: string; items: { label: string; text: string }[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" aria-label={`Spiegazione della sezione ${title}`} aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#ccc] align-middle text-[12px] font-bold text-[#b42318]">?</button>
+      {open && (
+        <span className="mt-1.5 block space-y-1 text-left text-[13px] font-normal normal-case tracking-normal leading-snug text-[#444]">
+          {items.map((i) => (
+            <span key={i.label} className="block"><strong>{i.label}:</strong> {i.text}</span>
+          ))}
+        </span>
+      )}
+    </>
+  );
+}
+

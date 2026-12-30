@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dices, Heart, Moon, Sparkles } from "lucide-react";
-import { Diamond, InlineNumber, InlineText, type Character } from "./editable";
+import { Diamond, InlineNumber, InlineText, SectionHelp, type Character } from "./editable";
 import { abilityMod, signed } from "./paladin";
 import type { SchedaState } from "./scheda";
 
@@ -171,6 +171,10 @@ export function FamiliarTab({
             <h3 className="flex flex-wrap items-center gap-2 text-[16px] font-bold">
               <Sparkles size={17} aria-hidden className="text-[#b42318]" />
               Fido destriero — {displayName}
+              <SectionHelp title="Famiglio" items={[
+                { label: "Fido destriero", text: "evocazione del paladino dal livello 5: 1 lancio gratuito per riposo lungo, poi consuma uno slot." },
+                { label: "Valori", text: "CA 10 + livello dello slot; PF 5 + 10 per livello dello slot." },
+              ]} />
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide uppercase ${
                   fam.summoned ? "bg-[#eef5e6] text-[#4c7a34]" : "bg-[#eeeeee] text-[#555]"

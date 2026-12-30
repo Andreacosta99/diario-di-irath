@@ -29,6 +29,7 @@ import {
   InlineText,
   ListEditor,
   ProfDot,
+  SectionHelp,
   SpellsSection,
   type Character,
 } from "./editable";
@@ -134,26 +135,6 @@ type Roll = {
   breakdown?: string;
 };
 
-
-/** Chip espandibili stile proprietà/padronanza armi, per definizioni da manuale. */
-function HelpChips({ items }: { items: { label: string; text: string }[] }) {
-  const [open, setOpen] = useState("");
-  const current = items.find((i) => i.label === open);
-  return (
-    <div className="mt-1.5">
-      <div className="flex flex-wrap gap-1.5">
-        {items.map((i) => (
-          <button key={i.label} type="button" aria-expanded={open === i.label} aria-label={`Spiegazione: ${i.label}`}
-            onClick={() => setOpen(open === i.label ? "" : i.label)}
-            className={`rounded-full border px-2.5 py-1 text-[12px] font-semibold ${open === i.label ? "border-[#b42318] bg-[#b42318] text-white" : "border-[#d9a49e] bg-[#faf0ef] text-[#8f1d14]"}`}>
-            {i.label}
-          </button>
-        ))}
-      </div>
-      {current && <p className="mt-1.5 text-[13px] leading-snug text-[#444]"><strong>{current.label}:</strong> {current.text}</p>}
-    </div>
-  );
-}
 
 /** Box con scorrimento interno e slider sempre visibile e trascinabile
  *  (mouse e touch); da tastiera si scorre con la regione focusabile. */
@@ -792,6 +773,10 @@ export function SchedaPage({
                   >
                     <Pencil size={13} aria-hidden />
                   </button>
+                  <SectionHelp title="Tiri salvezza" items={[
+                    { label: "Tiro salvezza", text: "1d20 + modificatore della caratteristica; se sei competente aggiungi +3. Serve a resistere a incantesimi, trappole ed effetti." },
+                    { label: "Pallino", text: "indica la competenza in quel tiro salvezza e nelle abilità collegate." },
+                  ]} />
                 </h2>
               </section>
 
@@ -1030,7 +1015,7 @@ export function SchedaPage({
                   <Pencil size={13} aria-hidden />
                 </button>
               </h2>
-              <HelpChips items={[
+              <SectionHelp title="Competenze" items={[
                 { label: "Competenza", text: "bonus +3 aggiunto a tiri salvezza e abilità in cui sei competente." },
                 { label: "Vantaggio / Svantaggio", text: "V: tiri 2d20 e tieni il più alto. S: tiri 2d20 e tieni il più basso." },
                 { label: "CA · Iniziativa · Velocità", text: "CA: numero da eguagliare per colpirti. Iniziativa: ordine in combattimento. Velocità: metri per turno." },
@@ -1067,9 +1052,15 @@ export function SchedaPage({
                       <p className="ddb-label !text-[9px]">Classe</p>
                     </div>
                   </div>
-                  <span className="mt-0.5 max-w-[92px] rounded-sm bg-white px-1">
-                    <InlineText key={character.armorNote} label="Nota sulla Classe Armatura" value={character.armorNote} maxLength={160} onCommit={(armorNote) => save({ armorNote })} className="text-[11.5px] text-[#555]" />
-                  </span>
+                  <textarea
+                    key={character.armorNote}
+                    aria-label="Cosa influenza la Classe Armatura"
+                    defaultValue={character.armorNote}
+                    {...FIELDS.updateCharacter.character.armorNote}
+                    rows={Math.max(2, Math.ceil((character.armorNote.length || 1) / 22))}
+                    onBlur={(e) => { if (e.target.value !== character.armorNote) save({ armorNote: e.target.value }); }}
+                    className="mt-1 w-[150px] resize-none overflow-hidden rounded-sm border border-[#d9a49e] bg-white px-1.5 py-1 text-center text-[11.5px] leading-snug text-[#555]"
+                  />
                 </div>
                 <DefensesConditions
                   character={character}
@@ -1147,6 +1138,11 @@ export function SchedaPage({
                   )}
                   {tab === "caratteristiche" && (
                     <div className="space-y-2.5">
+                      <SectionHelp title="Tratti" items={[
+                        { label: "Privilegi di classe", text: "capacità del paladino sbloccate col livello." },
+                        { label: "Tratti della specie", text: "capacità del draconide: soffio, scurovisione, volo." },
+                        { label: "Talenti", text: "vantaggi speciali scelti o da background, come Sentinella." },
+                      ]} />
                       <div className="grid items-start gap-2.5 md:grid-cols-2">
                         <ListEditor title="Privilegi di classe" items={character.features} nameLabel="Nome del privilegio" detailLabel="Dettagli / note" addLabel="Aggiungi privilegio" emptyText="Nessun privilegio segnato: aggiungi il primo." saving={saving} onChange={(features) => save({ features })} />
                         <ListEditor title="Tratti della specie" items={character.traits} nameLabel="Nome del tratto" detailLabel="Dettagli / usi" addLabel="Aggiungi tratto" emptyText="Nessun tratto segnato: aggiungi il primo." saving={saving} onChange={(traits) => save({ traits })} />
@@ -1728,7 +1724,7 @@ function RestTab({
   return (
     <div className="grid items-start gap-2.5 md:grid-cols-2">
       <div className="md:col-span-2">
-        <HelpChips items={[
+        <SectionHelp title="Riposi" items={[
           { label: "Riposo breve", text: "1 ora: spendi Dadi Vita per guarire e recuperi alcune risorse." },
           { label: "Riposo lungo", text: "8 ore: PF pieni, slot e risorse ripristinati, metà Dadi Vita recuperati." },
           { label: "Dadi Vita", text: "dadi da spendere nel riposo breve: dado + Costituzione in PF." },
@@ -2127,6 +2123,11 @@ function DefensesConditions({
           <button type="button" aria-label="Modifica difese e resistenze" title="Modifica difese e resistenze" onClick={onEditDefenses} className="flex h-7 w-7 items-center justify-center text-[#9a9a9a] hover:text-[#b42318]">
             <Pencil size={13} aria-hidden />
           </button>
+          <SectionHelp title="Difese" items={[
+            { label: "Resistenza", text: "subisci metà dei danni di quel tipo." },
+            { label: "Immunità", text: "non subisci danni o effetti di quel tipo." },
+            { label: "Occhio di Lendys", text: "5 danni radiosi in meno subiti; 5 danni necrotici in più subiti." },
+          ]} />
         </h2>
         <ScrollBox className="flex-1" innerClassName="def-scroll" label="Elenco difese, scorrevole">
         <ul className="mt-1 space-y-0.5">
@@ -2172,7 +2173,7 @@ function DefensesConditions({
       </div>
       <div className="def-half border-t border-[#e7e7e7] px-3 py-2 min-[1180px]:border-t-0 min-[1180px]:border-l">
         <h2 className="ddb-cond text-[12.5px] font-bold tracking-[0.06em] uppercase">Condizioni</h2>
-        <HelpChips items={[
+        <SectionHelp title="Condizioni" items={[
           { label: "Condizioni", text: "stati come Prono o Spaventato: applica i loro effetti finché restano segnati." },
           { label: "Concentrazione", text: "un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi." },
         ]} />
@@ -2461,7 +2462,7 @@ function ChannelDivinitySection({
             <h4 className="ddb-label !text-[11.5px] !text-left">
               Incantesimi preparati ora ({prepared.length})
             </h4>
-            <HelpChips items={[
+            <SectionHelp title="Incantesimi" items={[
               { label: "CD incantesimi", text: "8 + competenza + Carisma: il bersaglio deve eguagliarla col tiro salvezza." },
               { label: "Slot", text: "usi per lanciare incantesimi di quel livello; tornano col riposo lungo." },
               { label: "Rituale", text: "lancio più lungo senza consumare lo slot, se l'incantesimo lo permette." },
@@ -2550,6 +2551,11 @@ function ActionsTab({
         <h3 className="text-[14px]">
           <span className="ddb-cond font-bold tracking-[0.05em] text-[#b42318] uppercase">Armi e attacchi</span>
           <span className="text-[#444]"> • Attacchi per azione: {character.level >= 5 ? 2 : 1}</span>
+          <SectionHelp title="Azioni" items={[
+            { label: "Azione", text: "nel tuo turno: movimento, un'azione, eventuale azione bonus e una reazione per round." },
+            { label: "Attacco Extra", text: "dal livello 5 attacchi due volte con l'azione di Attacco." },
+            { label: "A colpire / Danni", text: "a colpire 1d20 + Forza + competenza; ai danni solo Forza (competenza no)." },
+          ]} />
         </h3>
         <button
           type="button"
@@ -2733,7 +2739,7 @@ function ActionsTab({
           <h3 className="ddb-cond border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
             Risorse e opzioni speciali
           </h3>
-          <HelpChips items={[
+          <SectionHelp title="Risorse" items={[
             { label: "Imposizione delle Mani", text: "riserva di PF da donare toccando; torna col riposo lungo." },
             { label: "Incanalare Divinità", text: "usi per effetti divini; 1 torna col riposo breve, tutti col lungo." },
             { label: "Punizione Divina", text: "dopo un colpo in mischia, spendi uno slot per danni radiosi extra." },

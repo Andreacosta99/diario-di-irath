@@ -653,3 +653,13 @@ body, .box-scroll, .def-scroll { overflow-anchor: none; }
   .page-optimized { padding-inline: 10px; }
   .page-optimized button { padding-inline: 10px; }
 }
+
+/* Ottimizzazione visibile pagine non-Scheda (v63) */
+.page-optimized h2 { font-size: 20px; font-weight: 700; letter-spacing: .02em; margin-block: 14px 8px; }
+.page-optimized h3 { font-size: 16px; font-weight: 700; margin-block: 12px 6px; }
+.page-optimized button { border-radius: 6px; font-size: 15px; padding: 10px 14px; }
+.page-optimized input:not([type="checkbox"]):not([type="radio"]), .page-optimized textarea, .page-optimized select {
+  border: 1.5px solid #d9a49e !important; border-radius: 6px; padding: 10px 12px; background: #fffdf9;
+}
+.page-optimized section, .page-optimized article { border-radius: 8px; }
+.page-optimized a { text-underline-offset: 3px; }
