@@ -8577,9 +8577,9 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v72")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v73")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v72", "1");
+    sessionStorage.setItem("sw-reloaded-v73", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
