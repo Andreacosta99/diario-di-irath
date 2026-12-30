@@ -2746,6 +2746,7 @@ function backupPanel() {
     (deferredInstall ? '<button type="button" class="btn btn-red" data-act="install">Installa app</button>' : "") +
     '<button type="button" class="btn btn-red" data-act="export-pdf">Export PDF scheda</button>' +
     '<button type="button" class="btn" data-act="export">Esporta backup JSON</button>' +
+    '<button type="button" class="btn" data-act="aggiorna-app">Aggiorna app (svuota cache, dati intatti)</button>' +
     '<label class="btn file-btn">Importa backup JSON<input type="file" id="import-file" accept="application/json,.json" hidden data-import></label>' +
     (ui.resetConfirm
       ? '<span class="confirm-inline"><span class="q">Ripristinare i dati iniziali? Le modifiche in questo browser andranno perse.</span>' +
@@ -3648,7 +3649,11 @@ function skillsColumn() {
 }
 function filterPanel(id, label, active, inner) {
   const open = ui.openFilters && ui.openFilters[id];
-  return '<div style="margin-top:8px"><button type="button" class="filter-toggle' + (active ? " active" : "") + '" aria-expanded="' + !!open + '" aria-label="' + (open ? "Chiudi" : "Apri") + ' filtri e ordine: ' + label + '" data-act="filter-toggle" data-arg="' + id + '">⧩ Filtri e ordine' + (active ? " • attivi" : "") + (open ? " ▴" : " ▾") + '</button>' + (open ? '<div class="filter-panel">' + inner + '</div>' : "") + '</div>';
+  return '<div style="margin-top:4px;display:inline-block;vertical-align:top"><button type="button" title="Filtri e ordine" class="filter-toggle' + (active ? " active" : "") + '" aria-expanded="' + !!open + '" aria-label="' + (open ? "Chiudi" : "Apri") + ' filtri e ordine: ' + label + '" data-act="filter-toggle" data-arg="' + id + '">⧩' + (active ? "•" : "") + '</button>' + (open ? '<div class="filter-panel">' + inner + '</div>' : "") + '</div>';
+}
+function searchPanel(id, label, forceOpen, inner) {
+  const open = forceOpen || (ui.openSearch && ui.openSearch[id]);
+  return '<div><button type="button" title="Cerca" class="filter-toggle' + (open ? " active" : "") + '" aria-expanded="' + !!open + '" aria-label="' + (open ? "Chiudi" : "Apri") + ' ricerca: ' + label + '" data-act="search-toggle" data-arg="' + id + '">🔍</button>' + (open ? '<div style="margin-top:8px;display:flex;align-items:flex-start;gap:8px">' + inner + '</div>' : "") + '</div>';
 }
 function defensesPanel() {
   const c = C();
@@ -4139,13 +4144,14 @@ function spellsSection() {
           (row.prepared - manualPrepared - customPrepared === 1 ? "manca" : "mancano") + " " +
           (row.prepared - manualPrepared - customPrepared) + " da preparare per completare la lista del livello " + c.level + ".</span>"
         : "") + "</p>" +
-    '<div class="spell-toolbar"><label class="search-wrap">' + icon("search", 15) +
+    searchPanel("incantesimi", "incantesimi", !!ui.spellQuery, '<div class="spell-toolbar" style="flex:1"><label class="search-wrap">' + icon("search", 15) +
     '<input class="spell-search" type="search" aria-label="Cerca un incantesimo" placeholder="Cerca un incantesimo…" value="' +
     esc(ui.spellQuery) + '" data-search="spellQuery"></label>' +
     filterPanel("incantesimi", "incantesimi", ui.spellFilter !== "tutti", '<div class="spell-filters" role="group" aria-label="Filtra gli incantesimi">' +
     filters.map(([id, label]) => '<button type="button" class="spell-filter' + (ui.spellFilter === id ? " active" : "") +
       '" aria-pressed="' + (ui.spellFilter === id) + '" data-act="spell-filter" data-arg="' + id + '">' + label + "</button>").join("") +
-    "</div>") + "</div>";
+    "</div>") + "</div>") +
+  "";
   let anyVisible = false;
   [1, 2, 3, 4, 5].forEach((spellLevel) => {
     const spells = PALADIN_SPELLS.filter((s) => s.level === spellLevel && matches(s));
@@ -4428,7 +4434,7 @@ function inventoryTab() {
     coin("platinum", "MP", "Monete di platino") + coin("electrum", "ME", "Monete di electrum") +
     coin("silver", "MA", "Monete d'argento") + coin("copper", "MR", "Monete di rame") +
     "</span></div>" +
-    '<div class="inv-toolbar"><label class="search-wrap">' + icon("search", 17) +
+    searchPanel("inventario", "inventario", !!ui.invQuery, '<div style="flex:1"><div class="inv-toolbar"><label class="search-wrap">' + icon("search", 17) +
     '<input class="search-input" type="search" aria-label="Cerca un oggetto nell\'inventario" placeholder="Cerca un oggetto…" value="' +
     esc(ui.invQuery) + '" data-search="invQuery"></label>' +
     '<span class="inv-count" role="status">' + visible.length + " di " + rows.length + " oggetti</span></div>" +
@@ -4436,7 +4442,7 @@ function inventoryTab() {
     ["Tutti"].concat(INVENTORY_CATEGORIES).map((cat) =>
       '<button type="button" class="inv-filter' + (ui.invFilter === cat ? " active" : "") +
       '" aria-pressed="' + (ui.invFilter === cat) + '" data-act="inv-filter" data-arg="' + esc(cat) + '">' +
-      esc(cat) + ' <span class="n">(' + countFor(cat) + ")</span></button>").join("") + "</div>") +
+      esc(cat) + ' <span class="n">(' + countFor(cat) + ")</span></button>").join("") + "</div>") + "</div>") +
     '<div class="inv-head" aria-hidden="true"><span class="label">Oggetto</span><span class="label state">Stato</span></div>';
   if (visible.length === 0) {
     h += '<p class="center muted" style="padding:16px 0;font-size:14.5px">Nessun oggetto' +
@@ -5505,7 +5511,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v65</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v66</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -5875,7 +5881,7 @@ function entrySection(kind, withHeading) {
   let h = "<div>";
   if (withHeading && cfg.heading) h += chapterHeading(cfg.heading, cfg.intro);
   if ((kind === "session" ? entries.length > 3 : entries.length > 0) && !editing) {
-    h += '<div class="entry-search' + (kind !== "session" ? " lore-filters" : "") +
+    let sh = '<div class="entry-search' + (kind !== "session" ? " lore-filters" : "") +
       '"><label class="search-wrap">' + icon("search", 16) +
       '<input class="search-input" type="search" aria-label="' +
       (kind === "storia" ? "Cerca nei capitoli della storia" :
@@ -5939,8 +5945,9 @@ function entrySection(kind, withHeading) {
             kind + '">Azzera filtri</button>'
           : "") +
         "</div>";
-      h += filterPanel("diario-" + kind, "voci del diario", hasActiveFilters, fh);
+      sh += filterPanel("diario-" + kind, "voci del diario", hasActiveFilters, fh);
     }
+    h += searchPanel("diario-" + kind, "voci del diario", !!query, sh + "</div>");
     h += '<p class="count" role="status">' + visible.length +
       (visible.length === 1 ? " voce" : " voci") +
       (visible.length !== entries.length ? " su " + entries.length : "") +
@@ -6363,7 +6370,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v65</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v66</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6381,15 +6388,14 @@ function manualPage() {
     icon("book", 15) + " Manuale del Giocatore 2024 su Drive</a>" +
     '<button type="button" class="btn" data-act="go" data-arg="irath">Torna alla scheda</button>' +
     '<button type="button" class="btn" data-act="go-extra-progressione">Progressione 1–20</button></div>' +
-    '<div class="manual-search"><label class="search-wrap">' + icon("search", 16) +
+    searchPanel("manuale", "manuale", !!ui.manualQuery, '<div class="manual-search" style="flex:1"><label class="search-wrap">' + icon("search", 16) +
     '<input class="search-input" type="search" aria-label="Cerca nel testo SRD, indice, nelle regole rapide e negli incantesimi da paladino" placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…" maxlength="80" value="' +
     esc(ui.manualQuery) + '" data-search="manualQuery"></label>' +
     (q ? '<p class="count" role="status">' + matchingChapters.length + " capitoli, " +
       matchingSections.reduce((n, s) => n + s.entries.length, 0) + " regole, " + matchingSpells.length +
       " incantesimi per «" + esc(shortManualQuery()) + "» nelle sezioni qui sotto.</p>" : "") +
-    "</div>" + phbSectionHtml() + srdSearchResultsHtml() +
+    "</div>" + filterPanel("manuale", "manuale", !!ui.srdOpen, '<button type="button" class="btn" aria-pressed="' + !!ui.srdOpen + '" data-act="manual-srd-toggle">' + (ui.srdOpen ? "Nascondi" : "Mostra") + ' SRD 5.2.1</button>')) + phbSectionHtml() + srdSearchResultsHtml() +
      '<section class="srd-section" aria-label="SRD 5.2.1, riferimento secondario">' +
-    filterPanel("manuale", "manuale", !!ui.srdOpen, '<button type="button" class="btn" aria-pressed="' + !!ui.srdOpen + '" data-act="manual-srd-toggle">' + (ui.srdOpen ? "Nascondi" : "Mostra") + ' SRD 5.2.1</button>') +
     '<button type="button" class="srd-toggle" aria-expanded="' + ui.srdOpen +
     '" aria-label="' + (ui.srdOpen ? "Chiudi la sezione SRD 5.2.1" : "Apri la sezione SRD 5.2.1") +
     '" data-act="manual-srd-toggle">' + icon("book", 20) +
@@ -6701,7 +6707,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v65</p></div>';
+    "</section>" + '<p class="dice-version">Versione v66</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7934,6 +7940,14 @@ function handleAction(act, arg, el) {
     ui.listConfirmDelete = null;
     savePatch({ [listKey]: c[listKey].filter((i) => i.id !== id) }, "Voce eliminata dalla scheda.");
   }
+  else if (act === "aggiorna-app") {
+    (async () => {
+      try { if ("caches" in window) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); } } catch (e) {}
+      try { if ("serviceWorker" in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map((r) => r.unregister())); } } catch (e) {}
+      window.location.href = window.location.pathname + "?v=66&aggiorna=" + Date.now();
+    })();
+  }
+  else if (act === "search-toggle") { ui.openSearch = ui.openSearch || {}; ui.openSearch[arg] = !ui.openSearch[arg]; render(); }
   else if (act === "filter-toggle") { ui.openFilters = ui.openFilters || {}; ui.openFilters[arg] = !ui.openFilters[arg]; render(); }
   else if (act === "inv-filter") { ui.invFilter = arg; render(); }
   else if (act === "inv-open") { ui.invOpen = ui.invOpen === arg ? null : arg; render(); }
@@ -8443,16 +8457,27 @@ applyPodcastHash();
 window.addEventListener("hashchange", () => { applyPodcastHash(); render(); });
 render();
 window.setTimeout(checkGithubSync, 900);
+(function checkAppVersion() {
+  try {
+    fetch("index.html?cb=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((html) => {
+      const m = html.match(/app-v(\d+)\.js/);
+      if (m && Number(m[1]) > 66 && !sessionStorage.getItem("app-updated-" + m[1])) {
+        sessionStorage.setItem("app-updated-" + m[1], "1");
+        window.location.href = window.location.pathname + "?v=" + m[1];
+      }
+    }).catch(() => {});
+  } catch (e) {}
+})();
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v58")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v66")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v58", "1");
+    sessionStorage.setItem("sw-reloaded-v66", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=62", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=66", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
-import { Diamond, FilterPanel, InlineNumber, InlineText, SectionHelp, newId, type Character } from "./editable";
+import { CollapsibleSearch, Diamond, FilterPanel, InlineNumber, InlineText, SectionHelp, newId, type Character } from "./editable";
 import { itemDescription } from "./oggetti-descrizioni";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -657,7 +657,7 @@ export function InventorySection({
       </div>
 
       {/* Ricerca, filtri e conteggio */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+      <CollapsibleSearch label="inventario" forceOpen={Boolean(query)}><div className="flex flex-1 flex-wrap items-center gap-2">
         <label className="relative min-w-44 flex-1">
           <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#555]" />
           <input
@@ -689,7 +689,7 @@ export function InventorySection({
             {c} <span className="opacity-75">({countFor(c)})</span>
           </button>
         ))}
-      </div></FilterPanel>
+      </div></FilterPanel></CollapsibleSearch>
 
       {/* Intestazione tabella in stile scheda digitale */}
       <div

@@ -842,7 +842,7 @@ export function SpellsSection({
         )}
       </p>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-[var(--border)] py-1">
+      <CollapsibleSearch label="incantesimi" forceOpen={Boolean(query)}><div className="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1 border-y border-[var(--border)] py-1">
         <label className="relative min-w-44 flex-1">
           <Search size={15} aria-hidden className="pointer-events-none absolute top-1/2 left-1 -translate-y-1/2 text-[var(--dim)]" />
           <input
@@ -871,7 +871,7 @@ export function SpellsSection({
             </button>
           ))}
         </div></FilterPanel>
-      </div>
+      </div></CollapsibleSearch>
 
       {[1, 2, 3, 4, 5].map((spellLevel) => {
         const spells = PALADIN_SPELLS.filter((s) => s.level === spellLevel && matches(s));
@@ -1344,13 +1344,28 @@ export function SectionHelp({ title, items }: { title: string; items: { label: s
 export function FilterPanel({ label, active, children }: { label: string; active?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="mt-2">
-      <button type="button" aria-expanded={open} aria-label={`${open ? "Chiudi" : "Apri"} filtri e ordine: ${label}`}
+    <div className="mt-1 inline-block align-top">
+      <button type="button" title="Filtri e ordine" aria-expanded={open} aria-label={`${open ? "Chiudi" : "Apri"} filtri e ordine: ${label}`}
         onClick={() => setOpen((v) => !v)}
-        className={`ddb-cond inline-flex min-h-10 items-center gap-1.5 border px-3 py-1.5 text-[11.5px] font-bold tracking-[0.06em] uppercase ${active ? "border-[#b42318] bg-[#b42318] text-white" : "border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318]"}`}>
-        <Filter size={15} aria-hidden /> Filtri e ordine {active ? "• attivi" : ""} {open ? "▴" : "▾"}
+        className={`inline-flex h-10 w-10 items-center justify-center border ${active ? "border-[#b42318] bg-[#b42318] text-white" : "border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318]"}`}>
+        <Filter size={17} aria-hidden />{active && <span aria-hidden className="absolute -mt-6 ml-6 h-2 w-2 rounded-full bg-[#b42318] ring-2 ring-white" />}
       </button>
       {open && <div className="mt-2 border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5">{children}</div>}
+    </div>
+  );
+}
+
+export function CollapsibleSearch({ label, forceOpen, children }: { label: string; forceOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const shown = open || forceOpen;
+  return (
+    <div>
+      <button type="button" title="Cerca" aria-expanded={shown} aria-label={`${shown ? "Chiudi" : "Apri"} ricerca: ${label}`}
+        onClick={() => setOpen((v) => !v)}
+        className={`inline-flex h-10 w-10 items-center justify-center border ${shown ? "border-[#b42318] bg-[#b42318] text-white" : "border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318]"}`}>
+        <Search size={17} aria-hidden />
+      </button>
+      {shown && <div className="mt-2 flex items-start gap-2">{children}</div>}
     </div>
   );
 }

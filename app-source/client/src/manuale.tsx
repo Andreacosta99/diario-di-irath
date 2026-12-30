@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Bookmark, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Search } from "lucide-react";
-import { FilterPanel, type Character } from "./editable";
+import { CollapsibleSearch, FilterPanel, type Character } from "./editable";
 import { PALADIN_SPELLS, progressionFor, signed, unlockAt } from "./paladin";
 import { searchSrd, type SrdSearchIndex } from "./srd-search";
 
@@ -316,7 +316,7 @@ export function ManualPage({
       <div className="text-center">
         <h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>
         <p className="mx-auto mt-1 max-w-lg text-[14.5px] text-[#444]">
-          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v65</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
+          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v66</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
           da leggere qui dentro come testo, pagina per pagina, o aprire in PDF ufficiale a tutto schermo. Irath è al livello{" "}
           {character.level}: CD incantesimi {character.spellSaveDc}, attacco con incantesimo{" "}
           {signed(character.spellAttackBonus)}, {row.prepared} incantesimi preparabili, slot{" "}
@@ -324,8 +324,9 @@ export function ManualPage({
         </p>
       </div>
 
+      <div className="mx-auto mt-4 max-w-xl text-left"><CollapsibleSearch label="manuale" forceOpen={Boolean(query)}>
       <form
-        className="mx-auto mt-4 max-w-xl"
+        className="w-full max-w-xl flex-1"
         onSubmit={(e) => {
           e.preventDefault();
           const first = srdSearch?.results[0];
@@ -345,12 +346,12 @@ export function ManualPage({
           />
         </label>
       </form>
-      <div className="mx-auto max-w-xl text-left"><FilterPanel label="manuale" active={showSrd || showIndex}>
+      <FilterPanel label="manuale" active={showSrd || showIndex}>
         <div className="flex flex-wrap gap-2">
           <button type="button" aria-pressed={showSrd} onClick={() => setShowSrd((v) => !v)} className="min-h-10 border border-[#ccc] bg-white px-3 py-1.5 text-[13px] font-bold">{showSrd ? "Nascondi" : "Mostra"} SRD 5.2.1</button>
           <button type="button" aria-pressed={showIndex} onClick={() => setShowIndex((v) => !v)} className="min-h-10 border border-[#ccc] bg-white px-3 py-1.5 text-[13px] font-bold">{showIndex ? "Nascondi" : "Mostra"} indice capitoli</button>
         </div>
-      </FilterPanel></div>
+      </FilterPanel></CollapsibleSearch></div>
 
 
       <section aria-label="Manuale del Giocatore 2024" className="mx-auto mt-5 max-w-xl text-left">

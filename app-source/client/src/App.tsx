@@ -29,7 +29,7 @@ import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import iconImage from "./assets/irath-icona.jpg";
 import portraitImage from "./assets/irath-ritratto.jpg";
-import { FilterPanel, ProgressionPage, type Character } from "./editable";
+import { CollapsibleSearch, FilterPanel, ProgressionPage, type Character } from "./editable";
 import { ManualPage } from "./manuale";
 import { DiaryBackdrop, SchedaPage, type SchedaTabId } from "./scheda";
 import { downloadSchedaPdf } from "./export-pdf";
@@ -1093,6 +1093,13 @@ function ExtraPage({
             </button>
             <button
               type="button"
+              onClick={() => window.location.reload()}
+              className="ddb-cond mt-3 mr-2 inline-flex min-h-10 items-center gap-2 border border-[#b42318] px-4 py-2 text-[12px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
+            >
+              Aggiorna app (dati intatti)
+            </button>
+            <button
+              type="button"
               onClick={onGoSchedaExtra}
               className="ddb-cond mt-3 inline-flex min-h-10 items-center gap-2 border border-[#b42318] px-4 py-2 text-[12px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
             >
@@ -1533,7 +1540,7 @@ function EntrySection({
 
       {((kind === "session" ? entries.length > 3 : entries.length > 0) && editing === null) && (
         <div className="mx-auto mb-4 max-w-2xl">
-          <label className="relative mx-auto block max-w-md">
+          <CollapsibleSearch label="voci del diario" forceOpen={Boolean(query)}><label className="relative block w-full max-w-md flex-1">
             <Search size={16} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#9a9a9a]" />
             <input
               type="search"
@@ -1564,7 +1571,7 @@ function EntrySection({
               className="w-full rounded-[3px] border border-[#d9d9d9] bg-white py-2 pr-3 pl-9 text-[15px] outline-none placeholder:text-[#9a9a9a] focus:border-[#b42318]"
             />
           </label>
-          {(<FilterPanel label="voci del diario" active={hasActiveFilters}><div className="flex flex-wrap items-center justify-center gap-2">
+          <FilterPanel label="voci del diario" active={hasActiveFilters}><div className="flex flex-wrap items-center justify-center gap-2">
               {kind === "lore" && (
                 <>
                   <label className="flex items-center gap-1.5 text-[13.5px] font-semibold">
@@ -1671,8 +1678,7 @@ function EntrySection({
                   Azzera filtri
                 </button>
               )}
-            </div></FilterPanel>
-          )}
+            </div></FilterPanel></CollapsibleSearch>
           <p className="mt-1 text-center text-[13px] text-[#6b6b6b]" role="status">
             {visibleEntries.length} {visibleEntries.length === 1 ? "voce" : "voci"}
             {visibleEntries.length !== entries.length ? ` su ${entries.length}` : ""}
