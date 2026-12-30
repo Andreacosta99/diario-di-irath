@@ -935,3 +935,10 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Andrea non vedeva «la notte della cenere fredda» nella Storia: `storia.js` web aveva 0 occorrenze e la migrazione v56 dipendeva dai dati già presenti.
 - Backup completo v56 prima: `~/workspace/dnd-irath/rollback-2026-12-30-1148-v56-pre-cenere-fredda/`.
 - Correzioni: integrazioni incluse nei capitoli di `storia.js` e `server/src/storia-dettagliata.ts`, dossier nel seed `data.js`; migrazione client/server sempre attiva e idempotente per contenuto, inserisce capitoli/schede mancanti senza sovrascrivere modifiche di Andrea; web salva subito lo stato migrato nel browser. Asset/cache/etichetta v57, file v56 rimossi dopo pubblicazione. Podcast invariato, non caricato.
+
+## Round v58 — Niente appendice, cenere fredda in testa (2026-12-30)
+
+- Andrea vedeva di nuovo Appendice e «Ciò che resta da fare» e ancora non la cenere fredda sul dispositivo.
+- Backup completo v57 prima: `~/workspace/dnd-irath/rollback-2026-12-30-1154-v57-pre-appendice-cenere/`.
+- Rimossi Capitolo 21 «Ciò che resta da fare» e entrambe le Appendici da seed (`storia.js`, `storia-dettagliata.ts`, `data.js`, storia locale); migrazione client/server li elimina anche da dati esistenti/localStorage senza reintrodurli.
+- Capitolo 1 rinominato «Il giorno della cenere fredda e il castello che brucia», passato giovanile all'inizio del capitolo (non in coda), migrazione forzata idempotente che lo garantisce preservando modifiche utente. Asset/cache/etichetta v58, file v57 rimossi dopo pubblicazione. Podcast invariato, non caricato.

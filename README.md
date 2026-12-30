@@ -49,12 +49,16 @@ Il codice originale da cui viene generata la web app:
 3. La pagina Manuale cerca nell'indice del Manuale del Giocatore e apre la lettura sul Drive del proprietario; l'SRD si legge direttamente nel Diario.
 4. A ogni nuova versione cambiano i nomi `app-vNN.js`/`styles-vNN.css` e la cache in `sw.js`, e i file delle versioni vecchie vengono rimossi.
 
-## v57 — Integrazione libri del Master (30/12/2026)
+## v58 — Integrazione libri del Master (30/12/2026)
 
 Passato giovanile di Irath e dettagli narrativi nuovi nei capitoli esistenti,
 dossier compagni nelle schede party, con le esclusioni decise da Andrea.
 Podcast invariato in questa versione.
 
-## v57 — Cenere fredda visibile anche con dati locali (30/12/2026)
+## v58 — Cenere fredda visibile anche con dati locali (30/12/2026)
 
 Integrazioni incluse in `storia.js` e seed, migrazione client idempotente che inserisce capitoli mancanti e salva subito lo stato migrato. Podcast invariato.
+
+## v58 — Niente appendice, cenere fredda in testa al Capitolo 1 (30/12/2026)
+
+Appendice e «Ciò che resta da fare» rimossi anche dai dati locali; Capitolo 1 intitolato al giorno della cenere fredda con testo all'inizio. Podcast invariato.

@@ -1115,12 +1115,30 @@ export const Actions = {
       // v57: gira sempre, idempotente per contenuto; inserisce anche
       // capitoli/schede mancanti senza sovrascrivere modifiche di Andrea.
       const db = ctx.db<typeof schema>();
-      const rows = await db.select().from(schema.journalEntries);
+      let rows = await db.select().from(schema.journalEntries);
+      // v58: rimuove definitivamente Appendice, «Ciò che resta da fare»,
+      // Fili aperti e Appunti anche dai dati esistenti, senza reintrodurli.
+      const removedTitles = rows.filter((r) => {
+        const t = r.title.toLowerCase();
+        return r.kind === "storia" &&
+          (t.startsWith("appendice") || t.includes("ciò che resta da fare") ||
+           t.includes("fili aperti") || t.includes("appunti del diario"));
+      });
+      for (const r of removedTitles) {
+        await db.delete(schema.journalEntries).where(eq(schema.journalEntries.id, r.id));
+      }
+      if (removedTitles.length) {
+        rows = rows.filter((r) => !removedTitles.some((x) => x.id === r.id));
+      }
       let chaptersUpdated = 0;
       let partyUpdated = 0;
       for (const chapter of STORIA_DETTAGLIATA_ENTRIES) {
+        const chapterNum = /^capitolo\s+(\d+)\b/i.exec(chapter.title);
         const exists = rows.some(
-          (r) => r.kind === "storia" && normalizeKey(r.title) === normalizeKey(chapter.title),
+          (r) => r.kind === "storia" &&
+            (normalizeKey(r.title) === normalizeKey(chapter.title) ||
+             (chapterNum !== null &&
+              new RegExp(`^capitolo\\s+${chapterNum[1]}\\b`, "i").test(r.title))),
         );
         if (exists) continue;
         const [inserted] = await db
@@ -1139,6 +1157,26 @@ export const Actions = {
           .set({ body: entry.body.trimEnd() + "\n\n" + item.append, updatedAt: new Date() })
           .where(eq(schema.journalEntries.id, entry.id));
         chaptersUpdated += 1;
+      }
+      const cap1 = rows.find(
+        (r) => r.kind === "storia" && /^capitolo\s+1\b/i.test(r.title),
+      );
+      if (cap1) {
+        const cenere = STORIA_INTEGRAZIONI_LIBRI[0]?.append ?? "";
+        let body = cap1.body;
+        if (cenere && body.includes(cenere) && !body.startsWith(cenere)) {
+          body = body.replace("\n\n" + cenere, "").replace(cenere, "").trim();
+        }
+        if (cenere && !body.startsWith(cenere)) body = cenere + "\n\n" + body;
+        const title = "Capitolo 1 — Il giorno della cenere fredda e il castello che brucia";
+        const extra = "Capitolo 1 · Il giorno della cenere fredda, origini e castello";
+        if (cap1.title !== title || cap1.extra !== extra || cap1.body !== body) {
+          await db
+            .update(schema.journalEntries)
+            .set({ title, extra, body, updatedAt: new Date() })
+            .where(eq(schema.journalEntries.id, cap1.id));
+          chaptersUpdated += 1;
+        }
       }
       for (const item of PARTY_DOSSIER_LIBRI) {
         let entry = rows.find(
@@ -1165,7 +1203,7 @@ export const Actions = {
           .where(eq(schema.journalEntries.id, entry.id));
         partyUpdated += 1;
       }
-      character.libriMasterAt = "2026-12-30-v57";
+      character.libriMasterAt = "2026-12-30-v58";
       await db
         .update(schema.diaryState)
         .set({ characterJson: JSON.stringify(character) })
