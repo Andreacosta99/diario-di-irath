@@ -7819,7 +7819,16 @@ try {
 render();
 window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v46")) return;
+    swReloaded = true;
+    sessionStorage.setItem("sw-reloaded-v46", "1");
+    window.location.reload();
+  });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* offline non disponibile */ });
+    navigator.serviceWorker.register("sw.js?v=46", { updateViaCache: "none" })
+      .then((reg) => reg.update())
+      .catch(() => { /* offline non disponibile */ });
   });
 }

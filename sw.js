@@ -86,10 +86,10 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v45";
+const CACHE = "diario-irath-v46";
 const ASSETS = [
-  ".", "index.html", "styles.css", "app.js", "data.js", "party-photos.js", "storia.js",
-  "manifest.webmanifest", "assets.js", "srd-search.js", "apertura.js", "assets/icon.svg",
+  ".", "index.html", "styles.css?v=46", "app.js?v=46", "data.js?v=46", "party-photos.js?v=46", "storia.js?v=46",
+  "manifest.webmanifest", "assets.js?v=46", "srd-search.js", "apertura.js?v=46", "assets/icon.svg",
 ];
 /* Il manuale SRD è collegato alla copia ufficiale D&D Beyond e richiede rete. */
 self.addEventListener("install", (event) => {
@@ -115,8 +115,9 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return; // SRD D&D Beyond, Drive, font: sempre rete
+  const fresh = /\.(?:html|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, fresh ? { cache: "no-store" } : undefined)
       .then((response) => {
         if (response.status === 200) { // niente risposte parziali (206) in cache
           const copy = response.clone();

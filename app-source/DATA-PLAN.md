@@ -828,3 +828,9 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Numeri risultati centrati otticamente per sagoma (offset d4/d10/d12), sagome allineate in basso, label allineate, spaziatura uniforme, riga centrata.
 - Entrambe copie, cache `diario-irath-v45`, node --check OK. Probe pool: dadi dentro pagina senza taglio a destra, totale 94, chip centrati, alert visibile.
 - File da ricaricare: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js`, mai `dati/backup.json`). Controllo Andrea: `?v=45` da tablet.
+
+## Round v46 — aggiornamento cache web app (2026-12-30)
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0059-v45-pre-aggiornamento-cache/`.
+- Problema: sul tablet il service worker serviva la copia vecchia perché index.html richiamava app.js/styles.css senza versione (file live GitHub identici ai locali v45).
+- Fix: asset versionati `?v=46` in index.html, cache `diario-irath-v46`, network-first no-store per html/js/css con fallback offline, skipWaiting+clients.claim, cancellazione cache vecchie, registrazione `sw.js?v=46` con updateViaCache none + reg.update() e reload una volta a controllerchange.
+- File da ricaricare: `index.html`, `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js` contenuti, mai `dati/backup.json`). Controllo Andrea: link `?v=46`.
