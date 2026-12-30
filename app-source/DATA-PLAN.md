@@ -1018,3 +1018,9 @@ ancora il vecchio app-v70.js dalla cache. Contenuti v70 invariati.
 - Extra: rimossi bottone + Nuova sessione e «Contenuti extra nella scheda»; contenuti/backup/export intatti.
 - Personaggi e party: foto compagni stesso formato foto Irath (48×48 accanto al nome, cornice rossa, object-cover), tutte uniformi; foto esistenti non sostituite, carica/cambia/rimuovi resta.
 - Asset/cache v77, nessuna etichetta Versione.
+
+## Pulizia vecchie versioni GitHub (2026-12-30)
+
+- Backup completo v77 locale prima (`rollback-2026-12-30-1638-repo-v77-completa`, 130 file).
+- Eliminati da GitHub tutti i file vecchie versioni presenti in root: `app-v67.js`…`app-v76.js` e `styles-v67.css`…`styles-v76.css` (20 file; le precedenti v58–v66 non erano più nel repo remoto). Rimossi anche dalle copie locali per non ricaricarli.
+- Restano solo v77 attuale (`app-v77.js`, `styles-v77.css`) + `app.js`/`styles.css` + contenuti/dati/podcast/manuale/assets/app-source/README. Nessun cambio interfaccia/versione.
