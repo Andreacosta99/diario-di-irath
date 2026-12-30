@@ -77,7 +77,7 @@ function TextAreaField({
 }
 
 /** Scheda del famiglio da Fido destriero (Trova cavalcatura, sempre preparato dal liv. 5).
- *  Nome e forma vuoti da compilare; valori base SRD modificabili e salvati. */
+ *  Simba, Leone celestiale, aggiunto da Andrea; valori base SRD modificabili e salvati. */
 export function FamiliarTab({
   state,
   character,
@@ -185,9 +185,8 @@ export function FamiliarTab({
             </h3>
             <p className="mt-1 text-[13.5px] leading-relaxed text-[#444]">
               Dal livello 5 da paladino, <strong>Trova cavalcatura</strong> (2° livello) è{" "}
-              <strong>sempre preparato</strong> (privilegio Fido destriero, SRD 5.2.1). Nome e
-              forma sono da compilare: a ogni lancio scegli forma animale Grande e tipo
-              (celestiale, folletto o immondo).
+              <strong>sempre preparato</strong> (privilegio Fido destriero, SRD 5.2.1). Nome,
+              forma e tipo restano modificabili qui sotto.
             </p>
           </div>
         </div>

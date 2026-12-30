@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import {
-  BookOpen,
   ChevronDown,
   Dices,
   Flame,
@@ -1167,17 +1166,6 @@ export function SchedaPage({
                         <ListEditor title="Talenti" items={character.feats} nameLabel="Nome del talento" detailLabel="Dettagli / note" addLabel="Aggiungi talento" emptyText="Nessun talento segnato: aggiungi il primo." saving={saving} onChange={(feats) => save({ feats })} />
                         <ListEditor title="Resistenze e immunità" items={character.resistances} nameLabel="Resistenza o immunità" detailLabel="Fonte / note" addLabel="Aggiungi resistenza" emptyText="Nessuna resistenza segnata: aggiungi la prima." saving={saving} onChange={(resistances) => save({ resistances })} />
                       </div>
-                      <div className="flex flex-wrap gap-2">
-                        <button type="button" onClick={() => setTab("inventario")} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[11.5px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]">
-                          Oggetti magici: in Inventario
-                        </button>
-                        <button type="button" onClick={() => onGo("extra")} className="ddb-cond min-h-9 border border-[#ccc] px-3 py-1 text-[11.5px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]">
-                          Progressione 1–20
-                        </button>
-                        <button type="button" onClick={() => onGo("manuale")} className="ddb-cond inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] px-3 py-1 text-[11.5px] font-bold tracking-wide text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white">
-                          <BookOpen size={14} aria-hidden /> Manuale
-                        </button>
-                      </div>
                     </div>
                   )}
                   {tab === "background" && (
@@ -1737,12 +1725,12 @@ function RestTab({
     .map((max, i) => (max > 0 ? `${i + 1}° ${slotsNow[i] ?? 0}/${max}` : null))
     .filter(Boolean)
     .join(" · ");
-  const card = "flex flex-col rounded-[5px] border border-[#dedede] bg-white px-3.5 py-3";
-  const status = "mt-2 border-t border-[#f0e2e0] pt-2 text-[13.5px] leading-relaxed text-[#555]";
+  const card = "flex h-full min-w-0 flex-col rounded-[5px] border border-[#dedede] bg-white px-3.5 py-3";
+  const status = "mt-auto border-t border-[#f0e2e0] pt-2 text-[13.5px] leading-relaxed text-[#555]";
   return (
-    <div className="grid items-start gap-2.5 md:grid-cols-2">
-      <div className="md:col-span-2">
-        <h3 className="ddb-cond flex items-center gap-1 border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
+    <div className="grid items-stretch gap-2.5 md:grid-cols-2">
+      <div className="min-w-0 md:col-span-2">
+        <h3 className="ddb-cond flex flex-wrap items-center gap-1 border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
           Riposi
         <SectionHelp title="Riposi" items={[
           { label: "Riposo breve", text: "1 ora: spendi Dadi Vita per guarire e recuperi alcune risorse." },
@@ -1756,7 +1744,7 @@ function RestTab({
           <Flame size={17} aria-hidden className="text-[#b42318]" /> Riposo breve
           <span className="text-[12px] font-semibold tracking-normal text-[#6b6b6b] normal-case">1 ora</span>
         </h3>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[14.5px] leading-relaxed">
+        <ul className="mt-2 mb-3 list-disc space-y-1 pl-5 text-[14.5px] leading-relaxed">
           <li>
             Puoi spendere Dadi Vita ({character.hitDice}): ciascuno restituisce 1d10{" "}
             {signed(conMod)} di Costituzione in Punti Ferita. Segna la guarigione nel box
@@ -1786,7 +1774,7 @@ function RestTab({
           <Moon size={17} aria-hidden className="text-[#b42318]" /> Riposo lungo
           <span className="text-[12px] font-semibold tracking-normal text-[#6b6b6b] normal-case">8 ore</span>
         </h3>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[14.5px] leading-relaxed">
+        <ul className="mt-2 mb-3 list-disc space-y-1 pl-5 text-[14.5px] leading-relaxed">
           <li>Punti Ferita al massimo e Punti Ferita temporanei a zero; recuperi i Dadi Vita spesi.</li>
           <li>
             Slot incantesimo, Imposizione delle Mani e Incanalare Divinità tornano al massimo;
@@ -2572,6 +2560,7 @@ function ActionsTab({
         label="azioni"
         addAction={{ label: "Aggiungi arma", onClick: () => setManaging(true) }}
         forceOpen={Boolean(query)}
+        filtersAlwaysOpen
         filterActive={filter !== "tutti"}
         className="border-b-2 border-[#e3c7c3] pb-1.5"
         heading={
@@ -3166,54 +3155,26 @@ function SpellsTab({
         aria-label="Quanti incantesimi preparare e usare"
         className="rounded border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5"
       >
-        <h3 className="ddb-label !text-[11.5px] !text-left">
-          Quanti preparare, quanti usare — livello {character.level}
+        <h3 className="ddb-label flex flex-wrap items-center justify-between gap-1 !text-[11.5px] !text-left">
+          <span className="min-w-0 flex-1">Quanti preparare, quanti usare — livello {character.level}</span>
+          <SectionHelp
+            title="Quanti preparare, quanti usare"
+            items={[
+              {
+                label: "Da preparare",
+                text: `${row.prepared} incantesimi a scelta${alwaysPrepared > 0 ? ` più ${alwaysPrepared} sempre preparati (Giuramento e privilegi, non contano nel numero)` : ""}. Scelti ora: ${chosenPrepared} su ${row.prepared}${missing > 0 ? ` — te ne ${missing === 1 ? "manca" : "mancano"} ${missing} da preparare` : missing < 0 ? ` — ${-missing} oltre il limite, togli ${-missing === 1 ? "un incantesimo" : `${-missing} incantesimi`}` : " — lista completa"}.`,
+              },
+              {
+                label: "Da usare (slot)",
+                text: `${castsRemaining} su ${castsTotal} lanci rimasti${slotsUsable.length > 0 ? ` (${slotsUsable.map((s) => `${s.remaining}/${s.total} di ${s.level}°`).join(" · ")})` : ""}. Ogni lancio consuma uno slot del livello dell'incantesimo o superiore; gli slot tornano tutti con un riposo lungo.`,
+              },
+              {
+                label: "Come si calcola",
+                text: `Dal manuale (SRD 5.2.1 / regole 2024): il numero di incantesimi preparati non si calcola con una formula sul Carisma, ma si legge nella colonna «Incantesimi preparati» della tabella Privilegi del paladino: al livello ${character.level} sono ${row.prepared}${character.level === 5 ? " (l'esempio del manuale per il 5° livello dice proprio sei incantesimi di 1° e 2° livello in qualsiasi combinazione)" : ""}. Il Carisma (${character.abilities.cha}, modificatore ${signed(chaMod)}) serve per la CD ${character.spellSaveDc} e il bonus di attacco ${signed(character.spellAttackBonus)}, non per quanti ne prepari. Attenzione alla vecchia formula delle regole 2014 (modificatore di Carisma + metà del livello da paladino, arrotondata per difetto): per Irath darebbe ${signed(chaMod)} + ${Math.floor(character.level / 2)} = ${Math.max(1, chaMod + Math.floor(character.level / 2))}, ma non è più la regola in uso: con il manuale 2024/SRD il numero è quello della tabella, cioè ${row.prepared}. Dopo un riposo lungo puoi sostituire un incantesimo preparato con un altro della lista.`,
+              },
+            ]}
+          />
         </h3>
-        <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
-          <p className="text-[14.5px] leading-relaxed">
-            <strong>Da preparare: {row.prepared}</strong> incantesimi a scelta
-            {alwaysPrepared > 0 && (
-              <>
-                {" "}più <strong>{alwaysPrepared} sempre preparati</strong> (Giuramento e
-                privilegi, non contano nel numero)
-              </>
-            )}
-            .<br />
-            <span role="status" className={missing === 0 ? "font-semibold text-[#4c7a34]" : "font-semibold text-[#8f1d14]"}>
-              Scelti ora: {chosenPrepared} su {row.prepared}
-              {missing > 0 && ` — te ne ${missing === 1 ? "manca" : "mancano"} ${missing} da preparare`}
-              {missing < 0 && ` — ${-missing} oltre il limite, togli ${-missing === 1 ? "un incantesimo" : `${-missing} incantesimi`}`}
-              {missing === 0 && " — lista completa"}
-            </span>
-          </p>
-          <p className="text-[14.5px] leading-relaxed">
-            <strong>Da usare (slot): {castsRemaining} su {castsTotal}</strong> lanci rimasti
-            {slotsUsable.length > 0 && (
-              <>
-                {" "}({slotsUsable.map((s) => `${s.remaining}/${s.total} di ${s.level}°`).join(" · ")})
-              </>
-            )}
-            . Ogni lancio consuma uno slot del livello dell'incantesimo o superiore; gli slot
-            tornano tutti con un riposo lungo.
-          </p>
-        </div>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#444]">
-          Come si calcola, dal manuale (SRD 5.2.1 / regole 2024): il numero di incantesimi
-          preparati <strong>non si calcola con una formula sul Carisma</strong>, ma si legge
-          nella colonna «Incantesimi preparati» della tabella Privilegi del paladino: al
-          livello {character.level} sono <strong>{row.prepared}</strong>
-          {character.level === 5 && " (l'esempio del manuale per il 5° livello dice proprio sei incantesimi di 1° e 2° livello in qualsiasi combinazione)"}
-          . Il Carisma ({character.abilities.cha}, modificatore {signed(chaMod)}) serve per la
-          CD {character.spellSaveDc} e il bonus di attacco {signed(character.spellAttackBonus)},
-          non per quanti ne prepari. Attenzione alla vecchia formula delle regole 2014
-          (modificatore di Carisma + metà del livello da paladino, arrotondata per difetto):
-          per Irath darebbe {signed(chaMod)} + {Math.floor(character.level / 2)} ={" "}
-          {Math.max(1, chaMod + Math.floor(character.level / 2))}, ma{" "}
-          <strong>non è più la regola in uso</strong>: con il manuale 2024/SRD il numero è
-          quello della tabella, cioè {row.prepared}. Dopo un riposo lungo puoi sostituire un
-          incantesimo
-          preparato con un altro della lista.
-        </p>
       </section>
 
       <section aria-label="Slot incantesimo" className="rounded border border-[#dedede] px-3 py-2">

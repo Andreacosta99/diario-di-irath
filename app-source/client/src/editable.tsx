@@ -820,8 +820,22 @@ export function SpellsSection({
         label="incantesimi"
         align="center"
         forceOpen={Boolean(query)}
+        filtersAlwaysOpen
         filterActive={filter !== "tutti"}
-        heading={<h2 className="plabel !text-[12px]">Tutti gli incantesimi del paladino</h2>}
+        heading={
+          <h2 className="plabel flex flex-wrap items-center justify-center gap-1 !text-[12px]">
+            <span className="min-w-0">Tutti gli incantesimi del paladino</span>
+            <SectionHelp
+              title="Tutti gli incantesimi del paladino"
+              items={[
+                {
+                  label: "Tutti gli incantesimi del paladino",
+                  text: `Sempre tutti visibili: quelli da sbloccare sono in grigio, con il livello a cui si aprono. Al livello ${level} prepari ${row.prepared} incantesimi a scelta (colonna «Incantesimi preparati» della tabella del paladino nel manuale, più gli sempre preparati che non contano nel numero), slot ${row.slots.filter((s) => s > 0).join(" / ") || "—"}. Segna il rombo per preparare e tocca il nome di un incantesimo per aprirne la scheda completa: tempo, gittata, componenti, durata, effetto nel dettaglio e potenziamento con slot superiori.`,
+                },
+              ]}
+            />
+          </h2>
+        }
         search={
           <label className="relative min-w-44 flex-1">
             <Search size={15} aria-hidden className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-[var(--dim)]" />
@@ -855,16 +869,7 @@ export function SpellsSection({
           </div>
         }
       />
-      <p className="mt-1 text-[15px] text-[var(--dim)]">
-        Sempre tutti visibili: quelli da sbloccare sono in grigio, con il livello a cui si aprono.
-        Al livello {level} prepari {row.prepared} incantesimi a scelta (colonna «Incantesimi
-        preparati» della tabella del paladino nel manuale, più gli sempre preparati che non
-        contano nel numero), slot {row.slots.filter((s) => s > 0).join(" / ") || "—"}. Segna il
-        rombo per preparare e tocca
-        il nome di un incantesimo per aprirne la scheda completa: tempo, gittata, componenti,
-        durata, effetto nel dettaglio e potenziamento con slot superiori.
-      </p>
-      <p className="mt-1 text-[15px] font-semibold" role="status">
+      <p className="mt-2 text-[15px] font-semibold" role="status">
         Preparati da te: {manualPrepared + customPrepared} / {row.prepared}
         <span className="font-normal text-[var(--dim)]"> · Sempre preparati: {alwaysCount}</span>
         {manualPrepared + customPrepared > row.prepared && (
@@ -1332,7 +1337,7 @@ export function SectionHelp({ title, items }: { title: string; items: { label: s
         onClick={() => setOpen((v) => !v)}
         className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#ccc] align-middle text-[12px] font-bold text-[#b42318]">?</button>
       {open && (
-        <span className="mt-1.5 block space-y-1 text-left text-[13px] font-normal normal-case tracking-normal leading-snug text-[#444]">
+        <span className="mt-2 block basis-full space-y-1.5 text-left text-[13.5px] font-normal normal-case tracking-normal leading-relaxed text-[#444]">
           {items.map((i) => (
             <span key={i.label} className="block"><strong>{i.label}:</strong> {i.text}</span>
           ))}
@@ -1345,11 +1350,13 @@ export function SectionHelp({ title, items }: { title: string; items: { label: s
 
 /** Lente e imbuto piccoli, stessa misura e stessa riga del titolo.
  *  La lente apre la ricerca sotto il titolo; l'imbuto apre filtri/ordine.
- *  Chiusi di default, come chiesto da Andrea. */
+ *  Chiusi di default, tranne i filtri della Scheda: Andrea li vuole sempre
+ *  aperti e visibili (filtersAlwaysOpen), mentre la ricerca resta a lente. */
 export function SearchFilterHeading({
   label,
   heading,
   forceOpen,
+  filtersAlwaysOpen = false,
   filterActive,
   search,
   filters,
@@ -1362,6 +1369,7 @@ export function SearchFilterHeading({
   label: string;
   heading: ReactNode;
   forceOpen?: boolean;
+  filtersAlwaysOpen?: boolean;
   filterActive?: boolean;
   search: ReactNode;
   filters: ReactNode;
@@ -1374,6 +1382,7 @@ export function SearchFilterHeading({
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const shown = searchOpen || Boolean(forceOpen);
+  const filtersShown = filtersAlwaysOpen || filterOpen;
   const toolClass = (active: boolean) =>
     `search-filter-btn relative inline-flex h-8 w-8 shrink-0 items-center justify-center border ${
       active
@@ -1396,27 +1405,34 @@ export function SearchFilterHeading({
             >
               <Search size={15} aria-hidden strokeWidth={2} />
             </button>
-            <button
-              type="button"
-              title="Filtri e ordine"
-              aria-expanded={filterOpen}
-              aria-label={`${filterOpen ? "Chiudi" : "Apri"} filtri e ordine: ${label}`}
-              onClick={() => setFilterOpen((v) => !v)}
-              className={toolClass(filterOpen || Boolean(filterActive))}
-            >
-              <Filter size={15} aria-hidden strokeWidth={2} />
-              {filterActive && (
-                <span aria-hidden className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#b42318] ring-2 ring-white" />
-              )}
-            </button>
+            {!filtersAlwaysOpen && (
+              <button
+                type="button"
+                title="Filtri e ordine"
+                aria-expanded={filterOpen}
+                aria-label={`${filterOpen ? "Chiudi" : "Apri"} filtri e ordine: ${label}`}
+                onClick={() => setFilterOpen((v) => !v)}
+                className={toolClass(filterOpen || Boolean(filterActive))}
+              >
+                <Filter size={15} aria-hidden strokeWidth={2} />
+                {filterActive && (
+                  <span aria-hidden className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#b42318] ring-2 ring-white" />
+                )}
+              </button>
+            )}
             {addAction && <PlusButton label={addAction.label} onClick={addAction.onClick} />}
           </span>
         )}
         {trailing && <span className="ml-auto shrink-0">{trailing}</span>}
       </div>
       {!hideTools && shown && <div className="mt-2 flex items-start gap-2">{search}</div>}
-      {!hideTools && filterOpen && (
-        <div className="mt-2 border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5">{filters}</div>
+      {!hideTools && filtersShown && (
+        <div
+          className="mt-2 border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5"
+          aria-label={`Filtri e ordine: ${label}`}
+        >
+          {filters}
+        </div>
       )}
     </div>
   );

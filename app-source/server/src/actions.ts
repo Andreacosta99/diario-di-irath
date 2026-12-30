@@ -213,8 +213,8 @@ const characterSchema = z.object({
         .default([]),
     })
     .default(TITLE_DEFAULT),
-  // Famiglio da Fido destriero (liv. 5): nome e forma vuoti da compilare,
-  // valori base della cavalcatura ultraterrena con slot di 2° (SRD 5.2.1).
+  // Famiglio da Fido destriero (liv. 5): Simba, Leone celestiale, aggiunto
+  // da Andrea il 2026-12-30; valori base con slot di 2° (SRD 5.2.1).
   familiar: z
     .object({
       name: z.string().trim().max(120),
@@ -243,9 +243,9 @@ const characterSchema = z.object({
       }),
     })
     .default({
-      name: "",
-      form: "",
-      creatureType: "",
+      name: "Simba",
+      form: "Leone celestiale",
+      creatureType: "celestiale",
       summoned: false,
       slotLevel: 2,
       armorClass: 12,
@@ -343,6 +343,9 @@ const characterSchema = z.object({
     .default({}),
   // Marcatore allineamento pallini competenze al backup GitHub (2026-12-29).
   dotsSyncedAt: z.string().max(40).default(""),
+  // Marcatore famiglio Simba (2026-12-30): dopo l'inserimento una tantum,
+  // modifiche o rimozioni di Andrea non vengono annullate.
+  familiarSimbaAt: z.string().max(40).default(""),
 });
 
 type Character = z.infer<typeof characterSchema>;
@@ -460,9 +463,9 @@ const DEFAULT_CHARACTER: Character = {
   levelNews: null,
   title: TITLE_DEFAULT,
   familiar: {
-    name: "",
-    form: "",
-    creatureType: "",
+    name: "Simba",
+    form: "Leone celestiale",
+    creatureType: "celestiale",
     summoned: false,
     slotLevel: 2,
     armorClass: 12,
@@ -493,6 +496,7 @@ const DEFAULT_CHARACTER: Character = {
   abilityExtraBonus: {},
   skillRollModes: {},
   dotsSyncedAt: "",
+  familiarSimbaAt: "2026-12-30",
 };
 
 // Tabella paladino 2024: slot massimi per livello personaggio.
@@ -1100,6 +1104,51 @@ export const Actions = {
     },
   }),
 
+
+  impostaFamiglioSimba: defineAction({
+    description:
+      "Imposta una sola volta il famiglio aggiunto da Andrea il 2026-12-30, Simba il Leone celestiale, riempiendo solo nome, forma e tipo se sono vuoti. Non sovrascrive valori già salvati da Andrea e non tocca PF, CA, slot, immagine, note o altre parti della scheda. Il marcatore familiarSimbaAt impedisce di reinserirlo dopo modifiche o rimozioni. Idempotente.",
+    request: z.object({}),
+    response: z.object({
+      updated: z.boolean(),
+      name: z.string(),
+      form: z.string(),
+      creatureType: z.string(),
+    }),
+    async handler(ctx): Promise<{
+      updated: boolean;
+      name: string;
+      form: string;
+      creatureType: string;
+    }> {
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      if (character.familiarSimbaAt) {
+        return {
+          updated: false,
+          name: character.familiar.name,
+          form: character.familiar.form,
+          creatureType: character.familiar.creatureType,
+        };
+      }
+      if (!character.familiar.name.trim()) character.familiar.name = "Simba";
+      if (!character.familiar.form.trim()) character.familiar.form = "Leone celestiale";
+      if (!character.familiar.creatureType) character.familiar.creatureType = "celestiale";
+      character.familiarSimbaAt = "2026-12-30";
+      const db = ctx.db<typeof schema>();
+      await db
+        .update(schema.diaryState)
+        .set({ characterJson: JSON.stringify(character) })
+        .where(eq(schema.diaryState.id, 1));
+      ctx.invalidateQueries();
+      return {
+        updated: true,
+        name: character.familiar.name,
+        form: character.familiar.form,
+        creatureType: character.familiar.creatureType,
+      };
+    },
+  }),
 
   integraLibriMaster: defineAction({
     description:

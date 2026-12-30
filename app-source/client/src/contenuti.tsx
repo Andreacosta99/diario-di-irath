@@ -564,6 +564,10 @@ export function InventorySection({
   });
   const countFor = (c: "Tutti" | InventoryCategory) =>
     c === "Tutti" ? rows.length : rows.filter((r) => r.category === c).length;
+  const visibleGroups = INVENTORY_CATEGORIES.map((category) => ({
+    category,
+    rows: visible.filter((row) => row.category === category),
+  })).filter((group) => group.rows.length > 0);
 
   const updateInventory = (id: string, patch: Partial<InventoryItem>) =>
     onSave({ inventory: character.inventory.map((i) => (i.id === id ? { ...i, ...patch } : i)) });
@@ -630,36 +634,15 @@ export function InventorySection({
 
   return (
     <section aria-label="Inventario" className="rounded-[5px] border border-[#dedede] bg-white px-2.5 py-3 sm:px-4">
-      {/* Monete: oro in evidenza, le altre modificabili */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#e7e7e7] pb-2">
-        <CoinInput
-          key={`gold-${coins.gold}`}
-          label="Monete d'oro"
-          abbr="MO"
-          value={coins.gold}
-          prominent
-          onCommit={(v) => setCoin("gold", v)}
-        />
-        <span className="ddb-cond text-[13px] font-bold tracking-wide text-[#333] uppercase">
-          monete d'oro
-        </span>
-        <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
-          <CoinInput key={`pp-${coins.platinum}`} label="Monete di platino" abbr="MP" value={coins.platinum} onCommit={(v) => setCoin("platinum", v)} />
-          <CoinInput key={`ep-${coins.electrum}`} label="Monete di electrum" abbr="ME" value={coins.electrum} onCommit={(v) => setCoin("electrum", v)} />
-          <CoinInput key={`sp-${coins.silver}`} label="Monete d'argento" abbr="MA" value={coins.silver} onCommit={(v) => setCoin("silver", v)} />
-          <CoinInput key={`cp-${coins.copper}`} label="Monete di rame" abbr="MR" value={coins.copper} onCommit={(v) => setCoin("copper", v)} />
-        </span>
-      </div>
-
-      {/* Titolo con lente e imbuto piccoli sulla stessa riga */}
+      {/* Titolo, ricerca a lente e filtri della Scheda sempre aperti */}
       <SearchFilterHeading
         label="inventario"
         addAction={{ label: "Aggiungi oggetto", onClick: () => setAdding(true) }}
         forceOpen={Boolean(query)}
+        filtersAlwaysOpen
         filterActive={filter !== "Tutti"}
-        className="mt-3"
         heading={
-          <h2 className="ddb-cond flex items-center gap-1 text-[15px] font-bold tracking-[0.06em] text-[#b42318] uppercase">
+          <h2 className="ddb-cond flex flex-wrap items-center gap-1 text-[15px] font-bold tracking-[0.06em] text-[#b42318] uppercase">
             Inventario
             <SectionHelp title="Inventario" items={[
               { label: "Inventario", text: "tutto ciò che porti: armi, armature, oggetti magici e consumabili." },
@@ -669,52 +652,80 @@ export function InventorySection({
           </h2>
         }
         search={
-          <div className="flex flex-1 flex-wrap items-center gap-2">
-        <label className="relative min-w-44 flex-1">
-          <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#555]" />
-          <input
-            aria-label="Cerca un oggetto nell'inventario"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cerca un oggetto…"
-            className="h-11 w-full border border-[#999] bg-white pr-2 pl-8 text-[16px] text-[#242424] outline-none placeholder:text-[#555] focus:border-[#b42318]"
-          />
-        </label>
-        <span role="status" className="text-[15px] font-bold whitespace-nowrap text-[#242424]">
-          {visible.length} di {rows.length} oggetti
-        </span>
-          </div>
+          <label className="relative min-w-44 flex-1">
+            <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#555]" />
+            <input
+              aria-label="Cerca un oggetto nell'inventario"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cerca un oggetto…"
+              className="h-11 w-full border border-[#999] bg-white pr-2 pl-8 text-[16px] text-[#242424] outline-none placeholder:text-[#555] focus:border-[#b42318]"
+            />
+          </label>
         }
         filters={
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra l'inventario per categoria">
-        {(["Tutti", ...INVENTORY_CATEGORIES] as const).map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={filter === c}
-            onClick={() => setFilter(c)}
-            className={`ddb-cond min-h-10 border px-3 py-1.5 text-[12.5px] font-bold tracking-wide uppercase ${
-              filter === c
-                ? "border-[#b42318] bg-[#b42318] text-white"
-                : "border-[#ccc] bg-white text-[#555] hover:border-[#b42318] hover:text-[#b42318]"
-            }`}
-          >
-            {c} <span className="opacity-75">({countFor(c)})</span>
-          </button>
-        ))}
+          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap" role="group" aria-label="Filtra l'inventario per categoria">
+            {(["Tutti", ...INVENTORY_CATEGORIES] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={filter === c}
+                onClick={() => setFilter(c)}
+                className={`ddb-cond min-h-9 border px-2 py-1.5 text-[11.5px] font-bold tracking-wide uppercase sm:px-3 sm:text-[12.5px] ${
+                  filter === c
+                    ? "border-[#b42318] bg-[#b42318] text-white"
+                    : "border-[#ccc] bg-white text-[#555] hover:border-[#b42318] hover:text-[#b42318]"
+                }`}
+              >
+                {c} <span className="opacity-75">({countFor(c)})</span>
+              </button>
+            ))}
           </div>
         }
       />
 
-      {/* Intestazione tabella in stile scheda digitale */}
-      <div
-        aria-hidden
-        className="mt-3 flex items-end justify-between gap-3 border-b border-[#d9d9d9] pb-1.5"
-      >
-        <span className="ddb-label">Oggetto</span>
-        <span className="ddb-label hidden sm:block">Stato</span>
-      </div>
+      {/* Monete: oro in evidenza, le altre in una griglia regolare */}
+      <section aria-label="Monete" className="mt-3 grid gap-3 border border-[#e7e7e7] bg-[#fdf9f8] px-3 py-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <CoinInput
+            key={`gold-${coins.gold}`}
+            label="Monete d'oro"
+            abbr="MO"
+            value={coins.gold}
+            prominent
+            onCommit={(v) => setCoin("gold", v)}
+          />
+          <span className="ddb-cond text-[13px] font-bold tracking-wide text-[#333] uppercase">
+            monete d'oro
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-4">
+          <div>
+            <CoinInput key={`pp-${coins.platinum}`} label="Monete di platino" abbr="MP" value={coins.platinum} onCommit={(v) => setCoin("platinum", v)} />
+            <p className="mt-0.5 text-[12px] font-medium text-[#666]">Platino</p>
+          </div>
+          <div>
+            <CoinInput key={`ep-${coins.electrum}`} label="Monete di electrum" abbr="ME" value={coins.electrum} onCommit={(v) => setCoin("electrum", v)} />
+            <p className="mt-0.5 text-[12px] font-medium text-[#666]">Electrum</p>
+          </div>
+          <div>
+            <CoinInput key={`sp-${coins.silver}`} label="Monete d'argento" abbr="MA" value={coins.silver} onCommit={(v) => setCoin("silver", v)} />
+            <p className="mt-0.5 text-[12px] font-medium text-[#666]">Argento</p>
+          </div>
+          <div>
+            <CoinInput key={`cp-${coins.copper}`} label="Monete di rame" abbr="MR" value={coins.copper} onCommit={(v) => setCoin("copper", v)} />
+            <p className="mt-0.5 text-[12px] font-medium text-[#666]">Rame</p>
+          </div>
+        </div>
+      </section>
+
+      <p role="status" className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-[14px] text-[#555]">
+        <span>
+          Oggetti mostrati: <strong className="text-[#242424]">{visible.length}</strong> di {rows.length}
+        </span>
+        <span className="font-semibold">{filter === "Tutti" ? "Tutte le categorie" : filter}</span>
+      </p>
 
       {visible.length === 0 && (
         <p className="py-4 text-center text-[14.5px] text-[#6b6b6b]">
@@ -722,8 +733,17 @@ export function InventorySection({
         </p>
       )}
 
-      <ul>
-        {visible.map((row, rowIndex) => {
+      <div className="mt-2 space-y-5">
+        {visibleGroups.map((group) => (
+          <section key={group.category} aria-label={group.category}>
+            <h3 className="ddb-cond flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.06em] text-[#8f1d14] uppercase">
+              <span>{group.category}</span>
+              <span className="text-[12px] font-semibold tracking-normal text-[#666] normal-case">
+                {group.rows.length} {group.rows.length === 1 ? "oggetto" : "oggetti"}
+              </span>
+            </h3>
+            <ul className="mt-2 space-y-2">
+              {group.rows.map((row, rowIndex) => {
           const name = rowName(row);
           const quantity = rowQuantity(row);
           const isPlate = /armatura a piastre/i.test(name);
@@ -743,10 +763,10 @@ export function InventorySection({
                 ? row.item.extra
                 : (magicState?.note ?? "");
           return (
-            <li key={row.key} className={`border-b border-[#d9d9d9] px-0.5 py-2.5 ${rowIndex % 2 === 1 ? "bg-[#fdf6f5]" : "bg-white"}`}>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                {/* Nome + categoria */}
-                <div className="order-1 flex min-w-0 basis-full items-start gap-2 sm:min-w-[16rem] sm:flex-1 sm:basis-auto">
+            <li key={row.key} className={`border border-[#e3e3e3] px-3 py-3 ${rowIndex % 2 === 1 ? "bg-[#fdf6f5]" : "bg-white"}`}>
+              <div className="grid grid-cols-12 items-start gap-x-3 gap-y-3">
+                {/* Nome: intero e leggibile, dettagli sotto */}
+                <div className="col-span-12 row-start-1 flex min-w-0 items-start gap-2 sm:col-span-7">
                   {row.source === "magic" && (
                     <Gem size={15} aria-hidden className="mt-1 shrink-0 text-[#b42318]" />
                   )}
@@ -789,19 +809,20 @@ export function InventorySection({
                         </button>
                       </span>
                     )}
-                    <span className="mt-0.5 block text-[13.5px] leading-snug font-medium text-[#444]">
-                      {row.category}
-                      {row.source === "magic" && ` · ${row.item.rarity}`}
-                      {row.source === "magic" && row.item.charges && magicState
-                        ? ` · cariche ${Math.max(0, maxCharges - magicState.chargesUsed)}/${maxCharges}`
-                        : ""}
-                      {isPlate && " · CA base 18 · pesante · Forza 15"}
-                    </span>
+                    {(row.source === "magic" || isPlate) && (
+                      <span className="mt-0.5 block text-[13.5px] leading-snug font-medium text-[#444]">
+                        {row.source === "magic" && row.item.rarity}
+                        {row.source === "magic" && row.item.charges && magicState
+                          ? ` · cariche ${Math.max(0, maxCharges - magicState.chargesUsed)}/${maxCharges}`
+                          : ""}
+                        {isPlate && "CA base 18 · pesante · Forza 15"}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 {/* Quantità con +/- */}
-                <div className="order-2 flex items-center gap-1.5 sm:order-4">
+                <div className="col-span-6 row-start-3 flex min-w-0 flex-col items-start gap-1 border-t border-[#eeeeee] pt-2.5 sm:col-span-3 sm:row-start-2">
                   <span className="ddb-label">Quantità</span>
                   {row.source === "magic" ? (
                     <span className="text-[16px] font-bold text-[#1a1a1a]">×1</span>
@@ -839,8 +860,8 @@ export function InventorySection({
                 </div>
 
                 {/* Valore unitario */}
-                <div className="order-3 flex items-center gap-1.5 sm:order-5">
-                  <span className="ddb-label">Valore</span>
+                <div className="col-span-6 row-start-3 flex min-w-0 flex-col items-start gap-1 border-t border-[#eeeeee] pt-2.5 sm:col-span-3 sm:row-start-2">
+                  <span className="ddb-label">Valore unitario</span>
                   {row.source === "inventory" ? (
                     <span className="inline-flex items-center">
                       <DecimalInput
@@ -864,7 +885,7 @@ export function InventorySection({
                 </div>
 
                 {/* Stato: indossato / sintonizzato */}
-                <div className="order-4 flex items-center sm:order-2">
+                <div className="col-span-10 row-start-2 flex min-w-0 items-center sm:col-span-3 sm:row-start-1 sm:justify-end">
                   {row.source === "magic" ? (
                     row.item.attunement && magicState ? (
                       <StateToggle
@@ -892,7 +913,8 @@ export function InventorySection({
                 </div>
 
                 {/* Note */}
-                <div className="order-6 min-w-0 basis-full sm:min-w-[9rem] sm:flex-1 sm:basis-auto">
+                <div className="col-span-12 row-start-4 flex min-w-0 flex-col gap-1 sm:col-span-6 sm:row-start-2 sm:border-t sm:border-[#eeeeee] sm:pt-2.5">
+                  <span className="ddb-label !text-left">Note</span>
                   {row.source === "magic" ? (
                     <span className="block text-[14.5px] leading-snug text-[#333]" title={noteValue}>
                       {noteValue || "Scheda completa: tocca il nome"}
@@ -921,7 +943,7 @@ export function InventorySection({
                 </div>
 
                 {/* Elimina */}
-                <div className="order-5 ml-auto flex items-center justify-end sm:order-3 sm:ml-0">
+                <div className="col-span-2 row-start-2 flex items-center justify-end sm:col-span-2 sm:row-start-1">
                   {row.source !== "magic" && (
                     <button
                       type="button"
@@ -1005,9 +1027,12 @@ export function InventorySection({
                 </div>
               )}
             </li>
-          );
-        })}
-      </ul>
+              );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       {adding ? (
         <form

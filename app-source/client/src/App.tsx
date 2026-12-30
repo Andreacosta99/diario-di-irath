@@ -27,7 +27,7 @@ import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import iconImage from "./assets/irath-icona.jpg";
 import portraitImage from "./assets/irath-ritratto.jpg";
-import { PlusButton, ProgressionPage, SearchFilterHeading, type Character } from "./editable";
+import { ProgressionPage, SearchFilterHeading, type Character } from "./editable";
 import { ManualPage } from "./manuale";
 import { DiaryBackdrop, SchedaPage, type SchedaTabId } from "./scheda";
 import { downloadSchedaPdf } from "./export-pdf";

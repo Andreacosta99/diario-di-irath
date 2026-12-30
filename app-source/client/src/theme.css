@@ -721,3 +721,10 @@ body, .box-scroll, .def-scroll { overflow-anchor: none; }
   clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
   padding: 14px 16px;
 }
+
+/* v78: filtri Scheda sempre aperti, Inventario raggruppato e leggibile,
+   Riposi allineati. I nomi lunghi possono andare a capo invece di tagliarsi. */
+.inv-item-name {
+  white-space: normal;
+  overflow-wrap: break-word;
+}

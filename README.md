@@ -13,7 +13,7 @@ Diario interattivo D&D di Irath il distratto, paladino draconide: scheda, diario
 | File | A cosa serve |
 |---|---|
 | `index.html` | Pagina di partenza; richiama i file della versione attuale |
-| `app-vNN.js` / `styles-vNN.css` | Codice e grafica della versione NN (il nome cambia a ogni versione per forzare l'aggiornamento sui dispositivi); `app.js`/`styles.css` sono copie uguali |
+| `app-vNN.js` / `styles-vNN.css` | Codice e grafica della versione NN (il nome cambia a ogni versione per forzare l'aggiornamento sui dispositivi) |
 | `sw.js` | Service worker: funzionamento offline e aggiornamento della web app |
 | `manifest.webmanifest`, `assets/icon.svg` | Installazione come app (PWA) |
 | `data.js` | Dati di base: scheda, incantesimi, inventario, lore |
