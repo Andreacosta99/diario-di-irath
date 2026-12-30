@@ -86,9 +86,9 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v48";
+const CACHE = "diario-irath-v49";
 const ASSETS = [
-  ".", "index.html", "styles-v48.css", "app-v48.js", "data.js?v=47", "party-photos.js?v=47", "storia.js?v=47",
+  ".", "index.html", "styles-v49.css", "app-v49.js", "data.js?v=47", "party-photos.js?v=47", "storia.js?v=47",
   "manifest.webmanifest", "assets.js?v=47", "srd-search.js", "apertura.js?v=47", "assets/icon.svg",
 ];
 /* Il manuale SRD è collegato alla copia ufficiale D&D Beyond e richiede rete. */

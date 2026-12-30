@@ -852,3 +852,12 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Fix entrambe copie: fit *0.55, alpha pattern 0.45, rimosso pavimento Math.max(fit,0.62) (segmenti proporzionati), numero bianco pieno dominante. Etichetta «Versione v48», asset app-v48.js/styles-v48.css, cache diario-irath-v48, layout tablet v47 mantenuto.
 - File da ricaricare: index.html, app-v48.js, styles-v48.css, app.js, styles.css, sw.js, README.md, app-source/; mai dati/backup.json.
 - Controllo Andrea: link ?v=48 → Dadi → etichetta «Versione v48», pattern piccolo e tenue.
+
+## Round v49 — proporzioni pattern coerenti, etichette centrate, layout intero (2026-12-30)
+
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0114-v48-pre-proporzioni/`.
+- Foto Andrea v48: etichette D spostate rispetto alle sagome, pattern con proporzioni diverse tra dadi, pagina tagliata ai lati.
+- Fix entrambe copie: pattern stessa proporzione su tutti i dadi (fit uniforme 0.45, alpha 0.45); etichetta tipo dado blocco a larghezza piena centrato sotto la sagoma, nessun transform/offset residuo; numero centrato; layout tablet fluido (pool 7 colonne minmax(0,1fr) fino a 1024, controlli wrap, niente overflow).
+- Etichetta «Versione v49», asset app-v49.js/styles-v49.css, cache diario-irath-v49.
+- File da ricaricare: index.html, app-v49.js, styles-v49.css, app.js, styles.css, sw.js, README.md, app-source/; mai dati/backup.json.
+- Controllo Andrea: link ?v=49 → Dadi → «Versione v49», una forma per tipo → etichette D centrate sotto le sagome, pagina intera.

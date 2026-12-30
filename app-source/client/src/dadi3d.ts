@@ -367,7 +367,7 @@ function drawDragonRelief(
   void edgePts;
   // Pattern adattato alla forma (2026-12-30): anello grande e pulito,
   // pochi segmenti grossi; allungato a rombo su d8/d10, pieno su d12.
-  const fit = (sides === 12 ? 1.0 : sides === 6 ? 0.90 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.70) * 0.55;
+  const fit = 0.45;
   const yStretch = sides === 8 || sides === 10 ? 1.22 : 1;
   const cx = cell * 0.5;
   const cy = cell * 0.54;

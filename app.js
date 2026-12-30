@@ -1149,7 +1149,7 @@ function drawScalePattern(ctx, size) {
   ctx.restore();
 }
 function drawDragonRelief(ctx, cell, seed, edgePts = [], sides = 20) {
-  const fit = (sides === 12 ? 1 : sides === 6 ? 0.9 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.7) * 0.55;
+  const fit = 0.45;
   const yStretch = sides === 8 || sides === 10 ? 1.22 : 1;
   const cx = cell * 0.5;
   const cy = cell * 0.54;
@@ -6223,7 +6223,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v48</p></div>';
+    "</section>" + '<p class="dice-version">Versione v49</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7820,13 +7820,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v48")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v49")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v48", "1");
+    sessionStorage.setItem("sw-reloaded-v49", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=48", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=49", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });
