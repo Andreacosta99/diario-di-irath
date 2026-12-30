@@ -1973,3 +1973,7 @@ html,body{max-width:100%;overflow-x:clip}
 .prog-table th{padding:2px 1px 3px;font-size:clamp(8px,1.6vw,10px)}
 .prog-table td{padding:3px 1px}
 .prog-table td.prog-lvl{font-size:clamp(13px,2.8vw,16px)}
+
+/* v77: via quadrato esterno contenitore, contorno solo singoli box */
+.page-optimized section,.page-optimized article{background:transparent;border:none;clip-path:none;padding:0;margin-bottom:0}
+.page-optimized article.entry-box{background:#fff;border:1.5px solid #b42318;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);padding:14px 16px}

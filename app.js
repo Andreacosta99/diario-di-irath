@@ -5648,10 +5648,7 @@ function podcastSection() {
 }
 function extraPage() {
   const body = ui.extraSection === "backup"
-    ? "<div>" + backupPanel() +
-      '<div class="sessione-actions" style="margin-top:12px">' +
-      plusBtn("new-session", "", "Nuova sessione") +
-      '<button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></div></div>'
+    ? "<div>" + backupPanel() + "</div>"
     : progressionPage();
   return "<div>" + chapterHeading("Extra") +
     sectionTabs("extra-section", "Sezioni extra", ui.extraSection, [
@@ -5811,10 +5808,6 @@ function loreMapHtml(entry) {
 function partyPhotoHtml(entry) {
   const photo = entry.photoDataUrl || "";
   let h = '<div class="party-photo">';
-  if (photo) {
-    h += '<div class="party-photo-preview"><img src="' + photo + '" alt="Foto di ' +
-      esc(entry.title) + '" loading="lazy"></div>';
-  }
   h += '<div class="actions">' +
     '<label class="btn btn-outline-red file-btn">' + icon("image", 15) + " " +
     (photo ? "Cambia foto" : "Carica foto") +
@@ -5830,8 +5823,8 @@ function partyPhotoHtml(entry) {
         icon("trash", 14) + " Rimuovi foto</button>";
   }
   h += '<span class="small muted">' + (photo
-    ? "Foto mostrata intera, senza ritaglio forzato."
-    : "Aggiungi una foto: verrà mostrata intera, senza ritaglio forzato.") +
+    ? "Foto accanto al nome, stesso formato per tutti."
+    : "Aggiungi una foto: comparirà accanto al nome.") +
     "</span></div></div>";
   return h;
 }
@@ -6071,16 +6064,16 @@ function entrySection(kind, withHeading) {
     const expanded = Boolean(ui.entryExpanded[entry.id]);
     const bodyHtml = entry.body
       ? '<p class="body">' + esc(expanded || query.trim() ? entry.body : entryBodyPreview(entry.body)) + "</p>" +
-        (entry.body.length > 760 && !query.trim()
+        (entry.body.length > 770 && !query.trim()
           ? '<button type="button" class="btn entry-read-more" aria-expanded="' + expanded +
             '" aria-label="' + (expanded ? "Mostra meno" : "Leggi tutto") + ": " + esc(entry.title) +
             '" data-act="entry-toggle-body" data-arg="' + entry.id + '">' +
             (expanded ? "Mostra meno" : "Leggi tutto") + "</button>"
           : "")
       : "";
-    return '<article class="entry"><h2>' +
-      (kind === "party" && /^irath/i.test(entry.title) && !entry.photoDataUrl
-        ? '<button type="button" class="party-avatar-btn" aria-label="Apri la scheda di Irath" title="Apri la scheda di Irath" data-act="go" data-arg="irath"><img src="' + window.IRATH_ASSETS.avatar + '" alt="Icona di Irath"></button>'
+    return '<article class="entry entry-box"><h2>' +
+      (kind === "party" && (entry.photoDataUrl || /^irath/i.test(entry.title))
+        ? '<img class="avatar" src="' + (entry.photoDataUrl || window.IRATH_ASSETS.avatar) + '" alt="Foto di ' + esc(entry.title) + '">'
         : "") +
       "<span>" + esc(entry.title) + "</span>" +
       (isDuplicateTitle(entry) ? '<span class="duplicate-badge">Possibile duplicato</span>' : "") +
@@ -8566,7 +8559,7 @@ window.setTimeout(checkGithubSync, 900);
   try {
     fetch("index.html?cb=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((html) => {
       const m = html.match(/app-v(\d+)\.js/);
-      if (m && Number(m[1]) > 76 && !sessionStorage.getItem("app-updated-" + m[1])) {
+      if (m && Number(m[1]) > 77 && !sessionStorage.getItem("app-updated-" + m[1])) {
         sessionStorage.setItem("app-updated-" + m[1], "1");
         window.location.href = window.location.pathname + "?v=" + m[1];
       }
@@ -8576,9 +8569,9 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v76")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v77")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v76", "1");
+    sessionStorage.setItem("sw-reloaded-v77", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {

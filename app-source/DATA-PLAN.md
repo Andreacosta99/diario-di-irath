@@ -1010,3 +1010,11 @@ ancora il vecchio app-v70.js dalla cache. Contenuti v70 invariati.
 - Dadi: «TIRI RAPIDI» in stampatello. Extra: tabella progressione più compatta. Indice: via bottone Nuova sessione (resta + in Diario).
 - Podcast: rimosso intero blocco «Per me — equipaggiamento e scheda»; resta solo serie campagna con «Irath: i diari del drago nero». File audio/repo podcast unico non toccati.
 - Asset/cache v75, nessuna etichetta Versione visibile.
+
+## v77 — Quadrato esterno via, Extra pulita, foto party uniformi (2026-12-30)
+
+- Backup completo v76 prima (`rollback-2026-12-30-1629-repo-v76-completa`; Space `rollback-2026-12-30-1629-v76-pre-quadrato`), hash protetti identici, solo codice.
+- Rimosso davvero il quadrato rosso esterno intorno alla lista dei box Diario (sezione contenitore senza bordo/clip/padding); contorno rosso solo sui singoli box capitolo/voce.
+- Extra: rimossi bottone + Nuova sessione e «Contenuti extra nella scheda»; contenuti/backup/export intatti.
+- Personaggi e party: foto compagni stesso formato foto Irath (48×48 accanto al nome, cornice rossa, object-cover), tutte uniformi; foto esistenti non sostituite, carica/cambia/rimuovi resta.
+- Asset/cache v77, nessuna etichetta Versione.

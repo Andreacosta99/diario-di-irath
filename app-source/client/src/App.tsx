@@ -1050,9 +1050,6 @@ function ExtraPage({
               backup aggiornato del 27 dicembre 2026 (incantesimi preparati 6 su 6, CA 21,
               monete e PE), senza toccare famiglio, mappe e note.
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <PlusButton label="Nuova sessione" onClick={onNewSession} />
-            </div>
             <button
               type="button"
               onClick={() => downloadSchedaPdf(character, state)}
@@ -1066,13 +1063,6 @@ function ExtraPage({
               className="ddb-cond mt-3 mr-2 inline-flex min-h-10 items-center gap-2 border border-[#b42318] px-4 py-2 text-[12px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
             >
               Aggiorna app (dati intatti)
-            </button>
-            <button
-              type="button"
-              onClick={onGoSchedaExtra}
-              className="ddb-cond mt-3 inline-flex min-h-10 items-center gap-2 border border-[#b42318] px-4 py-2 text-[12px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
-            >
-              Contenuti extra nella scheda
             </button>
           </details>
         </div>
@@ -1801,12 +1791,12 @@ function EntrySection({
             )}
             <div className="space-y-6">
               {group.entries.map((entry) => (
-          <article key={entry.id} className="border-b border-[#e7e7e7] pb-5 last:border-b-0">
+          <article key={entry.id} className="entry-box">
             <h2 className="flex items-center gap-2.5 text-[19px] font-semibold">
-              {kind === "party" && /^irath/i.test(entry.title) && !entry.photoUrl && (
+              {kind === "party" && (entry.photoUrl || /^irath/i.test(entry.title)) && (
                 <img
-                  src={iconImage}
-                  alt="Icona di Irath"
+                  src={entry.photoUrl || iconImage}
+                  alt={`Foto di ${entry.title}`}
                   className="h-12 w-12 shrink-0 border border-[#8f1d14] object-cover object-[62%_18%]"
                 />
               )}
@@ -1836,16 +1826,6 @@ function EntrySection({
             )}
             {kind === "party" && (
               <div className="mt-3">
-                {entry.photoUrl && (
-                  <div className="border border-[#d9d9d9] bg-[#fafafa] px-2 py-2">
-                    <img
-                      src={entry.photoUrl}
-                      alt={`Foto di ${entry.title}`}
-                      className="mx-auto max-h-80 w-auto max-w-full object-contain"
-                      loading="lazy"
-                    />
-                  </div>
-                )}
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <label className="ddb-cond inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#b42318] bg-white px-3.5 py-1.5 text-[11.5px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white">
                     <ImagePlus size={15} aria-hidden />
@@ -1899,8 +1879,8 @@ function EntrySection({
                     {photoBusy
                       ? "Salvo la foto…"
                       : entry.photoUrl
-                        ? "Foto mostrata intera, senza ritaglio forzato."
-                        : "Aggiungi una foto: verrà mostrata intera, senza ritaglio forzato."}
+                        ? "Foto accanto al nome, stesso formato per tutti."
+                        : "Aggiungi una foto: comparirà accanto al nome."}
                   </span>
                 </div>
               </div>
