@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Bookmark, ChevronDown, ExternalLink, Search } from "lucide-react";
-import { PdfViewer } from "@hatch/space-sdk/pdf";
+import { BookOpen, Bookmark, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Search } from "lucide-react";
 import type { Character } from "./editable";
 import { PALADIN_SPELLS, progressionFor, signed, unlockAt } from "./paladin";
 import { searchSrd, type SrdSearchIndex } from "./srd-search";
-import srdPdfUrl from "./assets/IT_SRD_CC_v5.2.1.pdf";
 
 /** Manuale del Giocatore 2024 di Andrea su Drive: manuale principale.
  * Il PDF resta sul suo Drive; qui c'e solo l'indice parola->pagine. */
@@ -66,9 +64,17 @@ function searchPhb(data: PhbIndex, query: string) {
 export const MANUAL_DRIVE_URL =
   "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/preview?usp=drivesdk";
 
-/** SRD 5.2.1 italiano (CC-BY-4.0) fornito da Andrea: manuale consultabile principale. */
-export const SRD_PDF_URL = srdPdfUrl;
+/** SRD 5.2.1 italiano (CC-BY-4.0): riferimento secondario.
+ * Nel Diario si legge come testo pagina per pagina (srd-pages.json,
+ * estratto dal PDF ufficiale e caricato solo aprendo la sezione): Safari
+ * ignora #page nell'iframe e mostrava sempre pagina 1, quindi il visore
+ * non dipende più da iframe/PDF. Il PDF ufficiale resta apribile a tutto
+ * schermo con il pulsante dedicato. Pagina stampata = pagina PDF. */
+export const SRD_PDF_URL =
+  "https://media.dndbeyond.com/compendium-images/srd/5.2/IT_SRD_CC_v5.2.1.pdf";
 export const SRD_TOTAL_PAGES = 405;
+type SrdBlock = [string, string];
+type SrdPages = SrdBlock[][];
 
 /** Segnalibri rapidi per la sessione (pagina stampata = pagina del PDF). */
 const SRD_BOOKMARKS: { name: string; page: number }[] = [
@@ -228,9 +234,11 @@ export function ManualPage({
       ? `${debouncedQuery.trim().slice(0, 42)}…`
       : debouncedQuery.trim();
   const [openId, setOpenId] = useState<string | null>("azioni");
-  const [showViewer, setShowViewer] = useState(false);
+  const [showSrd, setShowSrd] = useState(false);
   const [srdPage, setSrdPage] = useState(14);
   const [pageInput, setPageInput] = useState("14");
+  const [srdPages, setSrdPages] = useState<SrdPages | null>(null);
+  const [srdPagesState, setSrdPagesState] = useState<"idle" | "loading" | "error">("idle");
   const [showIndex, setShowIndex] = useState(false);
   const [searchIndex, setSearchIndex] = useState<SrdSearchIndex | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -257,17 +265,31 @@ export function ManualPage({
       .catch(() => setSearchError(true))
       .finally(() => setSearchLoading(false));
   }, [debouncedQuery, searchIndex, searchLoading, searchError]);
-  const viewerRef = useRef<HTMLDivElement>(null);
+  const srdSectionRef = useRef<HTMLElement>(null);
+  const srdContentRef = useRef<HTMLDivElement>(null);
+  // Testo SRD caricato solo quando la sezione viene aperta la prima volta.
   useEffect(() => {
-    if (showViewer) viewerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [showViewer, srdPage]);
+    if (!showSrd || srdPages || srdPagesState !== "idle") return;
+    setSrdPagesState("loading");
+    import("./srd-pages.json")
+      .then((mod) => setSrdPages(mod.default as SrdPages))
+      .catch(() => setSrdPagesState("error"));
+  }, [showSrd, srdPages, srdPagesState]);
+  useEffect(() => {
+    if (!showSrd) return;
+    const timer = setTimeout(() => {
+      srdSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+    if (srdContentRef.current) srdContentRef.current.scrollTop = 0;
+    return () => clearTimeout(timer);
+  }, [showSrd, srdPage]);
   const row = progressionFor(character.level);
   const q = debouncedQuery.trim().toLowerCase();
   const goToSrdPage = (page: number) => {
     const clamped = Math.min(SRD_TOTAL_PAGES, Math.max(1, Math.trunc(page) || 1));
     setSrdPage(clamped);
     setPageInput(String(clamped));
-    setShowViewer(true);
+    setShowSrd(true);
   };
   const visibleChapters = SRD_CHAPTERS.filter(
     (chapter) => !q || chapter.name.toLowerCase().includes(q),
@@ -294,8 +316,8 @@ export function ManualPage({
       <div className="text-center">
         <h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>
         <p className="mx-auto mt-1 max-w-lg text-[14.5px] text-[#444]">
-          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v54</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
-          da leggere qui dentro o aprire a tutto schermo, fuori dalla scheda. Irath è al livello{" "}
+          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v55</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
+          da leggere qui dentro come testo, pagina per pagina, o aprire in PDF ufficiale a tutto schermo. Irath è al livello{" "}
           {character.level}: CD incantesimi {character.spellSaveDc}, attacco con incantesimo{" "}
           {signed(character.spellAttackBonus)}, {row.prepared} incantesimi preparabili, slot{" "}
           {row.slots.filter((s) => s > 0).join(" / ")}.
@@ -429,24 +451,6 @@ export function ManualPage({
         )}
       </div>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <button
-          type="button"
-          aria-expanded={showViewer}
-          onClick={() => setShowViewer((v) => !v)}
-          className="ddb-cond inline-flex min-h-11 items-center gap-2 bg-[#b42318] px-5 py-2 text-[12.5px] font-bold tracking-[0.06em] text-white uppercase hover:bg-[#8f1d14]"
-        >
-          <BookOpen size={17} aria-hidden />
-          {showViewer ? "Nascondi il visore SRD" : "Leggi l'SRD qui dentro"}
-        </button>
-        <a
-          href={`${SRD_PDF_URL}#page=${srdPage}`}
-          target="_blank"
-          rel="noreferrer"
-          className="ddb-cond inline-flex min-h-11 items-center gap-2 border border-[#b42318] px-5 py-2 text-[12.5px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:bg-[#faf0ef]"
-        >
-          Apri l'SRD a tutto schermo (pag. {srdPage})
-          <ExternalLink size={15} aria-hidden />
-        </a>
         <a
           href={phbUrl(1)}
           target="_blank"
@@ -472,132 +476,248 @@ export function ManualPage({
         </button>
       </div>
 
-      <h2 className="ddb-cond mt-6 text-center text-[15px] font-bold tracking-[0.06em] uppercase">SRD 5.2.1 · riferimento secondario</h2>
-      <p className="ddb-cond mt-2 text-center text-[12px] font-bold tracking-[0.06em] text-[#555] uppercase">Segnalibri rapidi SRD</p>
-      <div aria-label="Segnalibri rapidi dell'SRD" className="mt-1.5 flex flex-wrap justify-center gap-1.5">
-        {SRD_BOOKMARKS.map((bookmark) => (
-          <button
-            key={bookmark.name}
-            type="button"
-            aria-label={`Vai a ${bookmark.name}, pagina ${bookmark.page} dell'SRD`}
-            onClick={() => goToSrdPage(bookmark.page)}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13.5px] font-semibold ${
-              showViewer && srdPage === bookmark.page
-                ? "border-[#b42318] bg-[#b42318] text-white"
-                : "border-[#d9a49e] bg-[#fdf6f5] text-[#8f1d14] hover:border-[#b42318]"
-            }`}
-          >
-            <Bookmark size={14} aria-hidden />
-            {bookmark.name} · pag. {bookmark.page}
-          </button>
-        ))}
-      </div>
-
-      {showViewer && (
-        <div ref={viewerRef} className="mt-3 scroll-mt-24 border border-[#dedede] bg-white">
-          <div className="flex flex-wrap items-center justify-center gap-2 border-b border-[#e7e7e7] px-3 py-2">
-            <span className="text-[14px] font-bold">SRD 5.2.1 italiano</span>
-            <label className="flex items-center gap-1.5 text-[14px]">
-              Pagina
-              <input
-                type="number"
-                min={1}
-                max={SRD_TOTAL_PAGES}
-                aria-label="Numero di pagina dell'SRD"
-                value={pageInput}
-                onChange={(e) => setPageInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") goToSrdPage(Number(pageInput));
-                }}
-                className="h-10 w-20 border border-[#999] bg-white px-2 text-center text-[16px] outline-none focus:border-[#b42318]"
-              />
-              di {SRD_TOTAL_PAGES}
-            </label>
-            <button
-              type="button"
-              onClick={() => goToSrdPage(Number(pageInput))}
-              className="ddb-cond inline-flex min-h-10 items-center border border-[#b42318] px-4 py-1.5 text-[12px] font-bold tracking-wide text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
-            >
-              Vai alla pagina
-            </button>
-            {debouncedQuery.trim() && (
-              <a
-                href={`${SRD_PDF_URL}#search=${encodeURIComponent(debouncedQuery.trim())}`}
-                target="_blank"
-                rel="noreferrer"
-                className="ddb-cond inline-flex min-h-10 items-center gap-1.5 border border-[#999] px-4 py-1.5 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]"
-              >
-                Cerca «{shownQuery}» nel PDF
-                <ExternalLink size={14} aria-hidden />
-              </a>
-            )}
-          </div>
-          <PdfViewer
-            key={srdPage}
-            src={SRD_PDF_URL}
-            initialPage={srdPage}
-            ariaLabel="Visore del System Reference Document 5.2.1 in italiano"
-            labels={{
-              loading: "Caricamento del manuale SRD…",
-              loadError: "Non sono riuscito a caricare il manuale SRD. Prova ad aprirlo a tutto schermo con il pulsante qui sopra.",
-              pageError: "Non sono riuscito a mostrare questa pagina del manuale.",
-              previousPage: "Pagina precedente",
-              nextPage: "Pagina successiva",
-              pageIndicator: (page, total) => `Pagina ${page} di ${total}`,
-              navigationAriaLabel: "Navigazione tra le pagine del manuale SRD",
-              pageAriaLabel: (page, total) => `Pagina ${page} di ${total} del manuale SRD`,
-            }}
-            className="max-h-[78dvh] overflow-auto"
-          />
-          <p className="border-t border-[#e7e7e7] px-3 py-2 text-[13.5px] text-[#444]">
-            La barra di ricerca in alto cerca in tutto il testo dell'SRD e i risultati aprono
-            la pagina giusta qui dentro; «Cerca nel PDF» apre invece il visore a tutto schermo
-            già sulla parola. Segnalibri e indice dei capitoli restano come prima.
-          </p>
-        </div>
-      )}
-
-      <section aria-label="Indice dei capitoli dell'SRD" className="mt-4 border border-[#dedede] bg-white">
+      <section
+        ref={srdSectionRef}
+        aria-label="SRD 5.2.1, riferimento secondario"
+        className="mt-6 scroll-mt-32 border border-[#dedede] bg-white"
+      >
         <button
           type="button"
-          aria-expanded={showIndex || q !== ""}
-          aria-label="Apri o chiudi l'indice dei capitoli dell'SRD"
-          onClick={() => setShowIndex((v) => !v)}
-          className="flex min-h-12 w-full items-center gap-2 px-3.5 py-2.5 text-left"
+          aria-expanded={showSrd}
+          aria-label={showSrd ? "Chiudi la sezione SRD 5.2.1" : "Apri la sezione SRD 5.2.1"}
+          onClick={() => setShowSrd((v) => !v)}
+          className="flex min-h-14 w-full items-center gap-2 px-3.5 py-3 text-left"
         >
+          <BookOpen size={20} aria-hidden className="shrink-0 text-[#b42318]" />
           <span className="min-w-0 flex-1">
-            <span className="ddb-cond block text-[16px] font-bold tracking-[0.04em] uppercase">
-              Indice dell'SRD per capitoli
+            <span className="ddb-cond block text-[17px] font-bold tracking-[0.05em] uppercase">
+              SRD 5.2.1 · riferimento secondario
             </span>
             <span className="block text-[13.5px] leading-snug text-[#444]">
-              Tocca un capitolo per aprirlo alla sua pagina nel visore.
+              {showSrd
+                ? `Testo leggibile qui dentro, pagina ${srdPage} di ${SRD_TOTAL_PAGES}. Tocca per chiudere.`
+                : "Tocca per aprirlo: segnalibri, testo pagina per pagina e PDF ufficiale."}
             </span>
           </span>
           <ChevronDown
-            size={18}
+            size={20}
             aria-hidden
-            className={`shrink-0 text-[#555] transition-transform ${showIndex || q !== "" ? "rotate-180" : ""}`}
+            className={`shrink-0 text-[#555] transition-transform ${showSrd ? "rotate-180" : ""}`}
           />
         </button>
-        {(showIndex || q !== "") && (
-          <ul className="border-t border-[#e7e7e7] px-3.5 py-2">
-            {visibleChapters.map((chapter) => (
-              <li key={`${chapter.name}-${chapter.page}`} className="border-b border-[#f0f0f0] last:border-b-0">
+
+        {showSrd && (
+          <div className="border-t border-[#e7e7e7] px-3 py-3 sm:px-3.5">
+            <p className="ddb-cond text-center text-[12px] font-bold tracking-[0.06em] text-[#555] uppercase">
+              Segnalibri rapidi SRD
+            </p>
+            <div aria-label="Segnalibri rapidi dell'SRD" className="mt-1.5 flex flex-wrap justify-center gap-1.5">
+              {SRD_BOOKMARKS.map((bookmark) => (
+                <button
+                  key={bookmark.name}
+                  type="button"
+                  aria-label={`Vai a ${bookmark.name}, pagina ${bookmark.page} dell'SRD`}
+                  aria-current={srdPage === bookmark.page ? "page" : undefined}
+                  onClick={() => goToSrdPage(bookmark.page)}
+                  className={`inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13.5px] font-semibold ${
+                    srdPage === bookmark.page
+                      ? "border-[#b42318] bg-[#b42318] text-white"
+                      : "border-[#d9a49e] bg-[#fdf6f5] text-[#8f1d14] hover:border-[#b42318]"
+                  }`}
+                >
+                  <Bookmark size={14} aria-hidden className="shrink-0" />
+                  <span className="min-w-0">{bookmark.name} · pag. {bookmark.page}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-3 border border-[#dedede] bg-white">
+              <div className="flex flex-wrap items-center justify-center gap-2 border-b border-[#e7e7e7] px-2.5 py-2">
                 <button
                   type="button"
-                  aria-label={`Apri ${chapter.name} a pagina ${chapter.page} dell'SRD`}
-                  onClick={() => goToSrdPage(chapter.page)}
-                  className="flex min-h-11 w-full items-center gap-3 py-1.5 text-left"
+                  disabled={srdPage <= 1}
+                  aria-label="Pagina precedente dell'SRD"
+                  onClick={() => goToSrdPage(srdPage - 1)}
+                  className="ddb-cond inline-flex min-h-10 items-center gap-1 border border-[#999] px-3 py-1.5 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
                 >
-                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#1a1a1a]">{chapter.name}</span>
-                  <span className="shrink-0 text-[14px] font-bold text-[#b42318]">pag. {chapter.page}</span>
+                  <ChevronLeft size={15} aria-hidden /> Prec.
                 </button>
-              </li>
-            ))}
-            {visibleChapters.length === 0 && (
-              <li className="py-2 text-[14.5px] text-[#444]">Nessun capitolo corrisponde alla ricerca.</li>
-            )}
-          </ul>
+                <label className="flex items-center gap-1.5 text-[14px]">
+                  Pagina
+                  <input
+                    type="number"
+                    min={1}
+                    max={SRD_TOTAL_PAGES}
+                    aria-label="Numero di pagina dell'SRD"
+                    value={pageInput}
+                    onChange={(e) => setPageInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") goToSrdPage(Number(pageInput));
+                    }}
+                    className="h-10 w-[4.5rem] border border-[#999] bg-white px-2 text-center text-[16px] outline-none focus:border-[#b42318]"
+                  />
+                  di {SRD_TOTAL_PAGES}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => goToSrdPage(Number(pageInput))}
+                  className="ddb-cond inline-flex min-h-10 items-center border border-[#b42318] px-3.5 py-1.5 text-[12px] font-bold tracking-wide text-[#b42318] uppercase hover:bg-[#b42318] hover:text-white"
+                >
+                  Vai alla pagina
+                </button>
+                <button
+                  type="button"
+                  disabled={srdPage >= SRD_TOTAL_PAGES}
+                  aria-label="Pagina successiva dell'SRD"
+                  onClick={() => goToSrdPage(srdPage + 1)}
+                  className="ddb-cond inline-flex min-h-10 items-center gap-1 border border-[#999] px-3 py-1.5 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
+                >
+                  Succ. <ChevronRight size={15} aria-hidden />
+                </button>
+                <a
+                  href={`${SRD_PDF_URL}#page=${srdPage}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Apri il PDF ufficiale SRD a tutto schermo, pagina ${srdPage}`}
+                  className="ddb-cond inline-flex min-h-10 items-center gap-1.5 bg-[#b42318] px-3.5 py-1.5 text-[12px] font-bold tracking-wide text-white uppercase hover:bg-[#8f1d14]"
+                >
+                  PDF ufficiale a tutto schermo
+                  <ExternalLink size={14} aria-hidden />
+                </a>
+              </div>
+
+              <div
+                ref={srdContentRef}
+                aria-label={`Testo della pagina ${srdPage} dell'SRD 5.2.1`}
+                className="box-scroll max-h-[72dvh] min-w-0 overflow-x-hidden overflow-y-auto px-3.5 py-3 text-left break-words sm:px-5"
+              >
+                <p className="ddb-cond text-center text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">
+                  SRD 5.2.1 · Pagina {srdPage} di {SRD_TOTAL_PAGES}
+                </p>
+                {!srdPages && srdPagesState !== "error" && (
+                  <p role="status" className="py-10 text-center text-[15px] text-[#555]">
+                    Carico il testo dell'SRD…
+                  </p>
+                )}
+                {srdPagesState === "error" && !srdPages && (
+                  <p role="alert" className="py-10 text-center text-[15px] font-semibold text-[#b42318]">
+                    Testo SRD non caricato: usa «PDF ufficiale a tutto schermo» qui sopra.
+                  </p>
+                )}
+                {srdPages && (
+                  <div key={srdPage} className="mx-auto mt-2 max-w-[46rem]">
+                    {(srdPages[srdPage - 1] ?? []).map(([type, text], index) => {
+                      if (type === "h") {
+                        return (
+                          <h3
+                            key={index}
+                            className={`ddb-cond mt-4 font-bold tracking-[0.03em] text-[#8f1d14] first:mt-1 ${
+                              index === 0 ? "text-[21px]" : "text-[17px]"
+                            }`}
+                          >
+                            {text}
+                          </h3>
+                        );
+                      }
+                      if (type === "l") {
+                        return (
+                          <div key={index} className="mt-2 space-y-1 text-[15px] leading-relaxed text-[#242424]">
+                            {text.split("\n").map((line, lineIndex) => (
+                              <p key={lineIndex} className="min-w-0 break-words">{line}</p>
+                            ))}
+                          </div>
+                        );
+                      }
+                      if (type === "r") {
+                        return (
+                          <p
+                            key={index}
+                            className="mt-1.5 border-b border-[#f0e2e0] pb-1.5 text-[14.5px] leading-relaxed break-words text-[#242424]"
+                          >
+                            {text}
+                          </p>
+                        );
+                      }
+                      return (
+                        <p key={index} className="mt-2 text-[15.5px] leading-relaxed break-words text-[#242424]">
+                          {text}
+                        </p>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e7e7e7] px-2.5 py-2">
+                <button
+                  type="button"
+                  disabled={srdPage <= 1}
+                  aria-label="Pagina precedente dell'SRD"
+                  onClick={() => goToSrdPage(srdPage - 1)}
+                  className="ddb-cond inline-flex min-h-10 items-center gap-1 border border-[#999] px-3 py-1.5 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
+                >
+                  <ChevronLeft size={15} aria-hidden /> Pagina {Math.max(1, srdPage - 1)}
+                </button>
+                <span className="text-[13.5px] font-semibold text-[#555]">
+                  Pagina {srdPage} di {SRD_TOTAL_PAGES}
+                </span>
+                <button
+                  type="button"
+                  disabled={srdPage >= SRD_TOTAL_PAGES}
+                  aria-label="Pagina successiva dell'SRD"
+                  onClick={() => goToSrdPage(srdPage + 1)}
+                  className="ddb-cond inline-flex min-h-10 items-center gap-1 border border-[#999] px-3 py-1.5 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40"
+                >
+                  Pagina {Math.min(SRD_TOTAL_PAGES, srdPage + 1)} <ChevronRight size={15} aria-hidden />
+                </button>
+              </div>
+            </div>
+
+            <section aria-label="Indice dei capitoli dell'SRD" className="mt-3 border border-[#dedede] bg-white">
+              <button
+                type="button"
+                aria-expanded={showIndex || q !== ""}
+                aria-label="Apri o chiudi l'indice dei capitoli dell'SRD"
+                onClick={() => setShowIndex((v) => !v)}
+                className="flex min-h-12 w-full items-center gap-2 px-3.5 py-2.5 text-left"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="ddb-cond block text-[16px] font-bold tracking-[0.04em] uppercase">
+                    Indice dell'SRD per capitoli
+                  </span>
+                  <span className="block text-[13.5px] leading-snug text-[#444]">
+                    Tocca un capitolo per aprirlo alla sua pagina qui sopra.
+                  </span>
+                </span>
+                <ChevronDown
+                  size={18}
+                  aria-hidden
+                  className={`shrink-0 text-[#555] transition-transform ${showIndex || q !== "" ? "rotate-180" : ""}`}
+                />
+              </button>
+              {(showIndex || q !== "") && (
+                <ul className="border-t border-[#e7e7e7] px-3.5 py-2">
+                  {visibleChapters.map((chapter) => (
+                    <li key={`${chapter.name}-${chapter.page}`} className="border-b border-[#f0f0f0] last:border-b-0">
+                      <button
+                        type="button"
+                        aria-label={`Apri ${chapter.name} a pagina ${chapter.page} dell'SRD`}
+                        aria-current={srdPage === chapter.page ? "page" : undefined}
+                        onClick={() => goToSrdPage(chapter.page)}
+                        className="flex min-h-11 w-full items-center gap-3 py-1.5 text-left"
+                      >
+                        <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#1a1a1a]">{chapter.name}</span>
+                        <span className="shrink-0 text-[14px] font-bold text-[#b42318]">pag. {chapter.page}</span>
+                      </button>
+                    </li>
+                  ))}
+                  {visibleChapters.length === 0 && (
+                    <li className="py-2 text-[14.5px] text-[#444]">Nessun capitolo corrisponde alla ricerca.</li>
+                  )}
+                </ul>
+              )}
+            </section>
+          </div>
         )}
       </section>
 

@@ -1,9 +1,27 @@
 import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
 import { desc, eq } from "drizzle-orm";
 import * as schema from "./schema";
-import { INVENTORY_DEFAULT, LORE_ENTRIES, PARTY_ENTRIES, SESSION_ENTRIES, TITLE_DEFAULT } from "./contenuti";
+import {
+  INVENTORY_DEFAULT,
+  LENDYS_APPEARANCE_ADD,
+  LENDYS_DEITY,
+  LENDYS_LORE,
+  LENDYS_SESSION,
+  LENDYS_TRAIT,
+  DISCORD_LORE_ENTRIES,
+  LORE_ENTRIES,
+  PARTY_ENTRIES,
+  PARTY_UPDATE_ENTRIES,
+  PODCAST_DEFAULT,
+  PODCAST_UNICO,
+  SESSION_ENTRIES,
+  STORIA_IRATH_ENTRIES,
+  TITLE_DEFAULT,
+} from "./contenuti";
+import { PARTY_PHOTOS } from "./party-photos";
+import { STORIA_DETTAGLIATA_ENTRIES } from "./storia-dettagliata";
 
-const kindSchema = z.enum(["session", "lore", "party", "note"]);
+const kindSchema = z.enum(["session", "lore", "party", "note", "storia"]);
 const themeSchema = z.enum(["pergamena", "cremisi", "nero"]);
 
 const entrySchema = z.object({
@@ -13,6 +31,8 @@ const entrySchema = z.object({
   dateText: z.string(),
   body: z.string(),
   extra: z.string(),
+  mapUrl: z.string().nullable(),
+  photoUrl: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -128,6 +148,9 @@ const characterSchema = z.object({
     .max(6)
     .default(["wis", "cha"]),
   skillProficiencies: z.array(z.string().max(60)).max(30).default([]),
+  // Eccezioni singole alla sincronizzazione pallino caratteristica → abilità
+  // collegate: l'abilità resta non competente anche con la caratteristica attiva.
+  skillProficiencyExceptions: z.array(z.string().max(60)).max(30).default([]),
   trainingProficiencies: z
     .array(z.string().max(60))
     .max(20)
@@ -145,6 +168,8 @@ const characterSchema = z.object({
   // Promemoria dell'effetto attivo di Incanalare Divinità (vuoto = nessuno).
   channelActive: z.string().max(300).default(""),
   smiteFreeUsed: z.boolean().default(false),
+  // Lancio gratuito di Trova cavalcatura (Fido destriero, 1 per riposo lungo).
+  steedFreeUsed: z.boolean().default(false),
   // Punti esperienza: default alla soglia del livello 5 per le schede salvate prima di questo campo.
   experiencePoints: z.number().int().min(0).max(9999999).default(6500),
   // Ultimo passaggio di livello: alimenta la sezione «Novità del livello X».
@@ -185,8 +210,133 @@ const characterSchema = z.object({
         .default([]),
     })
     .default(TITLE_DEFAULT),
+  // Famiglio da Fido destriero (liv. 5): nome e forma vuoti da compilare,
+  // valori base della cavalcatura ultraterrena con slot di 2° (SRD 5.2.1).
+  familiar: z
+    .object({
+      name: z.string().trim().max(120),
+      form: z.string().trim().max(120),
+      creatureType: z.enum(["", "celestiale", "folletto", "immondo"]),
+      summoned: z.boolean(),
+      slotLevel: z.number().int().min(2).max(5),
+      armorClass: z.number().int().min(0).max(99),
+      hpCurrent: z.number().int().min(0).max(999),
+      hpMax: z.number().int().min(1).max(999),
+      speed: z.string().trim().max(80),
+      senses: z.string().trim().max(300),
+      traits: z.string().max(2000),
+      actions: z.string().max(2000),
+      notes: z.string().max(2000),
+      bonusActionUsed: z.boolean(),
+      // Immagine del destriero caricata da Andrea (data URL ridimensionata).
+      image: z.string().max(600000).default(""),
+      abilities: z.object({
+        str: z.number().int().min(1).max(40),
+        dex: z.number().int().min(1).max(40),
+        con: z.number().int().min(1).max(40),
+        int: z.number().int().min(1).max(40),
+        wis: z.number().int().min(1).max(40),
+        cha: z.number().int().min(1).max(40),
+      }),
+    })
+    .default({
+      name: "",
+      form: "",
+      creatureType: "",
+      summoned: false,
+      slotLevel: 2,
+      armorClass: 12,
+      hpCurrent: 25,
+      hpMax: 25,
+      speed: "18 m",
+      senses: "Percezione passiva 11 · telepatia 1,5 km (solo con Irath)",
+      traits: "Legame vitale: quando Irath recupera PF con un incantesimo di 1° livello o superiore, la cavalcatura recupera gli stessi PF se è entro 1,5 m.",
+      actions: "Schianto ultraterreno: tiro per colpire in mischia pari al bonus di attacco con incantesimo di Irath, portata 1,5 m; colpito: 1d8 + livello dello slot danni radianti (celestiale), psichici (folletto) o necrotici (immondo).",
+      notes: "",
+      bonusActionUsed: false,
+      image: "",
+      abilities: { str: 18, dex: 12, con: 14, int: 6, wis: 12, cha: 8 },
+    }),
   inventory: z.array(inventoryItemSchema).max(200).default(INVENTORY_DEFAULT),
   magicItems: z.array(magicItemStateSchema).max(40).default([]),
+  // Allineamento una tantum al backup GitHub aggiornato da Andrea (2026-12-27):
+  // vuoto finché non è stato applicato, poi contiene la data.
+  backupAlignedAt: z.string().max(40).default(""),
+  // Divinità (Background): dal 2026-12-29 Lendys, non Io (vedi evento in Diario).
+  deity: z.string().trim().max(200).default(""),
+  // Valori di abilità/tiri salvezza corretti a mano con la matita nella scheda:
+  // vincono sul valore calcolato finché Andrea non li ripristina.
+  skillOverrides: z
+    .record(z.string().max(60), z.number().int().min(-20).max(40))
+    .default({}),
+  saveOverrides: z
+    .object({
+      str: z.number().int().min(-20).max(40).optional(),
+      dex: z.number().int().min(-20).max(40).optional(),
+      con: z.number().int().min(-20).max(40).optional(),
+      int: z.number().int().min(-20).max(40).optional(),
+      wis: z.number().int().min(-20).max(40).optional(),
+      cha: z.number().int().min(-20).max(40).optional(),
+    })
+    .default({}),
+  // Podcast in Extra: due serie (campagna dal punto di vista di Irath,
+  // equipaggiamento e scheda). Episodi modificabili; link audio vuoto
+  // finché la registrazione non è pronta, mai inventato.
+  podcasts: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(60),
+        series: z.enum(["campagna", "personale"]),
+        title: z.string().trim().min(1).max(160),
+        dateText: z.string().trim().max(40),
+        description: z.string().max(2000),
+        audioUrl: z.string().trim().max(2000),
+      }),
+    )
+    .max(200)
+    .default(PODCAST_DEFAULT),
+  // Marcatore evento Lendys (2026-12-29): vuoto finché non è stato inserito.
+  lendysEventAt: z.string().max(40).default(""),
+  // Marcatore podcast unico (2026-12-29): dopo il caricamento, episodi
+  // aggiunti o rimossi da Andrea non vengono annullati.
+  podcastUnicoAt: z.string().max(40).default(""),
+  // Marcatore podcast nel repository GitHub pubblico (2026-12-30): dopo la
+  // migrazione dal link temporaneo, modifiche di Andrea non si annullano.
+  podcastGithubAt: z.string().max(40).default(""),
+  // Marcatore correzione colpire armi (2026-12-29): competenza inclusa.
+  weaponsProficiencyAt: z.string().max(40).default(""),
+  // Bonus extra per tiro salvezza (anello Sigillo +2): separato e trasparente,
+  // NON applicato finché Andrea non lo scrive o attiva «Anello +2 a tutti».
+  saveExtraBonus: z
+    .object({
+      str: z.number().int().min(-20).max(40).optional(),
+      dex: z.number().int().min(-20).max(40).optional(),
+      con: z.number().int().min(-20).max(40).optional(),
+      int: z.number().int().min(-20).max(40).optional(),
+      wis: z.number().int().min(-20).max(40).optional(),
+      cha: z.number().int().min(-20).max(40).optional(),
+    })
+    .default({}),
+  // Extra di caratteristica condiviso: vale per il tiro salvezza E per le
+  // abilità di quella caratteristica (sincronizzazione in entrambe le
+  // direzioni). Default vuoto; l'extra anello resta solo sui tiri salvezza.
+  abilityExtraBonus: z
+    .object({
+      str: z.number().int().min(-20).max(40).optional(),
+      dex: z.number().int().min(-20).max(40).optional(),
+      con: z.number().int().min(-20).max(40).optional(),
+      int: z.number().int().min(-20).max(40).optional(),
+      wis: z.number().int().min(-20).max(40).optional(),
+      cha: z.number().int().min(-20).max(40).optional(),
+    })
+    .default({}),
+  // Vantaggio/svantaggio fisso per abilità (badge V/S accanto al nome):
+  // il tiro cliccabile lo applica automaticamente.
+  skillRollModes: z
+    .record(z.string().max(60), z.enum(["vantaggio", "svantaggio"]))
+    .default({}),
+  // Marcatore allineamento pallini competenze al backup GitHub (2026-12-29).
+  dotsSyncedAt: z.string().max(40).default(""),
 });
 
 type Character = z.infer<typeof characterSchema>;
@@ -203,7 +353,7 @@ const DEFAULT_CHARACTER: Character = {
   level: 5,
   alignment: "Caotico Vanaglorioso",
   size: "Media",
-  armorClass: 19,
+  armorClass: 21,
   armorNote: "con scudo",
   initiative: 1,
   speed: "9 m",
@@ -219,10 +369,10 @@ const DEFAULT_CHARACTER: Character = {
   abilities: { str: 22, dex: 12, con: 14, int: 8, wis: 8, cha: 16 },
   coins: { platinum: 0, gold: 3911, electrum: 0, silver: 0, copper: 45 },
   weapons: [
-    item("w1", "Bastione del Sacrificio Eterno", "+6 (Forza + competenza)", "Danno 1d10 + 1d4 · -2 ai tiri di vista; nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo"),
-    item("w2", "L'Astro di Ghiaccio Ardente", "+6 (Forza + competenza)", "Danno 1d8 + 1d6 freddo · Punizione Divina convertibile in freddo (velocità -3 m); Rancore di Shurruth 1/riposo breve"),
-    item("w5", "Spezzamontagne di Granito Primordiale", "+7 (+1 magico, Forza + competenza)", "Danno 2d6 contundenti +1 · Pesante, due mani; critico: TS Forza CD 14 o Prono entro 1,5 m; a due mani +1 CA"),
-    item("w3", "Artigli retrattili", "+6 (Forza + competenza)", "Danno 1d4 taglienti"),
+    item("w1", "Bastione del Sacrificio Eterno", "+9 (Forza +6 + competenza +3)", "Danno 1d10 + 1d4 · -2 ai tiri di vista (non più applicato da quando Irath ha l'occhio/gemma di Lendys (ora vede)); nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo"),
+    item("w2", "L'Astro di Ghiaccio Ardente", "+9 (Forza +6 + competenza +3)", "Danno 1d8 + 1d6 freddo · Punizione Divina convertibile in freddo (velocità -3 m); Rancore di Shurruth 1/riposo breve"),
+    item("w5", "Spezzamontagne di Granito Primordiale", "+10 (+1 magico, Forza +6 + competenza +3)", "Danno 2d6 contundenti +1 · Pesante, due mani; critico: TS Forza CD 14 o Prono entro 1,5 m; a due mani +1 CA"),
+    item("w3", "Artigli retrattili", "+9 (Forza +6 + competenza +3)", "Danno 1d4 taglienti"),
     item(
       "w4",
       "Soffio d'Acido",
@@ -280,12 +430,13 @@ const DEFAULT_CHARACTER: Character = {
     item("r3", "Immunità a paura e affascinato"),
   ],
   customSpells: [],
-  preparedSpells: ["Benedizione", "Cura ferite", "Eroismo", "Favore divino"],
+  preparedSpells: ["Benedizione", "Cura ferite", "Eroismo", "Favore divino", "Preghiera di guarigione", "Ristorare inferiore"],
   inspiration: false,
   deathSaves: { successes: 0, failures: 0 },
   // Tiri salvezza competenti del paladino: Saggezza e Carisma. Abilità: pallini da segnare a mano.
   saveProficiencies: ["wis", "cha"],
-  skillProficiencies: [],
+  skillProficiencies: ["Atletica", "Storia", "Religione", "Intimidire"],
+  skillProficiencyExceptions: [],
   trainingProficiencies: [
     "Armature leggere",
     "Armature medie",
@@ -298,11 +449,43 @@ const DEFAULT_CHARACTER: Character = {
   breathUses: 2,
   channelActive: "",
   smiteFreeUsed: false,
+  steedFreeUsed: false,
   experiencePoints: 11110,
   levelNews: null,
   title: TITLE_DEFAULT,
+  familiar: {
+    name: "",
+    form: "",
+    creatureType: "",
+    summoned: false,
+    slotLevel: 2,
+    armorClass: 12,
+    hpCurrent: 25,
+    hpMax: 25,
+    speed: "18 m",
+    senses: "Percezione passiva 11 · telepatia 1,5 km (solo con Irath)",
+    traits: "Legame vitale: quando Irath recupera PF con un incantesimo di 1° livello o superiore, la cavalcatura recupera gli stessi PF se è entro 1,5 m.",
+    actions: "Schianto ultraterreno: tiro per colpire in mischia pari al bonus di attacco con incantesimo di Irath, portata 1,5 m; colpito: 1d8 + livello dello slot danni radianti (celestiale), psichici (folletto) o necrotici (immondo).",
+    notes: "",
+    bonusActionUsed: false,
+    image: "",
+    abilities: { str: 18, dex: 12, con: 14, int: 6, wis: 12, cha: 8 },
+  },
   inventory: INVENTORY_DEFAULT,
   magicItems: [],
+  backupAlignedAt: "",
+  deity: LENDYS_DEITY,
+  skillOverrides: {},
+  saveOverrides: {},
+  podcasts: PODCAST_DEFAULT,
+  lendysEventAt: "",
+  podcastUnicoAt: "",
+  podcastGithubAt: "",
+  weaponsProficiencyAt: "",
+  saveExtraBonus: {},
+  abilityExtraBonus: {},
+  skillRollModes: {},
+  dotsSyncedAt: "",
 };
 
 // Tabella paladino 2024: slot massimi per livello personaggio.
@@ -360,6 +543,33 @@ const FEATURES_BY_LEVEL: Record<number, string[]> = {
 const normalizeKey = (value: string) =>
   value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
+type ImageMimeType = "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+
+/** Decodifica e verifica la firma di un'immagine caricata (mappa o foto party). */
+function validatedImageBytes(dataBase64: string, mimeType: ImageMimeType, label: string): Uint8Array {
+  let bytes: Uint8Array;
+  try {
+    const binary = atob(dataBase64);
+    bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+  } catch {
+    throw new Error(`Immagine non leggibile: riprova con un'altra ${label}.`);
+  }
+  const head = bytes.subarray(0, 12);
+  const isJpeg = head[0] === 0xff && head[1] === 0xd8;
+  const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+  const isGif = head[0] === 0x47 && head[1] === 0x49 && head[2] === 0x46;
+  const isWebp =
+    head[0] === 0x52 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x46 &&
+    head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50;
+  const ok =
+    (mimeType === "image/jpeg" && isJpeg) ||
+    (mimeType === "image/png" && isPng) ||
+    (mimeType === "image/gif" && isGif) ||
+    (mimeType === "image/webp" && isWebp);
+  if (!ok || bytes.length === 0) throw new Error("Il file non è un'immagine valida (JPEG, PNG, WebP o GIF).");
+  return bytes;
+}
+
 /** Rimuove duplicati (stesso nome normalizzato) mantenendo la prima occorrenza. */
 function dedupeByName<T extends { name: string }>(list: T[]): T[] {
   const seen = new Set<string>();
@@ -383,7 +593,11 @@ function dedupeCharacter(character: Character): Character {
     preparedSpells: [...new Set(character.preparedSpells)],
     conditions: [...new Set(character.conditions)],
     skillProficiencies: [...new Set(character.skillProficiencies)],
+    skillProficiencyExceptions: [...new Set(character.skillProficiencyExceptions)],
     trainingProficiencies: [...new Set(character.trainingProficiencies)],
+    podcasts: character.podcasts.filter(
+      (episode, index, list) => list.findIndex((e) => e.id === episode.id) === index,
+    ),
   };
 }
 
@@ -392,8 +606,10 @@ async function loadRow(ctx: Ctx) {
   const rows = await db.select().from(schema.diaryState).where(eq(schema.diaryState.id, 1));
   const row = rows[0];
   if (!row) {
-    await db.insert(schema.diaryState).values({ id: 1, ...DEFAULT_STATE, characterJson: "" });
-    return { ...DEFAULT_STATE, characterJson: "" };
+    await db
+      .insert(schema.diaryState)
+      .values({ id: 1, ...DEFAULT_STATE, characterJson: "", partyPhotosAt: "", entriesDedupeAt: "", storiaAt: "" });
+    return { id: 1, ...DEFAULT_STATE, characterJson: "", partyPhotosAt: "", entriesDedupeAt: "", storiaAt: "" };
   }
   return row;
 }
@@ -455,16 +671,20 @@ export const Actions = {
         .orderBy(desc(schema.journalEntries.id));
       const row = await loadRow(ctx);
       return {
-        entries: rows.map((r) => ({
-          id: r.id,
-          kind: r.kind,
-          title: r.title,
-          dateText: r.dateText,
-          body: r.body,
-          extra: r.extra,
-          createdAt: r.createdAt.toISOString(),
-          updatedAt: r.updatedAt.toISOString(),
-        })),
+        entries: await Promise.all(
+          rows.map(async (r) => ({
+            id: r.id,
+            kind: r.kind,
+            title: r.title,
+            dateText: r.dateText,
+            body: r.body,
+            extra: r.extra,
+            mapUrl: r.mapBlobKey ? await ctx.blobs.getUrl(r.mapBlobKey) : null,
+            photoUrl: r.photoBlobKey ? await ctx.blobs.getUrl(r.photoBlobKey) : null,
+            createdAt: r.createdAt.toISOString(),
+            updatedAt: r.updatedAt.toISOString(),
+          })),
+        ),
         state: stateFromRow(row),
         character: characterFromRow(row),
       };
@@ -472,7 +692,7 @@ export const Actions = {
   }),
 
   saveEntry: defineAction({
-    description: "Crea o aggiorna una voce del diario: recap di sessione, lore/luogo, personaggio del party o nota libera.",
+    description: "Crea o aggiorna una voce del diario: recap di sessione, lore/luogo, personaggio del party, nota libera o capitolo della Storia di Irath.",
     request: z.object({
       id: z.number().int().positive().nullable(),
       kind: kindSchema,
@@ -510,9 +730,554 @@ export const Actions = {
     response: z.object({ ok: z.boolean() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
+      const [row] = await db
+        .select()
+        .from(schema.journalEntries)
+        .where(eq(schema.journalEntries.id, args.id));
       await db.delete(schema.journalEntries).where(eq(schema.journalEntries.id, args.id));
+      if (row?.mapBlobKey) await ctx.blobs.delete(row.mapBlobKey).catch(() => undefined);
+      if (row?.photoBlobKey) await ctx.blobs.delete(row.photoBlobKey).catch(() => undefined);
       ctx.invalidateQueries();
       return { ok: true };
+    },
+  }),
+
+  uploadEntryMap: defineAction({
+    description: "Carica o sostituisce la mappa (immagine) di una voce Lore e luoghi, salvata nello storage del diario.",
+    request: z.object({
+      id: z.number().int().positive(),
+      dataBase64: z.string().min(1).max(12000000),
+      mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
+    }),
+    response: z.object({ ok: z.boolean() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [row] = await db
+        .select()
+        .from(schema.journalEntries)
+        .where(eq(schema.journalEntries.id, args.id));
+      if (!row) throw new Error("Voce non trovata.");
+      const bytes = validatedImageBytes(args.dataBase64, args.mimeType, "mappa");
+      const ext = args.mimeType.split("/")[1] ?? "jpg";
+      const key = `lore-maps/${args.id}-${Date.now()}.${ext}`;
+      await ctx.blobs.put(key, bytes, { contentType: args.mimeType });
+      await db
+        .update(schema.journalEntries)
+        .set({ mapBlobKey: key, updatedAt: new Date() })
+        .where(eq(schema.journalEntries.id, args.id));
+      if (row.mapBlobKey && row.mapBlobKey !== key) {
+        await ctx.blobs.delete(row.mapBlobKey).catch(() => undefined);
+      }
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  removeEntryMap: defineAction({
+    description: "Rimuove la mappa caricata di una voce Lore e luoghi.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({ ok: z.boolean() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [row] = await db
+        .select()
+        .from(schema.journalEntries)
+        .where(eq(schema.journalEntries.id, args.id));
+      if (row?.mapBlobKey) await ctx.blobs.delete(row.mapBlobKey).catch(() => undefined);
+      await db
+        .update(schema.journalEntries)
+        .set({ mapBlobKey: "", updatedAt: new Date() })
+        .where(eq(schema.journalEntries.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  uploadEntryPhoto: defineAction({
+    description: "Carica o sostituisce la foto di una scheda Personaggi e party, salvata nello storage del diario e mostrata intera senza ritaglio forzato.",
+    request: z.object({
+      id: z.number().int().positive(),
+      dataBase64: z.string().min(1).max(12000000),
+      mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
+    }),
+    response: z.object({ ok: z.boolean() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [row] = await db
+        .select()
+        .from(schema.journalEntries)
+        .where(eq(schema.journalEntries.id, args.id));
+      if (!row || row.kind !== "party") throw new Error("Scheda party non trovata.");
+      const bytes = validatedImageBytes(args.dataBase64, args.mimeType, "foto");
+      const ext = args.mimeType.split("/")[1] ?? "jpg";
+      const key = `party-photos/${args.id}-${Date.now()}.${ext}`;
+      await ctx.blobs.put(key, bytes, { contentType: args.mimeType });
+      await db
+        .update(schema.journalEntries)
+        .set({ photoBlobKey: key, updatedAt: new Date() })
+        .where(eq(schema.journalEntries.id, args.id));
+      if (row.photoBlobKey && row.photoBlobKey !== key) {
+        await ctx.blobs.delete(row.photoBlobKey).catch(() => undefined);
+      }
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  removeEntryPhoto: defineAction({
+    description: "Rimuove la foto caricata di una scheda Personaggi e party.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({ ok: z.boolean() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [row] = await db
+        .select()
+        .from(schema.journalEntries)
+        .where(eq(schema.journalEntries.id, args.id));
+      if (!row || row.kind !== "party") throw new Error("Scheda party non trovata.");
+      if (row.photoBlobKey) await ctx.blobs.delete(row.photoBlobKey).catch(() => undefined);
+      await db
+        .update(schema.journalEntries)
+        .set({ photoBlobKey: "", updatedAt: new Date() })
+        .where(eq(schema.journalEntries.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  aggiornaSchedeParty: defineAction({
+    description:
+      "Aggiorna una sola volta le schede party di Hiril (compagna della Compagnia dei Sette: Bosco Frondoso, Veridiana, Argento Dio Volpe, Marchio della Luna d'Argento, Morgath) e degli altri sette (Thordak, Loki, Enel, Fiona, Zarak, Otto, Boreas) con i soli dati noti da riassunti, chat Discord e materiali forniti da Andrea il 2026-12-29: ruolo/razza/classe se noti, storia, relazioni con Irath, oggetti ed eventi noti, senza inventare. Sostituisce le vecchie schede predefinite; se una scheda è già stata modificata da Andrea, aggiunge l'aggiornamento in fondo senza cancellare le sue modifiche. Idempotente; non tocca scheda di Irath, valori, inventario, sessioni, lore, note o foto.",
+    request: z.object({}),
+    response: z.object({
+      partyUpdated: z.number(),
+      partyAdded: z.number(),
+      partyTotal: z.number(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.journalEntries);
+      let partyUpdated = 0;
+      let partyAdded = 0;
+      for (const update of PARTY_UPDATE_ENTRIES) {
+        const row = rows.find(
+          (r) => r.kind === "party" && normalizeKey(r.title) === normalizeKey(update.title),
+        );
+        if (!row) {
+          await db.insert(schema.journalEntries).values({
+            kind: "party",
+            title: update.title,
+            dateText: "",
+            body: update.body,
+            extra: update.extra,
+            updatedAt: new Date(),
+          });
+          partyAdded += 1;
+          continue;
+        }
+        if (row.body.includes("Scheda aggiornata il 29 dicembre 2026")) continue;
+        const isOldDefault =
+          normalizeKey(row.body) === normalizeKey(update.oldBody) &&
+          normalizeKey(row.extra) === normalizeKey(update.oldExtra);
+        const nextBody = isOldDefault
+          ? update.body
+          : `${row.body.trim()}\n\n— Aggiornamento scheda (29 dicembre 2026) —\n${update.body}`.slice(0, 20000);
+        const nextExtra =
+          isOldDefault || normalizeKey(row.extra) === normalizeKey(update.oldExtra)
+            ? update.extra
+            : row.extra;
+        await db
+          .update(schema.journalEntries)
+          .set({ body: nextBody, extra: nextExtra, updatedAt: new Date() })
+          .where(eq(schema.journalEntries.id, row.id));
+        partyUpdated += 1;
+      }
+      if (partyUpdated > 0 || partyAdded > 0) ctx.invalidateQueries();
+      return { partyUpdated, partyAdded, partyTotal: PARTY_UPDATE_ENTRIES.length };
+    },
+  }),
+
+  inserisciStoriaIrath: defineAction({
+    description:
+      "Inserisce una sola volta la Storia di Irath a capitoli nel Diario: diario in prima persona da paladino, basato su screen avventura, chat Discord, contenuti e riassunti forniti da Andrea, con enfasi su Irath drago nero, castello bruciato, ali e perdita delle ali nel portale di Valerius, occhio perso, gemma di Lendys, Compagnia come famiglia/dovere e vendetta contro Vanthraxx e Recisori. Niente immagini incollate. Capitoli modificabili e aggiornabili da Andrea; il marcatore storiaAt impedisce di reinserirli dopo modifiche o eliminazioni. Idempotente; non tocca scheda, valori o altre voci.",
+    request: z.object({}),
+    response: z.object({
+      chaptersAdded: z.number(),
+      chaptersSkipped: z.number(),
+      chaptersTotal: z.number(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const stateRow = await loadRow(ctx);
+      if (stateRow.storiaAt) {
+        return { chaptersAdded: 0, chaptersSkipped: STORIA_IRATH_ENTRIES.length, chaptersTotal: STORIA_IRATH_ENTRIES.length };
+      }
+      const rows = await db.select().from(schema.journalEntries);
+      let chaptersAdded = 0;
+      let chaptersSkipped = 0;
+      for (const chapter of STORIA_IRATH_ENTRIES) {
+        const exists = rows.some(
+          (row) => row.kind === "storia" && normalizeKey(row.title) === normalizeKey(chapter.title),
+        );
+        if (exists) { chaptersSkipped += 1; continue; }
+        await db.insert(schema.journalEntries).values({
+          kind: "storia",
+          title: chapter.title,
+          dateText: chapter.dateText,
+          body: chapter.body,
+          extra: chapter.extra,
+        });
+        chaptersAdded += 1;
+      }
+      await db.update(schema.diaryState).set({ storiaAt: "2026-12-29" }).where(eq(schema.diaryState.id, 1));
+      if (chaptersAdded > 0) ctx.invalidateQueries();
+      return { chaptersAdded, chaptersSkipped, chaptersTotal: STORIA_IRATH_ENTRIES.length };
+    },
+  }),
+
+  caricaStoriaDettagliata: defineAction({
+    description:
+      "Carica una sola volta la Storia dettagliata di Irath nel Diario (prologo, 21 capitoli e appendici luoghi/fili aperti e allineamento sessioni), riscritta da screen avventura, note, riassunti e luoghi forniti da Andrea e approvata da lui il 2026-12-29, con la correzione: occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Senza la sezione «Oggetti e segni di Irath», come chiesto da Andrea. Sostituisce i 12 capitoli brevi predefiniti non modificati; capitoli già modificati da Andrea vengono conservati intatti. Luoghi con mappe, sessioni, lore, party, note e scheda non vengono toccati. Capitoli modificabili e aggiornabili; il marcatore storiaAt impedisce reinserimenti dopo modifiche o eliminazioni. Idempotente.",
+    request: z.object({}),
+    response: z.object({
+      chaptersAdded: z.number(),
+      chaptersReplaced: z.number(),
+      chaptersPreserved: z.number(),
+      chaptersTotal: z.number(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const stateRow = await loadRow(ctx);
+      const total = STORIA_DETTAGLIATA_ENTRIES.length;
+      if (stateRow.storiaAt === "2026-12-29-dettagliata") {
+        return { chaptersAdded: 0, chaptersReplaced: 0, chaptersPreserved: total, chaptersTotal: total };
+      }
+      const rows = await db.select().from(schema.journalEntries);
+      const storiaRows = rows.filter((row) => row.kind === "storia");
+      const oldDefaults = new Set(STORIA_IRATH_ENTRIES.map((entry) => entry.body.trim()));
+      const chapterNumber = (title: string): number | null => {
+        const match = /^capitolo\s+(\d+)/i.exec(title.trim());
+        return match ? Number(match[1]) : null;
+      };
+      let chaptersAdded = 0;
+      let chaptersReplaced = 0;
+      let chaptersPreserved = 0;
+      for (const chapter of STORIA_DETTAGLIATA_ENTRIES) {
+        const sameTitle = storiaRows.find(
+          (row) => normalizeKey(row.title) === normalizeKey(chapter.title),
+        );
+        if (sameTitle) {
+          if (sameTitle.body.trim() === chapter.body.trim()) {
+            chaptersPreserved += 1;
+          } else if (oldDefaults.has(sameTitle.body.trim())) {
+            await db
+              .update(schema.journalEntries)
+              .set({ dateText: chapter.dateText, body: chapter.body, extra: chapter.extra, updatedAt: new Date() })
+              .where(eq(schema.journalEntries.id, sameTitle.id));
+            chaptersReplaced += 1;
+          } else {
+            // Capitolo già modificato da Andrea: non si sovrascrive.
+            chaptersPreserved += 1;
+          }
+          continue;
+        }
+        const num = chapterNumber(chapter.title);
+        const sameNumber = num === null
+          ? undefined
+          : storiaRows.find((row) => chapterNumber(row.title) === num);
+        if (sameNumber && oldDefaults.has(sameNumber.body.trim())) {
+          await db
+            .update(schema.journalEntries)
+            .set({
+              title: chapter.title,
+              dateText: chapter.dateText,
+              body: chapter.body,
+              extra: chapter.extra,
+              updatedAt: new Date(),
+            })
+            .where(eq(schema.journalEntries.id, sameNumber.id));
+          sameNumber.title = chapter.title;
+          sameNumber.body = chapter.body;
+          chaptersReplaced += 1;
+          continue;
+        }
+        await db.insert(schema.journalEntries).values({
+          kind: "storia",
+          title: chapter.title,
+          dateText: chapter.dateText,
+          body: chapter.body,
+          extra: chapter.extra,
+        });
+        chaptersAdded += 1;
+      }
+      await db
+        .update(schema.diaryState)
+        .set({ storiaAt: "2026-12-29-dettagliata" })
+        .where(eq(schema.diaryState.id, 1));
+      if (chaptersAdded > 0 || chaptersReplaced > 0) ctx.invalidateQueries();
+      return { chaptersAdded, chaptersReplaced, chaptersPreserved, chaptersTotal: total };
+    },
+  }),
+
+
+  caricaPodcastUnico: defineAction({
+    description:
+      "Carica una sola volta l'unico podcast dai diari di Irath («Irath: i diari del drago nero», 15 minuti, voce singola dal punto di vista di Irath, audio salvato nel repository GitHub pubblico) nella sezione Podcast del Diario e rimuove tutti gli altri episodi, come chiesto da Andrea il 2026-12-29. Non cancella i file audio locali e non tocca scheda, voci del diario (comprese le rimozioni di Andrea di Appunti e Fili aperti), luoghi con mappe o note. Il marcatore podcastUnicoAt impedisce di annullare episodi aggiunti o rimossi da Andrea in seguito. Idempotente.",
+    request: z.object({}),
+    response: z.object({
+      episodesRemoved: z.number(),
+      episodesTotal: z.number(),
+    }),
+    async handler(ctx) {
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      if (character.podcastUnicoAt) {
+        return { episodesRemoved: 0, episodesTotal: character.podcasts.length };
+      }
+      const episodesRemoved = character.podcasts.filter(
+        (episode) => episode.id !== PODCAST_UNICO.id,
+      ).length;
+      character.podcasts = [PODCAST_UNICO];
+      character.podcastUnicoAt = "2026-12-29";
+      const db = ctx.db<typeof schema>();
+      await db
+        .update(schema.diaryState)
+        .set({ characterJson: JSON.stringify(character) })
+        .where(eq(schema.diaryState.id, 1));
+      ctx.invalidateQueries();
+      return { episodesRemoved, episodesTotal: character.podcasts.length };
+    },
+  }),
+
+
+  aggiornaPodcastGithub: defineAction({
+    description:
+      "Sposta una sola volta l'unico podcast dai diari di Irath dal link temporaneo in scadenza al file podcast.js nel repository GitHub pubblico scelto da Andrea il 2026-12-30, aggiornando solo quell'episodio se è ancora presente con il vecchio link e rimuovendo dalla sua descrizione la frase sulla scadenza. Non reinserisce l'episodio se Andrea lo ha eliminato, non sovrascrive un diverso link scelto da Andrea, non tocca altri episodi, scheda o voci del diario. Il marcatore podcastGithubAt rende la migrazione idempotente.",
+    request: z.object({}),
+    response: z.object({
+      episodeUpdated: z.boolean(),
+      episodesTotal: z.number(),
+    }),
+    async handler(ctx): Promise<{ episodeUpdated: boolean; episodesTotal: number }> {
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      if (character.podcastGithubAt) {
+        return { episodeUpdated: false, episodesTotal: character.podcasts.length };
+      }
+      let episodeUpdated = false;
+      character.podcasts = character.podcasts.map((episode) => {
+        if (episode.id !== PODCAST_UNICO.id) return episode;
+        const oldTemporaryLink = /muse\.ai\/files\//i.test(episode.audioUrl);
+        const expiryText = /scade il 31 dicembre 2026/i.test(episode.description);
+        if (!oldTemporaryLink && !expiryText) return episode;
+        episodeUpdated = true;
+        return {
+          ...episode,
+          audioUrl: oldTemporaryLink ? PODCAST_UNICO.audioUrl : episode.audioUrl,
+          description: episode.description
+            .replace(
+              /Link condivisibile \(scade il 31 dicembre 2026\): usa «Condividi \/ copia link» per mandarlo a chi vuoi\./i,
+              "Audio salvato nel repository GitHub pubblico, come il backup: usa «Condividi / copia link» per mandare la pagina Podcast a chi vuoi.",
+            )
+            .replace(/\s*\(scade il 31 dicembre 2026\)/i, ""),
+        };
+      });
+      character.podcastGithubAt = "2026-12-30";
+      const db = ctx.db<typeof schema>();
+      await db
+        .update(schema.diaryState)
+        .set({ characterJson: JSON.stringify(character) })
+        .where(eq(schema.diaryState.id, 1));
+      ctx.invalidateQueries();
+      return { episodeUpdated, episodesTotal: character.podcasts.length };
+    },
+  }),
+
+
+  correggiColpireArmi: defineAction({
+    description:
+      "Corregge una sola volta il bonus per colpire delle armi in cui è scritta la competenza, includendo il bonus di competenza corrente con scomposizione trasparente (caratteristica + competenza + eventuale magico): con Forza 22 e competenza +3, Bastione, Astro e Artigli passano da +6 a +9 e Spezzamontagne da +7 a +10. I danni restano senza competenza. Non tocca armi senza competenza scritta, scheda, voci del diario o valori di Andrea; il marcatore weaponsProficiencyAt impedisce di annullare modifiche successive (il calcolo a video include comunque la competenza). Idempotente.",
+    request: z.object({}),
+    response: z.object({
+      weaponsCorrected: z.number(),
+      weaponsTotal: z.number(),
+    }),
+    async handler(ctx) {
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      if (character.weaponsProficiencyAt) {
+        return { weaponsCorrected: 0, weaponsTotal: character.weapons.length };
+      }
+      const abilityNames: Record<string, string> = {
+        forza: "str", destrezza: "dex", costituzione: "con",
+        intelligenza: "int", saggezza: "wis", carisma: "cha",
+      };
+      const signedText = (value: number) => (value >= 0 ? `+${value}` : `${value}`);
+      let weaponsCorrected = 0;
+      character.weapons = character.weapons.map((weapon) => {
+        if (!/competenza/i.test(weapon.detail) || !/([+-]\d+)/.test(weapon.detail)) {
+          return weapon;
+        }
+        const abilityName = Object.keys(abilityNames).find((name) =>
+          new RegExp(name, "i").test(weapon.detail),
+        ) ?? "forza";
+        const key = abilityNames[abilityName] as keyof typeof character.abilities;
+        const mod = Math.floor((character.abilities[key] - 10) / 2);
+        const magicMatch = /\+\s*(\d+)\s*magico/i.exec(weapon.detail);
+        const magic = magicMatch?.[1] ? Number.parseInt(magicMatch[1], 10) : 0;
+        const bonus = mod + character.proficiencyBonus + magic;
+        const label = abilityName.charAt(0).toUpperCase() + abilityName.slice(1);
+        const detail =
+          `${signedText(bonus)} (${label} ${signedText(mod)} + competenza ` +
+          `${signedText(character.proficiencyBonus)}${magic ? ` + ${magic} magico` : ""})`;
+        if (detail !== weapon.detail) weaponsCorrected += 1;
+        return { ...weapon, detail };
+      });
+      character.weaponsProficiencyAt = "2026-12-29";
+      const db = ctx.db<typeof schema>();
+      await db
+        .update(schema.diaryState)
+        .set({ characterJson: JSON.stringify(character) })
+        .where(eq(schema.diaryState.id, 1));
+      ctx.invalidateQueries();
+      return { weaponsCorrected, weaponsTotal: character.weapons.length };
+    },
+  }),
+
+  inserisciFotoParty: defineAction({
+    description:
+      "Inserisce una sola volta nelle schede party le foto fornite da Andrea il 2026-12-29, in quest'ordine: Zarak, Thordak, Fiona, Enel, Loki, Otto, Hiril, Boreas. Versioni JPEG ridimensionate con lato lungo massimo 1200px e senza ritaglio, salvate nel blob storage dello Space e mostrate intere (object-contain). Non sovrascrive foto già caricate da Andrea; il marcatore partyPhotosAt impedisce di reinserirle dopo un cambio o una rimozione. Nella stessa passata rimuove una sola volta solo duplicati esatti del diario (stesso tipo, titolo, data, testo e campo extra), conservando la copia con foto/mappa; voci con lo stesso titolo ma contenuto diverso restano tutte e vengono solo segnalate in interfaccia. Idempotente; non tocca valori o inventario.",
+    request: z.object({}),
+    response: z.object({
+      photosInserted: z.number(),
+      photosSkipped: z.number(),
+      entriesAdded: z.number(),
+      photosMissing: z.number(),
+      photosTotal: z.number(),
+      duplicatesRemoved: z.number(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const stateRow = await loadRow(ctx);
+      let rows = await db.select().from(schema.journalEntries);
+      let duplicatesRemoved = 0;
+      if (!stateRow.entriesDedupeAt) {
+        const groups = new Map<string, typeof rows>();
+        rows.forEach((row) => {
+          const key = JSON.stringify([
+            row.kind,
+            row.title.trim().toLowerCase(),
+            row.dateText.trim(),
+            row.body.trim(),
+            row.extra.trim(),
+          ]);
+          groups.set(key, [...(groups.get(key) ?? []), row]);
+        });
+        for (const group of groups.values()) {
+          if (group.length < 2) continue;
+          const mapKeys = new Set(group.map((row) => row.mapBlobKey).filter(Boolean));
+          const photoKeys = new Set(group.map((row) => row.photoBlobKey).filter(Boolean));
+          if (mapKeys.size > 1 || photoKeys.size > 1) continue;
+          const keeper = [...group].sort((a, b) => {
+            const mediaA = (a.mapBlobKey ? 1 : 0) + (a.photoBlobKey ? 1 : 0);
+            const mediaB = (b.mapBlobKey ? 1 : 0) + (b.photoBlobKey ? 1 : 0);
+            return mediaB - mediaA || a.id - b.id;
+          })[0];
+          if (!keeper) continue;
+          for (const duplicate of group) {
+            if (duplicate.id === keeper.id) continue;
+            await db
+              .delete(schema.journalEntries)
+              .where(eq(schema.journalEntries.id, duplicate.id));
+            rows = rows.filter((row) => row.id !== duplicate.id);
+            duplicatesRemoved += 1;
+          }
+        }
+        await db
+          .update(schema.diaryState)
+          .set({ entriesDedupeAt: "2026-12-29" })
+          .where(eq(schema.diaryState.id, 1));
+      }
+      if (stateRow.partyPhotosAt) {
+        if (duplicatesRemoved > 0) ctx.invalidateQueries();
+        return {
+          photosInserted: 0,
+          photosSkipped: PARTY_PHOTOS.length,
+          entriesAdded: 0,
+          photosMissing: 0,
+          photosTotal: PARTY_PHOTOS.length,
+          duplicatesRemoved,
+        };
+      }
+      let photosInserted = 0;
+      let photosSkipped = 0;
+      let entriesAdded = 0;
+      let photosMissing = 0;
+      for (const photo of PARTY_PHOTOS) {
+        let row = rows.find(
+          (r) =>
+            r.kind === "party" &&
+            (normalizeKey(r.title) === normalizeKey(photo.title) ||
+              normalizeKey(r.title).startsWith(`${normalizeKey(photo.key)} `)),
+        );
+        if (!row) {
+          const update = PARTY_UPDATE_ENTRIES.find(
+            (entry) => normalizeKey(entry.title) === normalizeKey(photo.title),
+          );
+          if (!update) {
+            photosMissing += 1;
+            continue;
+          }
+          const [inserted] = await db
+            .insert(schema.journalEntries)
+            .values({
+              kind: "party",
+              title: update.title,
+              dateText: "",
+              body: update.body,
+              extra: update.extra,
+              updatedAt: new Date(),
+            })
+            .returning();
+          if (!inserted) {
+            photosMissing += 1;
+            continue;
+          }
+          row = inserted;
+          rows.push(inserted);
+          entriesAdded += 1;
+        }
+        if (row.photoBlobKey) {
+          photosSkipped += 1;
+          continue;
+        }
+        const bytes = validatedImageBytes(photo.dataBase64, "image/jpeg", "foto");
+        const key = `party-photos/${row.id}-andrea-2026-12-29-${photo.key}.jpg`;
+        await ctx.blobs.put(key, bytes, { contentType: "image/jpeg" });
+        await db
+          .update(schema.journalEntries)
+          .set({ photoBlobKey: key, updatedAt: new Date() })
+          .where(eq(schema.journalEntries.id, row.id));
+        row.photoBlobKey = key;
+        photosInserted += 1;
+      }
+      if (photosMissing === 0) {
+        await db
+          .update(schema.diaryState)
+          .set({ partyPhotosAt: "2026-12-29" })
+          .where(eq(schema.diaryState.id, 1));
+      }
+      if (photosInserted > 0 || entriesAdded > 0 || duplicatesRemoved > 0) {
+        ctx.invalidateQueries();
+      }
+      return {
+        photosInserted,
+        photosSkipped,
+        entriesAdded,
+        photosMissing,
+        photosTotal: PARTY_PHOTOS.length,
+        duplicatesRemoved,
+      };
     },
   }),
 
@@ -642,9 +1407,12 @@ export const Actions = {
         breathUses: 2,
         channelActive: "",
         smiteFreeUsed: false,
+        steedFreeUsed: false,
         deathSaves: { successes: 0, failures: 0 },
         // Cariche degli oggetti magici: riposo lungo ricarica tutto (anche il breve).
         magicItems: character.magicItems.map((m) => ({ ...m, chargesUsed: 0 })),
+        // Azione bonus del famiglio (Passo fatato/Sguardo letale/Tocco guaritore): ricarica.
+        familiar: { ...character.familiar, bonusActionUsed: false },
       };
       const db = ctx.db<typeof schema>();
       await db
@@ -749,7 +1517,7 @@ export const Actions = {
           equipped: false,
           id: "w-spezzamontagne",
           name: "Spezzamontagne di Granito Primordiale",
-          detail: "+7 (+1 magico, Forza + competenza)",
+          detail: "+10 (+1 magico, Forza +6 + competenza +3)",
           extra: "Danno 2d6 contundenti +1 · Pesante, due mani; critico: TS Forza CD 14 o Prono entro 1,5 m; a due mani +1 CA",
         });
         characterUpdated = true;
@@ -757,7 +1525,7 @@ export const Actions = {
       // Note aggiornate per Bastione e Astro, senza cancellare modifiche di Andrea.
       for (const weapon of character.weapons) {
         if (/bastione/i.test(weapon.name) && !/monolite/i.test(weapon.extra)) {
-          weapon.extra = `${weapon.extra} · -2 ai tiri di vista; nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo`.slice(0, 600);
+          weapon.extra = `${weapon.extra} · -2 ai tiri di vista (non più applicato da quando Irath ha l'occhio/gemma di Lendys (ora vede)); nemici senza Vantaggio contro Irath/alleati entro 1,5 m; Monolite del Custode 1/riposo lungo`.slice(0, 600);
           characterUpdated = true;
         }
         if (/astro/i.test(weapon.name) && !/rancore/i.test(weapon.extra)) {
@@ -894,6 +1662,294 @@ export const Actions = {
       }
       ctx.invalidateQueries();
       return { entriesRemoved, characterCleaned };
+    },
+  }),
+
+  allineaBackupECorrezioni: defineAction({
+    description:
+      "Allinea una sola volta lo Space al backup GitHub aggiornato da Andrea il 2026-12-27 (preparati 6/6, CA 21, monete, PE, PF e slot) e applica le correzioni concordate: bonus attacco armi +9 (Spezzamontagne +10), competenze Atletica/Storia/Religione/Intimidire, deduplica liste e voci identiche. Non tocca famiglio, mappe, note, inventario né oggetti magici già presenti.",
+    request: z.object({}),
+    response: z.object({
+      aligned: z.boolean(),
+      entriesRemoved: z.number(),
+      preparedSpells: z.number(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      if (character.backupAlignedAt) {
+        return { aligned: false, entriesRemoved: 0, preparedSpells: character.preparedSpells.length };
+      }
+      // Correzioni scheda: Forza 22 (+6) + competenza +3 = +9; Spezzamontagne +1 magico = +10.
+      character.weapons = character.weapons.map((w) => ({
+        ...w,
+        detail: w.detail
+          .replace(/^\+6 \(Forza \+ competenza\)/, "+9 (Forza +6 + competenza +3)")
+          .replace(/^\+7 \(\+1 magico, Forza \+ competenza\)/, "+10 (+1 magico, Forza +6 + competenza +3)"),
+      }));
+      for (const skill of ["Atletica", "Storia", "Religione", "Intimidire"]) {
+        if (!character.skillProficiencies.includes(skill)) character.skillProficiencies.push(skill);
+      }
+      // Preparati dal backup aggiornato da Andrea (6 su 6): aggiunge solo i mancanti.
+      for (const spell of [
+        "Benedizione", "Cura ferite", "Eroismo", "Favore divino",
+        "Preghiera di guarigione", "Ristorare inferiore",
+      ]) {
+        if (!character.preparedSpells.includes(spell)) character.preparedSpells.push(spell);
+      }
+      // Dati di gioco più recenti nel backup: CA, monete, PE.
+      if (character.armorClass === 19) character.armorClass = 21;
+      character.coins = { platinum: 0, gold: 3911, electrum: 0, silver: 0, copper: 45 };
+      character.experiencePoints = 11110;
+      character.backupAlignedAt = "2026-12-27";
+      const cleaned = dedupeCharacter(character);
+      cleaned.inventory = dedupeByName(cleaned.inventory);
+      await db
+        .update(schema.diaryState)
+        .set({
+          characterJson: JSON.stringify(cleaned),
+          hpCurrent: 60, hpMax: 60, hpTemp: 0,
+          slots1: 4, slots2: 2, slots3: 0, slots4: 0, slots5: 0,
+          layOnHands: 25, channelDivinity: 2,
+        })
+        .where(eq(schema.diaryState.id, 1));
+      // Pulizia: voci diario identiche (tipo+titolo+data+testo), tiene la prima.
+      const rows = await db.select().from(schema.journalEntries).orderBy(schema.journalEntries.id);
+      const seen = new Set<string>();
+      let entriesRemoved = 0;
+      for (const entry of rows) {
+        const key = `${entry.kind}::${normalizeKey(entry.title)}::${entry.dateText}::${normalizeKey(entry.body)}`;
+        if (seen.has(key)) {
+          await db.delete(schema.journalEntries).where(eq(schema.journalEntries.id, entry.id));
+          entriesRemoved += 1;
+        } else {
+          seen.add(key);
+        }
+      }
+      ctx.invalidateQueries();
+      return { aligned: true, entriesRemoved, preparedSpells: cleaned.preparedSpells.length };
+    },
+  }),
+
+  aggiungiLoreDiscord: defineAction({
+    description:
+      "Aggiunge una sola volta alla Lore del Diario le otto voci di storia passata dalla chat Discord inoltrata da Andrea il 2026-12-29 e da lui approvate (Zanna di Shurruth, Recisori e moneta di Zarak, perdita delle ali nel portale di Valerius, castello bruciato e Foresta di Smeraldo, Hiril e Argento Dio Volpe, maledizione di Maglubiyet e Kragthor con ginocchia frantumate, titoli precedenti, ametista viola scuro nello scudo). Solo lore: non tocca scheda, valori, inventario, sessioni o note; idempotente per titolo.",
+    request: z.object({}),
+    response: z.object({ loreAdded: z.number(), loreTotal: z.number() }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.journalEntries);
+      const existing = new Set(
+        rows.filter((r) => r.kind === "lore").map((r) => normalizeKey(r.title)),
+      );
+      let loreAdded = 0;
+      for (const entry of DISCORD_LORE_ENTRIES) {
+        if (existing.has(normalizeKey(entry.title))) continue;
+        await db.insert(schema.journalEntries).values({
+          kind: "lore",
+          title: entry.title,
+          dateText: "",
+          body: entry.body,
+          extra: entry.extra,
+        });
+        loreAdded += 1;
+      }
+      if (loreAdded > 0) ctx.invalidateQueries();
+      return { loreAdded, loreTotal: DISCORD_LORE_ENTRIES.length };
+    },
+  }),
+
+  aggiungiEventoLendys: defineAction({
+    description:
+      "Inserisce una sola volta l'evento di Lendys fornito da Andrea il 2026-12-29: voce speciale «La notte in mongolfiera — Lendys» in Diario → Sessioni (con la risposta di Irath e il titolo ricevuto), voce di lore su Lendys, tratto Occhiosole di Lendys, divinità Lendys nel Background, gemma solare nell'aspetto e PE allineati al backup GitHub aggiornato (11.410). Idempotente: non duplica ciò che esiste già e non tocca titolo, inventario, famiglio, mappe o note.",
+    request: z.object({}),
+    response: z.object({
+      sessionAdded: z.boolean(),
+      loreAdded: z.boolean(),
+      characterUpdated: z.boolean(),
+      experiencePoints: z.number(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.journalEntries);
+      const hasEntry = (kind: string, title: string) =>
+        rows.some((r) => r.kind === kind && normalizeKey(r.title) === normalizeKey(title));
+      let sessionAdded = false;
+      let loreAdded = false;
+      if (!hasEntry("session", LENDYS_SESSION.title)) {
+        await db.insert(schema.journalEntries).values({
+          kind: "session",
+          title: LENDYS_SESSION.title,
+          dateText: LENDYS_SESSION.dateText,
+          body: LENDYS_SESSION.body,
+          extra: LENDYS_SESSION.extra,
+        });
+        sessionAdded = true;
+      }
+      if (!hasEntry("lore", LENDYS_LORE.title)) {
+        await db.insert(schema.journalEntries).values({
+          kind: "lore",
+          title: LENDYS_LORE.title,
+          dateText: "",
+          body: LENDYS_LORE.body,
+          extra: LENDYS_LORE.extra,
+        });
+        loreAdded = true;
+      }
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      const before = JSON.stringify(character);
+      if (!character.deity.includes("Lendys")) character.deity = LENDYS_DEITY;
+      if (!character.traits.some((t) => normalizeKey(t.name) === normalizeKey(LENDYS_TRAIT.name))) {
+        character.traits.push({ ...LENDYS_TRAIT });
+      }
+      if (!/gemma/i.test(character.appearance)) {
+        character.appearance = (character.appearance.trim() + LENDYS_APPEARANCE_ADD).slice(0, 4000);
+      }
+      // PE dal backup GitHub aggiornato da Andrea il 2026-12-29 (11.410):
+      // si alza soltanto, mai abbassare un valore più recente già salvato.
+      character.experiencePoints = Math.max(character.experiencePoints, 11410);
+      if (!character.lendysEventAt) character.lendysEventAt = "2026-12-29";
+      const cleaned = dedupeCharacter(character);
+      const characterUpdated = JSON.stringify(cleaned) !== before;
+      if (characterUpdated) {
+        await db
+          .update(schema.diaryState)
+          .set({ characterJson: JSON.stringify(cleaned) })
+          .where(eq(schema.diaryState.id, 1));
+      }
+      ctx.invalidateQueries();
+      return {
+        sessionAdded,
+        loreAdded,
+        characterUpdated,
+        experiencePoints: cleaned.experiencePoints,
+      };
+    },
+  }),
+
+  sincronizzaPalliniBackup: defineAction({
+    description:
+      "Allinea una sola volta i pallini di competenza dello Space all'ultimo backup GitHub salvato da Andrea il 2026-12-29 (abilità: Addestrare animali; tiri salvezza: Saggezza e Carisma; formazione invariata), così pallini di abilità, tiri salvezza e Competenze e formazione raccontano la stessa scheda in entrambe le copie. Non tocca valori, bonus extra dell'anello, V/S, inventario o voci del diario.",
+    request: z.object({}),
+    response: z.object({ synced: z.boolean(), skillProficiencies: z.array(z.string()) }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      if (character.dotsSyncedAt) {
+        return { synced: false, skillProficiencies: character.skillProficiencies };
+      }
+      character.skillProficiencies = ["Addestrare animali"];
+      character.saveProficiencies = ["wis", "cha"];
+      character.trainingProficiencies = [
+        "Armature leggere",
+        "Armature medie",
+        "Armature pesanti",
+        "Scudi",
+        "Armi semplici",
+        "Armi da guerra",
+      ];
+      character.dotsSyncedAt = "2026-12-29";
+      await db
+        .update(schema.diaryState)
+        .set({ characterJson: JSON.stringify(dedupeCharacter(character)) })
+        .where(eq(schema.diaryState.id, 1));
+      ctx.invalidateQueries();
+      return { synced: true, skillProficiencies: character.skillProficiencies };
+    },
+  }),
+
+  annotaMalusVistaBastione: defineAction({
+    description:
+      "Annota una sola volta sul Bastione del Sacrificio Eterno salvato che il malus -2 ai tiri di vista, lasciato scritto per tracciabilità, non è più applicato da quando Irath ha l'occhio/gemma di Lendys (ora vede). Non rimuove il testo del malus né gli altri effetti del Bastione (Visione Perimetrale, Monolite del Custode) e non tocca valori o tiri.",
+    request: z.object({}),
+    response: z.object({ updated: z.boolean() }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      const note = "non più applicato da quando Irath ha l'occhio/gemma di Lendys (ora vede)";
+      let updated = false;
+      for (const weapon of character.weapons) {
+        if (/bastione/i.test(weapon.name) && /-2 ai tiri di vista/i.test(weapon.extra) && !/non più applicato/i.test(weapon.extra)) {
+          weapon.extra = weapon.extra
+            .replace(/-2 ai tiri di vista/i, `-2 ai tiri di vista (${note})`)
+            .slice(0, 600);
+          updated = true;
+        }
+      }
+      if (updated) {
+        await db
+          .update(schema.diaryState)
+          .set({ characterJson: JSON.stringify(dedupeCharacter(character)) })
+          .where(eq(schema.diaryState.id, 1));
+        ctx.invalidateQueries();
+      }
+      return { updated };
+    },
+  }),
+
+  allineaPalliniBackupAggiornato: defineAction({
+    description:
+      "Allinea lo Space al backup GitHub aggiornato da Andrea il 2026-12-29 (savedAt 15:38:11Z): tiri salvezza competenti Saggezza e Carisma, abilità singole Atletica, Storia e Religione, eccezioni spente Addestrare animali, Inganno, Intuizione, Intrattenere, Medicina, Percezione, Persuasione e Sopravvivenza, extra anello +2 su tutti i tiri salvezza, correzione Rapidità di mano +2, V su Atletica e S su Inganno e Persuasione. Non tocca nient'altro della scheda né del diario.",
+    request: z.object({}),
+    response: z.object({ updated: z.boolean() }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      const target = {
+        saveProficiencies: ["wis", "cha"],
+        skillProficiencies: ["Storia", "Religione", "Atletica"],
+        skillProficiencyExceptions: [
+          "Addestrare animali",
+          "Inganno",
+          "Intuizione",
+          "Intrattenere",
+          "Medicina",
+          "Percezione",
+          "Persuasione",
+          "Sopravvivenza",
+        ],
+        skillOverrides: { "Rapidità di mano": 2 },
+        saveOverrides: {},
+        saveExtraBonus: { str: 2, dex: 2, con: 2, int: 2, wis: 2, cha: 2 },
+        abilityExtraBonus: {},
+        skillRollModes: {
+          Atletica: "vantaggio",
+          Persuasione: "svantaggio",
+          Inganno: "svantaggio",
+        },
+      } as const;
+      const current = {
+        saveProficiencies: character.saveProficiencies,
+        skillProficiencies: character.skillProficiencies,
+        skillProficiencyExceptions: character.skillProficiencyExceptions,
+        skillOverrides: character.skillOverrides,
+        saveOverrides: character.saveOverrides,
+        saveExtraBonus: character.saveExtraBonus,
+        abilityExtraBonus: character.abilityExtraBonus,
+        skillRollModes: character.skillRollModes,
+      };
+      if (JSON.stringify(current) === JSON.stringify(target)) {
+        return { updated: false };
+      }
+      character.saveProficiencies = [...target.saveProficiencies];
+      character.skillProficiencies = [...target.skillProficiencies];
+      character.skillProficiencyExceptions = [...target.skillProficiencyExceptions];
+      character.skillOverrides = { ...target.skillOverrides };
+      character.saveOverrides = {};
+      character.saveExtraBonus = { ...target.saveExtraBonus };
+      character.abilityExtraBonus = {};
+      character.skillRollModes = { ...target.skillRollModes };
+      await db
+        .update(schema.diaryState)
+        .set({ characterJson: JSON.stringify(dedupeCharacter(character)) })
+        .where(eq(schema.diaryState.id, 1));
+      ctx.invalidateQueries();
+      return { updated: true };
     },
   }),
 
