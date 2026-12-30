@@ -844,3 +844,11 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Asset rinominati mai in cache: `app-v47.js`, `styles-v47.css` richiamati da index.html e precache SW; cache `diario-irath-v47`; registrazione `sw.js?v=47`. Pattern piccolo/trasparente v45 mantenuto.
 - File da ricaricare su GitHub: `index.html`, `app-v47.js`, `styles-v47.css`, `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/`; mai `dati/backup.json`.
 - Controllo Andrea: link `?v=47` → Dadi → etichetta «Versione v47» in fondo, 7 forme intere senza tagli, pattern piccolo e tenue.
+
+## Round v48 — pattern decisamente più piccolo e trasparente (2026-12-30)
+
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0108-v47-pre-pattern-piccolo/`.
+- Verifica: online app-v47.js conteneva già fit*0.74 e alpha 0.72; causa pattern ancora grande: `Math.max(fit, 0.62)` ingrossava segmenti/tratti.
+- Fix entrambe copie: fit *0.55, alpha pattern 0.45, rimosso pavimento Math.max(fit,0.62) (segmenti proporzionati), numero bianco pieno dominante. Etichetta «Versione v48», asset app-v48.js/styles-v48.css, cache diario-irath-v48, layout tablet v47 mantenuto.
+- File da ricaricare: index.html, app-v48.js, styles-v48.css, app.js, styles.css, sw.js, README.md, app-source/; mai dati/backup.json.
+- Controllo Andrea: link ?v=48 → Dadi → etichetta «Versione v48», pattern piccolo e tenue.

@@ -1149,18 +1149,18 @@ function drawScalePattern(ctx, size) {
   ctx.restore();
 }
 function drawDragonRelief(ctx, cell, seed, edgePts = [], sides = 20) {
-  const fit = (sides === 12 ? 1 : sides === 6 ? 0.9 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.7) * 0.74;
+  const fit = (sides === 12 ? 1 : sides === 6 ? 0.9 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.7) * 0.55;
   const yStretch = sides === 8 || sides === 10 ? 1.22 : 1;
   const cx = cell * 0.5;
   const cy = cell * 0.54;
   const ringR = cell * 0.285 * fit;
-  const segR = cell * 0.082 * Math.max(fit, 0.62);
+  const segR = cell * 0.082 * fit;
   const draw = (fill, voidColor) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = cell * 0.058 * Math.max(fit, 0.62);
+    ctx.lineWidth = cell * 0.058 * fit;
     ctx.beginPath();
     ctx.ellipse(cx, cy, ringR, ringR * yStretch, 0, Math.PI * -0.42, Math.PI * 1.38);
     ctx.stroke();
@@ -1246,7 +1246,7 @@ function drawDragonRelief(ctx, cell, seed, edgePts = [], sides = 20) {
   white.addColorStop(0.55, "#eef1f6");
   white.addColorStop(1, "#c3ccd9");
   ctx.save();
-  ctx.globalAlpha = 0.72;
+  ctx.globalAlpha = 0.45;
   draw(white, "#0a0a0c");
   ctx.restore();
   ctx.restore();
@@ -6071,17 +6071,16 @@ const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100];
 function dieShape(sides, size, filled) {
   size = size || 54;
   const stroke = filled ? "#b42318" : "#9a9a9a";
-  const sw = 2.2;
   const fill = filled ? "#faf0ef" : "#ffffff";
   const inner = filled ? "rgba(180,35,24,.45)" : "rgba(120,120,120,.55)";
   let body = "";
-  if (sides === 4) body = '<path d="M32 6 L56 50 H8 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M32 6 L32 50 M32 50 L8 50 M32 50 L56 50" fill="none" stroke="' + inner + '" stroke-width="1"/>';
-  else if (sides === 6) body = '<rect x="10" y="10" width="44" height="44" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
-  else if (sides === 8) body = '<path d="M32 2 L50 32 L32 62 L14 32 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M14 32 H50 M32 2 L26 32 L32 62 M32 2 L38 32 L32 62" fill="none" stroke="' + inner + '" stroke-width="1"/>';
-  else if (sides === 10) body = '<path d="M32 4 L54 24 L32 60 L10 24 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M10 24 H54 M32 4 L24 24 M32 4 L40 24" fill="none" stroke="' + inner + '" stroke-width="1"/>';
-  else if (sides === 12) body = '<path d="M32 4 L55 20 L46 54 H18 L9 20 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
-  else body = '<path d="M32 3 L56 17 V46 L32 61 L8 46 V17 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M32 14 L47 24 L41 44 H23 L17 24 Z" fill="none" stroke="' + inner + '" stroke-width="1"/>';
-  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' + body + "</svg>";
+  if (sides === 4) body = '<polygon points="50,6 94,88 6,88" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3" stroke-linejoin="round"/><path d="M50 6 L50 62 M50 62 L6 88 M50 62 L94 88" fill="none" stroke="' + inner + '" stroke-width="2"/>';
+  else if (sides === 6) body = '<rect x="12" y="12" width="76" height="76" rx="14" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3"/><rect x="24" y="24" width="52" height="52" rx="9" fill="none" stroke="' + inner + '" stroke-width="2"/>';
+  else if (sides === 8) body = '<polygon points="50,2 84,50 50,98 16,50" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3" stroke-linejoin="round"/><path d="M16 50 H84 M50 2 L38 50 L50 98 M50 2 L62 50 L50 98" fill="none" stroke="' + inner + '" stroke-width="2"/>';
+  else if (sides === 10) body = '<polygon points="50,4 88,34 50,96 12,34" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3" stroke-linejoin="round"/><path d="M12 34 H88 M50 4 L34 34 L50 96 M50 4 L66 34 L50 96" fill="none" stroke="' + inner + '" stroke-width="2"/>';
+  else if (sides === 12) body = '<polygon points="50,5 93,36 77,88 23,88 7,36" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3" stroke-linejoin="round"/><polygon points="50,26 72,42 64,68 36,68 28,42" fill="none" stroke="' + inner + '" stroke-width="2"/>';
+  else body = '<polygon points="50,3 91,26 91,74 50,97 9,74 9,26" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3" stroke-linejoin="round"/><polygon points="50,24 74,66 26,66" fill="none" stroke="' + inner + '" stroke-width="2" stroke-linejoin="round"/><path d="M50 3 V24 M9 74 L26 66 M91 74 L74 66" stroke="' + inner + '" stroke-width="2"/>';
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' + body + "</svg>";
 }
 function dicePage(embedded) {
   const c = C();
@@ -6224,7 +6223,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v47</p></div>';
+    "</section>" + '<p class="dice-version">Versione v48</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7821,13 +7820,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v47")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v48")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v47", "1");
+    sessionStorage.setItem("sw-reloaded-v48", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=47", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=48", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

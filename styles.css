@@ -1776,3 +1776,14 @@ button.damage-box:hover{border-color:var(--red);color:var(--red)}
   .dice-controls{gap:8px 12px}
 }
 .dice-version{margin:14px 0 0;text-align:center;font-size:12px;color:#9a9a9a}
+
+/* v48: chip risultato identici all'anteprima Space: numero centrato nella
+   sagoma (56px), label D centrata sotto, stessa baseline per tutte. */
+.dice-shapes{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:8px}
+.die-shape{width:64px;height:auto;background:transparent;border:none;border-radius:0;padding-top:0;display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative}
+.die-shape svg{width:56px;height:56px;display:block}
+.die-shape .num{position:absolute;left:50%;transform:translateX(-50%);top:17px;line-height:1;font-size:22px;font-weight:700;color:#242424;text-align:center}
+.die-shape.d4 .num{top:24px}
+.die-shape.d12 .num{top:20px}
+.die-shape.d10 .num{top:15px}
+.pool-chip-label{position:static;margin-top:0;text-align:center;font-size:13px;font-weight:700;letter-spacing:.02em;color:#8f1d14;text-transform:uppercase;line-height:1.3}
