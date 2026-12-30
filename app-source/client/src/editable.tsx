@@ -1257,11 +1257,6 @@ export function ProgressionPage({ character }: { character: Character }) {
   return (
     <div className="paper">
       <h1 className="plabel !text-[13px]">Progressione del Paladino</h1>
-      <p className="mx-auto mt-1 max-w-lg text-center text-[15px] text-[var(--dim)]">
-        Privilegi, slot e incantesimi preparati dal livello 1 al 20, con il Giuramento di
-        Devozione. {character.name} è al livello {level}: la riga è evidenziata, i livelli
-        futuri restano visibili in grigio.
-      </p>
 
       <table className="prog-table" aria-label="Progressione del paladino dal livello 1 al 20">
         <colgroup>

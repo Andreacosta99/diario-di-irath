@@ -9,9 +9,7 @@ import {
   ChevronRight,
   Dices,
   Eraser,
-  Feather,
-  Heart,
-  ImagePlus,
+  Feather, ImagePlus,
   Map as MapIcon,
   Minus,
   NotebookPen,
@@ -75,7 +73,7 @@ const PAGE_TITLES: Record<Page, string> = {
   diario: "Diario",
   irath: "Scheda",
   manuale: "Manuale",
-  dadi: "Dadi digitali",
+  dadi: "Dadi",
   extra: "Extra",
   sessione: "Modalità sessione",
 };
@@ -680,29 +678,34 @@ function IndexPage({
   // Indice: soltanto le 5 sezioni. Sessioni/lore/party/note/podcast in Diario;
   // progressione e backup in Extra; incantesimi, inventario e famiglio sono
   // schede (tab) della Scheda.
-  const chapters: { page: Page; title: string; detail: string }[] = [
+  const chapters: { page: Page; title: string; detail: string; icon: LucideIcon }[] = [
     {
       page: "diario",
+      icon: Feather,
       title: "Diario",
       detail: `Storia di Irath a capitoli (${count("storia")}), sessioni e recap (${count("session")}), lore e luoghi (${count("lore")}${maps ? `, ${maps} con mappa` : ""}), personaggi e party (${count("party")}), note e schizzi (${count("note")}), podcast della campagna e di equipaggiamento`,
     },
     {
       page: "irath",
+      icon: Shield,
       title: "Scheda",
       detail: `${character.title.full} · ${character.name} · ${character.species} · ${character.className} di ${character.level}° livello — azioni, incantesimi, inventario, famiglio, tratti, background, note ed extra`,
     },
     {
       page: "manuale",
+      icon: BookOpen,
       title: "Manuale",
       detail: "SRD 5.2.1 in italiano da leggere qui, con ricerca, segnalibri e indice per capitoli, più regole rapide e Manuale del Giocatore 2024 su Drive",
     },
     {
       page: "dadi",
+      icon: Dices,
       title: "Dadi",
-      detail: "Dadi digitali d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi",
+      detail: "Dadi d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi",
     },
     {
       page: "extra",
+      icon: TrendingUp,
       title: "Extra",
       detail: `Progressione del paladino 1–20 (ora livello ${character.level}), contenuti extra, web app e backup`,
     },
@@ -712,26 +715,31 @@ function IndexPage({
     <div>
       <ChapterHeading title="Indice" />
       <nav aria-label="Sezioni del diario">
-        <ol className="divide-y divide-[#e7e7e7]">
-          {chapters.map((chapter, i) => (
-            <li key={chapter.title} className="py-1">
+        <ol className="mx-auto max-w-2xl space-y-2.5">
+          {chapters.map((chapter, i) => {
+            const ChapterIcon = chapter.icon;
+            return (
+            <li key={chapter.title}>
               <button
                 type="button"
                 onClick={() => onGo(chapter.page)}
-                className="flex w-full items-baseline gap-4 px-1 py-3 text-left hover:bg-[#faf6f5]"
+                className="flex w-full items-center gap-3.5 border border-[#e3c7c3] bg-white px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,.06)] hover:border-[#b42318] hover:bg-[#fdf6f5] sm:gap-4 sm:px-5"
               >
-                <span className="ddb-cond w-10 shrink-0 text-center text-[16px] font-bold text-[#b42318]">
-                  {ROMAN[i]}
+                <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#b42318] text-white">
+                  <ChapterIcon size={20} strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-semibold">{chapter.title}</span>
-                  <span className="block text-[13.5px] text-[#6b6b6b]">{chapter.detail}</span>
+                  <span className="ddb-cond flex items-baseline gap-2 text-[17px] font-bold tracking-[0.04em] uppercase">
+                    {chapter.title}
+                    <span className="text-[12px] font-bold text-[#b42318]">{ROMAN[i]}</span>
+                  </span>
+                  <span className="mt-0.5 block text-[13.5px] leading-snug text-[#555]">{chapter.detail}</span>
                 </span>
-                <span aria-hidden className="hidden flex-1 border-b border-dotted border-[#d9d9d9] sm:block" />
-                <ChevronRight size={18} aria-hidden className="shrink-0 self-center text-[#b42318]" />
+                <ChevronRight size={20} aria-hidden className="shrink-0 text-[#b42318]" />
               </button>
             </li>
-          ))}
+            );
+          })}
         </ol>
       </nav>
 
@@ -866,7 +874,7 @@ function DiarioPage({
 }) {
   return (
     <div>
-      <ChapterHeading title="Diario" intro="Storia di Irath, cronache, lore, compagni, appunti e podcast della campagna." oneLine />
+      <ChapterHeading title="Diario" />
       <SectionTabs
         label="Sezioni del diario"
         value={section}
@@ -912,11 +920,6 @@ function DiarioPage({
           >
             <NotebookPen size={16} aria-hidden /> Nuova sessione
           </button>
-          <p className="mt-1.5 text-[13.5px] text-[#6b6b6b]">
-            Apre il recap di oggi con il modello (luoghi, eventi, bottino, PE, domande aperte):
-            si salva nel diario solo quando scrivi e premi «Salva nel diario». Se annulli,
-            nessuna sessione vuota resta nel diario.
-          </p>
         </div>
         <EntrySection
           kind="session"
@@ -1042,11 +1045,10 @@ function ExtraPage({
       {section === "progressione" && <ProgressionPage character={character} />}
       {section === "backup" && (
         <div className="mx-auto max-w-2xl space-y-3">
-          <section
-            aria-label="Web app e backup GitHub"
-            className="rounded-[5px] border border-[#dedede] bg-white px-4 py-3.5"
-          >
-            <h2 className="ddb-label !text-left !text-[12px]">Web app e backup GitHub</h2>
+          <details className="group rounded-[5px] border border-[#dedede] bg-white px-4 py-3.5">
+            <summary className="ddb-cond cursor-pointer list-none text-[15px] font-bold tracking-[0.05em] uppercase [&::-webkit-details-marker]:hidden">
+              Web app e backup GitHub <span aria-hidden className="float-right text-[#b42318] transition-transform group-open:rotate-180">▾</span>
+            </summary>
             <p className="mt-1.5 text-[15px] leading-relaxed text-[#333]">
               La web app per la sessione è su{" "}
               <a
@@ -1101,7 +1103,7 @@ function ExtraPage({
             >
               Contenuti extra nella scheda
             </button>
-          </section>
+          </details>
         </div>
       )}
     </div>
@@ -1689,17 +1691,6 @@ function EntrySection({
           />
           {intro && <p className="mx-auto mt-1 max-w-md text-center text-[14px] text-[#6b6b6b]">{intro}</p>}
           <Ornament />
-          <p className="mt-1 text-center text-[13px] text-[#6b6b6b]" role="status">
-            {visibleEntries.length} {visibleEntries.length === 1 ? "voce" : "voci"}
-            {visibleEntries.length !== entries.length ? ` su ${entries.length}` : ""}
-            {chronological ? " in ordine cronologico" : ""}
-            {query.trim() ? ` per «${query.trim()}»` : ""}
-            {kind === "lore" && loreType ? ` · tipo ${loreType}` : ""}
-            {kind === "lore" && loreArea ? ` · area ${loreArea}` : ""}
-            {kind === "lore" && onlyMaps ? " · solo con mappa" : ""}
-            {kind === "party" && partyFilter ? ` · filtro ${partyFilter}` : ""}
-            {kind === "note" && noteTag ? ` · categoria ${noteTag}` : ""}
-          </p>
           {duplicateTitles.length > 0 && (
             <p className="mx-auto mt-2 max-w-xl border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2 text-center text-[13.5px] leading-relaxed text-[#5f4636]" role="status">
               Possibili duplicati:{" "}
@@ -1844,9 +1835,6 @@ function EntrySection({
             {group.label && (
               <h3 className="ddb-cond mb-3 flex items-baseline gap-2 border-b-2 border-[#b42318] pb-1 text-[14px] font-bold tracking-[0.08em] text-[#242424] uppercase">
                 {group.label}
-                <span className="text-[12px] font-semibold tracking-normal text-[#6b6b6b] normal-case">
-                  {group.entries.length} {group.entries.length === 1 ? "voce" : "voci"}
-                </span>
               </h3>
             )}
             <div className="space-y-6">

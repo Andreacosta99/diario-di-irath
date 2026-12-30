@@ -142,6 +142,7 @@ export function DicePage({
   const [mode, setMode] = useState<Mode>("normale");
   const [label, setLabel] = useState("Tiro libero");
   const [result, setResult] = useState<RollResult | null>(null);
+  const [showQuick, setShowQuick] = useState(false);
   const [history, setHistory] = useState<RollResult[]>([]);
   const [rolling, setRolling] = useState(false);
   const [alertClosedFor, setAlertClosedFor] = useState("");
@@ -237,14 +238,14 @@ export function DicePage({
   /* Tiri rapidi con gli stessi bonus della scheda: armi con competenza
      inclusa e scomposizione, abilità con competenza e badge V/S, tiri
      salvezza con competenza e anello solo sui TS (saveBonusFor). */
-  const quick: { label: string; bonus: number; mode?: Mode; hint?: string;
-    damage?: { specs: { sides: Die; count: number }[]; modifier: number; display: string } }[] = [
-    { label: "Iniziativa", bonus: character.initiative },
-    ...character.weapons.flatMap((w) => {
+  type QuickItem = { label: string; bonus: number; mode?: Mode; hint?: string;
+    damage?: { specs: { sides: Die; count: number }[]; modifier: number; display: string } };
+  const quickGroups: { title: string; items: QuickItem[] }[] = [
+    { title: "Armi", items: character.weapons.flatMap((w) => {
       const attack = weaponAttackFor(character, w);
       const dmg = weaponDamageFor(character, w);
       const parsed = parseDamageFormula(dmg.formulaText);
-      const items: typeof quick = [];
+      const items: QuickItem[] = [];
       if (attack !== null) {
         items.push({ label: `Attacco: ${w.name}`, bonus: attack.bonus, hint: attack.breakdown });
       }
@@ -256,20 +257,23 @@ export function DicePage({
         });
       }
       return items;
-    }),
-    { label: "Attacco con incantesimo", bonus: character.spellAttackBonus },
-    ...SKILLS.map((skill) => {
+    }) },
+    { title: "Tiri salvezza", items: ABILITIES.map((a) => ({
+      label: `Tiro salvezza di ${a.name}`,
+      bonus: saveBonusFor(character, a.key),
+    })) },
+    { title: "Abilità", items: SKILLS.map((skill) => {
       const rollMode = skillRollModeFor(character, skill.name);
       return {
         label: skill.name + (rollMode === "vantaggio" ? " (V)" : rollMode === "svantaggio" ? " (S)" : ""),
         bonus: skillBonusFor(character, skill),
         mode: (rollMode ?? mode) as Mode,
       };
-    }),
-    ...ABILITIES.map((a) => ({
-      label: `Tiro salvezza di ${a.name}`,
-      bonus: saveBonusFor(character, a.key),
-    })),
+    }) },
+    { title: "Incantesimi e iniziativa", items: [
+      { label: "Iniziativa", bonus: character.initiative },
+      { label: "Attacco con incantesimo", bonus: character.spellAttackBonus },
+    ] },
   ];
 
   const resultChips: { value: number; sides: Die | 0 }[] = result
@@ -287,7 +291,7 @@ export function DicePage({
       {!embedded && (
         <div className="text-center">
           <h1 className="ddb-cond flex items-center justify-center gap-2 text-[21px] font-bold tracking-[0.06em] uppercase">
-            <Dices size={22} aria-hidden className="text-[#b42318]" /> Dadi digitali
+            <Dices size={22} aria-hidden className="text-[#b42318]" /> Dadi
           </h1>
         </div>
       )}
@@ -542,16 +546,33 @@ export function DicePage({
 
         {/* Tiri rapidi + cronologia, una volta sola */}
         <div className="space-y-3">
-          <section aria-label="Tiri rapidi di Irath" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">
-            <h2 className="ddb-cond text-[14px] font-bold tracking-[0.06em] uppercase">
-              Tiri rapidi di {character.name}
-            </h2>
-            <p className="mt-0.5 text-[13px] text-[#6b6b6b]">
+          <section aria-label="Tiri rapidi" className="rounded border border-[#dedede] bg-white">
+            <button
+              type="button"
+              aria-expanded={showQuick}
+              aria-label={showQuick ? "Chiudi la sezione Tiri rapidi" : "Apri la sezione Tiri rapidi"}
+              onClick={() => setShowQuick((v) => !v)}
+              className="flex min-h-12 w-full items-center gap-2 px-3 py-2.5 text-left sm:px-4"
+            >
+              <span className="ddb-cond min-w-0 flex-1 text-[15px] font-bold tracking-[0.06em] uppercase">
+                Tiri rapidi
+                <span className="block text-[12.5px] font-semibold tracking-normal text-[#6b6b6b] normal-case">
+                  Armi, tiri salvezza, abilità, incantesimi e iniziativa. Tocca per {showQuick ? "chiudere" : "aprire"}.
+                </span>
+              </span>
+              <span aria-hidden className={`shrink-0 text-[#b42318] transition-transform ${showQuick ? "rotate-180" : ""}`}>▾</span>
+            </button>
+            {showQuick && (
+            <div className="border-t border-[#e7e7e7] px-3 py-3 sm:px-4">
+            <p className="text-[13px] text-[#6b6b6b]">
               1d20 con i bonus attuali della scheda{auraBonus > 0 ? `, Aura di protezione ${signed(auraBonus)} inclusa nei tiri salvezza` : ""}.
               {mode !== "normale" && singleD20 ? ` Vantaggio/svantaggio attivo: ${mode}.` : ""}
             </p>
-            <div className="mt-2.5 grid grid-cols-1 gap-1.5 min-[480px]:grid-cols-2">
-              {quick.map((q) => (
+            {quickGroups.map((group) => (
+              <div key={group.title} className="mt-3">
+                <h3 className="ddb-cond text-[12px] font-bold tracking-[0.07em] text-[#8f1d14] uppercase">{group.title}</h3>
+                <div className="mt-1.5 grid grid-cols-1 gap-1.5 min-[480px]:grid-cols-2">
+              {group.items.map((q) => (
                 <button
                   key={q.label}
                   type="button"
@@ -563,13 +584,17 @@ export function DicePage({
                     : quickRoll(q.label, q.bonus, q.mode ?? mode)}
                   className="flex min-h-10 items-center justify-between gap-2 rounded border border-[#dedede] bg-white px-2.5 py-1 text-left hover:border-[#b42318] disabled:opacity-50"
                 >
-                  <span className="min-w-0 text-[13.5px] leading-tight font-medium">{q.label}</span>
-                  <span className="shrink-0 rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-0.5 text-[15px] font-bold text-[#8f1d14]">
+                  <span className="min-w-0 flex-1 text-[13.5px] leading-tight font-medium">{q.label}</span>
+                  <span className="max-w-[52%] shrink-0 rounded border border-[#d9d9d9] bg-[#fafafa] px-2 py-0.5 text-right text-[14px] leading-tight font-bold break-words text-[#8f1d14]">
                     {q.damage ? q.damage.display : signed(q.bonus)}
                   </span>
                 </button>
               ))}
+                </div>
+              </div>
+            ))}
             </div>
+            )}
           </section>
 
           <section aria-label="Cronologia dei tiri" className="rounded border border-[#dedede] bg-white px-3 py-3 sm:px-4">

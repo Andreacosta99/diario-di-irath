@@ -233,7 +233,8 @@ export function ManualPage({
     debouncedQuery.trim().length > 42
       ? `${debouncedQuery.trim().slice(0, 42)}…`
       : debouncedQuery.trim();
-  const [openId, setOpenId] = useState<string | null>("azioni");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [showSpells, setShowSpells] = useState(false);
   const [showSrd, setShowSrd] = useState(false);
   const [showPhb, setShowPhb] = useState(false);
   const [srdPage, setSrdPage] = useState(14);
@@ -806,10 +807,24 @@ export function ManualPage({
           );
         })}
 
-        <section aria-label="Incantesimi da paladino" className="border border-[#dedede] bg-white px-3.5 py-3">
-          <h2 className="ddb-cond text-[16px] font-bold tracking-[0.04em] uppercase">
-            Incantesimi da paladino ({visibleSpells.length})
-          </h2>
+        <section aria-label="Incantesimi da paladino" className="border border-[#dedede] bg-white">
+          <button
+            type="button"
+            aria-expanded={showSpells || q !== ""}
+            aria-label={`${showSpells ? "Chiudi" : "Apri"} la sezione Incantesimi da paladino`}
+            onClick={() => setShowSpells((v) => !v)}
+            className="flex min-h-12 w-full items-center gap-2 px-3.5 py-2.5 text-left"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="ddb-cond block text-[16px] font-bold tracking-[0.04em] uppercase">
+                Incantesimi da paladino ({visibleSpells.length})
+              </span>
+              <span className="block text-[13.5px] leading-snug text-[#444]">Tocca per {showSpells ? "chiudere" : "aprire"} l'elenco 1°–5° livello.</span>
+            </span>
+            <ChevronDown size={18} aria-hidden className={`shrink-0 text-[#555] transition-transform ${showSpells ? "rotate-180" : ""}`} />
+          </button>
+          {(showSpells || q !== "") && (
+          <div className="border-t border-[#e7e7e7] px-3.5 py-3">
           <p className="mt-0.5 text-[13.5px] text-[#444]">
             Tutti gli incantesimi di 1°–5° livello: la scheda completa di ciascuno (tempo,
             gittata, componenti, durata ed effetto nel dettaglio) è nella scheda Incantesimi.
@@ -850,6 +865,8 @@ export function ManualPage({
           >
             Schede complete degli incantesimi, in scheda
           </button>
+          </div>
+          )}
         </section>
 
         {visibleSections.length === 0 && visibleSpells.length === 0 && (

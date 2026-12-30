@@ -19,7 +19,7 @@ const NAV_ITEMS: { id: NavPage; label: string; ariaLabel: string; icon: LucideIc
   { id: "diario", label: "Diario", ariaLabel: "Diario: sessioni, lore, party e note", icon: Feather },
   { id: "irath", label: "Scheda", ariaLabel: "Scheda del personaggio", icon: Shield },
   { id: "manuale", label: "Manuale", ariaLabel: "Manuale consultabile", icon: BookOpen },
-  { id: "dadi", label: "Dadi", ariaLabel: "Dadi digitali", icon: Dices },
+  { id: "dadi", label: "Dadi", ariaLabel: "Dadi", icon: Dices },
   { id: "extra", label: "Extra", ariaLabel: "Extra: progressione e backup", icon: TrendingUp },
   { id: "indice", label: "Indice", ariaLabel: "Indice del diario", icon: ListOrdered },
 ];

@@ -975,3 +975,17 @@ Giocatore 2024 chiudibile sotto, entrambi chiusi di default (ricerca
 apre i risultati). Dadi: rimossa la frase introduttiva, +/− grandi e
 chiari per ogni forma. Extra: rimossa intro. Indice: rimossi intro e
 riga PF/slot. Asset app-v69.js/styles-v69.css, cache diario-irath-v69.
+
+## v70 (2026-12-30) — rifiniture, stessa procedura approvata
+
+Backup completo v69 prima, hash protetti prima/dopo, solo codice,
+screenshot live pagina per pagina, nessuna etichetta Versione.
+Diario: via sottotitolo, via testo modello recap (bottone resta), via
+contatori voci/ordine cronologico. Manuale: tutte le sezioni
+richiudibili e chiuse di default (SRD, Giocatore 2024, regole,
+incantesimi; ricerca apre). Pagina «Dadi» (non Dadi digitali): sezione
+richiudibile «Tiri rapidi» riordinata Armi, Tiri salvezza, Abilità,
+Incantesimi e iniziativa, valori invariati. Extra: via frase
+progressione (tabella resta), backup in gruppi richiudibili. Indice:
+cinque sezioni in schede leggibili con icone coerenti. Asset
+app-v70.js/styles-v70.css, cache diario-irath-v70.

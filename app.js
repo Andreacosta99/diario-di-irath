@@ -44,7 +44,7 @@ const PAGES = [
 ];
 const PAGE_TITLES = {
   copertina: "Copertina", indice: "Indice", diario: "Diario", irath: "Scheda",
-  manuale: "Manuale", dadi: "Dadi digitali", extra: "Extra", sessione: "Modalità sessione",
+  manuale: "Manuale", dadi: "Dadi", extra: "Extra", sessione: "Modalità sessione",
 };
 const THEMES = [
   { id: "pergamena", name: "Classico", swatch: "linear-gradient(135deg,#efe2bf 55%,#7a1f2b 55%)" },
@@ -932,7 +932,7 @@ const ui = {
   notesTab: "note", sketchTool: "pen", sketchColor: "#2b2016", sketchWidth: 4,
   sketchStrokes: null, sketchStatus: "", sketchConfirmClear: false,
   manualQuery: "", manualQueryApplied: "", manualPage: 14, manualPageDraft: "14",
-  manualChaptersOpen: false, manualOpenSections: {},
+  manualChaptersOpen: false, manualOpenSections: {}, manualSpellsOpen: false, quickOpen: false,
   srdOpen: false, phbOpen: false, srdPagesState: "idle",
   diceMod: 0, diceMode: "normale",
   dicePool: { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 1, 100: 0 },
@@ -2684,7 +2684,7 @@ const NAV_ITEMS = [
   { id: "diario", label: "Diario", aria: "Diario: sessioni, lore, party e note", icon: "feather" },
   { id: "irath", label: "Scheda", aria: "Scheda del personaggio", icon: "shield" },
   { id: "manuale", label: "Manuale", aria: "Manuale consultabile", icon: "book" },
-  { id: "dadi", label: "Dadi", aria: "Dadi digitali", icon: "dices" },
+  { id: "dadi", label: "Dadi", aria: "Dadi", icon: "dices" },
   { id: "extra", label: "Extra", aria: "Extra: progressione e backup", icon: "trend" },
   { id: "indice", label: "Indice", aria: "Indice del diario", icon: "list" },
 ];
@@ -2739,8 +2739,7 @@ function pageFooter() {
   return h + "</footer>";
 }
 function backupPanel() {
-  return '<section class="backup-box" aria-label="Web app, backup e installazione">' +
-    '<h2 class="section-title">Web app e backup</h2>' +
+  return '<details class="backup-box"><summary class="section-title" style="cursor:pointer">Web app e backup ▾</summary>' +
     '<p role="status">' + esc(ui.saveStatus) + " Le modifiche si salvano da sole in questo browser; " +
     "esporta un backup JSON per spostarle tra telefono e computer o conservarne una copia.</p>" +
     '<div class="backup-actions">' +
@@ -2758,7 +2757,7 @@ function backupPanel() {
     "<p><strong>Aggiungi alla schermata Home:</strong> su Android/Chrome tocca «Installa app» " +
     "(o menu ⋮ → Installa app). Su iPhone/Safari: Condividi → «Aggiungi alla schermata Home». " +
     "Dopo la prima apertura funziona anche offline in sessione; il manuale SRD collegato richiede rete.</p>" +
-    "</section>" + githubBackupPanel();
+    "</details>" + githubBackupPanel();
 }
 
 /* ---------- Backup automatico su GitHub (repository pubblico) ----------
@@ -3035,8 +3034,7 @@ window.addEventListener("online", () => {
 });
 function githubBackupPanel() {
   const hasToken = Boolean(ghToken());
-  let h = '<section class="backup-box gh-box" aria-label="Backup GitHub">' +
-    '<h2 class="section-title">Backup GitHub</h2>' +
+  let h = '<details class="backup-box gh-box"><summary class="section-title" style="cursor:pointer">Backup GitHub ▾</summary>' +
     '<p role="status" class="gh-status">' + esc(ghStatusText()) + "</p>" +
     "<p>Con il token salvato su questo dispositivo, ogni modifica si salva da sola anche nel " +
     "repository pubblico <strong>" + GH_REPO + "</strong>, nel file <code>" + GH_PATH + "</code> " +
@@ -3069,7 +3067,7 @@ function githubBackupPanel() {
       '<button type="button" class="btn btn-red" data-act="gh-restore-confirm">Sì, ripristina</button>' +
       '<button type="button" class="btn" data-act="gh-restore-cancel">Annulla</button></div>';
   }
-  return h + "</section>";
+  return h + "</details>";
 }
 function ornament() {
   return '<div class="ornament" aria-hidden="true"><span class="line"></span><span class="diamond-mark">◆</span><span class="line"></span></div>';
@@ -5445,19 +5443,19 @@ function indexPage() {
   const maps = state.entries.filter((e) => e.kind === "lore" && (e.mapDataUrl || bundledMapFor(e.title))).length;
   // Indice: soltanto le 5 sezioni. Il resto vive dentro Diario, Scheda ed Extra.
   const chapters = [
-    { page: "diario", title: "Diario",
+    { page: "diario", icon: "feather", title: "Diario",
       detail: "Storia di Irath a capitoli (" + count("storia") + "), sessioni e recap (" +
         count("session") + "), lore e luoghi (" + count("lore") +
         (maps ? ", " + maps + " con mappa" : "") + "), personaggi e party (" + count("party") +
         "), note e schizzi (" + count("note") + "), podcast della campagna e di equipaggiamento" },
-    { page: "irath", title: "Scheda",
+    { page: "irath", icon: "shield", title: "Scheda",
       detail: c.title.full + " · " + c.name + " · " + c.species + " · " + c.className +
         " di " + c.level + "° livello — azioni, incantesimi, inventario, famiglio, tratti, background, note ed extra" },
-    { page: "manuale", title: "Manuale",
+    { page: "manuale", icon: "book", title: "Manuale",
       detail: "SRD 5.2.1 in italiano da leggere qui, con ricerca, segnalibri e indice per capitoli, più regole rapide e Manuale del Giocatore 2024 su Drive" },
-    { page: "dadi", title: "Dadi",
-      detail: "Dadi digitali d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
-    { page: "extra", title: "Extra",
+    { page: "dadi", icon: "dices", title: "Dadi",
+      detail: "Dadi d4, d6, d8, d10, d12, d20 e d100 con vantaggio, modificatori e tiri rapidi" },
+    { page: "extra", icon: "trend", title: "Extra",
       detail: "Progressione del paladino 1–20 (ora livello " + c.level + "), contenuti extra, backup JSON e backup GitHub" },
   ];
   const roman = ["I", "II", "III", "IV", "V"];
@@ -5468,9 +5466,10 @@ function indexPage() {
     '<nav aria-label="Sezioni del diario"><ol class="index-list">' +
     chapters.map((chapter, i) =>
       '<li><button type="button" class="index-btn" data-act="go" data-arg="' + chapter.page + '">' +
-      '<span class="roman">' + roman[i] + '</span><span class="texts"><span class="t">' + esc(chapter.title) +
-      '</span><span class="d">' + esc(chapter.detail) + '</span></span><span class="dots" aria-hidden="true"></span>' +
-      icon("chevR", 18) + "</button></li>").join("") + "</ol></nav>" + ornament() +
+      '<span class="index-icon" aria-hidden="true">' + icon(chapter.icon, 20) + '</span>' +
+      '<span class="texts"><span class="t">' + esc(chapter.title) +
+      ' <span class="roman">' + roman[i] + '</span></span><span class="d">' + esc(chapter.detail) + '</span></span>' +
+      icon("chevR", 20) + "</button></li>").join("") + "</ol></nav>" + ornament() +
     '<div><h2 class="section-title">Sfondo del diario</h2><div class="theme-grid" role="group" aria-label="Tema del diario">' +
     THEMES.map((t) =>
       '<button type="button" class="theme-btn' + (r.theme === t.id ? " active" : "") + '" aria-pressed="' +
@@ -5500,10 +5499,9 @@ function diarioPage() {
   else body = entrySection("session", false);
   const quick = ui.diarioSection === "sessioni"
     ? '<div class="sessione-actions"><button type="button" class="btn btn-red" data-act="new-session">' +
-      icon("notebook", 15) + ' Nuova sessione</button></div>' +
-      '<p class="small muted" style="text-align:center">Apre il recap di oggi con il modello (luoghi, eventi, bottino, PE, domande aperte): si salva nel diario solo quando scrivi e premi «Salva nel diario». Se annulli, nessuna sessione vuota resta nel diario.</p>'
+      icon("notebook", 15) + ' Nuova sessione</button></div>'
     : "";
-  return "<div>" + chapterHeading("Diario", "Storia di Irath, cronache, lore, compagni, appunti e podcast della campagna.", true) +
+  return "<div>" + chapterHeading("Diario") +
     sectionTabs("diario-section", "Sezioni del diario", ui.diarioSection, [
       ["storia", "Storia di Irath"], ["sessioni", "Sessioni e recap"], ["lore", "Lore e luoghi"],
       ["party", "Personaggi e party"], ["note", "Note e schizzi"], ["podcast", "Podcast"],
@@ -6021,17 +6019,6 @@ function entrySection(kind, withHeading) {
         (cfg.intro ? "<p>" + esc(cfg.intro) + "</p>" : "") + ornament() + "</div>";
     }
     if (!editing) {
-    h += '<p class="count" role="status">' + visible.length +
-      (visible.length === 1 ? " voce" : " voci") +
-      (visible.length !== entries.length ? " su " + entries.length : "") +
-      (cfg.chronological ? " in ordine cronologico" : "") +
-      (query.trim() ? " per «" + esc(query.trim()) + "»" : "") +
-      (kind === "lore" && ui.loreType ? " · tipo " + esc(ui.loreType) : "") +
-      (kind === "lore" && ui.loreArea ? " · area " + esc(ui.loreArea) : "") +
-      (kind === "lore" && ui.loreOnlyMaps ? " · solo con mappa" : "") +
-      (kind === "party" && ui.partyFilter ? " · filtro " + esc(ui.partyFilter) : "") +
-      (kind === "note" && ui.noteTag ? " · categoria " + esc(ui.noteTag) : "") +
-      "</p>";
     if (duplicateTitles.length) {
       h += '<p class="duplicate-warning" role="status">Possibili duplicati: ' +
         duplicateTitles.map((d) => esc(d.title) + " (" + d.count + " voci)").join(", ") +
@@ -6135,8 +6122,7 @@ function entrySection(kind, withHeading) {
     (group.label ? ' aria-label="' + esc(group.label) + '"' : "") + ">" +
     (group.label
       ? '<h3 class="entry-group-title">' + esc(group.label) +
-        ' <span>' + group.entries.length + (group.entries.length === 1 ? " voce" : " voci") +
-        "</span></h3>"
+"</h3>"
       : "") +
     '<div class="entries">' + group.entries.map(articleHtml).join("") + "</div></section>"
   ).join("") + "</div></div>";
@@ -6565,8 +6551,15 @@ function manualPage() {
             "</div>";
         }).join("")) +
     "</section>" +
-    '<section aria-label="Incantesimi da paladino nel manuale"><h2 class="section-title">Incantesimi da paladino (1°–5° livello)</h2>' +
-    '<p class="small muted" style="margin:4px 0 8px">Quelli futuri sono in grigio, come nella scheda. Il dettaglio completo e il rombo «Preparato» sono nella tab Incantesimi della scheda.</p>' +
+    '<section aria-label="Incantesimi da paladino nel manuale">' +
+    '<button type="button" class="rules-head" aria-expanded="' + (ui.manualSpellsOpen || !!q) +
+    '" aria-label="' + (ui.manualSpellsOpen ? "Chiudi" : "Apri") + ' la sezione Incantesimi da paladino" data-act="manual-spells">' +
+    '<span><span class="t">Incantesimi da paladino (1°–5° livello)</span>' +
+    '<span class="d">Tocca per ' + (ui.manualSpellsOpen ? "chiudere" : "aprire") + " l'elenco.</span></span>" +
+    '<span style="display:inline-flex;flex:none;transition:transform .15s;' +
+    ((ui.manualSpellsOpen || q) ? "transform:rotate(180deg)" : "") + '">' + icon("chevron", 16) + "</span></button>" +
+    ((ui.manualSpellsOpen || q)
+      ? '<div class="rules-body"><p class="small muted" style="margin:4px 0 8px">Quelli futuri sono in grigio, come nella scheda. Il dettaglio completo e il rombo «Preparato» sono nella tab Incantesimi della scheda.</p>' +
     [1, 2, 3, 4, 5].map((lvl) => {
       const spells = PALADIN_SPELLS.filter((s) => s.level === lvl && (!q || s.name.toLowerCase().includes(q)));
       if (spells.length === 0) return "";
@@ -6582,6 +6575,7 @@ function manualPage() {
     }).join("") +
     (q && matchingSpells.length === 0
       ? '<p class="small muted">Nessun incantesimo corrisponde a «' + esc(shortManualQuery()) + "».</p>" : "") +
+    "</div>" : "") +
     "</section>" +
     '<footer class="attribution">Questo lavoro include materiale tratto dal System Reference Document 5.2.1 ' +
     "(\"SRD 5.2.1\") di Wizards of the Coast LLC, disponibile all'indirizzo " +
@@ -6596,10 +6590,7 @@ function manualPage() {
 function progressionPage() {
   const c = C();
   return "<div>" +
-    chapterHeading("Progressione del Paladino",
-      "Privilegi, slot e incantesimi preparati dal livello 1 al 20, con il Giuramento di " +
-      "Devozione. Irath è al livello " + c.level + ": la riga è evidenziata, i livelli " +
-      "futuri restano visibili in grigio.") +
+    chapterHeading("Progressione del Paladino") +
     '<table class="prog-table" aria-label="Progressione del paladino dal livello 1 al 20">' +
     "<colgroup>" +
     [7, 10, 9, 9, 17, 9, 39].map((w) => '<col style="width:' + w + '%">').join("") +
@@ -6663,8 +6654,8 @@ function dicePage(embedded) {
   /* Tiri rapidi con gli stessi bonus della scheda: armi con competenza
      inclusa e scomposizione, abilita con competenza e badge V/S, tiri
      salvezza con competenza e anello solo sui TS (saveBonus). */
-  const quick = [{ label: "Iniziativa", bonus: c.initiative }]
-    .concat(c.weapons.flatMap((w) => {
+  const quickGroups = [
+    { title: "Armi", items: c.weapons.flatMap((w) => {
       const attack = weaponAttackFor(c, w);
       const dmg = weaponDamageFor(c, w);
       const parsed = parseDamageFormula(dmg.formulaText);
@@ -6678,22 +6669,26 @@ function dicePage(embedded) {
         hint: dmg.breakdown, damage: dmg,
       });
       return items;
-    }))
-    .concat([{ label: "Attacco incantesimi", bonus: c.spellAttackBonus }])
-    .concat(SKILLS.map((skill) => {
+    }) },
+    { title: "Tiri salvezza", items: ABILITIES.map((a) => ({
+      label: "TS " + a.name, bonus: saveBonus(a.key),
+    })) },
+    { title: "Abilità", items: SKILLS.map((skill) => {
       const rollMode = skillRollMode(skill.name);
       return {
         label: skill.name + (rollMode === "vantaggio" ? " (V)" : rollMode === "svantaggio" ? " (S)" : ""),
         bonus: skillBonus(skill),
         mode: rollMode || ui.diceMode,
       };
-    }))
-    .concat(ABILITIES.map((a) => ({
-      label: "TS " + a.name,
-      bonus: saveBonus(a.key),
-    })));
+    }) },
+    { title: "Incantesimi e iniziativa", items: [
+      { label: "Iniziativa", bonus: c.initiative },
+      { label: "Attacco incantesimi", bonus: c.spellAttackBonus },
+    ] },
+  ];
+  const quick = quickGroups.flatMap((g) => g.items);
   let h = '<div class="dice-page">' +
-    (embedded ? "" : chapterHeading("Dadi digitali")) +
+    (embedded ? "" : chapterHeading("Dadi")) +
     '<div class="pool-box pool-main"><p class="label pool-title">Dadi da lanciare — forme diverse insieme</p>' +
     '<div class="pool-grid">' +
     DICE_SIDES.map((sd) =>
@@ -6771,11 +6766,21 @@ function dicePage(embedded) {
     }
     h += "</div>";
   }
-  h += '<section aria-label="Tiri rapidi della scheda"><h2 class="section-title">Tiri rapidi di Irath</h2>' +
-    '<p class="small muted" style="margin:4px 0 0">Un tocco tira 1d20 con il bonus della scheda' +
-    (singleD20 && mode !== "normale" ? " (con " + mode + ")" : "") + ".</p>" +
-    '<div class="quick-rolls">' +
-    quick.map((q, i) =>
+  h += '<section aria-label="Tiri rapidi">' +
+    '<button type="button" class="rules-head" aria-expanded="' + ui.quickOpen +
+    '" aria-label="' + (ui.quickOpen ? "Chiudi" : "Apri") + ' la sezione Tiri rapidi" data-act="dice-quick-toggle">' +
+    '<span><span class="t">Tiri rapidi</span>' +
+    '<span class="d">Armi, tiri salvezza, abilità, incantesimi e iniziativa. Tocca per ' +
+    (ui.quickOpen ? "chiudere" : "aprire") + '.</span></span>' +
+    '<span style="display:inline-flex;flex:none;transition:transform .15s;' +
+    (ui.quickOpen ? "transform:rotate(180deg)" : "") + '">' + icon("chevron", 16) + "</span></button>" +
+    (ui.quickOpen
+      ? '<p class="small muted" style="margin:4px 0 0">Un tocco tira 1d20 con il bonus della scheda' +
+        (singleD20 && mode !== "normale" ? " (con " + mode + ")" : "") + ".</p>" +
+        quickGroups.map((group) =>
+          '<h3 class="label" style="text-align:left;font-size:12px;margin:12px 0 4px;color:#8f1d14">' +
+          esc(group.title) + '</h3><div class="quick-rolls">' +
+          group.items.map((q) => { const i = quick.indexOf(q); return
       '<button type="button" class="quick-roll" aria-label="Tira ' + esc(q.label) + ": " +
       (q.damage ? esc(q.damage.display) : "1d20 " + signed(q.bonus)) +
       (q.hint ? " (" + esc(q.hint) + ")" : "") +
@@ -6783,8 +6788,10 @@ function dicePage(embedded) {
       '" data-bonus="' + q.bonus + '" data-mode="' + esc(q.mode || "") + '"' +
       (q.damage ? ' data-damage="' + esc(q.damage.formulaText) + '" data-breakdown="' + esc(q.damage.breakdown) + '"' : "") + '>' +
       '<span class="name">' + esc(q.label) + '</span><span class="bonus">' +
-      (q.damage ? esc(q.damage.display) : signed(q.bonus)) + "</span></button>").join("") +
-    "</div></section>" +
+      (q.damage ? esc(q.damage.display) : signed(q.bonus)) + "</span></button>"; }).join("") +
+          "</div>").join("")
+      : "") +
+    "</section>" +
     '<section aria-label="Cronologia dei tiri"><div class="history-head"><h2 class="section-title">Cronologia</h2>' +
     (ui.diceHistory.length
       ? '<button type="button" class="btn" data-act="dice-clear">' + icon("trash", 14) + " Svuota</button>" : "") +
@@ -8049,7 +8056,7 @@ function handleAction(act, arg, el) {
     (async () => {
       try { if ("caches" in window) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); } } catch (e) {}
       try { if ("serviceWorker" in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map((r) => r.unregister())); } } catch (e) {}
-      window.location.href = window.location.pathname + "?v=69&aggiorna=" + Date.now();
+      window.location.href = window.location.pathname + "?v=70&aggiorna=" + Date.now();
     })();
   }
   else if (act === "search-toggle") { ui.openSearch = ui.openSearch || {}; ui.openSearch[arg] = !ui.openSearch[arg]; render(); }
@@ -8229,6 +8236,8 @@ function handleAction(act, arg, el) {
     scrollToSrdSection();
   }
   else if (act === "manual-chapters") { ui.manualChaptersOpen = !ui.manualChaptersOpen; render(); }
+  else if (act === "manual-spells") { ui.manualSpellsOpen = !ui.manualSpellsOpen; render(); }
+  else if (act === "dice-quick-toggle") { ui.quickOpen = !ui.quickOpen; render(); }
   else if (act === "manual-section") {
     ui.manualOpenSections[arg] = !ui.manualOpenSections[arg];
     render();
@@ -8567,7 +8576,7 @@ window.setTimeout(checkGithubSync, 900);
   try {
     fetch("index.html?cb=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((html) => {
       const m = html.match(/app-v(\d+)\.js/);
-      if (m && Number(m[1]) > 69 && !sessionStorage.getItem("app-updated-" + m[1])) {
+      if (m && Number(m[1]) > 70 && !sessionStorage.getItem("app-updated-" + m[1])) {
         sessionStorage.setItem("app-updated-" + m[1], "1");
         window.location.href = window.location.pathname + "?v=" + m[1];
       }
@@ -8577,13 +8586,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v69")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v70")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v69", "1");
+    sessionStorage.setItem("sw-reloaded-v70", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=69", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=70", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });
