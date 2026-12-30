@@ -1957,3 +1957,5 @@ html,body{max-width:100%;overflow-x:clip}
 .index-btn .d{margin-top:2px;line-height:1.35;color:#555}
 .quick-roll .name{flex:1;min-width:0}
 .quick-roll .bonus{max-width:52%;text-align:right;overflow-wrap:break-word}
+
+.index-icon svg{stroke:#fff;color:#fff}

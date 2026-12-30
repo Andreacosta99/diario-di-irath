@@ -6780,8 +6780,7 @@ function dicePage(embedded) {
         quickGroups.map((group) =>
           '<h3 class="label" style="text-align:left;font-size:12px;margin:12px 0 4px;color:#8f1d14">' +
           esc(group.title) + '</h3><div class="quick-rolls">' +
-          group.items.map((q) => { const i = quick.indexOf(q); return
-      '<button type="button" class="quick-roll" aria-label="Tira ' + esc(q.label) + ": " +
+          group.items.map((q) => { const i = quick.indexOf(q); return '<button type="button" class="quick-roll" aria-label="Tira ' + esc(q.label) + ": " +
       (q.damage ? esc(q.damage.display) : "1d20 " + signed(q.bonus)) +
       (q.hint ? " (" + esc(q.hint) + ")" : "") +
       '" title="' + esc(q.hint || "") + '" data-act="dice-quick" data-arg="' + i + '" data-label="' + esc(q.label) +
