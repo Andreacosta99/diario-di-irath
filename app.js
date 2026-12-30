@@ -8047,7 +8047,7 @@ function handleAction(act, arg, el) {
     (async () => {
       try { if ("caches" in window) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); } } catch (e) {}
       try { if ("serviceWorker" in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map((r) => r.unregister())); } } catch (e) {}
-      window.location.href = window.location.pathname + "?v=71&aggiorna=" + Date.now();
+      window.location.href = window.location.pathname + "?v=74&aggiorna=" + Date.now();
     })();
   }
   else if (act === "search-toggle") { ui.openSearch = ui.openSearch || {}; ui.openSearch[arg] = !ui.openSearch[arg]; render(); }
@@ -8567,7 +8567,7 @@ window.setTimeout(checkGithubSync, 900);
   try {
     fetch("index.html?cb=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((html) => {
       const m = html.match(/app-v(\d+)\.js/);
-      if (m && Number(m[1]) > 71 && !sessionStorage.getItem("app-updated-" + m[1])) {
+      if (m && Number(m[1]) > 74 && !sessionStorage.getItem("app-updated-" + m[1])) {
         sessionStorage.setItem("app-updated-" + m[1], "1");
         window.location.href = window.location.pathname + "?v=" + m[1];
       }
@@ -8577,13 +8577,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v73")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v74")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v73", "1");
+    sessionStorage.setItem("sw-reloaded-v74", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=71", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=74", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });
