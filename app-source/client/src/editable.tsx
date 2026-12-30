@@ -813,7 +813,45 @@ export function SpellsSection({
 
   return (
     <section aria-label="Incantesimi del paladino" className="pbox">
-      <h2 className="plabel !text-[12px]">Tutti gli incantesimi del paladino</h2>
+      <SearchFilterHeading
+        label="incantesimi"
+        align="center"
+        forceOpen={Boolean(query)}
+        filterActive={filter !== "tutti"}
+        heading={<h2 className="plabel !text-[12px]">Tutti gli incantesimi del paladino</h2>}
+        search={
+          <label className="relative min-w-44 flex-1">
+            <Search size={15} aria-hidden className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-[var(--dim)]" />
+            <input
+              type="search"
+              aria-label="Cerca un incantesimo"
+              placeholder="Cerca un incantesimo…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="h-10 w-full border border-[#999] bg-white py-1 pr-2 pl-8 text-[16px] outline-none placeholder:italic placeholder:text-[var(--dim)] focus:border-[#b42318]"
+            />
+          </label>
+        }
+        filters={
+          <div className="flex flex-wrap gap-x-3" role="group" aria-label="Filtra gli incantesimi">
+            {filters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className={`min-h-9 px-0.5 text-[13px] font-bold tracking-[0.08em] uppercase ${
+                  filter === f.id
+                    ? "text-[var(--accent)] underline decoration-2 underline-offset-4"
+                    : "text-[var(--dim)] hover:text-[var(--text)]"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
       <p className="mt-1 text-[15px] text-[var(--dim)]">
         Sempre tutti visibili: quelli da sbloccare sono in grigio, con il livello a cui si aprono.
         Al livello {level} prepari {row.prepared} incantesimi a scelta (colonna «Incantesimi
@@ -841,37 +879,6 @@ export function SpellsSection({
           </span>
         )}
       </p>
-
-      <CollapsibleSearch label="incantesimi" forceOpen={Boolean(query)}><div className="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1 border-y border-[var(--border)] py-1">
-        <label className="relative min-w-44 flex-1">
-          <Search size={15} aria-hidden className="pointer-events-none absolute top-1/2 left-1 -translate-y-1/2 text-[var(--dim)]" />
-          <input
-            type="search"
-            aria-label="Cerca un incantesimo"
-            placeholder="Cerca un incantesimo…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent py-1 pr-1 pl-6 text-[16px] outline-none placeholder:italic placeholder:text-[var(--dim)]"
-          />
-        </label>
-        <FilterPanel label="incantesimi" active={filter !== "tutti"}><div className="flex flex-wrap gap-x-3" role="group" aria-label="Filtra gli incantesimi">
-          {filters.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
-              className={`min-h-9 px-0.5 text-[13px] font-bold tracking-[0.08em] uppercase ${
-                filter === f.id
-                  ? "text-[var(--accent)] underline decoration-2 underline-offset-4"
-                  : "text-[var(--dim)] hover:text-[var(--text)]"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div></FilterPanel>
-      </div></CollapsibleSearch>
 
       {[1, 2, 3, 4, 5].map((spellLevel) => {
         const spells = PALADIN_SPELLS.filter((s) => s.level === spellLevel && matches(s));
@@ -1341,31 +1348,78 @@ export function SectionHelp({ title, items }: { title: string; items: { label: s
 }
 
 
-export function FilterPanel({ label, active, children }: { label: string; active?: boolean; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+/** Lente e imbuto piccoli, stessa misura e stessa riga del titolo.
+ *  La lente apre la ricerca sotto il titolo; l'imbuto apre filtri/ordine.
+ *  Chiusi di default, come chiesto da Andrea. */
+export function SearchFilterHeading({
+  label,
+  heading,
+  forceOpen,
+  filterActive,
+  search,
+  filters,
+  align = "left",
+  trailing,
+  hideTools = false,
+  className = "",
+}: {
+  label: string;
+  heading: ReactNode;
+  forceOpen?: boolean;
+  filterActive?: boolean;
+  search: ReactNode;
+  filters: ReactNode;
+  align?: "left" | "center";
+  trailing?: ReactNode;
+  hideTools?: boolean;
+  className?: string;
+}) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const shown = searchOpen || Boolean(forceOpen);
+  const toolClass = (active: boolean) =>
+    `search-filter-btn relative inline-flex h-8 w-8 shrink-0 items-center justify-center border ${
+      active
+        ? "border-[#b42318] bg-[#b42318] text-white"
+        : "border-[#ccc] bg-white text-[#555] hover:border-[#b42318] hover:text-[#b42318]"
+    }`;
   return (
-    <div className="mt-1 inline-block align-top">
-      <button type="button" title="Filtri e ordine" aria-expanded={open} aria-label={`${open ? "Chiudi" : "Apri"} filtri e ordine: ${label}`}
-        onClick={() => setOpen((v) => !v)}
-        className={`inline-flex h-10 w-10 items-center justify-center border ${active ? "border-[#b42318] bg-[#b42318] text-white" : "border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318]"}`}>
-        <Filter size={17} aria-hidden />{active && <span aria-hidden className="absolute -mt-6 ml-6 h-2 w-2 rounded-full bg-[#b42318] ring-2 ring-white" />}
-      </button>
-      {open && <div className="mt-2 border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5">{children}</div>}
-    </div>
-  );
-}
-
-export function CollapsibleSearch({ label, forceOpen, children }: { label: string; forceOpen?: boolean; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const shown = open || forceOpen;
-  return (
-    <div>
-      <button type="button" title="Cerca" aria-expanded={shown} aria-label={`${shown ? "Chiudi" : "Apri"} ricerca: ${label}`}
-        onClick={() => setOpen((v) => !v)}
-        className={`inline-flex h-10 w-10 items-center justify-center border ${shown ? "border-[#b42318] bg-[#b42318] text-white" : "border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318]"}`}>
-        <Search size={17} aria-hidden />
-      </button>
-      {shown && <div className="mt-2 flex items-start gap-2">{children}</div>}
+    <div className={className}>
+      <div className={`flex min-w-0 flex-wrap items-center gap-1.5 ${align === "center" ? "justify-center" : ""}`}>
+        {heading}
+        {!hideTools && (
+          <span className="inline-flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              title="Cerca"
+              aria-expanded={shown}
+              aria-label={`${shown ? "Chiudi" : "Apri"} ricerca: ${label}`}
+              onClick={() => setSearchOpen((v) => !v)}
+              className={toolClass(shown)}
+            >
+              <Search size={15} aria-hidden strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              title="Filtri e ordine"
+              aria-expanded={filterOpen}
+              aria-label={`${filterOpen ? "Chiudi" : "Apri"} filtri e ordine: ${label}`}
+              onClick={() => setFilterOpen((v) => !v)}
+              className={toolClass(filterOpen || Boolean(filterActive))}
+            >
+              <Filter size={15} aria-hidden strokeWidth={2} />
+              {filterActive && (
+                <span aria-hidden className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#b42318] ring-2 ring-white" />
+              )}
+            </button>
+          </span>
+        )}
+        {trailing && <span className="ml-auto shrink-0">{trailing}</span>}
+      </div>
+      {!hideTools && shown && <div className="mt-2 flex items-start gap-2">{search}</div>}
+      {!hideTools && filterOpen && (
+        <div className="mt-2 border border-[#e3c7c3] bg-[#fdf9f8] px-3 py-2.5">{filters}</div>
+      )}
     </div>
   );
 }

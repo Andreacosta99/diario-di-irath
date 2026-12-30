@@ -8,6 +8,7 @@ import {
   Pencil,
   Plus,
   RotateCcw,
+  Search,
   Shield,
   Star,
   Swords,
@@ -25,7 +26,7 @@ import bgImage from "./assets/scheda-bg.webp";
 import {
   CharacterForm,
   Diamond,
-  FilterPanel,
+  SearchFilterHeading,
   InlineNumber,
   InlineText,
   ListEditor,
@@ -461,7 +462,7 @@ export function SchedaPage({
           manage={{ expanded: editing, onToggle: () => setEditing((v) => !v) }}
         />
 
-        <main className="mx-auto max-w-[1240px] px-2 pt-3.5 pb-24 sm:px-3.5">
+        <main className="sheet-shell px-0 pt-3.5 pb-24">
           {/* Niente striscia scura sotto il banner: il giuramento sta nel
               sottotitolo del banner, i PE nel box Livello qui sotto. */}
           {notice && (
@@ -531,7 +532,7 @@ export function SchedaPage({
             })}
 
             <div className="ddb-ability relative flex flex-col px-1 pt-1.5 pb-1.5 text-center">
-              <p className="ddb-label whitespace-nowrap !text-[9px] !tracking-[0.01em]">Competenza
+              <p className="ddb-label flex items-center justify-center gap-0.5 whitespace-nowrap !text-[8.5px] !tracking-[0.01em]">Competenza
                 <SectionHelp title="Caratteristiche" items={[
                   { label: "Caratteristiche", text: "Forza, Destrezza, Costituzione, Intelligenza, Saggezza, Carisma: il modificatore si aggiunge a prove, attacchi e tiri salvezza collegati." },
                   { label: "Competenza", text: "bonus +3 al livello 5, aggiunto dove sei competente." },
@@ -1022,12 +1023,12 @@ export function SchedaPage({
                 >
                   <Pencil size={13} aria-hidden />
                 </button>
-              </h2>
               <SectionHelp title="Competenze" items={[
                 { label: "Competenza", text: "bonus +3 aggiunto a tiri salvezza e abilità in cui sei competente." },
                 { label: "Vantaggio / Svantaggio", text: "V: tiri 2d20 e tieni il più alto. S: tiri 2d20 e tieni il più basso." },
                 { label: "CA · Iniziativa · Velocità", text: "CA: numero da eguagliare per colpirti. Iniziativa: ordine in combattimento. Velocità: metri per turno." },
               ]} />
+              </h2>
             </section>
 
             {/* Colonna destra */}
@@ -1152,11 +1153,14 @@ export function SchedaPage({
                   )}
                   {tab === "caratteristiche" && (
                     <div className="space-y-2.5">
+                      <h3 className="ddb-cond flex items-center gap-1 border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
+                        Caratteristiche e tratti
                       <SectionHelp title="Tratti" items={[
                         { label: "Privilegi di classe", text: "capacità del paladino sbloccate col livello." },
                         { label: "Tratti della specie", text: "capacità del draconide: soffio, scurovisione, volo." },
                         { label: "Talenti", text: "vantaggi speciali scelti o da background, come Sentinella." },
                       ]} />
+                      </h3>
                       <div className="grid items-start gap-2.5 md:grid-cols-2">
                         <ListEditor title="Privilegi di classe" items={character.features} nameLabel="Nome del privilegio" detailLabel="Dettagli / note" addLabel="Aggiungi privilegio" emptyText="Nessun privilegio segnato: aggiungi il primo." saving={saving} onChange={(features) => save({ features })} />
                         <ListEditor title="Tratti della specie" items={character.traits} nameLabel="Nome del tratto" detailLabel="Dettagli / usi" addLabel="Aggiungi tratto" emptyText="Nessun tratto segnato: aggiungi il primo." saving={saving} onChange={(traits) => save({ traits })} />
@@ -1738,11 +1742,14 @@ function RestTab({
   return (
     <div className="grid items-start gap-2.5 md:grid-cols-2">
       <div className="md:col-span-2">
+        <h3 className="ddb-cond flex items-center gap-1 border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
+          Riposi
         <SectionHelp title="Riposi" items={[
           { label: "Riposo breve", text: "1 ora: spendi Dadi Vita per guarire e recuperi alcune risorse." },
           { label: "Riposo lungo", text: "8 ore: PF pieni, slot e risorse ripristinati, metà Dadi Vita recuperati." },
           { label: "Dadi Vita", text: "dadi da spendere nel riposo breve: dado + Costituzione in PF." },
         ]} />
+        </h3>
       </div>
       <section aria-label="Riposo breve" className={card}>
         <h3 className="ddb-cond flex items-center gap-2 text-[15px] font-bold tracking-[0.04em] uppercase">
@@ -2473,15 +2480,15 @@ function ChannelDivinitySection({
           )}
 
           <div className="border border-[#dedede] bg-[#fdf9f8] px-3 py-2.5">
-            <h4 className="ddb-label !text-[11.5px] !text-left">
+            <h4 className="ddb-label flex items-center gap-1 !text-[11.5px] !text-left">
               Incantesimi preparati ora ({prepared.length})
-            </h4>
             <SectionHelp title="Incantesimi" items={[
               { label: "CD incantesimi", text: "8 + competenza + Carisma: il bersaglio deve eguagliarla col tiro salvezza." },
               { label: "Slot", text: "usi per lanciare incantesimi di quel livello; tornano col riposo lungo." },
               { label: "Rituale", text: "lancio più lungo senza consumare lo slot, se l'incantesimo lo permette." },
               { label: "Concentrazione", text: "un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi." },
             ]} />
+            </h4>
             {prepared.length === 0 ? (
               <p className="mt-1 text-[14px] text-[#444]">
                 Nessun incantesimo preparato: segnali nella scheda Incantesimi.
@@ -2528,59 +2535,96 @@ function ActionsTab({
   onGoFamiliar: () => void;
 }) {
   const [filter, setFilter] = useState<ActionFilter>("tutti");
+  const [query, setQuery] = useState("");
   const [managing, setManaging] = useState(false);
   const [openHelp, setOpenHelp] = useState<string | null>(null);
+  const [editingSpecialty, setEditingSpecialty] = useState<string | null>(null);
+  const [specialtyDraft, setSpecialtyDraft] = useState("");
   const layMax = 5 * character.level;
   const breathDc = 8 + character.proficiencyBonus + abilityMod(character.abilities.con);
-  const showWeapons = filter === "tutti" || filter === "attacco" || filter === "azione";
-  const showStandard = filter === "tutti" || filter === "azione" || filter === "altro" || filter === "reazione";
-  const resourceVisible = (kind: ActionFilter) =>
-    filter === "tutti" || filter === "uso limitato" || filter === kind;
+  const q = query.trim().toLowerCase();
+  const matchesQuery = (text: string) => !q || text.toLowerCase().includes(q);
+  const visibleWeapons = character.weapons.filter((weapon) =>
+    matchesQuery(
+      `${weapon.name} ${weapon.detail} ${weapon.extra} ${weapon.specialty || weaponSpecialtyDefault(weapon.name)} ${weaponSpecialtyHelp(weapon.name).map((h) => `${h.term} ${h.text}`).join(" ")}`,
+    ),
+  );
+  const showWeapons =
+    filter === "tutti" || filter === "attacco" || filter === "azione" || Boolean(q);
+  const showStandard =
+    (filter === "tutti" || filter === "azione" || filter === "altro" || filter === "reazione") &&
+    matchesQuery("Azioni in combattimento Attacco Scatto Disimpegno Schivata Afferrare Aiutare Nascondersi Improvvisare Influenzare Magia Prepararsi Cercare Spingere Studiare Utilizzare un oggetto Reazione Attacco di opportunità");
+  const resourceVisible = (kind: ActionFilter, text = "") =>
+    (filter === "tutti" || filter === "uso limitato" || filter === kind) && matchesQuery(text);
   const showChannel =
-    filter === "tutti" || filter === "uso limitato" || filter === "azione" || filter === "azione bonus";
+    (filter === "tutti" || filter === "uso limitato" || filter === "azione" || filter === "azione bonus") &&
+    matchesQuery("Incanalare Divinità Percezione del divino Arma sacra Rimprovero dell'empio Scacciare i nemici Incantesimi preparati");
   const showResources =
-    resourceVisible("azione bonus") || resourceVisible("azione") || showChannel;
+    resourceVisible("azione bonus", "Imposizione delle Mani Punizione divina") ||
+    resourceVisible("azione", "Soffio d'Acido Fido destriero") ||
+    resourceVisible("uso limitato", MAGIC_CATALOG.filter((i) => i.charges).map((i) => `${i.name} ${i.charges?.label ?? ""}`).join(" ")) ||
+    showChannel;
 
   return (
     <div>
-      <FilterPanel label="azioni" active={filter !== "tutti"}><div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra le azioni">
-        {ACTION_FILTERS.map((f) => (
+      {/* 1 · Armi e attacchi: titolo con lente e imbuto piccoli sulla stessa riga */}
+      <SearchFilterHeading
+        label="azioni"
+        forceOpen={Boolean(query)}
+        filterActive={filter !== "tutti"}
+        className="border-b-2 border-[#e3c7c3] pb-1.5"
+        heading={
+          <h3 className="text-[14px]">
+            <span className="ddb-cond font-bold tracking-[0.05em] text-[#b42318] uppercase">Armi e attacchi</span>
+            <span className="text-[#444]"> • Attacchi per azione: {character.level >= 5 ? 2 : 1}</span>
+            <SectionHelp title="Azioni" items={[
+              { label: "Azione", text: "nel tuo turno: movimento, un'azione, eventuale azione bonus e una reazione per round." },
+              { label: "Attacco Extra", text: "dal livello 5 attacchi due volte con l'azione di Attacco." },
+              { label: "A colpire / Danni", text: "a colpire 1d20 + Forza + competenza; ai danni solo Forza (competenza no)." },
+            ]} />
+          </h3>
+        }
+        trailing={
           <button
-            key={f.id}
             type="button"
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className={`ddb-cond min-h-8 rounded-sm px-2.5 py-1 text-[11.5px] font-bold tracking-[0.05em] uppercase ${
-              filter === f.id ? "bg-[#b42318] text-white" : "bg-[#eeeeee] text-[#555] hover:bg-[#e2e2e2]"
-            }`}
+            aria-expanded={managing}
+            onClick={() => setManaging((v) => !v)}
+            className="ddb-cond min-h-8 text-[11px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:underline"
           >
-            {f.label}
+            Gestisci personalizzato
           </button>
-        ))}
-      </div></FilterPanel>
-
-      {/* 1 · Armi e attacchi: unica sezione con tabella attacchi e gestione armi */}
-      {(showWeapons || managing) && (
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b-2 border-[#e3c7c3] pb-1.5">
-        <h3 className="text-[14px]">
-          <span className="ddb-cond font-bold tracking-[0.05em] text-[#b42318] uppercase">Armi e attacchi</span>
-          <span className="text-[#444]"> • Attacchi per azione: {character.level >= 5 ? 2 : 1}</span>
-          <SectionHelp title="Azioni" items={[
-            { label: "Azione", text: "nel tuo turno: movimento, un'azione, eventuale azione bonus e una reazione per round." },
-            { label: "Attacco Extra", text: "dal livello 5 attacchi due volte con l'azione di Attacco." },
-            { label: "A colpire / Danni", text: "a colpire 1d20 + Forza + competenza; ai danni solo Forza (competenza no)." },
-          ]} />
-        </h3>
-        <button
-          type="button"
-          aria-expanded={managing}
-          onClick={() => setManaging((v) => !v)}
-          className="ddb-cond min-h-8 text-[11px] font-bold tracking-[0.06em] text-[#b42318] uppercase hover:underline"
-        >
-          Gestisci personalizzato
-        </button>
-      </div>
-      )}
+        }
+        search={
+          <label className="relative min-w-44 flex-1">
+            <Search size={15} aria-hidden className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-[#6b6b6b]" />
+            <input
+              type="search"
+              aria-label="Cerca un'azione o un attacco"
+              placeholder="Cerca un'azione o un attacco…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="h-10 w-full border border-[#999] bg-white pr-2 pl-8 text-[16px] outline-none placeholder:italic placeholder:text-[#6b6b6b] focus:border-[#b42318]"
+            />
+          </label>
+        }
+        filters={
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra le azioni">
+            {ACTION_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className={`ddb-cond min-h-8 rounded-sm px-2.5 py-1 text-[11.5px] font-bold tracking-[0.05em] uppercase ${
+                  filter === f.id ? "bg-[#b42318] text-white" : "bg-[#eeeeee] text-[#555] hover:bg-[#e2e2e2]"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       {managing && (
         <div className="mt-2">
@@ -2611,8 +2655,11 @@ function ActionsTab({
           {character.weapons.length === 0 && (
             <p className="py-2 text-[14px] text-[#6b6b6b]">Nessun attacco segnato: usa «Gestisci personalizzato» per aggiungerne uno.</p>
           )}
+          {character.weapons.length > 0 && visibleWeapons.length === 0 && (
+            <p className="py-2 text-[14px] text-[#6b6b6b]">Nessun attacco corrisponde a «{query.trim()}».</p>
+          )}
           <ul>
-            {character.weapons.map((weapon) => {
+            {visibleWeapons.map((weapon) => {
               const attack = weaponAttackFor(character, weapon);
               const bonus = attack?.bonus ?? null;
               const isBreath = /soffio/i.test(weapon.name);
@@ -2625,6 +2672,19 @@ function ActionsTab({
                   ? weapon.detail
                   : `Attacco con arma${attack?.breakdown ? ` · ${attack.breakdown}` : ""}`;
               const note = [extraNote, bonus === null && !isBreath ? "" : ""].filter(Boolean).join(" · ");
+              const specialtyText = weapon.specialty || weaponSpecialtyDefault(weapon.name);
+              const specialtyHelp = weaponSpecialtyHelp(weapon.name);
+              const specialtySegments = specialtyText.split("·").map((x) => x.trim()).filter(Boolean);
+              const specialtyChips = (
+                specialtySegments.length > 1 && !specialtySegments[0]?.includes(",") && !specialtySegments[0]?.startsWith("Padronanza")
+                  ? specialtySegments.slice(1)
+                  : specialtySegments
+              ).flatMap((segment) =>
+                segment.startsWith("Padronanza") ? [segment] : segment.split(",").map((x) => x.trim()).filter(Boolean),
+              );
+              const chips = specialtyChips.length > 0 ? specialtyChips : specialtyHelp.map((h) => h.term);
+              const helpForChip = (chip: string) =>
+                specialtyHelp.find((h) => chip.toLowerCase().startsWith(h.term.toLowerCase()) || h.term.toLowerCase().startsWith(chip.toLowerCase()));
               return (
                 <li key={weapon.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 border-b border-[#f0f0f0] py-2.5 last:border-b-0 @min-[560px]:grid-cols-[minmax(0,1.25fr)_4.6rem_3.6rem_minmax(4.4rem,0.75fr)_minmax(0,1.15fr)]">
                   <div className="min-w-0">
@@ -2652,49 +2712,88 @@ function ActionsTab({
                         {note && <> · {note}</>}
                       </span>
                     </p>
-                    {weaponSpecialtyHelp(weapon.name).length > 0 && (
+                    {(chips.length > 0 || specialtyText) && (
                       <p className="flex flex-wrap items-center gap-1 pl-5">
-                        {weaponSpecialtyHelp(weapon.name).map((h) => (
-                          <button key={h.term} type="button"
-                            aria-expanded={openHelp === weapon.id}
-                            aria-label={`${openHelp === weapon.id ? "Chiudi" : "Apri"} spiegazione ${h.term} di ${weapon.name}`}
-                            onClick={() => setOpenHelp(openHelp === weapon.id ? null : weapon.id)}
-                            className={`min-h-0 rounded-full border px-2 py-0.5 text-[11.5px] font-semibold ${h.term.startsWith("Padronanza") ? "border-[#b42318] bg-[#faf0ef] text-[#8f1d14]" : "border-[#d9d9d9] bg-[#fafafa] text-[#444]"}`}>
-                            {h.term}
-                          </button>
-                        ))}
+                        {chips.map((chip) => {
+                          const key = `${weapon.id}:${chip}`;
+                          const open = openHelp === key;
+                          return (
+                            <button key={chip} type="button"
+                              aria-expanded={open}
+                              aria-label={`${open ? "Chiudi" : "Apri"} spiegazione ${chip} di ${weapon.name}`}
+                              onClick={() => setOpenHelp(open ? null : key)}
+                              className={`min-h-0 rounded-full border px-2 py-0.5 text-[11.5px] font-semibold ${chip.startsWith("Padronanza") ? "border-[#b42318] bg-[#faf0ef] text-[#8f1d14]" : "border-[#d9d9d9] bg-[#fafafa] text-[#444]"}`}>
+                              {chip}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          aria-expanded={editingSpecialty === weapon.id}
+                          aria-label={`Modifica proprietà e padronanza di ${weapon.name} con la matita`}
+                          title="Modifica proprietà e padronanza"
+                          onClick={() => {
+                            setSpecialtyDraft(specialtyText);
+                            setEditingSpecialty(editingSpecialty === weapon.id ? null : weapon.id);
+                          }}
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#9a9a9a] hover:text-[#b42318]"
+                        >
+                          <Pencil size={12} aria-hidden />
+                        </button>
                       </p>
                     )}
-                    <p className="flex items-start gap-1 pl-5 text-[12.5px] text-[#555]">
-                      <label className="sr-only" htmlFor={`specialty-${weapon.id}`}>Proprietà e padronanza di {weapon.name}</label>
-                      <input id={`specialty-${weapon.id}`} className="sheet-inline !text-left"
-                        defaultValue={weapon.specialty || weaponSpecialtyDefault(weapon.name)}
-                        key={weapon.specialty || weaponSpecialtyDefault(weapon.name)}
-                        maxLength={300}
-                        onBlur={(e) => {
-                          const v = e.target.value.trim();
-                          if (v !== (weapon.specialty || weaponSpecialtyDefault(weapon.name))) {
-                            onSaveCharacter({ weapons: character.weapons.map((w) =>
-                              w.id === weapon.id ? { ...w, specialty: v } : w) });
-                          }
-                        }} />
-                      {weaponSpecialtyHelp(weapon.name).length > 0 && (
-                        <button type="button"
-                          aria-expanded={openHelp === weapon.id}
-                          aria-label={`${openHelp === weapon.id ? "Chiudi" : "Apri"} spiegazione proprietà e padronanza di ${weapon.name}`}
-                          onClick={() => setOpenHelp(openHelp === weapon.id ? null : weapon.id)}
-                          className="min-h-0 shrink-0 rounded-full border border-[#d9d9d9] px-1.5 text-[11px] font-bold text-[#8f1d14]">
-                          {openHelp === weapon.id ? "−" : "?"}
-                        </button>
-                      )}
-                    </p>
-                    {openHelp === weapon.id && (
-                      <ul className="mt-1 ml-5 space-y-1 rounded border border-[#e7e7e7] bg-[#fafafa] px-2.5 py-2 text-[12.5px] leading-snug text-[#444]">
-                        {weaponSpecialtyHelp(weapon.name).map((h) => (
-                          <li key={h.term}><strong>{h.term}:</strong> {h.text}</li>
-                        ))}
-                      </ul>
+                    {editingSpecialty === weapon.id && (
+                      <div className="mt-1 ml-5 rounded border border-[#e3c7c3] bg-[#fdf9f8] p-2">
+                        <label className="ddb-label block !text-left" htmlFor={`specialty-${weapon.id}`}>
+                          Proprietà e padronanza di {weapon.name}
+                        </label>
+                        <textarea
+                          id={`specialty-${weapon.id}`}
+                          value={specialtyDraft}
+                          maxLength={300}
+                          rows={2}
+                          onChange={(e) => setSpecialtyDraft(e.target.value)}
+                          className="mt-1 w-full border border-[#d9d9d9] bg-white px-2 py-1.5 text-[14px] outline-none focus:border-[#b42318]"
+                        />
+                        <div className="mt-1.5 flex gap-1.5">
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => {
+                              const v = specialtyDraft.trim().slice(0, 300);
+                              if (v !== specialtyText) {
+                                onSaveCharacter({
+                                  weapons: character.weapons.map((w) =>
+                                    w.id === weapon.id ? { ...w, specialty: v } : w,
+                                  ),
+                                });
+                              }
+                              setEditingSpecialty(null);
+                            }}
+                            className="ddb-cond min-h-8 bg-[#b42318] px-3 py-1 text-[11px] font-bold tracking-wide text-white uppercase disabled:opacity-50"
+                          >
+                            Salva proprietà
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingSpecialty(null)}
+                            className="ddb-cond min-h-8 border border-[#ccc] px-3 py-1 text-[11px] font-bold tracking-wide uppercase"
+                          >
+                            Annulla
+                          </button>
+                        </div>
+                      </div>
                     )}
+                    {chips.map((chip) => {
+                      const key = `${weapon.id}:${chip}`;
+                      if (openHelp !== key) return null;
+                      const help = helpForChip(chip);
+                      return (
+                        <p key={key} className="mt-1 ml-5 rounded border border-[#e7e7e7] bg-[#fafafa] px-2.5 py-2 text-[12.5px] leading-snug text-[#444]">
+                          <strong>{help?.term ?? chip}:</strong> {help?.text ?? specialtyText}
+                        </p>
+                      );
+                    })}
                   </div>
                   <span className="hidden text-[13.5px] @min-[560px]:block">
                     {isBreath ? <>CD {breathDc}<span className="block text-[11.5px] text-[#6b6b6b]">Destrezza</span></> : "—"}
@@ -2750,16 +2849,16 @@ function ActionsTab({
       {/* 2 · Risorse e opzioni speciali */}
       {showResources && (
         <section aria-label="Risorse e opzioni speciali" className="mt-5">
-          <h3 className="ddb-cond border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
+          <h3 className="ddb-cond flex items-center gap-1 border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
             Risorse e opzioni speciali
-          </h3>
           <SectionHelp title="Risorse" items={[
             { label: "Imposizione delle Mani", text: "riserva di PF da donare toccando; torna col riposo lungo." },
             { label: "Incanalare Divinità", text: "usi per effetti divini; 1 torna col riposo breve, tutti col lungo." },
             { label: "Punizione Divina", text: "dopo un colpo in mischia, spendi uno slot per danni radiosi extra." },
           ]} />
+          </h3>
           <div className="mt-2.5 space-y-2">
-        {resourceVisible("azione bonus") && (
+        {resourceVisible("azione bonus", "Imposizione delle Mani") && (
           <ResourceRow
             name="Imposizione delle Mani"
             desc={`Riserva di guarigione: tocca una creatura e ripristina Punti Ferita dalla riserva (${layMax} punti al livello ${character.level}).`}
@@ -2783,7 +2882,7 @@ function ActionsTab({
             </span>
           </ResourceRow>
         )}
-        {resourceVisible("azione") && (
+        {resourceVisible("azione", "Soffio d'Acido") && (
           <ResourceRow
             name="Soffio d'Acido"
             desc={`Sostituisce un attacco: linea di acido, tiro salvezza Destrezza CD ${breathDc}. Usi per riposo lungo.`}
@@ -2797,7 +2896,7 @@ function ActionsTab({
             />
           </ResourceRow>
         )}
-        {resourceVisible("azione bonus") && (
+        {resourceVisible("azione bonus", "Punizione divina") && (
           <ResourceRow
             name="Punizione divina"
             desc="Sempre preparata: 1 lancio gratuito per riposo lungo, poi consuma uno slot."
@@ -2812,7 +2911,7 @@ function ActionsTab({
             <span className="text-[13px] text-[#555]">{character.smiteFreeUsed ? "usato" : "disponibile"}</span>
           </ResourceRow>
         )}
-        {resourceVisible("azione") && character.level >= 5 && (
+        {resourceVisible("azione", "Fido destriero") && character.level >= 5 && (
           <ResourceRow
             name="Fido destriero"
             desc={`Trova cavalcatura sempre preparato: ${character.familiar.summoned ? "cavalcatura evocata" : "cavalcatura non evocata"}, PF ${character.familiar.hpCurrent}/${character.familiar.hpMax}. Scheda completa, evocazione e tiri nella tab Famiglio.`}
@@ -2826,8 +2925,8 @@ function ActionsTab({
             </button>
           </ResourceRow>
         )}
-        {resourceVisible("uso limitato") &&
-          MAGIC_CATALOG.filter((item) => item.charges).map((item) => {
+        {resourceVisible("uso limitato", MAGIC_CATALOG.filter((i) => i.charges).map((i) => `${i.name} ${i.charges?.label ?? ""}`).join(" ")) &&
+          MAGIC_CATALOG.filter((item) => item.charges && matchesQuery(`${item.name} ${item.charges.label}`)).map((item) => {
             const charges = item.charges!;
             const maxCharges =
               charges.max === "carisma"

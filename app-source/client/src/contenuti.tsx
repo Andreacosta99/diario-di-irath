@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
-import { CollapsibleSearch, Diamond, FilterPanel, InlineNumber, InlineText, SectionHelp, newId, type Character } from "./editable";
+import { Diamond, InlineNumber, InlineText, SearchFilterHeading, SectionHelp, newId, type Character } from "./editable";
 import { itemDescription } from "./oggetti-descrizioni";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -643,11 +643,6 @@ export function InventorySection({
         <span className="ddb-cond text-[13px] font-bold tracking-wide text-[#333] uppercase">
           monete d'oro
         </span>
-        <SectionHelp title="Inventario" items={[
-          { label: "Inventario", text: "tutto ciò che porti: armi, armature, oggetti magici e consumabili." },
-          { label: "Sintonizzazione", text: "alcuni oggetti magici vanno sintonizzati per usarne i poteri (massimo 3)." },
-          { label: "Monete", text: "10 monete d'argento = 1 d'oro; 10 di rame = 1 d'argento." },
-        ]} />
         <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
           <CoinInput key={`pp-${coins.platinum}`} label="Monete di platino" abbr="MP" value={coins.platinum} onCommit={(v) => setCoin("platinum", v)} />
           <CoinInput key={`ep-${coins.electrum}`} label="Monete di electrum" abbr="ME" value={coins.electrum} onCommit={(v) => setCoin("electrum", v)} />
@@ -656,8 +651,24 @@ export function InventorySection({
         </span>
       </div>
 
-      {/* Ricerca, filtri e conteggio */}
-      <CollapsibleSearch label="inventario" forceOpen={Boolean(query)}><div className="flex flex-1 flex-wrap items-center gap-2">
+      {/* Titolo con lente e imbuto piccoli sulla stessa riga */}
+      <SearchFilterHeading
+        label="inventario"
+        forceOpen={Boolean(query)}
+        filterActive={filter !== "Tutti"}
+        className="mt-3"
+        heading={
+          <h2 className="ddb-cond flex items-center gap-1 text-[15px] font-bold tracking-[0.06em] text-[#b42318] uppercase">
+            Inventario
+            <SectionHelp title="Inventario" items={[
+              { label: "Inventario", text: "tutto ciò che porti: armi, armature, oggetti magici e consumabili." },
+              { label: "Sintonizzazione", text: "alcuni oggetti magici vanno sintonizzati per usarne i poteri (massimo 3)." },
+              { label: "Monete", text: "10 monete d'argento = 1 d'oro; 10 di rame = 1 d'argento." },
+            ]} />
+          </h2>
+        }
+        search={
+          <div className="flex flex-1 flex-wrap items-center gap-2">
         <label className="relative min-w-44 flex-1">
           <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#555]" />
           <input
@@ -672,8 +683,10 @@ export function InventorySection({
         <span role="status" className="text-[15px] font-bold whitespace-nowrap text-[#242424]">
           {visible.length} di {rows.length} oggetti
         </span>
-      </div>
-      <FilterPanel label="inventario" active={filter !== "Tutti"}><div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra l'inventario per categoria">
+          </div>
+        }
+        filters={
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtra l'inventario per categoria">
         {(["Tutti", ...INVENTORY_CATEGORIES] as const).map((c) => (
           <button
             key={c}
@@ -689,7 +702,9 @@ export function InventorySection({
             {c} <span className="opacity-75">({countFor(c)})</span>
           </button>
         ))}
-      </div></FilterPanel></CollapsibleSearch>
+          </div>
+        }
+      />
 
       {/* Intestazione tabella in stile scheda digitale */}
       <div

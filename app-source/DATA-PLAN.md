@@ -942,3 +942,23 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Backup completo v57 prima: `~/workspace/dnd-irath/rollback-2026-12-30-1154-v57-pre-appendice-cenere/`.
 - Rimossi Capitolo 21 «Ciò che resta da fare» e entrambe le Appendici da seed (`storia.js`, `storia-dettagliata.ts`, `data.js`, storia locale); migrazione client/server li elimina anche da dati esistenti/localStorage senza reintrodurli.
 - Capitolo 1 rinominato «Il giorno della cenere fredda e il castello che brucia», passato giovanile all'inizio del capitolo (non in coda), migrazione forzata idempotente che lo garantisce preservando modifiche utente. Asset/cache/etichetta v58, file v57 rimossi dopo pubblicazione. Podcast invariato, non caricato.
+
+## v59 (2026-12-30)
+Danni armi con Forza +6 (competenza solo a colpire), attacco bonus talento
+Maestro delle Armi su Asta separato, proprietà/padronanza SRD 5.2.1
+modificabili sotto ogni arma (Alabarda Doppio fendente, Spada lunga
+Fiaccare, Maglio Rovesciamento — verificati su srd-pages.json pp.102-103),
+podcast rigenerato 16:45 ricompresso 48kbps mono in podcast-1/2.js.
+Backup v58: rollback-2026-12-30-1206-v58-pre-danni-bonus.
+
+## Round v68 — Revisione interfacce e icone (2026-12-30)
+
+- Backup v67 prima delle modifiche: `~/workspace/dnd-irath/rollback-2026-12-30-1453-v67-pre-revisione-interfacce/` e copia completa repo `~/workspace/dnd-irath/rollback-2026-12-30-1455-repo-v67-completa/` (105 file).
+- Andrea (screenshot web app v67): pagina a tutta larghezza, imbuto grande e solo in Azioni, caselline proprietà arma duplicate/troncate con (?) inutile, (?) sparsi, icone nav incoerenti, lenti mancanti.
+- Correzione prima nel sorgente Space, poi rigenerata solo l'interfaccia web (`index.html`, `app.js`/`app-v68.js`, `styles.css`/`styles-v68.css`, `sw.js`, `app-source/`): mai cancellati né modificati `dati/backup.json`, storia, podcast, manuale, assets o seed.
+- Hash SHA-256 prima/dopo identici per 24 file protetti locali (data/, manuale/, assets/, data.js, storia.js, podcast*.js, indice-manuale.json, srd-*.js, assets.js, party-photos.js, apertura.js, manifest).
+- Pagine centrate davvero: Scheda/barra max 1240px, altre pagine max 1040px, margini di sfondo su PC/tablet (rimossa l'efficacia della regola `.page-wrap{max-width:100%}`).
+- Lente e imbuto SVG piccoli (32px, icone Lucide Search/Filter) sulla stessa riga del titolo in Diario Storia/Sessioni/Lore/Party/Note, Scheda Azioni/Incantesimi/Inventario e Manuale; chiusi di default, la lente apre la ricerca sotto, l'imbuto filtri/ordine. Azioni ha ora una ricerca vera.
+- Armi: solo chip proprietà/padronanza espandibili singolarmente, modifica con matita (campo `specialty` preservato); rimossa la casellina duplicata e il (?) per arma. (?) solo nelle intestazioni di sezione.
+- Icone navigazione coerenti Lucide (Feather, Shield, BookOpen, Dices, TrendingUp, ListOrdered) in entrambe le copie.
+- Web v68: asset `app-v68.js`/`styles-v68.css`, cache `diario-irath-v68`, etichetta Versione v68.

@@ -680,3 +680,25 @@ body, .box-scroll, .def-scroll { overflow-anchor: none; }
 .defenses-box .scrollbox { min-height: 0; }
 .defenses-box .def-scroll { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 @media (min-width: 1180px) { .defenses-box { height: 248px; max-height: 248px; grid-template-rows: minmax(0,1fr); } }
+
+/* ---------- Revisione interfacce v68 ----------
+   Pagina davvero centrata: max-width reale e margini di sfondo visibili
+   su PC e tablet. Lente/imbuto piccoli e identici accanto ai titoli. */
+.topbar-shell, .sheet-shell {
+  width: min(1240px, calc(100% - 16px));
+  margin-inline: auto;
+}
+.page-shell {
+  width: min(1040px, calc(100% - 16px));
+  margin-inline: auto;
+}
+@media (min-width: 640px) {
+  .topbar-shell, .sheet-shell { width: min(1240px, calc(100% - 64px)); }
+  .page-shell { width: min(1040px, calc(100% - 64px)); }
+}
+.search-filter-btn {
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.search-filter-btn svg { display: block; }

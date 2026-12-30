@@ -86,9 +86,9 @@
    mappe illustrate per Sonno del Drago, Veridiana, Zahar, Glacis/Oros Vulk.
    Network-first per l'app shell: online arriva subito la versione nuova,
    offline si usa la cache. Le chiamate all'API GitHub vanno sempre in rete. */
-const CACHE = "diario-irath-v67";
+const CACHE = "diario-irath-v68";
 const ASSETS = [
-  ".", "index.html", "styles-v67.css", "app-v67.js", "data.js?v=62", "party-photos.js?v=47", "storia.js?v=62",
+  ".", "index.html", "styles-v68.css", "app-v68.js", "data.js?v=62", "party-photos.js?v=47", "storia.js?v=62",
   "manifest.webmanifest", "assets.js?v=47", "srd-search.js", "apertura.js?v=47", "assets/icon.svg",
 ];
 /* v58: podcast.js e srd-pages.js NON sono precaricati: si scaricano solo

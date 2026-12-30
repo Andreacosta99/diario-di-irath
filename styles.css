@@ -1907,3 +1907,36 @@ html,body{max-width:100%;overflow-x:clip}
 
 .defenses .def-scroll{padding-bottom:10px}
 .filter-toggle{position:relative}
+
+/* ---------- Revisione interfacce v68 ----------
+   Pagina davvero centrata con sfondo visibile; lente e imbuto piccoli
+   (32px) sulla stessa riga del titolo in ogni sezione con ricerca. */
+.topbar-inner{width:min(1240px,calc(100% - 16px));max-width:1240px;margin-inline:auto;box-sizing:border-box}
+.page-wrap{width:min(1040px,calc(100% - 16px));max-width:1040px;margin-inline:auto;box-sizing:border-box}
+.page-wrap.scheda-wrap{width:min(1240px,calc(100% - 16px));max-width:1240px}
+@media(min-width:640px){
+  .topbar-inner{width:min(1240px,calc(100% - 64px))}
+  .page-wrap{width:min(1040px,calc(100% - 64px))}
+  .page-wrap.scheda-wrap{width:min(1240px,calc(100% - 64px))}
+}
+.sf-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sf-row.sf-center{justify-content:center}
+.sf-tools{display:inline-flex;gap:6px;flex-shrink:0}
+.sf-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;border:1px solid #ccc;border-radius:0;background:#fff;color:#444;cursor:pointer}
+.sf-btn:hover{border-color:#b42318;color:#b42318}
+.sf-btn.active{border-color:#b42318;background:#faf0ef;color:#8f1d14}
+.sf-btn svg{display:block}
+.sf-dot{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#b42318}
+.sf-panel{margin-top:8px;display:flex;align-items:flex-start;gap:8px;text-align:left}
+.page-optimized .sf-btn{min-height:32px;padding:0;border-radius:0}
+.chapter-head .sf-row h1{margin:0}
+.actions-head{display:block}
+.actions-head .sf-row{flex-wrap:nowrap}
+.actions-head .manage-link{margin-left:auto;flex-shrink:0}
+.actions-title{margin:0;font-size:14px;font-weight:400;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.inventory-title{font-family:"Roboto Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b42318;margin:0;display:flex;align-items:center;gap:4px}
+.weapon-pencil{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-height:24px;padding:0;border:none;border-radius:50%;background:transparent;color:#9a9a9a;cursor:pointer;vertical-align:middle}
+.weapon-pencil:hover{color:#b42318}
+.weapon-specialty-editor{margin:6px 0 6px 20px;padding:8px;border:1px solid #e3c7c3;background:#fdf9f8}
+.weapon-specialty-editor textarea{width:100%;box-sizing:border-box;margin-top:4px;border:1px solid #d9d9d9;background:#fff;padding:6px 8px;font-size:14px}
+.weapon-specialty-actions{display:flex;gap:6px;margin-top:6px}

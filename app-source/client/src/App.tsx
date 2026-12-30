@@ -29,7 +29,7 @@ import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import iconImage from "./assets/irath-icona.jpg";
 import portraitImage from "./assets/irath-ritratto.jpg";
-import { CollapsibleSearch, FilterPanel, ProgressionPage, type Character } from "./editable";
+import { ProgressionPage, SearchFilterHeading, type Character } from "./editable";
 import { ManualPage } from "./manuale";
 import { DiaryBackdrop, SchedaPage, type SchedaTabId } from "./scheda";
 import { downloadSchedaPdf } from "./export-pdf";
@@ -459,7 +459,7 @@ export function App() {
           onGo={(next) => goPage(next)}
         />
 
-        <div className="mx-auto w-full max-w-[1040px] px-3 pt-4 pb-24 sm:px-8">
+        <div className="page-shell pt-4 pb-24">
           {notice && (
             <div role="status" className="ddb-panel mb-2 flex items-center justify-between gap-3 px-3 py-1.5 text-[14px]">
               <span>{notice}</span>
@@ -930,6 +930,8 @@ function DiarioPage({
         </div>
         <EntrySection
           kind="session"
+          heading="Sessioni e recap"
+          intro="La cronaca delle imprese del party, sessione dopo sessione."
           emptyTitle="Nessuna sessione ancora raccontata"
           emptyText="Quando la prossima sessione finisce, scrivi qui il recap: cosa è successo, chi avete incontrato e il momento che non vuoi dimenticare."
           addLabel="Scrivi la prima sessione"
@@ -954,6 +956,8 @@ function DiarioPage({
       {section === "lore" && (
         <EntrySection
           kind="lore"
+          heading="Lore e luoghi"
+          intro="Luoghi, fazioni, leggende e segreti scoperti lungo il cammino."
           emptyTitle="Le mappe sono ancora bianche"
           emptyText="Aggiungi il primo luogo o frammento di lore che il party ha scoperto, così non andrà perduto tra una sessione e l'altra."
           addLabel="Aggiungi la prima voce di lore"
@@ -975,6 +979,8 @@ function DiarioPage({
       {section === "party" && (
         <EntrySection
           kind="party"
+          heading="Personaggi e party"
+          intro="Compagni di viaggio e volti incontrati: chi sono e perché contano."
           emptyTitle="Irath viaggia ancora da solo, su queste pagine"
           emptyText="Aggiungi i compagni del party e i personaggi importanti incontrati in campagna."
           addLabel="Aggiungi il primo personaggio"
@@ -1536,11 +1542,19 @@ function EntrySection({
 
   return (
     <div>
-      {heading && <ChapterHeading title={heading} intro={intro} />}
-
-      {((kind === "session" ? entries.length > 3 : entries.length > 0) && editing === null) && (
-        <div className="mx-auto mb-4 max-w-2xl">
-          <CollapsibleSearch label="voci del diario" forceOpen={Boolean(query)}><label className="relative block w-full max-w-md flex-1">
+      {heading && (
+        <div className="mx-auto mb-2 max-w-2xl">
+          <SearchFilterHeading
+            label={heading}
+            align="center"
+            forceOpen={Boolean(query)}
+            filterActive={hasActiveFilters}
+            hideTools={editing !== null}
+            heading={
+              <h2 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">{heading}</h2>
+            }
+            search={
+              <label className="relative block w-full flex-1">
             <Search size={16} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#9a9a9a]" />
             <input
               type="search"
@@ -1570,8 +1584,10 @@ function EntrySection({
               onChange={(e) => setQuery(e.target.value)}
               className="w-full rounded-[3px] border border-[#d9d9d9] bg-white py-2 pr-3 pl-9 text-[15px] outline-none placeholder:text-[#9a9a9a] focus:border-[#b42318]"
             />
-          </label>
-          <FilterPanel label="voci del diario" active={hasActiveFilters}><div className="flex flex-wrap items-center justify-center gap-2">
+              </label>
+            }
+            filters={
+              <div className="flex flex-wrap items-center justify-center gap-2">
               {kind === "lore" && (
                 <>
                   <label className="flex items-center gap-1.5 text-[13.5px] font-semibold">
@@ -1678,7 +1694,11 @@ function EntrySection({
                   Azzera filtri
                 </button>
               )}
-            </div></FilterPanel></CollapsibleSearch>
+              </div>
+            }
+          />
+          {intro && <p className="mx-auto mt-1 max-w-md text-center text-[14px] text-[#6b6b6b]">{intro}</p>}
+          <Ornament />
           <p className="mt-1 text-center text-[13px] text-[#6b6b6b]" role="status">
             {visibleEntries.length} {visibleEntries.length === 1 ? "voce" : "voci"}
             {visibleEntries.length !== entries.length ? ` su ${entries.length}` : ""}
@@ -2291,7 +2311,7 @@ function NotesPage({
   const [tab, setTab] = useState<"note" | "schizzi">("note");
   return (
     <div>
-      <ChapterHeading title="Note e schizzi" intro="Appunti liberi e disegni a mano: mappe, simboli, idee." />
+      {tab === "schizzi" && <ChapterHeading title="Note e schizzi" intro="Appunti liberi e disegni a mano: mappe, simboli, idee." />}
       <div className="mb-5 flex justify-center gap-1.5" role="group" aria-label="Note scritte o schizzi">
         <button
           type="button"
@@ -2317,6 +2337,8 @@ function NotesPage({
       {tab === "note" ? (
         <EntrySection
           kind="note"
+          heading="Note scritte"
+          intro="Appunti liberi: indizi, nomi e idee da non perdere tra una sessione e l'altra."
           emptyTitle="Nessuna nota ancora"
           emptyText="Scrivi qui idee, indizi, nomi da ricordare e tutto ciò che non deve andare perduto tra una sessione e l'altra."
           addLabel="Scrivi la prima nota"

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Bookmark, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Search } from "lucide-react";
-import { CollapsibleSearch, FilterPanel, type Character } from "./editable";
+import { SearchFilterHeading, type Character } from "./editable";
 import { PALADIN_SPELLS, progressionFor, signed, unlockAt } from "./paladin";
 import { searchSrd, type SrdSearchIndex } from "./srd-search";
 
@@ -314,45 +314,51 @@ export function ManualPage({
   return (
     <div>
       <div className="text-center">
-        <h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>
+        <SearchFilterHeading
+          label="manuale"
+          align="center"
+          forceOpen={Boolean(query)}
+          filterActive={showSrd || showIndex}
+          className="mx-auto max-w-xl text-left"
+          heading={<h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>}
+          search={
+            <form
+              className="w-full flex-1"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const first = srdSearch?.results[0];
+                if (first) goToSrdPage(first.page);
+              }}
+            >
+              <label className="relative block">
+                <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#555]" />
+                <input
+                  type="search"
+                  aria-label="Cerca nel testo dell'SRD, nell'indice, nelle regole rapide e negli incantesimi da paladino"
+                  placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…"
+                  value={query}
+                  maxLength={80}
+                  onChange={(e) => setQuery(e.target.value.slice(0, 80))}
+                  className="h-11 w-full border border-[#999] bg-white pr-2 pl-9 text-[16px] text-[#242424] outline-none placeholder:text-[#555] focus:border-[#b42318]"
+                />
+              </label>
+            </form>
+          }
+          filters={
+            <div className="flex flex-wrap gap-2">
+              <button type="button" aria-pressed={showSrd} onClick={() => setShowSrd((v) => !v)} className="min-h-10 border border-[#ccc] bg-white px-3 py-1.5 text-[13px] font-bold">{showSrd ? "Nascondi" : "Mostra"} SRD 5.2.1</button>
+              <button type="button" aria-pressed={showIndex} onClick={() => setShowIndex((v) => !v)} className="min-h-10 border border-[#ccc] bg-white px-3 py-1.5 text-[13px] font-bold">{showIndex ? "Nascondi" : "Mostra"} indice capitoli</button>
+            </div>
+          }
+        />
         <p className="mx-auto mt-1 max-w-lg text-[14.5px] text-[#444]">
-          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v67</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
+          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v68</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
           da leggere qui dentro come testo, pagina per pagina, o aprire in PDF ufficiale a tutto schermo. Irath è al livello{" "}
           {character.level}: CD incantesimi {character.spellSaveDc}, attacco con incantesimo{" "}
           {signed(character.spellAttackBonus)}, {row.prepared} incantesimi preparabili, slot{" "}
           {row.slots.filter((s) => s > 0).join(" / ")}.
         </p>
       </div>
-
-      <div className="mx-auto mt-4 max-w-xl text-left"><CollapsibleSearch label="manuale" forceOpen={Boolean(query)}>
-      <form
-        className="w-full max-w-xl flex-1"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const first = srdSearch?.results[0];
-          if (first) goToSrdPage(first.page);
-        }}
-      >
-        <label className="relative block">
-          <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#555]" />
-          <input
-            type="search"
-            aria-label="Cerca nel testo dell'SRD, nell'indice, nelle regole rapide e negli incantesimi da paladino"
-            placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…"
-            value={query}
-            maxLength={80}
-            onChange={(e) => setQuery(e.target.value.slice(0, 80))}
-            className="h-11 w-full border border-[#999] bg-white pr-2 pl-9 text-[16px] text-[#242424] outline-none placeholder:text-[#555] focus:border-[#b42318]"
-          />
-        </label>
-      </form>
-      <FilterPanel label="manuale" active={showSrd || showIndex}>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" aria-pressed={showSrd} onClick={() => setShowSrd((v) => !v)} className="min-h-10 border border-[#ccc] bg-white px-3 py-1.5 text-[13px] font-bold">{showSrd ? "Nascondi" : "Mostra"} SRD 5.2.1</button>
-          <button type="button" aria-pressed={showIndex} onClick={() => setShowIndex((v) => !v)} className="min-h-10 border border-[#ccc] bg-white px-3 py-1.5 text-[13px] font-bold">{showIndex ? "Nascondi" : "Mostra"} indice capitoli</button>
-        </div>
-      </FilterPanel></CollapsibleSearch></div>
-
 
       <section aria-label="Manuale del Giocatore 2024" className="mx-auto mt-5 max-w-xl text-left">
         <h2 className="ddb-cond text-[15px] font-bold tracking-[0.06em] uppercase">Manuale del Giocatore 2024</h2>
