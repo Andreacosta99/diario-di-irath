@@ -5908,6 +5908,73 @@ function srdSearchResultsHtml() {
   }
   return h + "</div>";
 }
+
+/* ---------- Manuale del Giocatore 2024 (copia Drive di Andrea) ----------
+   Il PDF resta sul Drive di Andrea: qui c'e solo l'indice parola->pagine,
+   nessun estratto di testo. Lettura a tutto schermo su Drive alla pagina. */
+const PHB_DRIVE_URL = "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view";
+const PHB_CHAPTERS = [
+  { name: "Capitolo 1 · Giocare a D&D", page: 10 },
+  { name: "Capitolo 2 · Creazione del personaggio", page: 36 },
+  { name: "Capitolo 3 · Classi (Paladino a pag. 134)", page: 52 },
+  { name: "Capitolo 4 · Origini del personaggio", page: 180 },
+  { name: "Capitolo 5 · Talenti", page: 202 },
+  { name: "Capitolo 6 · Equipaggiamento", page: 216 },
+  { name: "Capitolo 7 · Incantesimi", page: 238 },
+];
+function ensurePhbIndex() {
+  if (ui.phbIndex || ui.phbState === "loading" || ui.phbState === "error") return;
+  ui.phbState = "loading";
+  fetch("indice-manuale.json").then((r) => { if (!r.ok) throw new Error("indice"); return r.json(); })
+    .then((data) => { ui.phbIndex = data; ui.phbState = "ready"; render(); })
+    .catch(() => { ui.phbState = "error"; render(); });
+}
+function searchPhb(query) {
+  const data = ui.phbIndex;
+  if (!data) return null;
+  const terms = Array.from(new Set(normalizeSearchText(query).split(" ").filter((t) => t.length >= 3))).slice(0, 8);
+  if (!terms.length) return { results: [], total: 0 };
+  let pages = null;
+  for (const term of terms) {
+    const found = new Set();
+    for (const word of Object.keys(data.index)) {
+      if (word === term || word.startsWith(term)) data.index[word].forEach((pg) => found.add(pg));
+    }
+    pages = pages === null ? found : new Set(Array.from(pages).filter((pg) => found.has(pg)));
+    if (!pages.size) break;
+  }
+  const sorted = Array.from(pages || []).sort((a, b) => a - b);
+  return { total: sorted.length, results: sorted.slice(0, 20).map((page) => ({
+    page, title: String((data.titles || [])[page - 1] || "").replace(/\s+/g, " ").trim().slice(0, 70),
+  })) };
+}
+function phbSectionHtml() {
+  const query = ui.manualQueryApplied.trim();
+  let h = '<section aria-label="Manuale del Giocatore 2024"><h2 class="section-title">Manuale del Giocatore 2024</h2>' +
+    '<p class="small muted" style="margin:4px 0 8px">Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo gia alla pagina giusta.</p>' +
+    '<div class="manual-actions"><a class="btn btn-red" href="' + PHB_DRIVE_URL + '" target="_blank" rel="noreferrer">' +
+    icon("book", 15) + " Leggi a tutto schermo</a></div>" +
+    '<div class="bookmarks">' + PHB_CHAPTERS.map((ch) =>
+      '<a class="bookmark" href="' + PHB_DRIVE_URL + "#page=" + ch.page + '" target="_blank" rel="noreferrer">' +
+      esc(ch.name) + '<span class="p">pag. ' + ch.page + "</span></a>").join("") + "</div>";
+  if (query.length >= 3) {
+    ensurePhbIndex();
+    const found = searchPhb(query);
+    h += '<div class="srd-results" aria-label="Risultati nel Manuale del Giocatore 2024">';
+    if (!found) h += '<p role="status">' + (ui.phbState === "error"
+      ? "Indice del manuale non caricato: riprova tra un attimo." : "Carico l'indice del manuale…") + "</p>";
+    else if (!found.results.length) h += '<p role="status">Nessuna pagina del Manuale del Giocatore contiene «' + esc(shortManualQuery()) + "».</p>";
+    else h += '<p role="status">«' + esc(shortManualQuery()) + "» compare in " + found.total +
+      ' pagine del Manuale del Giocatore: tocca per leggere su Drive.</p><ul>' +
+      found.results.map((r) =>
+        '<li><a class="srd-result" href="' + PHB_DRIVE_URL + "#page=" + r.page + '" target="_blank" rel="noreferrer" ' +
+        'aria-label="Apri pagina ' + r.page + ' del Manuale del Giocatore su Drive">' +
+        '<span class="pg">Pag. ' + r.page + '</span><span class="ctx"><span class="t">' +
+        esc(r.title || "Manuale del Giocatore 2024") + "</span></span></a></li>").join("") + "</ul>";
+    h += "</div>";
+  }
+  return h + "</section>";
+}
 function manualPage() {
   const c = C();
   const prog = progressionFor(c.level);
@@ -5929,7 +5996,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="manual-intro">Fonte principale: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "il file che hai caricato tu. Qui sotto trovi il visore completo, i segnalibri rapidi, l'indice per capitoli, " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
     "<strong>Manuale del Giocatore 2024</strong> nel tuo Google Drive.</p>" +
@@ -5954,7 +6021,7 @@ function manualPage() {
     (q ? '<p class="count" role="status">' + matchingChapters.length + " capitoli, " +
       matchingSections.reduce((n, s) => n + s.entries.length, 0) + " regole, " + matchingSpells.length +
       " incantesimi per «" + esc(shortManualQuery()) + "» nelle sezioni qui sotto.</p>" : "") +
-    "</div>" + srdSearchResultsHtml() +
+    "</div>" + phbSectionHtml() + srdSearchResultsHtml() +
     '<section aria-label="Segnalibri rapidi dell\'SRD"><h2 class="section-title">Segnalibri rapidi</h2>' +
     '<div class="bookmarks">' +
     SRD_BOOKMARKS.map((b) =>
@@ -6223,7 +6290,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v49</p></div>';
+    "</section>" + '<p class="dice-version">Versione v50</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7820,13 +7887,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v49")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v50")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v49", "1");
+    sessionStorage.setItem("sw-reloaded-v50", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=49", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=50", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

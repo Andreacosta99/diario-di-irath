@@ -861,3 +861,13 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Etichetta «Versione v49», asset app-v49.js/styles-v49.css, cache diario-irath-v49.
 - File da ricaricare: index.html, app-v49.js, styles-v49.css, app.js, styles.css, sw.js, README.md, app-source/; mai dati/backup.json.
 - Controllo Andrea: link ?v=49 → Dadi → «Versione v49», una forma per tipo → etichette D centrate sotto le sagome, pagina intera.
+
+## Round v50 — Manuale del Giocatore 2024 dal Drive di Andrea (2026-12-30)
+
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0124-v49-pre-manuale-phb/`.
+- Manuale scaricato dal Drive di Andrea (390 pagine, 256 MB) in `workspace/dnd-irath/manuale-drive/`; PDF NON caricato nella repo pubblica. Lettura a tutto schermo apre la copia Drive di Andrea con ancora `#page=N`.
+- Indice di ricerca `indice-manuale.json` (472 KB, parola->pagine + titoli pagina, nessun estratto di testo) nel progetto web e nello Space (import pigro alla prima ricerca).
+- Pagina Manuale entrambe copie: PHB 2024 principale con pulsante Leggi a tutto schermo, segnalibri capitoli (pagg. 10/36/52/180/202/216/238), ricerca multi-parola con normalizzazione accenti e intersezione pagine, risultati pagina+titolo con click su Drive alla pagina; SRD riferimento secondario.
+- Etichetta «Versione v50», asset app-v50.js/styles-v50.css, cache diario-irath-v50.
+- File da ricaricare: index.html, app-v50.js, styles-v50.css, app.js, styles.css, sw.js, indice-manuale.json, README.md, app-source/; mai dati/backup.json né il PDF del manuale.
+- Controllo Andrea: link ?v=50 → Manuale → cerca «paladino» → risultati con pagine, tocca uno e si apre il tuo Drive alla pagina giusta.

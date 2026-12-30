@@ -1,11 +1,47 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Bookmark, ChevronDown, ExternalLink, Search } from "lucide-react";
 import { PdfViewer } from "@hatch/space-sdk/pdf";
 import type { Character } from "./editable";
 import { PALADIN_SPELLS, progressionFor, signed, unlockAt } from "./paladin";
+import { searchSrd, type SrdSearchIndex } from "./srd-search";
 import srdPdfUrl from "./assets/IT_SRD_CC_v5.2.1.pdf";
 
-/** Manuale del Giocatore 2024 di Andrea su Drive (URL fornito da lui, riferimento secondario). */
+/** Manuale del Giocatore 2024 di Andrea su Drive: manuale principale.
+ * Il PDF resta sul suo Drive; qui c'e solo l'indice parola->pagine. */
+export const PHB_DRIVE_URL =
+  "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view";
+const PHB_CHAPTERS: { name: string; page: number }[] = [
+  { name: "Capitolo 1 · Giocare a D&D", page: 10 },
+  { name: "Capitolo 2 · Creazione del personaggio", page: 36 },
+  { name: "Capitolo 3 · Classi (Paladino a pag. 134)", page: 52 },
+  { name: "Capitolo 4 · Origini del personaggio", page: 180 },
+  { name: "Capitolo 5 · Talenti", page: 202 },
+  { name: "Capitolo 6 · Equipaggiamento", page: 216 },
+  { name: "Capitolo 7 · Incantesimi", page: 238 },
+];
+type PhbIndex = { pages: number; index: Record<string, number[]>; titles: string[] };
+function normalizePhb(value: string): string {
+  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+function searchPhb(data: PhbIndex, query: string) {
+  const terms = Array.from(new Set(normalizePhb(query).split(" ").filter((t) => t.length >= 3))).slice(0, 8);
+  if (!terms.length) return { total: 0, results: [] as { page: number; title: string }[] };
+  let pages: Set<number> | null = null;
+  for (const term of terms) {
+    const found = new Set<number>();
+    for (const word of Object.keys(data.index)) {
+      if (word === term || word.startsWith(term)) (data.index[word] as number[] | undefined)?.forEach((pg) => found.add(pg));
+    }
+    const current: Set<number> = pages ?? new Set<number>();
+    pages = pages === null ? found : new Set<number>(Array.from(current).filter((pg) => found.has(pg)));
+    if (!pages.size) break;
+  }
+  const sorted = Array.from(pages ?? []).sort((a, b) => a - b);
+  return { total: sorted.length, results: sorted.slice(0, 20).map((page) => ({
+    page, title: String(data.titles[page - 1] ?? "").replace(/\s+/g, " ").trim().slice(0, 70),
+  })) };
+}
 export const MANUAL_DRIVE_URL =
   "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/view?usp=drivesdk";
 
@@ -116,7 +152,7 @@ const SECTIONS: ManualSection[] = [
     intro: "Cosa si recupera e quando, per Irath.",
     items: [
       { name: "Riposo breve (1 ora)", text: "Puoi spendere Dadi Vita (1d10 + modificatore di Costituzione ciascuno) per recuperare PF. Irath recupera anche 1 uso di Incanalare Divinità e le cariche da riposo breve (Rancore di Shurruth)." },
-      { name: "Riposo lungo (8 ore)", text: "PF al massimo, PF temporanei a zero, tutti gli slot incantesimo, Imposizione delle Mani, Incanalare Divinità, soffio, Punizione gratuita e cariche degli oggetti magici ripristinati; recuperi i Dadi Vita spesi. In scheda usa il pulsante Riposo lungo." },
+      { name: "Riposo lungo (8 ore)", text: "PF al massimo, PF temporanei a zero, tutti gli slot incantesimo, Imposizione delle Mani, Incanalare Divinità, soffio, Punizione gratuita e cariche degli oggetti magici ripristinati; recuperi i Dadi Vita spesi. In scheda lo trovi nella tab Riposi." },
       { name: "PF temporanei", text: "Assorbono i danni prima dei PF veri; non si sommano tra loro (tieni il valore più alto) e non guariscono." },
       { name: "A 0 PF: tiri contro morte", text: "All'inizio di ogni tuo turno tira 1d20 senza bonus: 10+ è un successo, sotto 10 un fallimento. 3 successi: stabile. 3 fallimenti: morto. 20 naturale: torni a 1 PF. 1 naturale: due fallimenti. Subire danni a 0 PF è un fallimento (due se critico). I pallini Successi/Fallimenti sono nel box Punti Ferita della scheda." },
       { name: "Danni massicci", text: "Se un colpo ti porta a 0 PF e i danni restanti eguagliano o superano i tuoi PF massimi, muori sul colpo." },
@@ -159,17 +195,53 @@ export function ManualPage({
   onGoProgression: () => void;
 }) {
   const [query, setQuery] = useState("");
+  // Ricerca con debounce: digitando in fretta o con query lunghe la pagina
+  // non ricalcola a ogni lettera (niente freeze né salti di layout).
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+  const shownQuery =
+    debouncedQuery.trim().length > 42
+      ? `${debouncedQuery.trim().slice(0, 42)}…`
+      : debouncedQuery.trim();
   const [openId, setOpenId] = useState<string | null>("azioni");
   const [showViewer, setShowViewer] = useState(false);
   const [srdPage, setSrdPage] = useState(14);
   const [pageInput, setPageInput] = useState("14");
   const [showIndex, setShowIndex] = useState(false);
+  const [searchIndex, setSearchIndex] = useState<SrdSearchIndex | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const [phbIndex, setPhbIndex] = useState<PhbIndex | null>(null);
+  const [phbState, setPhbState] = useState<"idle" | "loading" | "error">("idle");
+  useEffect(() => {
+    if (debouncedQuery.trim().length < 3 || phbIndex || phbState !== "idle") return;
+    setPhbState("loading");
+    import("./indice-manuale.json")
+      .then((mod) => setPhbIndex(mod.default as PhbIndex))
+      .catch(() => setPhbState("error"));
+  }, [debouncedQuery, phbIndex, phbState]);
+  const phbSearch = useMemo(
+    () => (phbIndex && debouncedQuery.trim().length >= 3 ? searchPhb(phbIndex, debouncedQuery) : null),
+    [phbIndex, debouncedQuery],
+  );
+  // Indice di ricerca nel testo SRD: caricato solo alla prima ricerca (file separato).
+  useEffect(() => {
+    if (debouncedQuery.trim().length < 3 || searchIndex || searchLoading || searchError) return;
+    setSearchLoading(true);
+    import("./srd-search-index")
+      .then((mod) => setSearchIndex(mod.SRD_SEARCH_INDEX))
+      .catch(() => setSearchError(true))
+      .finally(() => setSearchLoading(false));
+  }, [debouncedQuery, searchIndex, searchLoading, searchError]);
   const viewerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (showViewer) viewerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [showViewer, srdPage]);
   const row = progressionFor(character.level);
-  const q = query.trim().toLowerCase();
+  const q = debouncedQuery.trim().toLowerCase();
   const goToSrdPage = (page: number) => {
     const clamped = Math.min(SRD_TOTAL_PAGES, Math.max(1, Math.trunc(page) || 1));
     setSrdPage(clamped);
@@ -185,6 +257,13 @@ export function ManualPage({
       ? section.items.filter((item) => `${section.title} ${item.name} ${item.text}`.toLowerCase().includes(q))
       : section.items,
   })).filter((section) => section.items.length > 0);
+  const srdSearch = useMemo(
+    () =>
+      searchIndex && debouncedQuery.trim().length >= 3
+        ? searchSrd(searchIndex, debouncedQuery, SRD_CHAPTERS, SRD_BOOKMARKS)
+        : null,
+    [searchIndex, debouncedQuery],
+  );
   const visibleSpells = PALADIN_SPELLS.filter(
     (spell) => !q || `${spell.name} ${spell.school} ${spell.summary}`.toLowerCase().includes(q),
   );
@@ -194,7 +273,7 @@ export function ManualPage({
       <div className="text-center">
         <h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>
         <p className="mx-auto mt-1 max-w-lg text-[14.5px] text-[#444]">
-          Manuale consultabile principale: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
+          Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
           da leggere qui dentro o aprire a tutto schermo, fuori dalla scheda. Irath è al livello{" "}
           {character.level}: CD incantesimi {character.spellSaveDc}, attacco con incantesimo{" "}
           {signed(character.spellAttackBonus)}, {row.prepared} incantesimi preparabili, slot{" "}
@@ -202,6 +281,123 @@ export function ManualPage({
         </p>
       </div>
 
+      <form
+        className="mx-auto mt-4 max-w-xl"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const first = srdSearch?.results[0];
+          if (first) goToSrdPage(first.page);
+        }}
+      >
+        <label className="relative block">
+          <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#555]" />
+          <input
+            type="search"
+            aria-label="Cerca nel testo dell'SRD, nell'indice, nelle regole rapide e negli incantesimi da paladino"
+            placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…"
+            value={query}
+            maxLength={80}
+            onChange={(e) => setQuery(e.target.value.slice(0, 80))}
+            className="h-11 w-full border border-[#999] bg-white pr-2 pl-9 text-[16px] text-[#242424] outline-none placeholder:text-[#555] focus:border-[#b42318]"
+          />
+        </label>
+      </form>
+
+
+      <section aria-label="Manuale del Giocatore 2024" className="mx-auto mt-5 max-w-xl text-left">
+        <h2 className="ddb-cond text-[15px] font-bold tracking-[0.06em] uppercase">Manuale del Giocatore 2024</h2>
+        <p className="mt-1 text-[13.5px] text-[#555]">
+          Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo già alla pagina giusta.
+        </p>
+        <a href={PHB_DRIVE_URL} target="_blank" rel="noreferrer"
+          className="ddb-cond mt-2 inline-flex min-h-11 items-center gap-2 bg-[#b42318] px-5 py-2 text-[12.5px] font-bold tracking-[0.06em] text-white uppercase">
+          <BookOpen size={17} aria-hidden /> Leggi a tutto schermo
+        </a>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {PHB_CHAPTERS.map((ch) => (
+            <a key={ch.page} href={`${PHB_DRIVE_URL}#page=${ch.page}`} target="_blank" rel="noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 border border-[#dedede] bg-white px-2.5 py-1 text-[13px] font-semibold text-[#242424] hover:border-[#b42318]">
+              <Bookmark size={13} aria-hidden className="text-[#b42318]" /> {ch.name}
+              <span className="text-[#8f1d14]">pag. {ch.page}</span>
+            </a>
+          ))}
+        </div>
+        {debouncedQuery.trim().length >= 3 && (
+          <div aria-label="Risultati nel Manuale del Giocatore 2024" className="mt-2 border border-[#dedede] bg-white">
+            <p className="border-b border-[#e7e7e7] px-3 py-2 text-[13.5px] font-semibold text-[#444]" role="status">
+              {!phbSearch
+                ? phbState === "error" ? "Indice del manuale non caricato: riprova tra un attimo." : "Carico l'indice del manuale…"
+                : phbSearch.results.length > 0
+                  ? `«${shownQuery}» compare in ${phbSearch.total} pagine del Manuale del Giocatore: tocca per leggere su Drive.`
+                  : `Nessuna pagina del Manuale del Giocatore contiene «${shownQuery}».`}
+            </p>
+            {phbSearch && phbSearch.results.length > 0 && (
+              <ul>
+                {phbSearch.results.map((r) => (
+                  <li key={r.page} className="border-b border-[#f0f0f0] last:border-b-0">
+                    <a href={`${PHB_DRIVE_URL}#page=${r.page}`} target="_blank" rel="noreferrer"
+                      aria-label={`Apri pagina ${r.page} del Manuale del Giocatore su Drive`}
+                      className="flex min-h-11 items-center gap-3 px-3 py-1.5 hover:bg-[#fdf6f5]">
+                      <span className="shrink-0 text-[14px] font-bold whitespace-nowrap text-[#b42318]">Pag. {r.page}</span>
+                      <span className="min-w-0 truncate text-[14.5px] font-semibold">{r.title || "Manuale del Giocatore 2024"}</span>
+                      <ExternalLink size={15} aria-hidden className="ml-auto shrink-0 text-[#8f1d14]" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
+      <div className="mx-auto max-w-xl text-left">        {debouncedQuery.trim().length >= 3 && (
+          <div aria-label="Risultati della ricerca nell'SRD" className="mt-2 border border-[#dedede] bg-white text-left">
+            <p className="border-b border-[#e7e7e7] px-3 py-2 text-[13.5px] font-semibold text-[#444]" role="status">
+              {searchLoading
+                ? "Carico l'indice di ricerca dell'SRD…"
+                : searchError
+                  ? "Indice di ricerca non caricato: riprova, oppure usa segnalibri e indice dei capitoli qui sotto."
+                  : srdSearch && srdSearch.results.length > 0
+                    ? `«${shownQuery}» compare in ${srdSearch.totalPages} pagine dell'SRD: tocca un risultato per aprirlo nel visore.`
+                    : `Nessuna pagina dell'SRD contiene «${shownQuery}».`}
+            </p>
+            {srdSearch && srdSearch.results.length > 0 && (
+              <ul>
+                {srdSearch.results.map((result) => (
+                  <li key={result.page} className="flex items-stretch border-b border-[#f0f0f0] last:border-b-0">
+                    <button
+                      type="button"
+                      aria-label={`Apri pagina ${result.page} dell'SRD nel visore: ${result.context}`}
+                      onClick={() => goToSrdPage(result.page)}
+                      className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-left hover:bg-[#fdf6f5]"
+                    >
+                      <span className="shrink-0 text-[14px] font-bold whitespace-nowrap text-[#b42318]">
+                        Pag. {result.page}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[14.5px] font-semibold">{result.context || "SRD 5.2.1"}</span>
+                        <span className="block text-[12.5px] text-[#555]">
+                          {result.matched.length > 0
+                            ? `Contiene: ${result.matched.join(", ")}`
+                            : "Capitolo o segnalibro corrispondente"}
+                        </span>
+                      </span>
+                    </button>
+                    <a
+                      href={`${SRD_PDF_URL}#page=${result.page}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Apri pagina ${result.page} dell'SRD a tutto schermo`}
+                      className="flex shrink-0 items-center px-2.5 text-[#8f1d14] hover:bg-[#fdf6f5]"
+                    >
+                      <ExternalLink size={15} aria-hidden />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         <button
           type="button"
@@ -292,14 +488,14 @@ export function ManualPage({
             >
               Vai alla pagina
             </button>
-            {query.trim() && (
+            {debouncedQuery.trim() && (
               <a
-                href={`${SRD_PDF_URL}#search=${encodeURIComponent(query.trim())}`}
+                href={`${SRD_PDF_URL}#search=${encodeURIComponent(debouncedQuery.trim())}`}
                 target="_blank"
                 rel="noreferrer"
                 className="ddb-cond inline-flex min-h-10 items-center gap-1.5 border border-[#999] px-4 py-1.5 text-[12px] font-bold tracking-wide uppercase hover:border-[#b42318] hover:text-[#b42318]"
               >
-                Cerca «{query.trim()}» nel PDF
+                Cerca «{shownQuery}» nel PDF
                 <ExternalLink size={14} aria-hidden />
               </a>
             )}
@@ -322,9 +518,9 @@ export function ManualPage({
             className="max-h-[78dvh] overflow-auto"
           />
           <p className="border-t border-[#e7e7e7] px-3 py-2 text-[13.5px] text-[#444]">
-            Per cercare una parola in tutto il testo, scrivila nella ricerca qui sotto e usa
-            «Cerca nel PDF»: si apre il visore a tutto schermo già sulla parola. I segnalibri e
-            l'indice portano invece direttamente alla pagina giusta qui dentro.
+            La barra di ricerca in alto cerca in tutto il testo dell'SRD e i risultati aprono
+            la pagina giusta qui dentro; «Cerca nel PDF» apre invece il visore a tutto schermo
+            già sulla parola. Segnalibri e indice dei capitoli restano come prima.
           </p>
         </div>
       )}
@@ -372,18 +568,6 @@ export function ManualPage({
           </ul>
         )}
       </section>
-
-      <label className="relative mx-auto mt-5 block max-w-xl">
-        <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#555]" />
-        <input
-          type="search"
-          aria-label="Cerca nell'indice dell'SRD, nelle regole rapide e negli incantesimi da paladino"
-          placeholder="Cerca un capitolo, una regola o un incantesimo (es. prono, riposo)…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="h-11 w-full border border-[#999] bg-white pr-2 pl-9 text-[16px] text-[#242424] outline-none placeholder:text-[#555] focus:border-[#b42318]"
-        />
-      </label>
 
       <div className="mt-4 space-y-2.5">
         {visibleSections.map((section) => {
@@ -467,7 +651,7 @@ export function ManualPage({
 
         {visibleSections.length === 0 && visibleSpells.length === 0 && (
           <p className="py-6 text-center text-[15px] text-[#444]">
-            Nessuna regola o incantesimo corrisponde a «{query.trim()}».
+            Nessuna regola o incantesimo corrisponde a «{shownQuery}».
           </p>
         )}
       </div>
