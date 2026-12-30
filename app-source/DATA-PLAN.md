@@ -821,3 +821,10 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Alert del tiro anche in sezione Dadi (pool e rapidi): stesso stile scheda, formula/scomposizione/modificatore/totale/critico, sopra i dadi, chiudibile.
 - Entrambe copie, cache `diario-irath-v44`, node --check OK. Probe: pool totale 58 con sagome; alert 1d20 visibile in basso (bbox y837/900).
 - File da ricaricare: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js`, mai `dati/backup.json`). Controllo Andrea: `?v=44` da tablet.
+
+## Round v45 — pattern più piccolo e tenue, layout risultati (2026-12-30)
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0052-v44-pre-pattern-piccolo-layout/`.
+- Pattern ridotto ~26% (fit ×0.74), segmenti più sottili, alpha 0.72 semitrasparente; numero bianco pieno dominante.
+- Numeri risultati centrati otticamente per sagoma (offset d4/d10/d12), sagome allineate in basso, label allineate, spaziatura uniforme, riga centrata.
+- Entrambe copie, cache `diario-irath-v45`, node --check OK. Probe pool: dadi dentro pagina senza taglio a destra, totale 94, chip centrati, alert visibile.
+- File da ricaricare: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js`, mai `dati/backup.json`). Controllo Andrea: `?v=45` da tablet.

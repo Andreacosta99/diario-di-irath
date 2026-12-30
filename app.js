@@ -1149,18 +1149,18 @@ function drawScalePattern(ctx, size) {
   ctx.restore();
 }
 function drawDragonRelief(ctx, cell, seed, edgePts = [], sides = 20) {
-  const fit = sides === 12 ? 1 : sides === 6 ? 0.9 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.7;
+  const fit = (sides === 12 ? 1 : sides === 6 ? 0.9 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.7) * 0.74;
   const yStretch = sides === 8 || sides === 10 ? 1.22 : 1;
   const cx = cell * 0.5;
   const cy = cell * 0.54;
   const ringR = cell * 0.285 * fit;
-  const segR = cell * 0.098 * Math.max(fit, 0.78);
+  const segR = cell * 0.082 * Math.max(fit, 0.62);
   const draw = (fill, voidColor) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = cell * 0.07 * Math.max(fit, 0.78);
+    ctx.lineWidth = cell * 0.058 * Math.max(fit, 0.62);
     ctx.beginPath();
     ctx.ellipse(cx, cy, ringR, ringR * yStretch, 0, Math.PI * -0.42, Math.PI * 1.38);
     ctx.stroke();
@@ -1245,7 +1245,10 @@ function drawDragonRelief(ctx, cell, seed, edgePts = [], sides = 20) {
   white.addColorStop(0, "#ffffff");
   white.addColorStop(0.55, "#eef1f6");
   white.addColorStop(1, "#c3ccd9");
+  ctx.save();
+  ctx.globalAlpha = 0.72;
   draw(white, "#0a0a0c");
+  ctx.restore();
   ctx.restore();
 }
 function drawNumber(ctx, label, x, y, fontPx, angle = 0, mode = "mask") {
@@ -6173,7 +6176,7 @@ function dicePage(embedded) {
           const chipSides = result.pool
             ? result.pool.flatMap((g) => g.values.map(() => g.sides))[i] : result.sides;
           const discarded = result.discarded.includes(i);
-          return '<span class="die-shape' + (result.keptIndex === i ? " kept" : "") +
+          return '<span class="die-shape d' + chipSides + (result.keptIndex === i ? " kept" : "") +
           (discarded ? " discarded" : "") + '">' +
           dieShape(chipSides, 44, false) + '<span class="num">' + roll + "</span>" +
           '<span class="pool-chip-label">d' + chipSides + "</span></span>";

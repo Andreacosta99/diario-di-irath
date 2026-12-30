@@ -475,7 +475,7 @@ export function DicePage({
                 </p>
                 {nat20 && <p className="ddb-cond text-[14px] font-bold tracking-[0.08em] text-[#4c7a34] uppercase">20 naturale — critico!</p>}
                 {nat1 && <p className="ddb-cond text-[14px] font-bold tracking-[0.08em] text-[#b42318] uppercase">1 naturale!</p>}
-                <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                <p className="mt-2 flex flex-wrap items-end justify-center gap-x-2 gap-y-2">
                   {resultChips.map(({ value, sides }, i) => {
                     const discarded = result.mode !== "normale" && value !== result.kept[0];
                     const isNat = result.die === 20 && !discarded && (value === 20 || value === 1);
@@ -488,6 +488,7 @@ export function DicePage({
                         <span className="relative flex h-14 w-14 items-center justify-center">
                           {sides !== 0 && <DieShape die={sides} active={!discarded} size={56} showLabel={false} />}
                           <span
+                            style={{ transform: `translateY(${sides === 4 ? 7 : sides === 12 ? 3 : sides === 10 ? -2 : 0}px)` }}
                             className={`absolute text-[22px] leading-none font-bold ${
                               discarded
                                 ? "text-[#9a9a9a] line-through"

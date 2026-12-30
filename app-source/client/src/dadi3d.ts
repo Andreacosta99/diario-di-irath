@@ -367,19 +367,19 @@ function drawDragonRelief(
   void edgePts;
   // Pattern adattato alla forma (2026-12-30): anello grande e pulito,
   // pochi segmenti grossi; allungato a rombo su d8/d10, pieno su d12.
-  const fit = sides === 12 ? 1.0 : sides === 6 ? 0.90 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.70;
+  const fit = (sides === 12 ? 1.0 : sides === 6 ? 0.90 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.70) * 0.74;
   const yStretch = sides === 8 || sides === 10 ? 1.22 : 1;
   const cx = cell * 0.5;
   const cy = cell * 0.54;
   const ringR = cell * 0.285 * fit;
-  const segR = cell * 0.098 * Math.max(fit, 0.78);
+  const segR = cell * 0.082 * Math.max(fit, 0.62);
   const draw = (fill: string, voidColor: string) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     // Corpo ad anello: arco spesso che collega i segmenti.
-    ctx.lineWidth = cell * 0.070 * Math.max(fit, 0.78);
+    ctx.lineWidth = cell * 0.058 * Math.max(fit, 0.62);
     ctx.beginPath();
     ctx.ellipse(cx, cy, ringR, ringR * yStretch, 0, Math.PI * -0.42, Math.PI * 1.38);
     ctx.stroke();
@@ -470,7 +470,10 @@ function drawDragonRelief(
   white.addColorStop(0, "#ffffff");
   white.addColorStop(0.55, "#eef1f6");
   white.addColorStop(1, "#c3ccd9");
+  ctx.save();
+  ctx.globalAlpha = 0.72;
   draw(white as unknown as string, "#0a0a0c");
+  ctx.restore();
   ctx.restore();
 }
 function drawNumber(

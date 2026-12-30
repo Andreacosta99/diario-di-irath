@@ -1747,3 +1747,11 @@ button.damage-box:hover{border-color:var(--red);color:var(--red)}
 
 /* v44: risultati sempre leggibili sopra i dadi fermi */
 .dice-result{position:relative;z-index:30;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+
+/* v45: numeri risultati centrati otticamente, sagome allineate */
+.dice-shapes{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:8px}
+.die-shape .num{left:50%;transform:translateX(-50%);top:16px;line-height:1}
+.die-shape.d4 .num{top:24px}
+.die-shape.d12 .num{top:19px}
+.die-shape.d10 .num{top:14px}
+.pool-chip-label{text-align:center}
