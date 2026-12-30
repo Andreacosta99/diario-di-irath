@@ -812,3 +812,12 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Risultati stampati senza rettangoli/box/bordi: solo sagoma forma con numero dentro e label D sotto, sfondo trasparente (Space + web app).
 - Entrambe copie, cache `diario-irath-v43`, node --check OK. Probe desktop pool una forma per tipo: totale 54, chip sagoma, pattern visibile, dadi dentro pagina.
 - File da ricaricare: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js`, mai `dati/backup.json`). Controllo Andrea: `?v=43` da tablet.
+
+## Round v44 — pattern adattato, sagome, risultati e alert sempre visibili (2026-12-30)
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0044-v43-pre-pattern-adattato/`.
+- Pattern adattato per forma: pochi segmenti grossi (7 su triangoli, 9 altri), anello più grande, allungato a rombo su d8/d10, pieno su d12, velo centrale leggero.
+- Sagome risultati come veri dadi dall'alto: d4 triangolo con apice, d8 rombo allungato, d10 aquilone, d12 pentagono, d20/d100 esagono con triangolo interno; numero centrato, label sotto, niente rettangoli.
+- Risultati sempre leggibili: area risultati sopra overlay (z-30), dadi svaniscono dopo 1,8s a riposo.
+- Alert del tiro anche in sezione Dadi (pool e rapidi): stesso stile scheda, formula/scomposizione/modificatore/totale/critico, sopra i dadi, chiudibile.
+- Entrambe copie, cache `diario-irath-v44`, node --check OK. Probe: pool totale 58 con sagome; alert 1d20 visibile in basso (bbox y837/900).
+- File da ricaricare: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js`, mai `dati/backup.json`). Controllo Andrea: `?v=44` da tablet.

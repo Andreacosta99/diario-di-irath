@@ -1149,25 +1149,26 @@ function drawScalePattern(ctx, size) {
   ctx.restore();
 }
 function drawDragonRelief(ctx, cell, seed, edgePts = [], sides = 20) {
-  const fit = sides === 12 ? 0.92 : sides === 6 ? 0.8 : sides === 10 ? 0.74 : 0.6;
+  const fit = sides === 12 ? 1 : sides === 6 ? 0.9 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.7;
+  const yStretch = sides === 8 || sides === 10 ? 1.22 : 1;
   const cx = cell * 0.5;
   const cy = cell * 0.54;
   const ringR = cell * 0.285 * fit;
-  const segR = cell * 0.084 * Math.max(fit, 0.72);
+  const segR = cell * 0.098 * Math.max(fit, 0.78);
   const draw = (fill, voidColor) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = cell * 0.076 * Math.max(fit, 0.72);
+    ctx.lineWidth = cell * 0.07 * Math.max(fit, 0.78);
     ctx.beginPath();
-    ctx.arc(cx, cy, ringR, Math.PI * -0.42, Math.PI * 1.38);
+    ctx.ellipse(cx, cy, ringR, ringR * yStretch, 0, Math.PI * -0.42, Math.PI * 1.38);
     ctx.stroke();
-    const segs = 11;
+    const segs = sides === 4 || sides === 8 || sides === 20 ? 7 : 9;
     for (let i = 0;i < segs; i++) {
       const ang = Math.PI * (-0.38 + i / (segs - 1) * 1.76);
       const x = cx + Math.cos(ang) * ringR;
-      const y = cy + Math.sin(ang) * ringR;
+      const y = cy + Math.sin(ang) * ringR * yStretch;
       const ux = Math.cos(ang);
       const uy = Math.sin(ang);
       ctx.beginPath();
@@ -1189,7 +1190,7 @@ function drawDragonRelief(ctx, cell, seed, edgePts = [], sides = 20) {
       ctx.fill();
     }
     const hx = cell * 0.5;
-    const hy = cy - ringR - cell * 0.055 * fit;
+    const hy = cy - ringR * yStretch - cell * 0.045 * fit;
     ctx.beginPath();
     ctx.moveTo(hx - cell * 0.155 * fit, hy - cell * 0.055 * fit);
     ctx.lineTo(hx - cell * 0.105 * fit, hy - cell * 0.115 * fit);
@@ -1294,8 +1295,8 @@ function buildAtlas(geo) {
     drawScalePattern(ctx, cell);
     drawDragonRelief(ctx, cell, fi + geo.sides * 7, face.verts.map((vi) => faceUv(geo, face, vi)), geo.sides);
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
-    veil.addColorStop(0, "rgba(0,0,0,0.30)");
-    veil.addColorStop(0.62, "rgba(0,0,0,0.18)");
+    veil.addColorStop(0, "rgba(0,0,0,0.18)");
+    veil.addColorStop(0.62, "rgba(0,0,0,0.08)");
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, cell, cell);
@@ -2243,7 +2244,7 @@ function startRoll(specs, finish) {
           body.value = readValue(body);
         }
         resolved = true;
-        fadeStart = now + 3400;
+        fadeStart = now + 1800;
         if (active && active.bodies === bodies)
           active = null;
         finish(valuesOf(bodies, groupCount));
@@ -6073,8 +6074,8 @@ function dieShape(sides, size, filled) {
   let body = "";
   if (sides === 4) body = '<path d="M32 6 L56 50 H8 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M32 6 L32 50 M32 50 L8 50 M32 50 L56 50" fill="none" stroke="' + inner + '" stroke-width="1"/>';
   else if (sides === 6) body = '<rect x="10" y="10" width="44" height="44" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
-  else if (sides === 8) body = '<path d="M32 4 L56 32 L32 60 L8 32 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M8 32 H56" fill="none" stroke="' + inner + '" stroke-width="1"/>';
-  else if (sides === 10 || sides === 100) body = '<path d="M32 4 L54 24 L32 60 L10 24 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M10 24 H54 M32 4 L24 24 M32 4 L40 24" fill="none" stroke="' + inner + '" stroke-width="1"/>';
+  else if (sides === 8) body = '<path d="M32 2 L50 32 L32 62 L14 32 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M14 32 H50 M32 2 L26 32 L32 62 M32 2 L38 32 L32 62" fill="none" stroke="' + inner + '" stroke-width="1"/>';
+  else if (sides === 10) body = '<path d="M32 4 L54 24 L32 60 L10 24 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M10 24 H54 M32 4 L24 24 M32 4 L40 24" fill="none" stroke="' + inner + '" stroke-width="1"/>';
   else if (sides === 12) body = '<path d="M32 4 L55 20 L46 54 H18 L9 20 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
   else body = '<path d="M32 3 L56 17 V46 L32 61 L8 46 V17 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/><path d="M32 14 L47 24 L41 44 H23 L17 24 Z" fill="none" stroke="' + inner + '" stroke-width="1"/>';
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' + body + "</svg>";
@@ -6272,6 +6273,11 @@ function throwLaunch(specs, mod, mode, label) {
     };
     ui.diceRolling = false;
     ui.diceResult = entry;
+    ui.roll = {
+      label: entry.label,
+      formula: formula + (useMode !== "normale" ? ", tieni " + kept : ""),
+      diceValues: rolls, bonus: mod, total: entry.total,
+    };
     ui.diceHistory = [entry].concat(ui.diceHistory).slice(0, 60);
     render();
   });

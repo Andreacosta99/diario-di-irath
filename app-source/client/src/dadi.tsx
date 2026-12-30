@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Dices, Minus, Plus, Trash2 } from "lucide-react";
+import { Dices, Minus, Plus, Trash2, X } from "lucide-react";
 import type { Character } from "./editable";
 import {
   SKILLS,
@@ -61,8 +61,8 @@ function DieShape({ die, active, size = 64, showLabel = true }: { die: Die; acti
   const shapes: Record<Die, React.ReactNode> = {
     4: (
       <>
-        <polygon points="50,8 92,86 8,86" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
-        <polygon points="50,8 68,86 32,86" fill="none" stroke={inner} strokeWidth="2" />
+        <polygon points="50,6 94,88 6,88" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M50 6 L50 62 M50 62 L6 88 M50 62 L94 88" fill="none" stroke={inner} strokeWidth="2" />
       </>
     ),
     6: (
@@ -73,8 +73,8 @@ function DieShape({ die, active, size = 64, showLabel = true }: { die: Die; acti
     ),
     8: (
       <>
-        <polygon points="50,4 92,50 50,96 8,50" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
-        <path d="M8 50 H92 M50 4 L34 50 L50 96 M50 4 L66 50 L50 96" fill="none" stroke={inner} strokeWidth="2" />
+        <polygon points="50,2 84,50 50,98 16,50" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M16 50 H84 M50 2 L38 50 L50 98 M50 2 L62 50 L50 98" fill="none" stroke={inner} strokeWidth="2" />
       </>
     ),
     10: (
@@ -98,9 +98,9 @@ function DieShape({ die, active, size = 64, showLabel = true }: { die: Die; acti
     ),
     100: (
       <>
-        <polygon points="36,14 62,38 36,88 10,38" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
-        <polygon points="66,8 90,32 66,80 42,32" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
-        <path d="M42 32 H90 M66 8 L56 32 L66 80" fill="none" stroke={inner} strokeWidth="2" />
+        <polygon points="50,3 91,26 91,74 50,97 9,74 9,26" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" />
+        <polygon points="50,24 74,66 26,66" fill="none" stroke={inner} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M50 3 V24 M9 74 L26 66 M91 74 L74 66" stroke={inner} strokeWidth="2" />
       </>
     ),
   };
@@ -143,6 +143,7 @@ export function DicePage({
   const [result, setResult] = useState<RollResult | null>(null);
   const [history, setHistory] = useState<RollResult[]>([]);
   const [rolling, setRolling] = useState(false);
+  const [alertClosedFor, setAlertClosedFor] = useState("");
   const rollSeq = useRef(0);
 
   const poolSpecs = DICE.filter((d) => pool[d] > 0).map((d) => ({ sides: d, count: pool[d] }));
@@ -449,7 +450,7 @@ export function DicePage({
           {/* Unico risultato */}
           <div
             aria-live="polite"
-            className={`mt-2.5 rounded border px-3 py-2.5 text-center ${
+            className={`relative z-30 mt-2.5 rounded border px-3 py-2.5 text-center shadow-[0_2px_10px_rgba(0,0,0,0.18)] ${
               nat20
                 ? "border-[#7ba05b] bg-[#eef5e6]"
                 : nat1
@@ -621,6 +622,27 @@ export function DicePage({
           </section>
         </div>
       </div>
+      {result && !rolling && alertClosedFor !== result.time + result.label + result.total && (
+        <div role="status" className="sticky bottom-4 z-30 mx-auto mt-3 flex w-max max-w-[calc(100%-1rem)] items-center gap-3 rounded border border-[#b42318] bg-[#262626] px-4 py-2.5 text-white shadow-[0_6px_24px_rgba(0,0,0,.55)]">
+          <Dices size={20} aria-hidden className="shrink-0 text-[#e0655a]" />
+          <p className="min-w-0 text-[14px] break-words">
+            <span className="font-semibold">{result.label}</span>{" "}
+            <span className="text-[#bdbdbd]">
+              {result.pool
+                ? result.pool.map((g) => `${g.values.length}d${g.sides} (${g.values.join(", ")})`).join(" + ")
+                : `d${result.die} (${result.rolls.join(", ")})`}
+              {result.mode !== "normale" ? ` con ${result.mode}, tieni ${result.kept[0]}` : ""}
+              {result.modifier !== 0 ? ` ${signed(result.modifier)}` : ""} =
+            </span>{" "}
+            <span className="text-[20px] font-bold">{result.total}</span>
+            {nat20 && <span className="ml-1 font-semibold text-[#8fd18b]">Critico!</span>}
+            {nat1 && <span className="ml-1 font-semibold text-[#e0655a]">1 naturale</span>}
+          </p>
+          <button type="button" aria-label="Chiudi risultato del tiro" onClick={() => setAlertClosedFor(result.time + result.label + result.total)} className="flex h-8 w-8 shrink-0 items-center justify-center text-white">
+            <X size={16} aria-hidden />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

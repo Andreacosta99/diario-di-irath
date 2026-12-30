@@ -365,28 +365,30 @@ function drawDragonRelief(
   sides = 20,
 ) {
   void edgePts;
-  // Scala entro l'inraggio della faccia: triangoli piccoli, pentagono pieno.
-  const fit = sides === 12 ? 0.92 : sides === 6 ? 0.80 : sides === 10 ? 0.74 : 0.60;
+  // Pattern adattato alla forma (2026-12-30): anello grande e pulito,
+  // pochi segmenti grossi; allungato a rombo su d8/d10, pieno su d12.
+  const fit = sides === 12 ? 1.0 : sides === 6 ? 0.90 : sides === 10 ? 0.82 : sides === 8 ? 0.74 : 0.70;
+  const yStretch = sides === 8 || sides === 10 ? 1.22 : 1;
   const cx = cell * 0.5;
   const cy = cell * 0.54;
   const ringR = cell * 0.285 * fit;
-  const segR = cell * 0.084 * Math.max(fit, 0.72);
+  const segR = cell * 0.098 * Math.max(fit, 0.78);
   const draw = (fill: string, voidColor: string) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = fill;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     // Corpo ad anello: arco spesso che collega i segmenti.
-    ctx.lineWidth = cell * 0.076 * Math.max(fit, 0.72);
+    ctx.lineWidth = cell * 0.070 * Math.max(fit, 0.78);
     ctx.beginPath();
-    ctx.arc(cx, cy, ringR, Math.PI * -0.42, Math.PI * 1.38);
+    ctx.ellipse(cx, cy, ringR, ringR * yStretch, 0, Math.PI * -0.42, Math.PI * 1.38);
     ctx.stroke();
     // Segmenti circolari con punta esterna, vuoto interno e punto centrale.
-    const segs = 11;
+    const segs = sides === 4 || sides === 8 || sides === 20 ? 7 : 9;
     for (let i = 0; i < segs; i++) {
       const ang = Math.PI * (-0.38 + (i / (segs - 1)) * 1.76);
       const x = cx + Math.cos(ang) * ringR;
-      const y = cy + Math.sin(ang) * ringR;
+      const y = cy + Math.sin(ang) * ringR * yStretch;
       const ux = Math.cos(ang);
       const uy = Math.sin(ang);
       // Punta esterna.
@@ -413,7 +415,7 @@ function drawDragonRelief(
     }
     // Testa in alto: muso a sinistra con denti, cresta a punte, mascella.
     const hx = cell * 0.50;
-    const hy = cy - ringR - cell * 0.055 * fit;
+    const hy = cy - ringR * yStretch - cell * 0.045 * fit;
     ctx.beginPath();
     ctx.moveTo(hx - cell * 0.155 * fit, hy - cell * 0.055 * fit); // punta muso superiore
     ctx.lineTo(hx - cell * 0.105 * fit, hy - cell * 0.115 * fit); // fronte
@@ -540,8 +542,8 @@ function buildAtlas(geo: DieGeometry): Atlas {
     );
     // Velo scuro centrale: il numero resta leggibile sopra il drago.
     const veil = ctx.createRadialGradient(cell / 2, cell / 2, cell * 0.04, cell / 2, cell / 2, cell * 0.42);
-    veil.addColorStop(0, "rgba(0,0,0,0.30)");
-    veil.addColorStop(0.62, "rgba(0,0,0,0.18)");
+    veil.addColorStop(0, "rgba(0,0,0,0.18)");
+    veil.addColorStop(0.62, "rgba(0,0,0,0.08)");
     veil.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = veil;
     ctx.fillRect(0, 0, cell, cell);
@@ -1678,7 +1680,7 @@ function startRoll(specs: DiceSpec[], finish: (values: number[] | null) => void)
           body.value = readValue(body);
         }
         resolved = true;
-        fadeStart = now + 3400;
+        fadeStart = now + 1800;
         if (active && active.bodies === bodies) active = null;
         finish(valuesOf(bodies, groupCount));
       }
