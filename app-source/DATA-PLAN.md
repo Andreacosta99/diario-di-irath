@@ -929,3 +929,9 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - `storia-irath-dettagliata.md` locale aggiornata con le stesse integrazioni.
 - Podcast NON rigenerato/caricato in v56: lo genera il parent solo dal diario di Irath come prima e lo manda ad Andrea prima del caricamento.
 - Web v56: asset `app-v56.js`/`styles-v56.css`, cache `diario-irath-v56`, etichetta Versione v56; file v55 rimossi dal repo dopo pubblicazione; mai `dati/backup.json`, mai PDF Manuale.
+
+## Round v57 — Cenere fredda visibile anche con dati locali (2026-12-30)
+
+- Andrea non vedeva «la notte della cenere fredda» nella Storia: `storia.js` web aveva 0 occorrenze e la migrazione v56 dipendeva dai dati già presenti.
+- Backup completo v56 prima: `~/workspace/dnd-irath/rollback-2026-12-30-1148-v56-pre-cenere-fredda/`.
+- Correzioni: integrazioni incluse nei capitoli di `storia.js` e `server/src/storia-dettagliata.ts`, dossier nel seed `data.js`; migrazione client/server sempre attiva e idempotente per contenuto, inserisce capitoli/schede mancanti senza sovrascrivere modifiche di Andrea; web salva subito lo stato migrato nel browser. Asset/cache/etichetta v57, file v56 rimossi dopo pubblicazione. Podcast invariato, non caricato.
