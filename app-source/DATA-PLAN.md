@@ -777,3 +777,23 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Cache web `diario-irath-v39`, README aggiornato, `node --check` ok.
 - Verifica: desktop lancio 1d20 con ingrandimento del dado — silhouette continua senza buchi, faccia sopra 16 contornata in oro luminoso, numeri laterali 4/20/9/15 bianchi leggibili, draghi argento visibili sulle facce; telefono pagina Dadi intera senza tagli (forme, modificatore, modo, Lancia/Svuota visibili). Viewport tablet dedicato (768/820/1024) non disponibile nel probe: verificati breakpoint e protezioni minmax/box-sizing; conferma finale sul tablet di Andrea.
 - File da ricaricare su GitHub: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/` (mai `assets.js` né `dati/backup.json`). Controllo Andrea: link `?v=39` → Dadi, da tablet senza zoom.
+
+## Round v40 — dadi buggati, contorno nero, drago vero (2026-12-30)
+
+- Segnalazione Andrea con foto tablet: pool 1 per forma con d4 triangolo nero pieno, d6 lastra, d10 rombo piatto, un dado fuori a sinistra; chip risultato con rettangoli neri pieni non voluti; icone selettore nere piene. Poi: «non vedo il drago stampato sui dadi vedo delle linee puoi fare il drago?» con foto Wyrmgold.
+- Causa dadi piatti: il nucleo opaco aggiunto in v39 (scala 0,99, colore piatto) con polygon offset sulle facce texturizzate copriva le facce di d4/d6/d10 (inraggio piccolo). Correzione alla radice: facce intere senza rientro (inset 1), niente nucleo, niente polygon offset, spigoli appena accennati (alpha 0,16, colore caldo) — niente contorno nero, niente fessure.
+- Contenimento: margine pareti/spawn 1,16R → 1,42R, clamp a riposo 1,38R: la prospettiva ai bordi non fa più uscire il dado dalla pagina.
+- Drago bianco riconoscibile: silhouette piena dentro il cerchio utile della faccia (scala 0,88), testa cornuta con denti/occhio, grande ala membranosa con dita, corpo serpentino unico con contorno scuro, pinne dorsali, zampe con artigli, coda arricciata a freccia. Tolti tratti sugli spigoli e rotazioni a 90° (erano le «linee»), fondo scaglie quasi invisibile, velo centrale per il numero. Orientamento coerente (0/180°).
+- Chip risultato chiari: fondo bianco, bordo oro, valore scuro, sagoma del dado delineata + label D rossa 13px. Icone selettore solo contorno (bianco/rosa chiaro, bordo grigio/rosso). Web app: dieShape solo contorno, CSS chip chiaro.
+- Backup completo prima: `~/workspace/dnd-irath/rollback-2026-12-30-0010-v39-pre-drago-vero/`.
+- Cache web app: `diario-irath-v40`. File da ricaricare su GitHub: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/`. Mai `assets.js` né `dati/backup.json`.
+- Verifiche probe desktop: pool 1d4+1d6+1d8+1d10+1d12+1d20+1d100 in rotolamento — tutte forme solide 3D con numeri bianchi e drago argento, dentro la pagina; a riposo totale 90 con chip chiari D4…D100 e scomposizione. Singolo 1d20 = 16, chip chiaro. Audit pulito salvo font Google bloccati dal lockdown; nessun overflow mobile. Tablet reale e giudizio finale sul drago: conferma Andrea con link `?v=40`.
+
+## Round v41 — drago intero sulle facce triangolari (2026-12-30)
+
+- Verifica interna su v40: silhouette drago ancora potenzialmente tagliata su d4/d8/d20 e continuità spigoli disattivata (`k < 0`). Non pubblicata così.
+- Correzione: scala silhouette 0,72 (punto più lontano ala dist 0,525 dal centro → 0,378, dentro il cerchio utile ~0,40 di ogni faccia), tratti ispessiti per compensare; testa/corna, ala, artigli e coda interamente dentro l'area utile anche triangolare. Continuità spigoli riattivata con artigli pieni curvi che attraversano spigoli alterni e proseguono sulla faccia adiacente, niente linee/graffi.
+- Mantenuti fix v40: forme solide senza nucleo nero, chip/icone chiari senza contorno nero, contenimento 1,42R.
+- Backup prima: `~/workspace/dnd-irath/rollback-2026-12-30-0020-v40-pre-drago-intero/`. Cache web app `diario-irath-v41`, entrambe le copie aggiornate (motore rigenerato in app.js, node --check OK).
+- File da ricaricare su GitHub: `app.js`, `styles.css`, `sw.js`, `README.md`, `app-source/`. Mai `assets.js` né `dati/backup.json`.
+- Verifica probe desktop ingrandita: pool 1d4+1d6+1d8+1d10+1d12+1d20+1d100 in rotolamento, tutte forme solide, numeri bianchi, drago argento intero sulle facce con artigli sugli spigoli, dadi dentro la pagina. Audit pulito salvo font Google da lockdown, nessun overflow mobile. Controllo Andrea: link `?v=41` → Dadi, da tablet.

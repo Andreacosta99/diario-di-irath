@@ -54,10 +54,10 @@ function rollDie(die: Die): number {
 }
 
 /** Forma del dado disegnata in SVG: triangolo d4, quadrato d6, rombo d8… */
-function DieShape({ die, active, size = 64 }: { die: Die; active: boolean; size?: number }) {
-  const fill = active ? "#b42318" : "#2b2b2b";
-  const stroke = active ? "#8f1d14" : "#c9a24d";
-  const inner = active ? "rgba(255,255,255,.35)" : "rgba(201,162,77,.55)";
+function DieShape({ die, active, size = 64, showLabel = true }: { die: Die; active: boolean; size?: number; showLabel?: boolean }) {
+  const fill = active ? "#faf0ef" : "#ffffff";
+  const stroke = active ? "#b42318" : "#9a9a9a";
+  const inner = active ? "rgba(180,35,24,.45)" : "rgba(120,120,120,.55)";
   const shapes: Record<Die, React.ReactNode> = {
     4: (
       <>
@@ -107,6 +107,7 @@ function DieShape({ die, active, size = 64 }: { die: Die; active: boolean; size?
   return (
     <svg aria-hidden viewBox="0 0 100 100" width={size} height={size} className="shrink-0">
       {shapes[die]}
+      {showLabel && (
       <text
         x="50"
         y={die === 4 ? 72 : 58}
@@ -114,10 +115,11 @@ function DieShape({ die, active, size = 64 }: { die: Die; active: boolean; size?
         fontFamily="Roboto Condensed, Roboto, sans-serif"
         fontWeight="700"
         fontSize={die === 100 ? 24 : 27}
-        fill="#ffffff"
+        fill={active ? "#b42318" : "#555555"}
       >
         d{die}
       </text>
+      )}
     </svg>
   );
 }
@@ -484,15 +486,16 @@ export function DicePage({
                           discarded
                             ? "border-[#dedede] bg-white text-[#b5b5b5] line-through"
                             : isNat && value === 20
-                              ? "border-[#7ba05b] bg-[#4c7a34] text-white"
+                              ? "border-[#7ba05b] bg-[#eef5e6] text-[#4c7a34]"
                               : isNat
-                                ? "border-[#8f1d14] bg-[#b42318] text-white"
-                                : "border-[#c9a24d] bg-[#2b2b2b] text-white"
+                                ? "border-[#d9a49e] bg-[#faf0ef] text-[#b42318]"
+                                : "border-[#c9a24d] bg-white text-[#242424]"
                         }`}
                       >
                         {value}
-                        <span className="pb-0.5 text-[13px] font-bold tracking-wide text-[#c9a24d] uppercase">
-                          d{sides}
+                        <span className="flex items-center gap-1 pb-0.5">
+                          {sides !== 0 && <DieShape die={sides} active={false} size={22} showLabel={false} />}
+                          <span className="text-[13px] font-bold tracking-wide text-[#8f1d14] uppercase">d{sides}</span>
                         </span>
                       </span>
                     );
