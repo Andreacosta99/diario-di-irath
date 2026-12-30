@@ -6,10 +6,10 @@ export const TITLE_DEFAULT = {
   full: "Irath, Occhiosole di Lendys",
   prefix: "Occhiosole",
   prefixEffect:
-    "Bonus permanente: riduzione di 5 al danno radioso subito. La gemma solare nell'orbita assorbe e canalizza parte della luce divina senza lasciarlo accecato.",
+    "Bonus permanente (occhio/gemma di Lendys): subisci 5 danni radiosi in meno.",
   suffix: "di Lendys",
   suffixEffect:
-    "Malus permanente: +5 al danno necrotico/oscuro subito. Il legame rigido e luminoso con la bilancia del culto espone le sue difese quando l'oscurità non è giudicata, ma corrompe.",
+    "Malus permanente (occhio/gemma di Lendys): subisci 5 danni necrotici in più.",
   description: "",
   history: [] as {
     id: string;

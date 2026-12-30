@@ -359,8 +359,8 @@ const DEFAULT_CHARACTER: Character = {
   level: 5,
   alignment: "Caotico Vanaglorioso",
   size: "Media",
-  armorClass: 21,
-  armorNote: "con scudo",
+  armorClass: 22,
+  armorNote: "piastre 18 + scudo 2 + Difesa 1 + Pettorale 1",
   initiative: 1,
   speed: "9 m",
   passivePerception: 9,
@@ -1212,7 +1212,20 @@ export const Actions = {
           ? { ...episode, description: PODCAST_UNICO.description, dateText: "2026-12-30" }
           : episode,
       );
-      character.libriMasterAt = "2026-12-30-v59";
+      // v62: CA corretta da Andrea: piastre 18 + scudo 2 + Difesa 1 +
+      // Pettorale 1 = 22 (velocita resta 9 m).
+      if (character.armorClass === 21 || character.armorClass === 23) {
+        character.armorClass = 22;
+        character.armorNote = "piastre 18 + scudo 2 + Difesa 1 + Pettorale 1";
+      }
+      if (character.title) {
+        character.title = {
+          ...character.title,
+          prefixEffect: "Bonus permanente (occhio/gemma di Lendys): subisci 5 danni radiosi in meno.",
+          suffixEffect: "Malus permanente (occhio/gemma di Lendys): subisci 5 danni necrotici in più.",
+        };
+      }
+      character.libriMasterAt = "2026-12-30-v62";
       await db
         .update(schema.diaryState)
         .set({ characterJson: JSON.stringify(character) })

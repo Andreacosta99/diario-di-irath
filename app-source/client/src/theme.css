@@ -638,3 +638,18 @@ body, .box-scroll, .def-scroll { overflow-anchor: none; }
   .prog-table td.prog-slots { font-size: 10.5px; letter-spacing: -0.04em; padding-inline: 0; }
   .prog-table td.prog-feats { padding-left: 5px; }
 }
+
+/* ---------- Ottimizzazione pagine non-Scheda (v62) ----------
+   Diario, Manuale, Dadi, Extra, Indice: tocchi grandi, spaziature coerenti,
+   testi leggibili, niente tagli. La Scheda non è dentro questo main. */
+.page-optimized { overflow-wrap: break-word; }
+.page-optimized button, .page-optimized select, .page-optimized summary { min-height: 44px; }
+.page-optimized input:not([type="checkbox"]):not([type="radio"]), .page-optimized textarea { min-height: 44px; font-size: 16px; }
+.page-optimized p, .page-optimized li { line-height: 1.55; }
+.page-optimized section + section { margin-top: 14px; }
+.page-optimized img, .page-optimized canvas, .page-optimized video { max-width: 100%; height: auto; }
+.page-optimized h2, .page-optimized h3 { text-wrap: balance; }
+@media (max-width: 639px) {
+  .page-optimized { padding-inline: 10px; }
+  .page-optimized button { padding-inline: 10px; }
+}

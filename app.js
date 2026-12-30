@@ -867,6 +867,14 @@ function normalizeState(raw) {
   applyPodcastUnico(character);
   applyPodcastGithub(character);
   applyPodcastV59(character);
+  if (character.title) {
+    character.title.prefixEffect = "Bonus permanente (occhio/gemma di Lendys): subisci 5 danni radiosi in meno.";
+    character.title.suffixEffect = "Malus permanente (occhio/gemma di Lendys): subisci 5 danni necrotici in più.";
+  }
+  if (character.armorClass === 21 || character.armorClass === 23) {
+    character.armorClass = 22;
+    character.armorNote = "piastre 18 + scudo 2 + Difesa 1 + Pettorale 1";
+  }
   applyWeaponsProficiency(character);
   updatePartyEntries(entries, character);
   insertPartyPhotos(entries, character);
@@ -2736,6 +2744,7 @@ function backupPanel() {
     "esporta un backup JSON per spostarle tra telefono e computer o conservarne una copia.</p>" +
     '<div class="backup-actions">' +
     (deferredInstall ? '<button type="button" class="btn btn-red" data-act="install">Installa app</button>' : "") +
+    '<button type="button" class="btn btn-red" data-act="export-pdf">Export PDF scheda</button>' +
     '<button type="button" class="btn" data-act="export">Esporta backup JSON</button>' +
     '<label class="btn file-btn">Importa backup JSON<input type="file" id="import-file" accept="application/json,.json" hidden data-import></label>' +
     (ui.resetConfirm
@@ -3513,9 +3522,12 @@ function leftColumn() {
     senseRow("Percezione passiva", inlineNumber("Percezione passiva (10 + bonus di Percezione; correggerla corregge Percezione a mano)", passive("Percezione", "wis"), -10, 50, "passive-perception")) +
     senseRow("Indagine passiva", String(passive("Indagare", "int"))) +
     senseRow("Intuizione passiva", String(passive("Intuizione", "wis"))) +
-    '<p class="side-note" style="font-size:12.5px;color:#444">' +
-    (c.traits.some((t) => /scurovisione/i.test(t.name)) ? "Scurovisione." : "Nessun senso speciale segnato.") +
-    '</p><h2 class="panel-title">Sensi</h2></section>';
+    (c.traits.some((t) => /scurovisione/i.test(t.name))
+      ? '<p style="margin-top:8px;text-align:center;font-size:14px;font-weight:700">Scurovisione <span style="background:#b42318;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px">18 m</span></p>'
+      : '<p class="side-note" style="font-size:12.5px;color:#444">Nessun senso speciale segnato.</p>') +
+    '<h2 class="panel-title">Sensi <button type="button" aria-label="Spiegazione dei sensi passivi e della scurovisione" aria-expanded="' + !!ui.sensesHelp + '" data-act="senses-help" style="width:24px;height:24px;border-radius:999px;border:1px solid #ccc;color:#b42318;font-weight:700">?</button></h2>' +
+    (ui.sensesHelp ? '<div style="font-size:12.5px;line-height:1.45;color:#444;text-align:left"><p><strong>Percezione passiva:</strong> 10 + bonus di Percezione. Nota cose nascoste senza tirare.</p><p><strong>Indagine passiva:</strong> 10 + bonus di Indagare. Coglie indizi e dettagli.</p><p><strong>Intuizione passiva:</strong> 10 + bonus di Intuizione. Legge intenzioni e inganni.</p><p><strong>Scurovisione 18 m:</strong> al buio vedi in bianco e nero entro 18 m; non attraversa l\'oscurità magica.</p></div>' : "") +
+    '</section>';
   const trainingGroup = (title, items) =>
     '<div class="training"><h3 class="label" style="font-size:11px">' + title + "</h3><ul>" +
     items.map((item) => {
@@ -3533,6 +3545,15 @@ function leftColumn() {
     '<h2 class="panel-title">Competenze e formazione</h2></section>';
   return h + "</div>";
 }
+
+function helpChips(items) {
+  const open = ui.helpChip || "";
+  const cur = items.find((i) => i[0] === open);
+  return '<div style="margin-top:6px"><div style="display:flex;flex-wrap:wrap;gap:6px">' +
+    items.map((i) => '<button type="button" aria-expanded="' + (open === i[0]) + '" aria-label="Spiegazione: ' + esc(i[0]) + '" data-act="help-chip" data-arg="' + esc(i[0]) + '" style="border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;border:1px solid ' + (open === i[0] ? '#b42318;background:#b42318;color:#fff' : '#d9a49e;background:#faf0ef;color:#8f1d14') + '">' + esc(i[0]) + '</button>').join("") +
+    '</div>' + (cur ? '<p style="margin-top:6px;font-size:13px;line-height:1.4;color:#444"><strong>' + esc(cur[0]) + ':</strong> ' + esc(cur[1]) + '</p>' : "") + '</div>';
+}
+
 function languagesBox(c) {
   const list = String(c.languages || "").split(/[,;\n]/).map((l) => l.trim()).filter(Boolean);
   let h = '<div class="lang-box"><div class="lang-head"><h3 class="label" style="font-size:11px">Lingue</h3>' +
@@ -3624,7 +3645,7 @@ function skillsColumn() {
     '" aria-expanded="' + ui.editingSkills + '" aria-label="' +
     (ui.editingSkills ? "Chiudi la modifica dei valori delle competenze" : "Modifica i valori delle competenze con la matita e mostra la spiegazione") +
     '" title="' + (ui.editingSkills ? "Fatto" : "Modifica i valori a mano") +
-    '" data-act="skills-edit">' + icon("pencil", 13) + "</button></h2></section>";
+    '" data-act="skills-edit">' + icon("pencil", 13) + "</button></h2>" + helpChips([["Competenza","bonus +3 aggiunto a tiri salvezza e abilità in cui sei competente."],["Vantaggio / Svantaggio","V: tiri 2d20 e tieni il più alto. S: tiri 2d20 e tieni il più basso."],["CA · Iniziativa · Velocità","CA: numero da eguagliare per colpirti. Iniziativa: ordine in combattimento. Velocità: metri per turno."]]) + "</section>";
   return h;
 }
 function defensesPanel() {
@@ -3649,7 +3670,7 @@ function defensesPanel() {
       '<li><span style="color:var(--green)">' + icon("shield", 13) + "</span><span>" + esc(r.name) +
       (r.detail ? ' <span class="muted">(' + esc(r.detail) + ")</span>" : "") + "</span></li>").join("") + "</ul>";
   }
-  h += '</div></div><div class="half"><h2>Condizioni</h2>' +
+  h += '</div></div><div class="half"><h2>Condizioni</h2>' + helpChips([["Condizioni","stati come Prono o Spaventato: applica i loro effetti finché restano segnati."],["Concentrazione","un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi."]]) +
     '<div class="box-scroll def-scroll" tabindex="0" role="region" aria-label="Condizioni attive, contenuto scorrevole" data-scroll-key="conditions">';
   if (c.conditions.length === 0) {
     h += '<p class="small muted" style="margin:4px 0 0">Aggiungi condizioni attive</p>';
@@ -3757,7 +3778,7 @@ function channelSection() {
     if (total > 0 && remaining <= 0) {
       h += '<p role="status" class="bold darkred" style="margin:0;font-size:14px">Nessun uso rimasto: un riposo breve ne recupera 1, un riposo lungo li ripristina tutti.</p>';
     }
-    h += '<div class="prepared-box"><h4 class="label" style="font-size:11.5px">Incantesimi preparati ora (' + prepared.length + ")</h4>";
+    h += '<div class="prepared-box"><h4 class="label" style="font-size:11.5px">Incantesimi preparati ora (' + prepared.length + ")</h4>" + helpChips([["CD incantesimi","8 + competenza + Carisma: il bersaglio deve eguagliarla col tiro salvezza."],["Slot","usi per lanciare incantesimi di quel livello; tornano col riposo lungo."],["Rituale","lancio più lungo senza consumare lo slot, se l'incantesimo lo permette."],["Concentrazione","un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi."]]);
     if (prepared.length === 0) {
       h += '<p style="margin:4px 0 0;font-size:14px;color:#444">Nessun incantesimo preparato: segnali nella scheda Incantesimi.</p>';
     } else {
@@ -3872,7 +3893,7 @@ function actionsTab() {
   }
   if (showResources) {
     h += '<section class="actions-section" aria-label="Risorse e opzioni speciali">' +
-      '<h3 class="actions-section-title">Risorse e opzioni speciali</h3><div class="resources-list">';
+      '<h3 class="actions-section-title">Risorse e opzioni speciali</h3>' + helpChips([["Imposizione delle Mani","riserva di PF da donare toccando; torna col riposo lungo."],["Incanalare Divinità","usi per effetti divini; 1 torna col riposo breve, tutti col lungo."],["Punizione Divina","dopo un colpo in mischia, spendi uno slot per danni radiosi extra."]]) + '<div class="resources-list">';
   }
   if (resourceVisible("azione bonus")) {
     h += resourceRow("Imposizione delle Mani",
@@ -4800,7 +4821,7 @@ function restsTab() {
     .map((max, i) => (max > 0 ? (i + 1) + "° " + (slotsNow[i] || 0) + "/" + max : null))
     .filter(Boolean).join(" · ");
   let h = '<div class="rest-grid">';
-  h += '<section class="rest-card" aria-label="Riposo breve">' +
+  h += helpChips([["Riposo breve","1 ora: spendi Dadi Vita per guarire e recuperi alcune risorse."],["Riposo lungo","8 ore: PF pieni, slot e risorse ripristinati, metà Dadi Vita recuperati."],["Dadi Vita","dadi da spendere nel riposo breve: dado + Costituzione in PF."]]) + '<section class="rest-card" aria-label="Riposo breve">' +
     '<h3 class="rest-title">' + icon("flame", 17) + ' Riposo breve <span class="rest-dur">1 ora</span></h3>' +
     '<ul class="rest-list">' +
     "<li>Puoi spendere Dadi Vita (" + esc(c.hitDice) + "): ciascuno restituisce 1d10 " +
@@ -5411,7 +5432,7 @@ function diarioPage() {
 }
 /* ---------- Podcast in Diario: due serie, episodi modificabili ---------- */
 function podcastPlayable(url) { return /^https?:\/\/\S+$/i.test(String(url || "").trim()); }
-const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=61#podcast";
+const PODCAST_PAGE_URL = "https://andreacosta99.github.io/diario-di-irath/?v=62#podcast";
 function podcastIsGithub(episode) {
   return /\/podcast\.js(?:[?#].*)?$/i.test(String(episode.audioUrl || "").trim());
 }
@@ -5481,7 +5502,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v61</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v62</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -6336,7 +6357,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v61</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v62</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6673,7 +6694,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v61</p></div>';
+    "</section>" + '<p class="dice-version">Versione v62</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -6759,7 +6780,7 @@ function render() {
     else if (ui.page === "extra") body = extraPage();
     else if (ui.page === "dadi") body = dicePage();
     else if (ui.page === "sessione") body = indexPage(); /* Modalità sessione rimossa per ora (2026-12-29): sessionePage resta nel codice, reversibile. */
-    h = pageTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + '<div class="panel page-panel">' + noticeHtml() + body +
+    h = pageTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + '<div class="panel page-panel page-optimized">' + noticeHtml() + body +
       "</div>" + pageFooter() + "</main>" + rollToastHtml();
   }
   /* Preserva la posizione: aprendo un menu espandibile (o salvando) la pagina
@@ -7150,6 +7171,114 @@ function initSketchCanvas() {
 }
 
 /* ---------- Backup, importazione, installazione ---------- */
+
+/* Export PDF scheda: PDF generato in locale dai dati correnti. */
+function pdfEscape(text) {
+  return String(text).replace(/[àá]/g, "a").replace(/[èé]/g, "e")
+    .replace(/[ìí]/g, "i").replace(/[òó]/g, "o").replace(/[ùú]/g, "u")
+    .replace(/·/g, "-").replace(/—/g, "-").replace(/«|»/g, '"')
+    .replace(/’/g, "'").replace(/−/g, "-").replace(/[^\x20-\x7E]/g, "")
+    .replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+function exportSchedaPdf() {
+  const c = C(), r = R();
+  const lines = [];
+  const add = (t) => {
+    let line = t || "";
+    while (line.length > 92) {
+      let cut = line.lastIndexOf(" ", 92);
+      if (cut < 20) cut = 92;
+      lines.push(line.slice(0, cut));
+      line = "  " + line.slice(cut).trim();
+    }
+    lines.push(line);
+  };
+  add(c.title.full);
+  add(c.name + " - " + c.species + " " + c.className + " livello " + c.level +
+    (c.subclass ? " - " + c.subclass : "") + " - Background " + c.background);
+  add("PE " + c.experiencePoints + " - Allineamento " + c.alignment + " - Taglia " + c.size);
+  add("");
+  add("CA " + c.armorClass + " (" + c.armorNote + ") - PF " + r.hpCurrent + "/" + r.hpMax +
+    (r.hpTemp ? " (+" + r.hpTemp + " temp)" : "") + " - Velocita " + c.speed +
+    " - Iniziativa " + signed(c.initiative) + " - Competenza " + signed(c.proficiencyBonus));
+  add("Dadi Vita " + c.hitDice + " - Percezione passiva " + c.passivePerception +
+    " - CD incantesimi " + c.spellSaveDc + " - Attacco incantesimi " + signed(c.spellAttackBonus));
+  add(""); add("CARATTERISTICHE");
+  ABILITIES.forEach((a) => add(a.name + ": " + c.abilities[a.key] + " (" +
+    signed(abilityMod(c.abilities[a.key])) + ") - Tiro salvezza " + signed(saveBonus(a.key))));
+  add(""); add("ABILITA");
+  SKILLS.forEach((skill) => add(skill.name + ": " + signed(skillBonus(skill))));
+  add(""); add("ARMI E ATTACCHI");
+  c.weapons.forEach((w) => {
+    const attack = weaponAttackFor(c, w);
+    const dmg = weaponDamageFor(c, w);
+    add(w.name + ": colpire " + (attack ? signed(attack.bonus) : w.detail) + " - danni " + dmg.display);
+    add("  " + (w.specialty || weaponSpecialtyDefault(w.name)));
+    if (w.extra) add("  " + w.extra);
+  });
+  add(""); add("RISORSE");
+  add("Slot incantesimo: 1o " + r.slots1 + " - 2o " + r.slots2 + " - 3o " + r.slots3 +
+    " - 4o " + r.slots4 + " - 5o " + r.slots5);
+  add("Imposizione delle Mani " + r.layOnHands + " - Incanalare Divinita " +
+    r.channelDivinity + " - Soffio " + c.breathUses + " usi");
+  add(""); add("INCANTESIMI PREPARATI");
+  add(c.preparedSpells.join(", ") || "Nessuno");
+  add(""); add("DIFESE E RESISTENZE");
+  if (c.title && c.title.prefixEffect) add(c.title.prefixEffect);
+  if (c.title && c.title.suffixEffect) add(c.title.suffixEffect);
+  c.resistances.forEach((x) => add(x.name + (x.detail ? " (" + x.detail + ")" : "")));
+  if (c.conditions && c.conditions.length) add("Condizioni: " + c.conditions.join(", "));
+  add(""); add("TRATTI E TALENTI");
+  c.features.concat(c.traits, c.feats).forEach((t) =>
+    add(t.name + (t.detail ? " - " + t.detail : "")));
+  add(""); add("INVENTARIO ESSENZIALE");
+  c.equipment.forEach((item) => add(item.name + (item.detail ? " " + item.detail : "")));
+  add("Monete: " + c.coins.gold + " mo, " + c.coins.silver + " ma, " + c.coins.copper +
+    " mr, " + c.coins.platinum + " mp, " + c.coins.electrum + " me");
+  add(""); add("Lingue: " + c.languages);
+  const perPage = 52, pages = [];
+  for (let i = 0; i < lines.length; i += perPage) pages.push(lines.slice(i, i + perPage));
+  const objects = [], pageIds = [];
+  pages.forEach((pageLines, index) => {
+    const contentId = 4 + index * 2, pageId = contentId + 1;
+    pageIds.push(pageId);
+    const stream = ["BT /F1 11 Tf 42 800 Td 14 TL"].concat(
+      pageLines.map((line, i) =>
+        (i === 0 && index === 0 ? "/F1 16 Tf " : "") + "(" + pdfEscape(line) + ") Tj T*" +
+        (i === 0 && index === 0 ? " /F1 11 Tf" : "")),
+      ["ET"]).join("\n");
+    objects[contentId] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+    objects[pageId] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " +
+      "/Resources << /Font << /F1 3 0 R >> >> /Contents " + contentId + " 0 R >>";
+  });
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objects[2] = "<< /Type /Pages /Kids [" + pageIds.map((id) => id + " 0 R").join(" ") +
+    "] /Count " + pageIds.length + " >>";
+  objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  let pdf = "%PDF-1.4\n";
+  const offsets = [];
+  for (let id = 1; id < objects.length; id++) {
+    offsets[id] = pdf.length;
+    pdf += id + " 0 obj\n" + objects[id] + "\nendobj\n";
+  }
+  const xref = pdf.length;
+  pdf += "xref\n0 " + objects.length + "\n0000000000 65535 f \n";
+  for (let id = 1; id < objects.length; id++) {
+    pdf += String(offsets[id]).padStart(10, "0") + " 00000 n \n";
+  }
+  pdf += "trailer\n<< /Size " + objects.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  const blob = new Blob([pdf], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "scheda-irath.pdf";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  ui.notice = "PDF della scheda esportato: scheda-irath.pdf.";
+  render();
+}
 function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -7405,6 +7534,8 @@ function handleAction(act, arg, el) {
   if (act === "noop") return;
   if (act === "clear-notice") { ui.notice = ""; render(); }
   else if (act === "clear-roll") { ui.roll = null; render(); }
+  else if (act === "senses-help") { ui.sensesHelp = !ui.sensesHelp; render(); }
+  else if (act === "help-chip") { ui.helpChip = ui.helpChip === arg ? "" : arg; render(); }
   else if (act === "go") goPage(arg);
   else if (act === "go-tab") { ui.tab = arg; goPage("irath"); }
   else if (act === "go-extra-progressione") { ui.extraSection = "progressione"; goPage("extra"); }
@@ -7481,6 +7612,7 @@ function handleAction(act, arg, el) {
     }
   }
   else if (act === "export") exportBackup();
+  else if (act === "export-pdf") exportSchedaPdf();
   else if (act === "gh-save-token") {
     const token = (ui.ghTokenDraft || "").trim();
     if (!token) {
@@ -8291,7 +8423,7 @@ try {
     persist();
   }
 } catch (e) { /* le foto restano visibili e si salvano alla prossima modifica */ }
-/* Link condiviso della pagina Podcast: ?v=61#podcast apre Diario → Podcast. */
+/* Link condiviso della pagina Podcast: ?v=62#podcast apre Diario → Podcast. */
 function applyPodcastHash() {
   if (window.location.hash === "#podcast") {
     ui.page = "diario";
@@ -8311,7 +8443,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=61", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=62", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

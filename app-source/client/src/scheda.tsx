@@ -134,6 +134,27 @@ type Roll = {
   breakdown?: string;
 };
 
+
+/** Chip espandibili stile proprietà/padronanza armi, per definizioni da manuale. */
+function HelpChips({ items }: { items: { label: string; text: string }[] }) {
+  const [open, setOpen] = useState("");
+  const current = items.find((i) => i.label === open);
+  return (
+    <div className="mt-1.5">
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((i) => (
+          <button key={i.label} type="button" aria-expanded={open === i.label} aria-label={`Spiegazione: ${i.label}`}
+            onClick={() => setOpen(open === i.label ? "" : i.label)}
+            className={`rounded-full border px-2.5 py-1 text-[12px] font-semibold ${open === i.label ? "border-[#b42318] bg-[#b42318] text-white" : "border-[#d9a49e] bg-[#faf0ef] text-[#8f1d14]"}`}>
+            {i.label}
+          </button>
+        ))}
+      </div>
+      {current && <p className="mt-1.5 text-[13px] leading-snug text-[#444]"><strong>{current.label}:</strong> {current.text}</p>}
+    </div>
+  );
+}
+
 /** Box con scorrimento interno e slider sempre visibile e trascinabile
  *  (mouse e touch); da tastiera si scorre con la regione focusabile. */
 function ScrollBox({
@@ -270,6 +291,7 @@ export function SchedaPage({
   // Matita su Competenze e Tiri salvezza: valori corretti a mano (override).
   const [editingSkills, setEditingSkills] = useState(false);
   const [editingSaves, setEditingSaves] = useState(false);
+  const [sensesHelp, setSensesHelp] = useState(false);
 
   const row = progressionFor(character.level);
   const save = (patch: Partial<Character>) => onSaveCharacter({ ...character, ...patch });
@@ -803,12 +825,26 @@ export function SchedaPage({
                     <span className="block w-10 text-center text-[15px] font-bold">{passive("Intuizione", "wis")}</span>
                   </SenseRow>
                 </div>
-                <p className="mt-2 text-center text-[12.5px] text-[#444]">
-                  {character.traits.some((t) => /scurovisione/i.test(t.name))
-                    ? "Scurovisione."
-                    : "Nessun senso speciale segnato."}
-                </p>
-                <h2 className="ddb-panel-title mt-1">Sensi</h2>
+                {character.traits.some((t) => /scurovisione/i.test(t.name)) ? (
+                  <p className="mt-2 flex items-center justify-center gap-2 text-center text-[14px] font-bold text-[#242424]">
+                    Scurovisione
+                    <span className="rounded-full bg-[#b42318] px-2 py-0.5 text-[12px] font-bold text-white">18 m</span>
+                  </p>
+                ) : (
+                  <p className="mt-2 text-center text-[12.5px] text-[#444]">Nessun senso speciale segnato.</p>
+                )}
+                <h2 className="ddb-panel-title mt-1 flex items-center justify-center gap-1">
+                  Sensi
+                  <button type="button" aria-label="Spiegazione dei sensi passivi e della scurovisione" aria-expanded={sensesHelp} onClick={() => setSensesHelp((v) => !v)} className="flex h-6 w-6 items-center justify-center rounded-full border border-[#ccc] text-[12px] font-bold text-[#b42318]">?</button>
+                </h2>
+                {sensesHelp && (
+                  <div className="mt-1 space-y-1 text-left text-[12.5px] leading-snug text-[#444]">
+                    <p><strong>Percezione passiva:</strong> 10 + bonus di Percezione. Nota cose nascoste senza tirare.</p>
+                    <p><strong>Indagine passiva:</strong> 10 + bonus di Indagare. Coglie indizi e dettagli.</p>
+                    <p><strong>Intuizione passiva:</strong> 10 + bonus di Intuizione. Legge intenzioni e inganni.</p>
+                    <p><strong>Scurovisione 18 m:</strong> al buio vedi in bianco e nero entro 18 m; non attraversa l'oscurità magica.</p>
+                  </div>
+                )}
               </section>
 
               <section aria-label="Competenze e formazione" className="ddb-panel training-panel flex w-full min-w-0 flex-col px-3 pt-3 pb-2">
@@ -994,6 +1030,11 @@ export function SchedaPage({
                   <Pencil size={13} aria-hidden />
                 </button>
               </h2>
+              <HelpChips items={[
+                { label: "Competenza", text: "bonus +3 aggiunto a tiri salvezza e abilità in cui sei competente." },
+                { label: "Vantaggio / Svantaggio", text: "V: tiri 2d20 e tieni il più alto. S: tiri 2d20 e tieni il più basso." },
+                { label: "CA · Iniziativa · Velocità", text: "CA: numero da eguagliare per colpirti. Iniziativa: ordine in combattimento. Velocità: metri per turno." },
+              ]} />
             </section>
 
             {/* Colonna destra */}
@@ -1686,6 +1727,13 @@ function RestTab({
   const status = "mt-2 border-t border-[#f0e2e0] pt-2 text-[13.5px] leading-relaxed text-[#555]";
   return (
     <div className="grid items-start gap-2.5 md:grid-cols-2">
+      <div className="md:col-span-2">
+        <HelpChips items={[
+          { label: "Riposo breve", text: "1 ora: spendi Dadi Vita per guarire e recuperi alcune risorse." },
+          { label: "Riposo lungo", text: "8 ore: PF pieni, slot e risorse ripristinati, metà Dadi Vita recuperati." },
+          { label: "Dadi Vita", text: "dadi da spendere nel riposo breve: dado + Costituzione in PF." },
+        ]} />
+      </div>
       <section aria-label="Riposo breve" className={card}>
         <h3 className="ddb-cond flex items-center gap-2 text-[15px] font-bold tracking-[0.04em] uppercase">
           <Flame size={17} aria-hidden className="text-[#b42318]" /> Riposo breve
@@ -2124,6 +2172,10 @@ function DefensesConditions({
       </div>
       <div className="def-half border-t border-[#e7e7e7] px-3 py-2 min-[1180px]:border-t-0 min-[1180px]:border-l">
         <h2 className="ddb-cond text-[12.5px] font-bold tracking-[0.06em] uppercase">Condizioni</h2>
+        <HelpChips items={[
+          { label: "Condizioni", text: "stati come Prono o Spaventato: applica i loro effetti finché restano segnati." },
+          { label: "Concentrazione", text: "un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi." },
+        ]} />
         <ScrollBox className="flex-1" innerClassName="def-scroll" label="Condizioni attive, contenuto scorrevole">
         {character.conditions.length === 0 ? (
           <p className="mt-1 text-[13px] text-[#6b6b6b]">Aggiungi condizioni attive</p>
@@ -2409,6 +2461,12 @@ function ChannelDivinitySection({
             <h4 className="ddb-label !text-[11.5px] !text-left">
               Incantesimi preparati ora ({prepared.length})
             </h4>
+            <HelpChips items={[
+              { label: "CD incantesimi", text: "8 + competenza + Carisma: il bersaglio deve eguagliarla col tiro salvezza." },
+              { label: "Slot", text: "usi per lanciare incantesimi di quel livello; tornano col riposo lungo." },
+              { label: "Rituale", text: "lancio più lungo senza consumare lo slot, se l'incantesimo lo permette." },
+              { label: "Concentrazione", text: "un solo incantesimo alla volta; subendo danni, TS Costituzione o la perdi." },
+            ]} />
             {prepared.length === 0 ? (
               <p className="mt-1 text-[14px] text-[#444]">
                 Nessun incantesimo preparato: segnali nella scheda Incantesimi.
@@ -2675,6 +2733,11 @@ function ActionsTab({
           <h3 className="ddb-cond border-b-2 border-[#e3c7c3] pb-1.5 text-[13px] font-bold tracking-[0.05em] text-[#b42318] uppercase">
             Risorse e opzioni speciali
           </h3>
+          <HelpChips items={[
+            { label: "Imposizione delle Mani", text: "riserva di PF da donare toccando; torna col riposo lungo." },
+            { label: "Incanalare Divinità", text: "usi per effetti divini; 1 torna col riposo breve, tutti col lungo." },
+            { label: "Punizione Divina", text: "dopo un colpo in mischia, spendi uno slot per danni radiosi extra." },
+          ]} />
           <div className="mt-2.5 space-y-2">
         {resourceVisible("azione bonus") && (
           <ResourceRow
