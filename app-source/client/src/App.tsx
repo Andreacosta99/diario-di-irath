@@ -472,7 +472,7 @@ export function App() {
             </div>
           )}
 
-        <main key={page} className={`ddb-panel page-in ${page === "irath" ? "" : "page-optimized"} ${page === "manuale" || page === "extra" ? "px-2 py-2.5 sm:px-3" : "px-3 py-4 sm:px-5"}`}>
+        <main key={page} className={`bg-white page-in ${page === "irath" ? "" : "page-optimized"} ${page === "manuale" || page === "extra" ? "px-2 py-2.5 sm:px-3" : "px-3 py-4 sm:px-5"}`}>
           {diary.isPending && <p className="py-16 text-center text-[15px] text-[#6b6b6b]">Apro il diario…</p>}
           {diary.error && (
             <div className="py-16 text-center">
@@ -743,9 +743,6 @@ function IndexPage({
         </ol>
       </nav>
 
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
-        <PlusButton label="Nuova sessione" onClick={onNewSession} />
-      </div>
 
       <Ornament />
 
@@ -886,7 +883,6 @@ function DiarioPage({
         <EntrySection
           kind="storia"
           heading="Storia di Irath"
-          intro="Diario in prima persona da paladino, capitolo dopo capitolo: da aggiornare dopo ogni sessione."
           emptyTitle="La storia è ancora da scrivere"
           emptyText="Aggiungi il primo capitolo della storia di Irath, dal castello bruciato alla gemma di Lendys."
           addLabel="Aggiungi il primo capitolo"
@@ -908,7 +904,6 @@ function DiarioPage({
         <EntrySection
           kind="session"
           heading="Sessioni e recap"
-          intro="La cronaca delle imprese del party, sessione dopo sessione."
           emptyTitle="Nessuna sessione ancora raccontata"
           emptyText="Quando la prossima sessione finisce, scrivi qui il recap: cosa è successo, chi avete incontrato e il momento che non vuoi dimenticare."
           addLabel="Scrivi la prima sessione"
@@ -934,7 +929,6 @@ function DiarioPage({
         <EntrySection
           kind="lore"
           heading="Lore e luoghi"
-          intro="Luoghi, fazioni, leggende e segreti scoperti lungo il cammino."
           emptyTitle="Le mappe sono ancora bianche"
           emptyText="Aggiungi il primo luogo o frammento di lore che il party ha scoperto, così non andrà perduto tra una sessione e l'altra."
           addLabel="Aggiungi la prima voce di lore"
@@ -957,7 +951,6 @@ function DiarioPage({
         <EntrySection
           kind="party"
           heading="Personaggi e party"
-          intro="Compagni di viaggio e volti incontrati: chi sono e perché contano."
           emptyTitle="Irath viaggia ancora da solo, su queste pagine"
           emptyText="Aggiungi i compagni del party e i personaggi importanti incontrati in campagna."
           addLabel="Aggiungi il primo personaggio"
@@ -2258,7 +2251,7 @@ function NotesPage({
   const [tab, setTab] = useState<"note" | "schizzi">("note");
   return (
     <div>
-      {tab === "schizzi" && <ChapterHeading title="Note e schizzi" intro="Appunti liberi e disegni a mano: mappe, simboli, idee." />}
+      {tab === "schizzi" && <ChapterHeading title="Note e schizzi" />}
       <div className="mb-5 flex justify-center gap-1.5" role="group" aria-label="Note scritte o schizzi">
         <button
           type="button"
@@ -2285,7 +2278,6 @@ function NotesPage({
         <EntrySection
           kind="note"
           heading="Note scritte"
-          intro="Appunti liberi: indizi, nomi e idee da non perdere tra una sessione e l'altra."
           emptyTitle="Nessuna nota ancora"
           emptyText="Scrivi qui idee, indizi, nomi da ricordare e tutto ciò che non deve andare perduto tra una sessione e l'altra."
           addLabel="Scrivi la prima nota"

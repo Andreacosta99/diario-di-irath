@@ -21,12 +21,6 @@ const SERIES: { id: SeriesId; title: string; intro: string; empty: string }[] = 
     intro: "Recap e cronache della campagna raccontati da Irath, dopo ogni sessione.",
     empty: "Nessun episodio ancora: aggiungi il primo recap della campagna.",
   },
-  {
-    id: "personale",
-    title: "Per me — equipaggiamento e scheda",
-    intro: "Episodi pratici su equipaggiamento, oggetti magici e scheda, da riascoltare prima di giocare.",
-    empty: "Nessun episodio ancora: aggiungi il primo episodio su equipaggiamento e scheda.",
-  },
 ];
 
 function formatDate(value: string): string {
@@ -301,13 +295,6 @@ export function PodcastSection({
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div className="text-center">
-        <p className="mt-1 text-[14.5px] leading-relaxed text-[#555]">
-          Due serie audio del diario: la campagna raccontata da Irath e gli episodi pratici
-          su equipaggiamento e scheda. L'unico episodio dai diari è salvato nel repository
-          GitHub pubblico e si carica solo quando premi Ascolta.
-        </p>
-      </div>
       {SERIES.map((series) => {
         const episodes = character.podcasts
           .filter((e) => e.series === series.id)
@@ -328,7 +315,6 @@ export function PodcastSection({
                 <Plus size={16} aria-hidden strokeWidth={2.5} />
               </button>
             </h2>
-            <p className="mt-0.5 text-[14px] text-[#6b6b6b]">{series.intro}</p>
             {episodes.length === 0 && (
               <p className="mt-2.5 rounded-[5px] border border-dashed border-[#c9c9c9] bg-white px-4 py-3 text-[14.5px] text-[#555]">
                 {series.empty}

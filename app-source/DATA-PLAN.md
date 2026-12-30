@@ -1000,3 +1000,13 @@ ancora il vecchio app-v70.js dalla cache. Contenuti v70 invariati.
 - Sottosezioni Diario (Storia/Sessioni/Lore/Party/Note/Podcast): titolo spostato più in basso (`mt-8`/32px), icone lente/imbuto/+ piccole stessa riga titolo; via bottoni testuali Aggiungi/Nuova, sostituiti dal + accanto alla lente con stessa funzione (aria-label completo).
 - Stesso pattern dove l'aggiunta esiste: Azioni (+ Aggiungi arma), Inventario (+ Aggiungi oggetto), liste Tratti/Background/Note/Famiglio (ListEditor + accanto al titolo), Incantesimi personalizzati (+ accanto al titolo), Indice/Extra (+ Nuova sessione). Nessun + inventato in Manuale/Dadi.
 - Asset/cache v72, nessuna etichetta Versione visibile.
+
+## v75 — Sottotitoli via, cornice esterna via, rifiniture (2026-12-30)
+
+- Backup completo v74 prima (`rollback-2026-12-30-1615-repo-v74-completa`, 124 file; Space `rollback-2026-12-30-1615-v74-pre-rifiniture`), hash protetti identici, solo codice interfaccia.
+- Diario: rimossi tutti i sottotitoli descrittivi delle sottosezioni (Storia/Sessioni/Lore/Party/Note/Podcast).
+- Via cornice/contenitore rosso esterno che racchiudeva tutti i box in tutte le pagine; restano contorni rossi dei singoli box, fondo pagina bianco opaco leggibile, sfondo visibile ai lati.
+- Manuale: «Regole rapide per Irath» chiudibile, chiusa di default (ricerca la apre).
+- Dadi: «TIRI RAPIDI» in stampatello. Extra: tabella progressione più compatta. Indice: via bottone Nuova sessione (resta + in Diario).
+- Podcast: rimosso intero blocco «Per me — equipaggiamento e scheda»; resta solo serie campagna con «Irath: i diari del drago nero». File audio/repo podcast unico non toccati.
+- Asset/cache v75, nessuna etichetta Versione visibile.

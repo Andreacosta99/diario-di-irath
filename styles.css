@@ -1966,3 +1966,10 @@ html,body{max-width:100%;overflow-x:clip}
 .sf-plus:hover{background:#8f1d14 !important}
 .podcast-series-title{display:flex;align-items:center;gap:8px}
 .podcast-series-title .sf-plus svg{color:#fff !important}
+
+/* v75: via cornice rossa esterna, fondo pagina bianco, tabella compatta */
+.page-panel{background:#fff}
+.prog-table{font-size:clamp(10.5px,2vw,13px);line-height:1.25;margin-top:6px}
+.prog-table th{padding:2px 1px 3px;font-size:clamp(8px,1.6vw,10px)}
+.prog-table td{padding:3px 1px}
+.prog-table td.prog-lvl{font-size:clamp(13px,2.8vw,16px)}

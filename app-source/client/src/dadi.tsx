@@ -555,7 +555,7 @@ export function DicePage({
               className="flex min-h-12 w-full items-center gap-2 px-3 py-2.5 text-left sm:px-4"
             >
               <span className="ddb-cond min-w-0 flex-1 text-[15px] font-bold tracking-[0.06em] uppercase">
-                Tiri rapidi
+                TIRI RAPIDI
                 <span className="block text-[12.5px] font-semibold tracking-normal text-[#6b6b6b] normal-case">
                   Armi, tiri salvezza, abilità, incantesimi e iniziativa. Tocca per {showQuick ? "chiudere" : "aprire"}.
                 </span>

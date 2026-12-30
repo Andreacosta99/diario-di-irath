@@ -237,6 +237,7 @@ export function ManualPage({
   const [showSpells, setShowSpells] = useState(false);
   const [showSrd, setShowSrd] = useState(false);
   const [showPhb, setShowPhb] = useState(false);
+  const [showQuick, setShowQuick] = useState(false);
   const [srdPage, setSrdPage] = useState(14);
   const [pageInput, setPageInput] = useState("14");
   const [srdPages, setSrdPages] = useState<SrdPages | null>(null);
@@ -773,7 +774,19 @@ export function ManualPage({
         )}
       </section>
 
-      <div className="mt-4 space-y-2.5">
+      <section aria-label="Regole rapide per Irath" className="mt-4 border border-[#dedede] bg-white">
+        <button
+          type="button"
+          aria-expanded={showQuick || q !== ""}
+          aria-label={`${showQuick ? "Chiudi" : "Apri"} la sezione Regole rapide per Irath`}
+          onClick={() => setShowQuick((v) => !v)}
+          className="flex min-h-12 w-full items-center gap-2 px-3.5 py-2.5 text-left"
+        >
+          <span className="ddb-cond min-w-0 flex-1 text-[16px] font-bold tracking-[0.04em] uppercase">Regole rapide per Irath</span>
+          <ChevronDown size={18} aria-hidden className={`shrink-0 text-[#555] transition-transform ${showQuick || q !== "" ? "rotate-180" : ""}`} />
+        </button>
+        {(showQuick || q !== "") && (
+      <div className="space-y-2.5 border-t border-[#e7e7e7] px-2.5 py-2.5">
         {visibleSections.map((section) => {
           const open = q !== "" || openId === section.id;
           return (
@@ -806,7 +819,11 @@ export function ManualPage({
             </section>
           );
         })}
+      </div>
+        )}
+      </section>
 
+      <div className="mt-4">
         <section aria-label="Incantesimi da paladino" className="border border-[#dedede] bg-white">
           <button
             type="button"

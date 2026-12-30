@@ -536,11 +536,8 @@ function storiaRank(entry) {
 }
 const PODCAST_SERIES = [
   { id: "campagna", title: "Campagna — dal punto di vista di Irath",
-    intro: "Recap e cronache della campagna raccontati da Irath, dopo ogni sessione.",
+   
     empty: "Nessun episodio ancora: aggiungi il primo recap della campagna." },
-  { id: "personale", title: "Per me — equipaggiamento e scheda",
-    intro: "Episodi pratici su equipaggiamento, oggetti magici e scheda, da riascoltare prima di giocare.",
-    empty: "Nessun episodio ancora: aggiungi il primo episodio su equipaggiamento e scheda." },
 ];
 const PODCAST_UNICO = {"id": "pod-campagna-diari-drago-nero", "series": "campagna", "title": "Irath: i diari del drago nero", "dateText": "2026-12-29", "description": "Unico podcast dai diari di Irath: 16 minuti e 45 secondi, voce singola dal punto di vista di Irath, dal giorno della cenere fredda e dal castello bruciato e le ali perdute alla notte in mongolfiera con Lendys. Occhio perso per una prova di coraggio, in cambio l'alabarda Bastione del Sacrificio Eterno. Audio salvato nel repository GitHub pubblico, come il backup: usa «Condividi / copia link» per mandare la pagina Podcast a chi vuoi.", "audioUrl": "https://andreacosta99.github.io/diario-di-irath/podcast.js"};
 /* Unico podcast dai diari di Irath (2026-12-29, approvato da Andrea).
@@ -5479,7 +5476,7 @@ function indexPage() {
       '<span class="name">' + esc(t.name) + "</span>" +
       (r.theme === t.id ? '<span class="inuse">' + icon("check", 13) + " in uso</span>" : "") + "</button>").join("") +
     "</div></div>" +
-    '<div class="sessione-actions" style="margin-top:16px">' + plusBtn("new-session", "", "Nuova sessione") + "</div>";
+"";
   return h;
 }
 function sectionTabs(act, label, value, options) {
@@ -5577,17 +5574,13 @@ function podcastFormHtml() {
 function podcastSection() {
   const c = C();
   let h = '<div class="podcast-wrap">' +
-    '<p class="podcast-intro">Due serie audio del diario: ' +
-    "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
-    "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
-    "quando premi Ascolta.</p>";
   PODCAST_SERIES.forEach((series) => {
     const episodes = (c.podcasts || []).filter((e) => e.series === series.id).slice()
       .sort((a, b) => String(b.dateText || "").localeCompare(String(a.dateText || "")));
     h += '<section aria-label="Podcast: ' + esc(series.title) + '" class="podcast-series">' +
       '<h2 class="podcast-series-title" style="margin-top:32px">' + icon("headphones", 18) + " " + esc(series.title) + " " +
       plusBtn("podcast-add", series.id, "Aggiungi episodio alla serie: " + series.title) + "</h2>" +
-      '<p class="podcast-series-intro">' + esc(series.intro) + "</p>";
+"";
     if (episodes.length === 0) {
       h += '<p class="podcast-empty">' + esc(series.empty) + "</p>";
     }
@@ -5667,7 +5660,7 @@ function extraPage() {
     ]) + body + "</div>";
 }
 const ENTRY_CONFIG = {
-  storia: { heading: "Storia di Irath", intro: "Diario in prima persona da paladino, capitolo dopo capitolo: da aggiornare dopo ogni sessione.",
+  storia: { heading: "Storia di Irath",
     emptyTitle: "La storia è ancora da scrivere",
     emptyText: "Aggiungi il primo capitolo della storia di Irath, dal castello bruciato alla gemma di Lendys.",
     addLabel: "Aggiungi il primo capitolo", titleLabel: "Titolo del capitolo",
@@ -5675,21 +5668,21 @@ const ENTRY_CONFIG = {
     extraPlaceholder: "Es. Capitolo 22 · Gennaio 2027",
     bodyLabel: "Capitolo", bodyPlaceholder: "Scrivi come Irath, in prima persona…",
     showDate: true, dateAsText: true },
-  session: { heading: "Sessioni e recap", intro: "La cronaca delle imprese del party, sessione dopo sessione.",
+  session: { heading: "Sessioni e recap",
     emptyTitle: "Nessuna sessione ancora raccontata",
     emptyText: "Quando la prossima sessione finisce, scrivi qui il recap: cosa è successo, chi avete incontrato e il momento che non vuoi dimenticare.",
     addLabel: "Scrivi la prima sessione", titleLabel: "Titolo della sessione",
     titlePlaceholder: "Es. La discesa nella cripta", extraLabel: "Momenti memorabili",
     extraPlaceholder: "La frase, il tiro di dado o la scena da ricordare…", extraAsBlock: true,
     bodyLabel: "Recap", bodyPlaceholder: "Racconta la sessione…", showDate: true, chronological: true },
-  lore: { heading: "Lore e luoghi", intro: "Luoghi, fazioni, leggende e segreti scoperti lungo il cammino.",
+  lore: { heading: "Lore e luoghi",
     emptyTitle: "Le mappe sono ancora bianche",
     emptyText: "Aggiungi il primo luogo o frammento di lore che il party ha scoperto, così non andrà perduto tra una sessione e l'altra.",
     addLabel: "Aggiungi la prima voce di lore", titleLabel: "Nome del luogo o della voce",
     titlePlaceholder: "Es. La torre sommersa", extraLabel: "Tipo e area",
     extraPlaceholder: "Es. Luogo · Deserto di Solis — oppure Fazione, Figura, Evento…",
     bodyLabel: "Descrizione", bodyPlaceholder: "Cosa sapete di questo luogo o di questa storia…" },
-  party: { heading: "Personaggi e party", intro: "Compagni di viaggio e volti incontrati: chi sono e perché contano.",
+  party: { heading: "Personaggi e party",
     emptyTitle: "Irath viaggia ancora da solo, su queste pagine",
     emptyText: "Aggiungi i compagni del party e i personaggi importanti incontrati in campagna.",
     addLabel: "Aggiungi il primo personaggio", titleLabel: "Nome del personaggio",
@@ -5697,7 +5690,7 @@ const ENTRY_CONFIG = {
     extraPlaceholder: "Es. Compagnia dei Sette · Druida — oppure locandiere, rivale…",
     bodyLabel: "Scheda: storia, relazioni, oggetti ed eventi",
     bodyPlaceholder: "Storia nota, relazione con Irath, oggetti ed eventi importanti…" },
-  note: { heading: "Note scritte", intro: "Appunti liberi: indizi, nomi e idee da non perdere tra una sessione e l'altra.",
+  note: { heading: "Note scritte",
     emptyTitle: "Nessuna nota ancora",
     emptyText: "Scrivi qui idee, indizi, nomi da ricordare e tutto ciò che non deve andare perduto tra una sessione e l'altra.",
     addLabel: "Scrivi la prima nota", titleLabel: "Titolo della nota",
@@ -6158,7 +6151,7 @@ function sketchSection() {
 }
 function notesSection() {
   return "<div>" + (ui.notesTab === "schizzi"
-      ? chapterHeading("Note e schizzi", "Appunti liberi e disegni a mano: mappe, simboli, idee.") : "") +
+      ? chapterHeading("Note e schizzi") : "") +
     '<div class="notes-tabs" role="group" aria-label="Note scritte o schizzi">' +
     '<button type="button" class="chip' + (ui.notesTab === "note" ? " active" : "") +
     '" aria-pressed="' + (ui.notesTab === "note") + '" data-act="notes-tab" data-arg="note">' +
@@ -6529,8 +6522,13 @@ function manualPage() {
         "</section></div>"
       : "") +
     "</section>" + phbSectionHtml() +
-    '<section aria-label="Regole rapide per Irath"><h2 class="section-title">Regole rapide per Irath</h2>' +
-    (matchingSections.length === 0
+    '<section aria-label="Regole rapide per Irath">' +
+    '<button type="button" class="rules-head" aria-expanded="' + (ui.manualQuickOpen || !!q) +
+    '" aria-label="' + (ui.manualQuickOpen ? "Chiudi" : "Apri") + ' la sezione Regole rapide per Irath" data-act="manual-quick">' +
+    '<span><span class="t">Regole rapide per Irath</span></span>' +
+    '<span style="display:inline-flex;flex:none;transition:transform .15s;' +
+    ((ui.manualQuickOpen || q) ? "transform:rotate(180deg)" : "") + '">' + icon("chevron", 16) + "</span></button>" +
+    ((ui.manualQuickOpen || q) ? (matchingSections.length === 0
       ? '<p class="small muted">Nessuna regola rapida corrisponde a «' + esc(shortManualQuery()) + "».</p>"
       : matchingSections.map(({ section, entries }) => {
           const open = !!q || !!ui.manualOpenSections[section.id];
@@ -6541,7 +6539,7 @@ function manualPage() {
             (open ? '<div class="rules-body">' + entries.map((e) =>
               "<div><h3>" + esc(e.name) + "</h3><p>" + esc(e.text) + "</p></div>").join("") + "</div>" : "") +
             "</div>";
-        }).join("")) +
+        }).join("")) : "") +
     "</section>" +
     '<section aria-label="Incantesimi da paladino nel manuale">' +
     '<button type="button" class="rules-head" aria-expanded="' + (ui.manualSpellsOpen || !!q) +
@@ -6761,7 +6759,7 @@ function dicePage(embedded) {
   h += '<section aria-label="Tiri rapidi">' +
     '<button type="button" class="rules-head" aria-expanded="' + ui.quickOpen +
     '" aria-label="' + (ui.quickOpen ? "Chiudi" : "Apri") + ' la sezione Tiri rapidi" data-act="dice-quick-toggle">' +
-    '<span><span class="t">Tiri rapidi</span>' +
+    '<span><span class="t">TIRI RAPIDI</span>' +
     '<span class="d">Armi, tiri salvezza, abilità, incantesimi e iniziativa. Tocca per ' +
     (ui.quickOpen ? "chiudere" : "aprire") + '.</span></span>' +
     '<span style="display:inline-flex;flex:none;transition:transform .15s;' +
@@ -6883,7 +6881,7 @@ function render() {
     else if (ui.page === "extra") body = extraPage();
     else if (ui.page === "dadi") body = dicePage();
     else if (ui.page === "sessione") body = indexPage(); /* Modalità sessione rimossa per ora (2026-12-29): sessionePage resta nel codice, reversibile. */
-    h = pageTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + '<div class="panel page-panel page-optimized">' + noticeHtml() + body +
+    h = pageTopbar() + '<main class="page-wrap">' + ghSyncBannerHtml() + '<div class="page-panel page-optimized">' + noticeHtml() + body +
       "</div>" + pageFooter() + "</main>" + rollToastHtml();
   }
   /* Preserva la posizione: aprendo un menu espandibile (o salvando) la pagina
@@ -8228,6 +8226,7 @@ function handleAction(act, arg, el) {
   }
   else if (act === "manual-chapters") { ui.manualChaptersOpen = !ui.manualChaptersOpen; render(); }
   else if (act === "manual-spells") { ui.manualSpellsOpen = !ui.manualSpellsOpen; render(); }
+  else if (act === "manual-quick") { ui.manualQuickOpen = !ui.manualQuickOpen; render(); }
   else if (act === "dice-quick-toggle") { ui.quickOpen = !ui.quickOpen; render(); }
   else if (act === "manual-section") {
     ui.manualOpenSections[arg] = !ui.manualOpenSections[arg];
@@ -8567,7 +8566,7 @@ window.setTimeout(checkGithubSync, 900);
   try {
     fetch("index.html?cb=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((html) => {
       const m = html.match(/app-v(\d+)\.js/);
-      if (m && Number(m[1]) > 74 && !sessionStorage.getItem("app-updated-" + m[1])) {
+      if (m && Number(m[1]) > 75 && !sessionStorage.getItem("app-updated-" + m[1])) {
         sessionStorage.setItem("app-updated-" + m[1], "1");
         window.location.href = window.location.pathname + "?v=" + m[1];
       }
@@ -8577,9 +8576,9 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v74")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v75")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v74", "1");
+    sessionStorage.setItem("sw-reloaded-v75", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
