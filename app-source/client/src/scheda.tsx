@@ -273,6 +273,7 @@ export function SchedaPage({
   const [editingSkills, setEditingSkills] = useState(false);
   const [editingSaves, setEditingSaves] = useState(false);
   const [sensesHelp, setSensesHelp] = useState(false);
+  const [caOpen, setCaOpen] = useState(true);
 
   const row = progressionFor(character.level);
   const save = (patch: Partial<Character>) => onSaveCharacter({ ...character, ...patch });
@@ -529,7 +530,13 @@ export function SchedaPage({
             })}
 
             <div className="ddb-ability relative flex flex-col px-1 pt-1.5 pb-1.5 text-center">
-              <p className="ddb-label whitespace-nowrap !text-[9px] !tracking-[0.01em]">Competenza</p>
+              <p className="ddb-label whitespace-nowrap !text-[9px] !tracking-[0.01em]">Competenza
+                <SectionHelp title="Caratteristiche" items={[
+                  { label: "Caratteristiche", text: "Forza, Destrezza, Costituzione, Intelligenza, Saggezza, Carisma: il modificatore si aggiunge a prove, attacchi e tiri salvezza collegati." },
+                  { label: "Competenza", text: "bonus +3 al livello 5, aggiunto dove sei competente." },
+                  { label: "Velocità", text: "metri che puoi percorrere in un turno." },
+                ]} />
+              </p>
               <span className="ability-big flex flex-1 items-center justify-center">
                 <span aria-hidden className="font-medium">+</span>
                 <InlineNumber
@@ -1052,15 +1059,21 @@ export function SchedaPage({
                       <p className="ddb-label !text-[9px]">Classe</p>
                     </div>
                   </div>
+                  <button type="button" aria-expanded={caOpen} aria-label={caOpen ? "Chiudi il box cosa influenza la Classe Armatura" : "Espandi il box cosa influenza la Classe Armatura"} onClick={() => setCaOpen((v) => !v)} className="mt-1 flex h-7 w-[150px] items-center justify-center gap-1 rounded-sm border border-[#d9a49e] bg-white text-[11px] font-bold text-[#8f1d14]">
+                    Cosa influenza la CA {caOpen ? "▴" : "▾"}
+                  </button>
+                  {caOpen && (
                   <textarea
                     key={character.armorNote}
                     aria-label="Cosa influenza la Classe Armatura"
                     defaultValue={character.armorNote}
                     {...FIELDS.updateCharacter.character.armorNote}
                     rows={Math.max(2, Math.ceil((character.armorNote.length || 1) / 22))}
+                    onInput={(e) => { const t = e.currentTarget; t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }}
                     onBlur={(e) => { if (e.target.value !== character.armorNote) save({ armorNote: e.target.value }); }}
                     className="mt-1 w-[150px] resize-none overflow-hidden rounded-sm border border-[#d9a49e] bg-white px-1.5 py-1 text-center text-[11.5px] leading-snug text-[#555]"
                   />
+                  )}
                 </div>
                 <DefensesConditions
                   character={character}

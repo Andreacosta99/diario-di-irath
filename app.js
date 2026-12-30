@@ -3697,7 +3697,8 @@ function initiativeArmor() {
     '<div class="shield"><svg aria-hidden="true" viewBox="0 0 78 86"><path d="M39 2 L74 10 V42 C74 63 59 77 39 84 C19 77 4 63 4 42 V10 Z" fill="#fff" stroke="#b42318" stroke-width="2"/></svg>' +
     '<div class="inner">' + inlineNumber("Classe Armatura", c.armorClass, 0, 99, "armor-class") +
     '<p class="label">Classe</p></div></div>' +
-    '<textarea aria-label="Cosa influenza la Classe Armatura" data-field="armor-note" oninput="this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" maxlength="500" rows="' + Math.max(2, Math.ceil((c.armorNote.length || 1) / 22)) + '" style="margin-top:4px;width:150px;resize:none;overflow:hidden;border:1px solid #d9a49e;border-radius:3px;background:#fff;padding:4px 6px;text-align:center;font-size:11.5px;line-height:1.35;color:#555">' + esc(c.armorNote) + '</textarea></div>';
+    '<button type="button" aria-expanded="' + (ui.caOpen !== false) + '" aria-label="Espandi o chiudi il box cosa influenza la Classe Armatura" data-act="ca-toggle" style="margin-top:4px;width:150px;height:28px;border:1px solid #d9a49e;border-radius:3px;background:#fff;font-size:11px;font-weight:700;color:#8f1d14">Cosa influenza la CA ' + (ui.caOpen !== false ? "▴" : "▾") + '</button>' +
+    (ui.caOpen !== false ? '<textarea aria-label="Cosa influenza la Classe Armatura" data-field="armor-note" oninput="this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" maxlength="500" rows="' + Math.max(2, Math.ceil((c.armorNote.length || 1) / 22)) + '" style="margin-top:4px;width:150px;resize:none;overflow:hidden;border:1px solid #d9a49e;border-radius:3px;background:#fff;padding:4px 6px;text-align:center;font-size:11.5px;line-height:1.35;color:#555">' + esc(c.armorNote) + '</textarea>' : '') + '</div>';
 }
 
 /* ---------- Scheda: tab Azioni e Incanalare Divinità ---------- */
@@ -5500,7 +5501,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v63</p>' +
+  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v64</p>' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -6259,7 +6260,7 @@ const PHB_PARTS = [
 ];
 function phbUrl(page) {
   const part = PHB_PARTS.find((x) => page >= x.from && page <= x.to) || PHB_PARTS[0];
-  return "https://drive.google.com/file/d/" + part.id + "/preview#page=" + (page - part.from + 1);
+  return "https://drive.google.com/file/d/" + part.id + "/view?usp=drivesdk#page=" + (page - part.from + 1);
 }
 const PHB_CHAPTERS = [
   { name: "Capitolo 1 · Giocare a D&D", page: 10 },
@@ -6307,7 +6308,9 @@ function searchPhb(query) {
 function phbSectionHtml() {
   const query = ui.manualQueryApplied.trim();
   let h = '<section aria-label="Manuale del Giocatore 2024"><h2 class="section-title">Manuale del Giocatore 2024</h2>' +
-    '<p class="small muted" style="margin:4px 0 8px">Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo gia alla pagina giusta.</p>' +
+    '<p class="small muted" style="margin:4px 0 8px">Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo nella parte giusta del manuale. Serve essere collegato al tuo account Google nel browser: le 8 parti sono private sul tuo Drive. Se Drive apre la prima pagina della parte, scorri fino alla pagina indicata sul segnalibro.</p>' +
+    '<div class="bookmarks" aria-label="Parti del manuale su Drive">' + PHB_PARTS.map((part, i) =>
+      '<a class="bookmark" href="' + phbUrl(part.from) + '" target="_blank" rel="noreferrer">Parte ' + (i + 1) + ' · pag. ' + part.from + '–' + part.to + '</a>').join("") + '</div>' +
     '<div class="manual-actions"><a class="btn btn-red" href="' + phbUrl(1) + '" target="_blank" rel="noreferrer">' +
     icon("book", 15) + " Leggi a tutto schermo</a></div>" +
     '<div class="bookmarks">' + PHB_CHAPTERS.map((ch) =>
@@ -6355,7 +6358,7 @@ function manualPage() {
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual">' +
     chapterHeading("Manuale", "Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.") +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v63</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
+    '<p class="label" style="text-align:center;color:#8f1d14">Versione v64</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
     "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
     "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
     "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
@@ -6692,7 +6695,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v63</p></div>';
+    "</section>" + '<p class="dice-version">Versione v64</p></div>';
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -7533,6 +7536,7 @@ function handleAction(act, arg, el) {
   if (act === "clear-notice") { ui.notice = ""; render(); }
   else if (act === "clear-roll") { ui.roll = null; render(); }
   else if (act === "senses-help") { ui.sensesHelp = !ui.sensesHelp; render(); }
+  else if (act === "ca-toggle") { ui.caOpen = ui.caOpen === false ? true : false; render(); }
   else if (act === "section-help") { ui.sectionHelp = ui.sectionHelp === arg ? "" : arg; render(); }
   else if (act === "go") goPage(arg);
   else if (act === "go-tab") { ui.tab = arg; goPage("irath"); }

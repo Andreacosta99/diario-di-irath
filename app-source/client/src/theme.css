@@ -663,3 +663,13 @@ body, .box-scroll, .def-scroll { overflow-anchor: none; }
 }
 .page-optimized section, .page-optimized article { border-radius: 8px; }
 .page-optimized a { text-underline-offset: 3px; }
+
+/* Formato coerente con la Scheda (v64): pannelli bianchi opachi, bordo rosso, angoli tagliati */
+.page-optimized { background: #fff; }
+.page-optimized section, .page-optimized article {
+  background: #ffffff; border: 1.5px solid #b42318; border-radius: 0;
+  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+  padding: 14px 16px; margin-bottom: 14px;
+}
+.page-optimized h1, .page-optimized h2 { font-family: "Roboto Condensed", "Roboto", sans-serif; text-transform: uppercase; letter-spacing: .05em; color: #242424; border-bottom: 2px solid #e3c7c3; padding-bottom: 6px; }
+.page-optimized button { font-family: "Roboto Condensed", "Roboto", sans-serif; font-weight: 700; letter-spacing: .04em; }

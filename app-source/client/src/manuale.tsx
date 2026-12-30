@@ -19,7 +19,7 @@ const PHB_PARTS = [
 /** Il manuale intero (256 MB) è troppo grande per l'anteprima Drive: è diviso in 8 parti sul Drive di Andrea. */
 export function phbUrl(page: number): string {
   const part = PHB_PARTS.find((x) => page >= x.from && page <= x.to) ?? PHB_PARTS[0]!;
-  return `https://drive.google.com/file/d/${part.id}/preview#page=${page - part.from + 1}`;
+  return `https://drive.google.com/file/d/${part.id}/view?usp=drivesdk#page=${page - part.from + 1}`;
 }
 const PHB_CHAPTERS: { name: string; page: number }[] = [
   { name: "Capitolo 1 · Giocare a D&D", page: 10 },
@@ -316,7 +316,7 @@ export function ManualPage({
       <div className="text-center">
         <h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>
         <p className="mx-auto mt-1 max-w-lg text-[14.5px] text-[#444]">
-          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v63</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
+          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v64</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
           da leggere qui dentro come testo, pagina per pagina, o aprire in PDF ufficiale a tutto schermo. Irath è al livello{" "}
           {character.level}: CD incantesimi {character.spellSaveDc}, attacco con incantesimo{" "}
           {signed(character.spellAttackBonus)}, {row.prepared} incantesimi preparabili, slot{" "}
@@ -350,8 +350,18 @@ export function ManualPage({
       <section aria-label="Manuale del Giocatore 2024" className="mx-auto mt-5 max-w-xl text-left">
         <h2 className="ddb-cond text-[15px] font-bold tracking-[0.06em] uppercase">Manuale del Giocatore 2024</h2>
         <p className="mt-1 text-[13.5px] text-[#555]">
-          Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo già alla pagina giusta.
+          Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo nella parte giusta del manuale.
+          Serve essere collegato al tuo account Google nel browser: le 8 parti sono private sul tuo Drive.
+          Se Drive apre la prima pagina della parte, scorri fino alla pagina indicata sul segnalibro.
         </p>
+        <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Parti del manuale su Drive">
+          {PHB_PARTS.map((part, i) => (
+            <a key={part.id} href={phbUrl(part.from)} target="_blank" rel="noreferrer"
+              className="inline-flex min-h-9 items-center border border-[#dedede] bg-white px-2.5 py-1 text-[12.5px] font-semibold text-[#242424] hover:border-[#b42318]">
+              Parte {i + 1} · pag. {part.from}–{part.to}
+            </a>
+          ))}
+        </div>
         <a href={phbUrl(1)} target="_blank" rel="noreferrer"
           className="ddb-cond mt-2 inline-flex min-h-11 items-center gap-2 bg-[#b42318] px-5 py-2 text-[12.5px] font-bold tracking-[0.06em] text-white uppercase">
           <BookOpen size={17} aria-hidden /> Leggi a tutto schermo
