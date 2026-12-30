@@ -20,6 +20,7 @@ import {
 } from "./contenuti";
 import { PARTY_PHOTOS } from "./party-photos";
 import { STORIA_DETTAGLIATA_ENTRIES } from "./storia-dettagliata";
+import { PARTY_DOSSIER_LIBRI, STORIA_INTEGRAZIONI_LIBRI } from "./integrazione-libri";
 
 const kindSchema = z.enum(["session", "lore", "party", "note", "storia"]);
 const themeSchema = z.enum(["pergamena", "cremisi", "nero"]);
@@ -303,6 +304,9 @@ const characterSchema = z.object({
   // Marcatore podcast nel repository GitHub pubblico (2026-12-30): dopo la
   // migrazione dal link temporaneo, modifiche di Andrea non si annullano.
   podcastGithubAt: z.string().max(40).default(""),
+  // Marcatore integrazione libri del Master (2026-12-30, v56): dopo
+  // l'integrazione approvata, modifiche/eliminazioni di Andrea restano.
+  libriMasterAt: z.string().max(40).default(""),
   // Marcatore correzione colpire armi (2026-12-29): competenza inclusa.
   weaponsProficiencyAt: z.string().max(40).default(""),
   // Bonus extra per tiro salvezza (anello Sigillo +2): separato e trasparente,
@@ -481,6 +485,7 @@ const DEFAULT_CHARACTER: Character = {
   lendysEventAt: "",
   podcastUnicoAt: "",
   podcastGithubAt: "",
+  libriMasterAt: "",
   weaponsProficiencyAt: "",
   saveExtraBonus: {},
   abilityExtraBonus: {},
@@ -1090,6 +1095,59 @@ export const Actions = {
         .where(eq(schema.diaryState.id, 1));
       ctx.invalidateQueries();
       return { episodeUpdated, episodesTotal: character.podcasts.length };
+    },
+  }),
+
+
+  integraLibriMaster: defineAction({
+    description:
+      "Integra una sola volta nel Diario i contenuti approvati da Andrea il 2026-12-30 dai libri del Master: passato giovanile di Irath e dettagli narrativi nuovi aggiunti in coda ai capitoli esistenti della Storia, dossier compagni aggiunti in coda alle schede party esistenti. Rispetta le esclusioni di Andrea (niente Debiti, domande irrisolte, Xylo, oggetti esclusi, sezioni rimosse, famiglio Leone in scheda; occhio prova di coraggio, marchio svanito e ginocchia invariati). Non reinserisce capitoli o schede eliminati, non sovrascrive testi di Andrea, non tocca scheda, podcast o altre voci. Il marcatore libriMasterAt rende la migrazione idempotente.",
+    request: z.object({}),
+    response: z.object({
+      chaptersUpdated: z.number(),
+      partyUpdated: z.number(),
+      total: z.number(),
+    }),
+    async handler(ctx): Promise<{ chaptersUpdated: number; partyUpdated: number; total: number }> {
+      const row = await loadRow(ctx);
+      const character = characterFromRow(row);
+      const total = STORIA_INTEGRAZIONI_LIBRI.length + PARTY_DOSSIER_LIBRI.length;
+      if (character.libriMasterAt) {
+        return { chaptersUpdated: 0, partyUpdated: 0, total };
+      }
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.journalEntries);
+      let chaptersUpdated = 0;
+      let partyUpdated = 0;
+      for (const item of STORIA_INTEGRAZIONI_LIBRI) {
+        const entry = rows.find(
+          (r) => r.kind === "storia" && normalizeKey(r.title) === normalizeKey(item.title),
+        );
+        if (!entry || entry.body.includes(item.append.slice(0, 60))) continue;
+        await db
+          .update(schema.journalEntries)
+          .set({ body: entry.body.trimEnd() + "\n\n" + item.append, updatedAt: new Date() })
+          .where(eq(schema.journalEntries.id, entry.id));
+        chaptersUpdated += 1;
+      }
+      for (const item of PARTY_DOSSIER_LIBRI) {
+        const entry = rows.find(
+          (r) => r.kind === "party" && normalizeKey(r.title) === normalizeKey(item.title),
+        );
+        if (!entry || entry.body.includes("Dossier dal Libro Primo (30 dicembre 2026)")) continue;
+        await db
+          .update(schema.journalEntries)
+          .set({ body: entry.body.trimEnd() + "\n\n" + item.append, updatedAt: new Date() })
+          .where(eq(schema.journalEntries.id, entry.id));
+        partyUpdated += 1;
+      }
+      character.libriMasterAt = "2026-12-30";
+      await db
+        .update(schema.diaryState)
+        .set({ characterJson: JSON.stringify(character) })
+        .where(eq(schema.diaryState.id, 1));
+      ctx.invalidateQueries();
+      return { chaptersUpdated, partyUpdated, total };
     },
   }),
 
