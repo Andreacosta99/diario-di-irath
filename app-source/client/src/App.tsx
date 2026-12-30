@@ -683,7 +683,7 @@ function IndexPage({
       page: "diario",
       icon: Feather,
       title: "Diario",
-      detail: `Storia di Irath a capitoli (${count("storia")}), sessioni e recap (${count("session")}), lore e luoghi (${count("lore")}${maps ? `, ${maps} con mappa` : ""}), personaggi e party (${count("party")}), note e schizzi (${count("note")}), podcast della campagna e di equipaggiamento`,
+      detail: `Storia di Irath a capitoli (${count("storia")}), sessioni e recap (${count("session")}), lore e luoghi (${count("lore")}${maps ? `, ${maps} con mappa` : ""}), personaggi e party (${count("party")}), note e schizzi (${count("note")}), podcast della campagna`,
     },
     {
       page: "irath",

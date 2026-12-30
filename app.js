@@ -5445,7 +5445,7 @@ function indexPage() {
       detail: "Storia di Irath a capitoli (" + count("storia") + "), sessioni e recap (" +
         count("session") + "), lore e luoghi (" + count("lore") +
         (maps ? ", " + maps + " con mappa" : "") + "), personaggi e party (" + count("party") +
-        "), note e schizzi (" + count("note") + "), podcast della campagna e di equipaggiamento" },
+        "), note e schizzi (" + count("note") + "), podcast della campagna" },
     { page: "irath", icon: "shield", title: "Scheda",
       detail: c.title.full + " · " + c.name + " · " + c.species + " · " + c.className +
         " di " + c.level + "° livello — azioni, incantesimi, inventario, famiglio, tratti, background, note ed extra" },
@@ -5573,7 +5573,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap">' +
+  let h = '<div class="podcast-wrap">';
   PODCAST_SERIES.forEach((series) => {
     const episodes = (c.podcasts || []).filter((e) => e.series === series.id).slice()
       .sort((a, b) => String(b.dateText || "").localeCompare(String(a.dateText || "")));
@@ -8566,7 +8566,7 @@ window.setTimeout(checkGithubSync, 900);
   try {
     fetch("index.html?cb=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((html) => {
       const m = html.match(/app-v(\d+)\.js/);
-      if (m && Number(m[1]) > 75 && !sessionStorage.getItem("app-updated-" + m[1])) {
+      if (m && Number(m[1]) > 76 && !sessionStorage.getItem("app-updated-" + m[1])) {
         sessionStorage.setItem("app-updated-" + m[1], "1");
         window.location.href = window.location.pathname + "?v=" + m[1];
       }
@@ -8576,9 +8576,9 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v75")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v76")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v75", "1");
+    sessionStorage.setItem("sw-reloaded-v76", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
