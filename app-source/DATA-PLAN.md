@@ -1024,3 +1024,16 @@ ancora il vecchio app-v70.js dalla cache. Contenuti v70 invariati.
 - Backup completo v77 locale prima (`rollback-2026-12-30-1638-repo-v77-completa`, 130 file).
 - Eliminati da GitHub tutti i file vecchie versioni presenti in root: `app-v67.js`…`app-v76.js` e `styles-v67.css`…`styles-v76.css` (20 file; le precedenti v58–v66 non erano più nel repo remoto). Rimossi anche dalle copie locali per non ricaricarli.
 - Restano solo v77 attuale (`app-v77.js`, `styles-v77.css`) + `app.js`/`styles.css` + contenuti/dati/podcast/manuale/assets/app-source/README. Nessun cambio interfaccia/versione.
+
+## Round v78–v83 — filtri Scheda, Incantesimi, Inventario, Simba, Tratti, Riposi, pulizia repo (2026-12-30)
+
+- Backup completi prima delle modifiche: `~/workspace/dnd-irath/rollback-2026-12-30-1652-repo-v77-completa-pre-v78/` (92 file) e `~/workspace/dnd-irath/rollback-2026-12-30-1652-v77-pre-v78/`; backup intermedi v78–v82 nelle cartelle `rollback-2026-12-30-1705/1712/1715/1720/1726-*`.
+- Solo filtri dentro Scheda (Azioni, Incantesimi, Inventario) sempre aperti; ricerca dietro lente; Diario/Manuale filtri chiusi di default.
+- Incantesimi: testi esplicativi solo nei (?) chiusi delle intestazioni, incluso il testo fornito da Andrea per «Tutti gli incantesimi del paladino» (valori dinamici per livello).
+- Inventario ristrutturato per gruppi categoria con monete, riepilogo, righe allineate quantità/valore/stato/note; note multilinea alte 144px, verificate interamente leggibili live in v83.
+- Famiglio: Simba, Leone celestiale, tipo celestiale; riempimento una tantum solo dei campi vuoti con marcatore, senza sovrascrivere valori di Andrea né reinserire dopo modifiche future. Azione post-submit Space: `impostaFamiglioSimba`.
+- Tratti: rimossi bottoni OGGETTI MAGICI: IN INVENTARIO, PROGRESSIONE 1–20, MANUALE. Riposi riallineati (titolo sopra, card affiancate).
+- Hash protetti (data/, manuale/, assets/, data.js, storia.js, podcast*.js, indice-manuale.json, srd-*.js, assets.js, party-photos.js, apertura.js, manifest.webmanifest) ricontrollati OK dopo ogni pubblicazione; `dati/backup.json` mai toccato.
+- Commit web app: v78 `2f58e21db5da0ee2907a20b0897839b5bc5bb3a7`, v79 `02948031bab3c3134df235d486b4841c9e919fa0`, v80 `5c0c246e3286ec843b78392877e577cefa7e699a`, v81 `3665ef66d356f0d3eb6cc67a2eca6b4a2246dbdc`, v82 `7d23d331dbc5db6d74ba4bcfd1bd9d6e082083a3`, v83 `0007eeaef4d1df52f0e45fa3e504f49bb7505b23`.
+- File rimossi dal repository in questo round: app-v77.js, styles-v77.css, app.js, styles.css, app-source/index.html, app-v78.js, styles-v78.css, app-v79.js, styles-v79.css, app-v80.js, styles-v80.css, app-v81.js, styles-v81.css, app-v82.js, styles-v82.css.
+- Verifica live desktop 1919×998 su https://andreacosta99.github.io/diario-di-irath/?v=83: filtri Scheda aperti, testi Incantesimi nei (?), Inventario leggibile, Simba presente, Tratti puliti, Riposi allineati, Diario/Manuale filtri chiusi, nessuna etichetta versione, nessun overflow orizzontale. Report in `~/workspace/research_notes/verifica-live-v83-20261230-1626/` e `verifica-live-v83-resti-20261230-1628/`.
