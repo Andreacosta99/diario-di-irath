@@ -144,7 +144,7 @@ export function TitleSection({
           label={`Bonus${title.prefix ? ` (${title.prefix})` : ""}`}
           value={title.prefixEffect}
           field={FIELDS.updateCharacter.character.title.prefixEffect}
-          rows={3}
+          rows={4}
           saving={saving}
           onCommit={(prefixEffect) => set({ prefixEffect })}
         />
@@ -935,7 +935,7 @@ export function InventorySection({
                         if (row.source === "inventory") updateInventory(row.item.id, { note: v });
                         else if (row.source === "equipment") updateEquipment(row.item.id, { extra: v });
                       }}
-                      className="min-h-[76px] w-full min-w-0 resize-y border border-[#d9d9d9] bg-white px-2 py-2 text-[15px] leading-snug text-[#242424] outline-none placeholder:text-[#666] focus:border-[#b42318]"
+                      className="min-h-[112px] w-full min-w-0 resize-y border border-[#d9d9d9] bg-white px-2 py-2 text-[15px] leading-snug text-[#242424] outline-none placeholder:text-[#666] focus:border-[#b42318]"
                     />
                   )}
                 </div>
