@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Bookmark, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Search } from "lucide-react";
-import { SearchFilterHeading, type Character } from "./editable";
+import { SearchFilterHeading, SectionHelp, type Character } from "./editable";
 import { PALADIN_SPELLS, progressionFor, signed, unlockAt } from "./paladin";
 import { searchSrd, type SrdSearchIndex } from "./srd-search";
 
@@ -235,6 +235,7 @@ export function ManualPage({
       : debouncedQuery.trim();
   const [openId, setOpenId] = useState<string | null>("azioni");
   const [showSrd, setShowSrd] = useState(false);
+  const [showPhb, setShowPhb] = useState(false);
   const [srdPage, setSrdPage] = useState(14);
   const [pageInput, setPageInput] = useState("14");
   const [srdPages, setSrdPages] = useState<SrdPages | null>(null);
@@ -320,7 +321,17 @@ export function ManualPage({
           forceOpen={Boolean(query)}
           filterActive={showSrd || showIndex}
           className="mx-auto max-w-xl text-left"
-          heading={<h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>}
+          heading={
+            <h1 className="ddb-cond flex items-center gap-1 text-[21px] font-bold tracking-[0.06em] uppercase">
+              Manuale
+              <SectionHelp title="Manuale" items={[
+                { label: "Manuale principale", text: "Manuale del Giocatore 2024 dal tuo Drive, con ricerca per pagine qui sotto." },
+                { label: "SRD 5.2.1", text: "SRD 5.2.1 in italiano (System Reference Document), da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo." },
+                { label: "Regole e incantesimi", text: "Poi trovi le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il Manuale del Giocatore 2024 nel tuo Google Drive." },
+                { label: "Irath", text: `Livello ${character.level}: CD incantesimi ${character.spellSaveDc}, attacco con incantesimo ${signed(character.spellAttackBonus)}, ${row.prepared} incantesimi preparabili, slot ${row.slots.filter((x) => x > 0).join(" / ")}.` },
+              ]} />
+            </h1>
+          }
           search={
             <form
               className="w-full flex-1"
@@ -351,79 +362,8 @@ export function ManualPage({
             </div>
           }
         />
-        <p className="mx-auto mt-1 max-w-lg text-[14.5px] text-[#444]">
-          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v68</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
-          da leggere qui dentro come testo, pagina per pagina, o aprire in PDF ufficiale a tutto schermo. Irath è al livello{" "}
-          {character.level}: CD incantesimi {character.spellSaveDc}, attacco con incantesimo{" "}
-          {signed(character.spellAttackBonus)}, {row.prepared} incantesimi preparabili, slot{" "}
-          {row.slots.filter((s) => s > 0).join(" / ")}.
-        </p>
       </div>
 
-      <section aria-label="Manuale del Giocatore 2024" className="mx-auto mt-5 max-w-xl text-left">
-        <h2 className="ddb-cond text-[15px] font-bold tracking-[0.06em] uppercase">Manuale del Giocatore 2024</h2>
-        <p className="mt-1 text-[13.5px] text-[#555]">
-          Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo nella parte giusta del manuale.
-          Serve essere collegato al tuo account Google nel browser: le 8 parti sono private sul tuo Drive.
-          Se Drive apre la prima pagina della parte, scorri fino alla pagina indicata sul segnalibro.
-        </p>
-        <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Parti del manuale su Drive">
-          {PHB_PARTS.map((part, i) => (
-            <a key={part.id} href={phbUrl(part.from)} target="_blank" rel="noreferrer"
-              className="inline-flex min-h-9 items-center border border-[#dedede] bg-white px-2.5 py-1 text-[12.5px] font-semibold text-[#242424] hover:border-[#b42318]">
-              Parte {i + 1} · pag. {part.from}–{part.to}
-            </a>
-          ))}
-        </div>
-        <a href={phbUrl(1)} target="_blank" rel="noreferrer"
-          className="ddb-cond mt-2 inline-flex min-h-11 items-center gap-2 bg-[#b42318] px-5 py-2 text-[12.5px] font-bold tracking-[0.06em] text-white uppercase">
-          <BookOpen size={17} aria-hidden /> Leggi a tutto schermo
-        </a>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {PHB_CHAPTERS.map((ch) => (
-            <a key={ch.page} href={phbUrl(ch.page)} target="_blank" rel="noreferrer"
-              className="inline-flex min-h-9 items-center gap-1.5 border border-[#dedede] bg-white px-2.5 py-1 text-[13px] font-semibold text-[#242424] hover:border-[#b42318]">
-              <Bookmark size={13} aria-hidden className="text-[#b42318]" /> {ch.name}
-              <span className="text-[#8f1d14]">pag. {ch.page}</span>
-            </a>
-          ))}
-        </div>
-        <p className="ddb-cond mt-3 text-[12px] font-bold tracking-[0.06em] text-[#555] uppercase">Segnalibri rapidi · Manuale del Giocatore</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {PHB_BOOKMARKS.map((b) => (
-            <a key={b.name} href={phbUrl(b.page)} target="_blank" rel="noreferrer"
-              className="inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] bg-[#fdf6f5] px-2.5 py-1 text-[13px] font-semibold text-[#242424]">
-              {b.name} <span className="text-[#8f1d14]">pag. {b.page}</span>
-            </a>
-          ))}
-        </div>
-        {debouncedQuery.trim().length >= 3 && (
-          <div aria-label="Risultati nel Manuale del Giocatore 2024" className="mt-2 border border-[#dedede] bg-white">
-            <p className="border-b border-[#e7e7e7] px-3 py-2 text-[13.5px] font-semibold text-[#444]" role="status">
-              {!phbSearch
-                ? phbState === "error" ? "Indice del manuale non caricato: riprova tra un attimo." : "Carico l'indice del manuale…"
-                : phbSearch.results.length > 0
-                  ? `«${shownQuery}» compare in ${phbSearch.total} pagine del Manuale del Giocatore: tocca per leggere su Drive.`
-                  : `Nessuna pagina del Manuale del Giocatore contiene «${shownQuery}».`}
-            </p>
-            {phbSearch && phbSearch.results.length > 0 && (
-              <ul>
-                {phbSearch.results.map((r) => (
-                  <li key={r.page} className="border-b border-[#f0f0f0] last:border-b-0">
-                    <a href={phbUrl(r.page)} target="_blank" rel="noreferrer"
-                      aria-label={`Apri pagina ${r.page} del Manuale del Giocatore su Drive`}
-                      className="flex min-h-11 items-center gap-3 px-3 py-1.5 hover:bg-[#fdf6f5]">
-                      <span className="shrink-0 text-[14px] font-bold whitespace-nowrap text-[#b42318]">Pag. {r.page}</span>
-                      <span className="min-w-0 truncate text-[14.5px] font-semibold">{r.title || "Manuale del Giocatore 2024"}</span>
-                      <ExternalLink size={15} aria-hidden className="ml-auto shrink-0 text-[#8f1d14]" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </section>
       <div className="mx-auto max-w-xl text-left">        {debouncedQuery.trim().length >= 3 && (
           <div aria-label="Risultati della ricerca nell'SRD" className="mt-2 border border-[#dedede] bg-white text-left">
             <p className="border-b border-[#e7e7e7] px-3 py-2 text-[13.5px] font-semibold text-[#444]" role="status">
@@ -501,7 +441,7 @@ export function ManualPage({
 
       <section
         ref={srdSectionRef}
-        aria-label="SRD 5.2.1, riferimento secondario"
+        aria-label="SRD 5.2.1"
         className="mt-6 scroll-mt-32 border border-[#dedede] bg-white"
       >
         <button
@@ -514,7 +454,7 @@ export function ManualPage({
           <BookOpen size={20} aria-hidden className="shrink-0 text-[#b42318]" />
           <span className="min-w-0 flex-1">
             <span className="ddb-cond block text-[17px] font-bold tracking-[0.05em] uppercase">
-              SRD 5.2.1 · riferimento secondario
+              SRD 5.2.1
             </span>
             <span className="block text-[13.5px] leading-snug text-[#444]">
               {showSrd
@@ -741,6 +681,94 @@ export function ManualPage({
               )}
             </section>
           </div>
+        )}
+      </section>
+
+      <section aria-label="Manuale del Giocatore 2024" className="mt-4 border border-[#dedede] bg-white text-left">
+        <button
+          type="button"
+          aria-expanded={showPhb || debouncedQuery.trim().length >= 3}
+          aria-label={showPhb ? "Chiudi la sezione Manuale del Giocatore 2024" : "Apri la sezione Manuale del Giocatore 2024"}
+          onClick={() => setShowPhb((v) => !v)}
+          className="flex min-h-14 w-full items-center gap-2 px-3.5 py-3 text-left"
+        >
+          <BookOpen size={20} aria-hidden className="shrink-0 text-[#b42318]" />
+          <span className="min-w-0 flex-1">
+            <span className="ddb-cond block text-[17px] font-bold tracking-[0.05em] uppercase">
+              Manuale del Giocatore 2024
+            </span>
+            <span className="block text-[13.5px] leading-snug text-[#444]">
+              {showPhb
+                ? "Il tuo manuale su Drive, in 8 parti. Tocca per chiudere."
+                : "Tocca per aprirlo: parti su Drive, capitoli e segnalibri."}
+            </span>
+          </span>
+          <ChevronDown size={20} aria-hidden className={`shrink-0 text-[#555] transition-transform ${showPhb ? "rotate-180" : ""}`} />
+        </button>
+        {(showPhb || debouncedQuery.trim().length >= 3) && (
+          <div className="border-t border-[#e7e7e7] px-3.5 py-3">
+        <p className="mt-1 text-[13.5px] text-[#555]">
+          Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo nella parte giusta del manuale.
+          Serve essere collegato al tuo account Google nel browser: le 8 parti sono private sul tuo Drive.
+          Se Drive apre la prima pagina della parte, scorri fino alla pagina indicata sul segnalibro.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Parti del manuale su Drive">
+          {PHB_PARTS.map((part, i) => (
+            <a key={part.id} href={phbUrl(part.from)} target="_blank" rel="noreferrer"
+              className="inline-flex min-h-9 items-center border border-[#dedede] bg-white px-2.5 py-1 text-[12.5px] font-semibold text-[#242424] hover:border-[#b42318]">
+              Parte {i + 1} · pag. {part.from}–{part.to}
+            </a>
+          ))}
+        </div>
+        <a href={phbUrl(1)} target="_blank" rel="noreferrer"
+          className="ddb-cond mt-2 inline-flex min-h-11 items-center gap-2 bg-[#b42318] px-5 py-2 text-[12.5px] font-bold tracking-[0.06em] text-white uppercase">
+          <BookOpen size={17} aria-hidden /> Leggi a tutto schermo
+        </a>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {PHB_CHAPTERS.map((ch) => (
+            <a key={ch.page} href={phbUrl(ch.page)} target="_blank" rel="noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 border border-[#dedede] bg-white px-2.5 py-1 text-[13px] font-semibold text-[#242424] hover:border-[#b42318]">
+              <Bookmark size={13} aria-hidden className="text-[#b42318]" /> {ch.name}
+              <span className="text-[#8f1d14]">pag. {ch.page}</span>
+            </a>
+          ))}
+        </div>
+        <p className="ddb-cond mt-3 text-[12px] font-bold tracking-[0.06em] text-[#555] uppercase">Segnalibri rapidi · Manuale del Giocatore</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {PHB_BOOKMARKS.map((b) => (
+            <a key={b.name} href={phbUrl(b.page)} target="_blank" rel="noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] bg-[#fdf6f5] px-2.5 py-1 text-[13px] font-semibold text-[#242424]">
+              {b.name} <span className="text-[#8f1d14]">pag. {b.page}</span>
+            </a>
+          ))}
+        </div>
+        {debouncedQuery.trim().length >= 3 && (
+          <div aria-label="Risultati nel Manuale del Giocatore 2024" className="mt-2 border border-[#dedede] bg-white">
+            <p className="border-b border-[#e7e7e7] px-3 py-2 text-[13.5px] font-semibold text-[#444]" role="status">
+              {!phbSearch
+                ? phbState === "error" ? "Indice del manuale non caricato: riprova tra un attimo." : "Carico l'indice del manuale…"
+                : phbSearch.results.length > 0
+                  ? `«${shownQuery}» compare in ${phbSearch.total} pagine del Manuale del Giocatore: tocca per leggere su Drive.`
+                  : `Nessuna pagina del Manuale del Giocatore contiene «${shownQuery}».`}
+            </p>
+            {phbSearch && phbSearch.results.length > 0 && (
+              <ul>
+                {phbSearch.results.map((r) => (
+                  <li key={r.page} className="border-b border-[#f0f0f0] last:border-b-0">
+                    <a href={phbUrl(r.page)} target="_blank" rel="noreferrer"
+                      aria-label={`Apri pagina ${r.page} del Manuale del Giocatore su Drive`}
+                      className="flex min-h-11 items-center gap-3 px-3 py-1.5 hover:bg-[#fdf6f5]">
+                      <span className="shrink-0 text-[14px] font-bold whitespace-nowrap text-[#b42318]">Pag. {r.page}</span>
+                      <span className="min-w-0 truncate text-[14.5px] font-semibold">{r.title || "Manuale del Giocatore 2024"}</span>
+                      <ExternalLink size={15} aria-hidden className="ml-auto shrink-0 text-[#8f1d14]" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+                </div>
         )}
       </section>
 

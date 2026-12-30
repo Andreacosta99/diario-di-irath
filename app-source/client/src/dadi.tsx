@@ -289,10 +289,6 @@ export function DicePage({
           <h1 className="ddb-cond flex items-center justify-center gap-2 text-[21px] font-bold tracking-[0.06em] uppercase">
             <Dices size={22} aria-hidden className="text-[#b42318]" /> Dadi digitali
           </h1>
-          <p className="mx-auto mt-0.5 max-w-md text-[13.5px] text-[#6b6b6b]">
-            Scegli quanti dadi di ogni forma, aggiungi il modificatore e lanciali tutti insieme
-            sulla pagina: es. 2d10 + 1d4.
-          </p>
         </div>
       )}
 
@@ -318,9 +314,9 @@ export function DicePage({
                     aria-label={`Un d${d} in meno`}
                     disabled={pool[d] <= 0}
                     onClick={() => setPool({ ...pool, [d]: Math.max(0, pool[d] - 1) })}
-                    className="flex h-9 w-7 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40 min-[480px]:h-11 min-[480px]:w-8"
+                    className="flex h-11 w-8 items-center justify-center border border-[#999] bg-white text-[20px] leading-none font-bold text-[#242424] hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40 min-[480px]:w-9"
                   >
-                    <Minus size={15} aria-hidden />
+                    <span aria-hidden>−</span>
                   </button>
                   <span aria-label={`d${d} da lanciare: ${pool[d]}`} className="min-w-4 text-center text-[15px] font-bold min-[480px]:min-w-5 min-[480px]:text-[17px]">
                     {pool[d]}
@@ -330,9 +326,9 @@ export function DicePage({
                     aria-label={`Un d${d} in più`}
                     disabled={poolTotal >= POOL_MAX}
                     onClick={() => setPool({ ...pool, [d]: pool[d] + 1 })}
-                    className="flex h-9 w-7 items-center justify-center border border-[#ccc] bg-white hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40 min-[480px]:h-11 min-[480px]:w-8"
+                    className="flex h-11 w-8 items-center justify-center border border-[#999] bg-white text-[20px] leading-none font-bold text-[#242424] hover:border-[#b42318] hover:text-[#b42318] disabled:opacity-40 min-[480px]:w-9"
                   >
-                    <Plus size={15} aria-hidden />
+                    <span aria-hidden>+</span>
                   </button>
                 </span>
               </div>
@@ -638,7 +634,6 @@ export function DicePage({
           </section>
         </div>
       </div>
-      <p className="mt-3 text-center text-[12px] text-[#9a9a9a]">Versione v68</p>
       {result && !rolling && alertClosedFor !== result.time + result.label + result.total && (
         <div role="status" className="sticky bottom-4 z-30 mx-auto mt-3 flex w-max max-w-[calc(100%-1rem)] items-center gap-3 rounded border border-[#b42318] bg-[#262626] px-4 py-2.5 text-white shadow-[0_6px_24px_rgba(0,0,0,.55)]">
           <Dices size={20} aria-hidden className="shrink-0 text-[#e0655a]" />

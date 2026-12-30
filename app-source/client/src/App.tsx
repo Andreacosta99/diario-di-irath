@@ -598,13 +598,19 @@ function Ornament() {
   );
 }
 
-function ChapterHeading({ title, intro }: { title: string; intro?: string }) {
+function ChapterHeading({ title, intro, oneLine }: { title: string; intro?: string; oneLine?: boolean }) {
   return (
     <div className="text-center">
       <h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">
         {title}
       </h1>
-      {intro && <p className="mx-auto mt-1 max-w-md text-[14px] text-[#6b6b6b]">{intro}</p>}
+      {intro && (
+        <p className={oneLine
+          ? "mx-auto mt-1 max-w-none text-[clamp(8.5px,2.35vw,14px)] whitespace-nowrap text-[#6b6b6b]"
+          : "mx-auto mt-1 max-w-md text-[14px] text-[#6b6b6b]"}>
+          {intro}
+        </p>
+      )}
       <Ornament />
     </div>
   );
@@ -704,7 +710,7 @@ function IndexPage({
 
   return (
     <div>
-      <ChapterHeading title="Indice" intro="Le cinque sezioni del diario di Irath." />
+      <ChapterHeading title="Indice" />
       <nav aria-label="Sezioni del diario">
         <ol className="divide-y divide-[#e7e7e7]">
           {chapters.map((chapter, i) => (
@@ -737,22 +743,6 @@ function IndexPage({
         >
           <NotebookPen size={16} aria-hidden /> Nuova sessione
         </button>
-      </div>
-
-      <Ornament />
-
-      <div className="text-center">
-        <p className="ddb-cond flex flex-wrap items-center justify-center gap-2 text-[14px] font-bold tracking-[0.05em] uppercase">
-          <Heart size={16} aria-hidden className="text-[#b42318]" />
-          PF {state.hpCurrent}/{state.hpMax}
-          {state.hpTemp > 0 && <> (+{state.hpTemp} temp.)</>}
-          <span aria-hidden className="text-[#b42318]">·</span>
-          Slot{" "}
-          {[state.slots1, state.slots2, state.slots3, state.slots4, state.slots5]
-            .map((n, i) => (progressionFor(character.level).slots[i] ?? 0) > 0 ? `${n}×${i + 1}°` : null)
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
       </div>
 
       <Ornament />
@@ -876,7 +866,7 @@ function DiarioPage({
 }) {
   return (
     <div>
-      <ChapterHeading title="Diario" intro="Storia di Irath, cronache, lore, compagni, appunti e podcast della campagna." />
+      <ChapterHeading title="Diario" intro="Storia di Irath, cronache, lore, compagni, appunti e podcast della campagna." oneLine />
       <SectionTabs
         label="Sezioni del diario"
         value={section}
@@ -1039,7 +1029,7 @@ function ExtraPage({
 }) {
   return (
     <div>
-      <ChapterHeading title="Extra" intro="Progressione del paladino, contenuti extra e backup." />
+      <ChapterHeading title="Extra" />
       <SectionTabs
         label="Sezioni extra"
         value={section}

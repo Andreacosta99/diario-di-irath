@@ -1940,3 +1940,8 @@ html,body{max-width:100%;overflow-x:clip}
 .weapon-specialty-editor{margin:6px 0 6px 20px;padding:8px;border:1px solid #e3c7c3;background:#fdf9f8}
 .weapon-specialty-editor textarea{width:100%;box-sizing:border-box;margin-top:4px;border:1px solid #d9d9d9;background:#fff;padding:6px 8px;font-size:14px}
 .weapon-specialty-actions{display:flex;gap:6px;margin-top:6px}
+
+/* Rifiniture v69: intro Diario su una linea, +/- dadi chiari */
+.chapter-head p.intro-oneline{max-width:none;white-space:nowrap;font-size:clamp(8.5px,2.35vw,14px)}
+.pool-stepper button{border-color:#999}
+.pool-sign{font-size:20px;font-weight:700;line-height:1}

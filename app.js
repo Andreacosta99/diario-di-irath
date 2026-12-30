@@ -933,7 +933,7 @@ const ui = {
   sketchStrokes: null, sketchStatus: "", sketchConfirmClear: false,
   manualQuery: "", manualQueryApplied: "", manualPage: 14, manualPageDraft: "14",
   manualChaptersOpen: false, manualOpenSections: {},
-  srdOpen: false, srdPagesState: "idle",
+  srdOpen: false, phbOpen: false, srdPagesState: "idle",
   diceMod: 0, diceMode: "normale",
   dicePool: { 4: 0, 6: 0, 8: 0, 10: 0, 12: 0, 20: 1, 100: 0 },
   diceResult: null, diceHistory: [], diceRolling: false, diceFace: 20,
@@ -3074,9 +3074,9 @@ function githubBackupPanel() {
 function ornament() {
   return '<div class="ornament" aria-hidden="true"><span class="line"></span><span class="diamond-mark">◆</span><span class="line"></span></div>';
 }
-function chapterHeading(title, intro) {
+function chapterHeading(title, intro, oneLine) {
   return '<div class="chapter-head"><h1>' + esc(title) + "</h1>" +
-    (intro ? "<p>" + esc(intro) + "</p>" : "") + ornament() + "</div>";
+    (intro ? '<p class="' + (oneLine ? "intro-oneline" : "") + '">' + esc(intro) + "</p>" : "") + ornament() + "</div>";
 }
 
 /* ---------- Scheda: livello/PE e novità di livello ---------- */
@@ -5464,17 +5464,13 @@ function indexPage() {
   const slots = [r.slots1, r.slots2, r.slots3, r.slots4, r.slots5]
     .map((n, i) => (progressionFor(c.level).slots[i] || 0) > 0 ? n + "×" + (i + 1) + "°" : null)
     .filter(Boolean).join(" · ");
-  let h = chapterHeading("Indice", "Le cinque sezioni del diario di Irath.") +
+  let h = chapterHeading("Indice") +
     '<nav aria-label="Sezioni del diario"><ol class="index-list">' +
     chapters.map((chapter, i) =>
       '<li><button type="button" class="index-btn" data-act="go" data-arg="' + chapter.page + '">' +
       '<span class="roman">' + roman[i] + '</span><span class="texts"><span class="t">' + esc(chapter.title) +
       '</span><span class="d">' + esc(chapter.detail) + '</span></span><span class="dots" aria-hidden="true"></span>' +
       icon("chevR", 18) + "</button></li>").join("") + "</ol></nav>" + ornament() +
-    '<div class="index-status"><p class="line">' + icon("heart", 16) + " PF " + r.hpCurrent + "/" + r.hpMax +
-    (r.hpTemp > 0 ? " (+" + r.hpTemp + " temp.)" : "") +
-    '<span class="red" aria-hidden="true">·</span> Slot ' + esc(slots) + "</p></div>" +
-    ornament() +
     '<div><h2 class="section-title">Sfondo del diario</h2><div class="theme-grid" role="group" aria-label="Tema del diario">' +
     THEMES.map((t) =>
       '<button type="button" class="theme-btn' + (r.theme === t.id ? " active" : "") + '" aria-pressed="' +
@@ -5507,7 +5503,7 @@ function diarioPage() {
       icon("notebook", 15) + ' Nuova sessione</button></div>' +
       '<p class="small muted" style="text-align:center">Apre il recap di oggi con il modello (luoghi, eventi, bottino, PE, domande aperte): si salva nel diario solo quando scrivi e premi «Salva nel diario». Se annulli, nessuna sessione vuota resta nel diario.</p>'
     : "";
-  return "<div>" + chapterHeading("Diario", "Storia di Irath, cronache, lore, compagni, appunti e podcast della campagna.") +
+  return "<div>" + chapterHeading("Diario", "Storia di Irath, cronache, lore, compagni, appunti e podcast della campagna.", true) +
     sectionTabs("diario-section", "Sezioni del diario", ui.diarioSection, [
       ["storia", "Storia di Irath"], ["sessioni", "Sessioni e recap"], ["lore", "Lore e luoghi"],
       ["party", "Personaggi e party"], ["note", "Note e schizzi"], ["podcast", "Podcast"],
@@ -5585,7 +5581,7 @@ function podcastFormHtml() {
 }
 function podcastSection() {
   const c = C();
-  let h = '<div class="podcast-wrap"><p class="label podcast-version">Versione v68</p>' +
+  let h = '<div class="podcast-wrap">' +
     '<p class="podcast-intro">Due serie audio del diario: ' +
     "la campagna raccontata da Irath e gli episodi pratici su equipaggiamento e scheda. " +
     "L'unico episodio dai diari è salvato nel repository GitHub pubblico e si carica solo " +
@@ -5671,7 +5667,7 @@ function extraPage() {
       '<button type="button" class="btn btn-outline-red" data-act="new-session">' + icon("notebook", 14) + ' Nuova sessione</button>' +
       '<button type="button" class="btn" data-act="go-tab" data-arg="extra">Contenuti extra nella scheda</button></div></div>'
     : progressionPage();
-  return "<div>" + chapterHeading("Extra", "Progressione del paladino, contenuti extra e backup.") +
+  return "<div>" + chapterHeading("Extra") +
     sectionTabs("extra-section", "Sezioni extra", ui.extraSection, [
       ["progressione", "Progressione del Paladino"],
       ["backup", "Contenuti extra e backup"],
@@ -6397,7 +6393,20 @@ function searchPhb(query) {
 }
 function phbSectionHtml() {
   const query = ui.manualQueryApplied.trim();
-  let h = '<section aria-label="Manuale del Giocatore 2024"><h2 class="section-title">Manuale del Giocatore 2024</h2>' +
+  const open = ui.phbOpen || query.length >= 3;
+  let h = '<section class="srd-section" aria-label="Manuale del Giocatore 2024">' +
+    '<button type="button" class="srd-toggle" aria-expanded="' + open +
+    '" aria-label="' + (ui.phbOpen ? "Chiudi la sezione Manuale del Giocatore 2024" : "Apri la sezione Manuale del Giocatore 2024") +
+    '" data-act="manual-phb-toggle">' + icon("book", 20) +
+    '<span class="srd-toggle-text"><span class="srd-toggle-title">Manuale del Giocatore 2024</span>' +
+    '<span class="srd-toggle-sub">' + (ui.phbOpen
+      ? "Il tuo manuale su Drive, in 8 parti. Tocca per chiudere."
+      : "Tocca per aprirlo: parti su Drive, capitoli e segnalibri.") +
+    '</span></span><span class="srd-chevron' + (ui.phbOpen ? " open" : "") + '">' +
+    icon("chevron", 20) + "</span></button>" +
+    (open ? '<div class="srd-body">' : "");
+  if (!open) return h + "</section>";
+  h +=
     '<p class="small muted" style="margin:4px 0 8px">Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo nella parte giusta del manuale. Serve essere collegato al tuo account Google nel browser: le 8 parti sono private sul tuo Drive. Se Drive apre la prima pagina della parte, scorri fino alla pagina indicata sul segnalibro.</p>' +
     '<div class="bookmarks" aria-label="Parti del manuale su Drive">' + PHB_PARTS.map((part, i) =>
       '<a class="bookmark" href="' + phbUrl(part.from) + '" target="_blank" rel="noreferrer">Parte ' + (i + 1) + ' · pag. ' + part.from + '–' + part.to + '</a>').join("") + '</div>' +
@@ -6426,7 +6435,7 @@ function phbSectionHtml() {
         esc(r.title || "Manuale del Giocatore 2024") + "</span></span></a></li>").join("") + "</ul>";
     h += "</div>";
   }
-  return h + "</section>";
+  return h + "</div></section>";
 }
 function manualPage() {
   const c = C();
@@ -6447,7 +6456,12 @@ function manualPage() {
   const matchingSpells = q
     ? PALADIN_SPELLS.filter((s) => s.name.toLowerCase().includes(q)) : [];
   let h = '<div class="manual"><div class="chapter-head">' +
-    searchFilterHeading("manuale", "manuale", "<h1>Manuale</h1>",
+    searchFilterHeading("manuale", "manuale", "<h1>Manuale" + sectionHelp("Manuale", [
+      ["Manuale principale", "Manuale del Giocatore 2024 dal tuo Drive, con ricerca per pagine qui sotto."],
+      ["SRD 5.2.1", "SRD 5.2.1 in italiano (System Reference Document), da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo."],
+      ["Regole e incantesimi", "Poi trovi le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il Manuale del Giocatore 2024 nel tuo Google Drive."],
+      ["Irath", "Livello " + c.level + ": CD incantesimi " + c.spellSaveDc + ", attacco con incantesimo " + signed(c.spellAttackBonus) + ", " + prog.prepared + " incantesimi preparabili, slot " + prog.slots.filter((n) => n > 0).join(" / ") + "."],
+    ]) + "</h1>",
       '<div class="manual-search" style="flex:1"><label class="search-wrap">' + icon("search", 15) +
         '<input class="search-input" type="search" aria-label="Cerca nel testo SRD, indice, nelle regole rapide e negli incantesimi da paladino" placeholder="Cerca nel manuale (es. paladino, condizioni, incantesimi)…" maxlength="80" value="' +
         esc(ui.manualQuery) + '" data-search="manualQuery"></label>' +
@@ -6458,13 +6472,7 @@ function manualPage() {
       '<button type="button" class="btn" aria-pressed="' + !!ui.srdOpen + '" data-act="manual-srd-toggle">' +
         (ui.srdOpen ? "Nascondi" : "Mostra") + " SRD 5.2.1</button>",
       { center: true, forceOpen: !!ui.manualQuery, active: !!ui.srdOpen }) +
-    "<p>Il manuale consultabile fuori dalla scheda, per controllare le regole in sessione.</p>" +
     ornament() + "</div>" +
-    '<p class="label" style="text-align:center;color:#8f1d14">Versione v68</p><p class="manual-intro">Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (System Reference Document), ' +
-    "da leggere qui dentro come testo, pagina per pagina, nella sezione chiudibile qui sotto, " +
-    "con segnalibri, indice per capitoli e PDF ufficiale a tutto schermo. Poi trovi " +
-    "le regole che servono a Irath e l'elenco dei suoi incantesimi. Per la consultazione completa resta anche il " +
-    "<strong>Manuale del Giocatore 2024</strong> nel tuo Google Drive.</p>" +
     '<div class="manual-stats">' +
     '<span>Irath: paladino di <strong>' + c.level + "° livello</strong></span>" +
     '<span>CD incantesimi <strong>' + c.spellSaveDc + "</strong></span>" +
@@ -6478,12 +6486,12 @@ function manualPage() {
     icon("book", 15) + " Manuale del Giocatore 2024 su Drive</a>" +
     '<button type="button" class="btn" data-act="go" data-arg="irath">Torna alla scheda</button>' +
     '<button type="button" class="btn" data-act="go-extra-progressione">Progressione 1–20</button></div>' +
-'' + phbSectionHtml() + srdSearchResultsHtml() +
-     '<section class="srd-section" aria-label="SRD 5.2.1, riferimento secondario">' +
+'' + srdSearchResultsHtml() +
+     '<section class="srd-section" aria-label="SRD 5.2.1">' +
     '<button type="button" class="srd-toggle" aria-expanded="' + ui.srdOpen +
     '" aria-label="' + (ui.srdOpen ? "Chiudi la sezione SRD 5.2.1" : "Apri la sezione SRD 5.2.1") +
     '" data-act="manual-srd-toggle">' + icon("book", 20) +
-    '<span class="srd-toggle-text"><span class="srd-toggle-title">SRD 5.2.1 · riferimento secondario</span>' +
+    '<span class="srd-toggle-text"><span class="srd-toggle-title">SRD 5.2.1</span>' +
     '<span class="srd-toggle-sub">' + (ui.srdOpen
       ? "Testo leggibile qui dentro, pagina " + ui.manualPage + " di " + SRD_TOTAL_PAGES + ". Tocca per chiudere."
       : "Tocca per aprirlo: segnalibri, testo pagina per pagina e PDF ufficiale.") +
@@ -6542,7 +6550,7 @@ function manualPage() {
           : "") +
         "</section></div>"
       : "") +
-    "</section>" +
+    "</section>" + phbSectionHtml() +
     '<section aria-label="Regole rapide per Irath"><h2 class="section-title">Regole rapide per Irath</h2>' +
     (matchingSections.length === 0
       ? '<p class="small muted">Nessuna regola rapida corrisponde a «' + esc(shortManualQuery()) + "».</p>"
@@ -6685,7 +6693,7 @@ function dicePage(embedded) {
       bonus: saveBonus(a.key),
     })));
   let h = '<div class="dice-page">' +
-    (embedded ? "" : chapterHeading("Dadi digitali", "Scegli quanti dadi di ogni forma, aggiungi il modificatore e lanciali tutti insieme sulla pagina: es. 2d10 + 1d4.")) +
+    (embedded ? "" : chapterHeading("Dadi digitali")) +
     '<div class="pool-box pool-main"><p class="label pool-title">Dadi da lanciare — forme diverse insieme</p>' +
     '<div class="pool-grid">' +
     DICE_SIDES.map((sd) =>
@@ -6694,10 +6702,10 @@ function dicePage(embedded) {
       '<span class="name">d' + sd + "</span></span>" +
       '<span class="stepper pool-stepper">' +
       '<button type="button" aria-label="Un d' + sd + ' in meno" data-act="dice-pool" data-arg="' + sd + '" data-delta="-1"' +
-      (ui.dicePool[sd] <= 0 ? " disabled" : "") + ">" + icon("minus", 14) + "</button>" +
+      (ui.dicePool[sd] <= 0 ? " disabled" : "") + '><span aria-hidden="true" class="pool-sign">−</span></button>' +
       '<span class="value" aria-label="d' + sd + " da lanciare: " + ui.dicePool[sd] + '">' + ui.dicePool[sd] + "</span>" +
       '<button type="button" aria-label="Un d' + sd + ' in più" data-act="dice-pool" data-arg="' + sd + '" data-delta="1"' +
-      (poolTotal >= 20 ? " disabled" : "") + ">" + icon("plus", 14) + "</button></span></div>").join("") +
+      (poolTotal >= 20 ? " disabled" : "") + '><span aria-hidden="true" class="pool-sign">+</span></button></span></div>').join("") +
     '<div class="pool-cell pool-count">' + poolTotal + "/20 dadi</div></div>" +
     '<p class="pool-formula" aria-live="polite">' +
     (poolTotal === 0
@@ -6791,7 +6799,7 @@ function dicePage(embedded) {
             : "dadi: " + entry.rolls.join(", ")) +
           (entry.mod ? " " + signed(entry.mod) : "") + "</span>" +
           '<span class="total">' + entry.total + "</span></li>").join("") + "</ul>") +
-    "</section>" + '<p class="dice-version">Versione v68</p></div>';
+    "</section></div>";
   return h;
 }
 /* Lancio unico della pagina Dadi: pool di forme insieme in 3D sopra la
@@ -8041,7 +8049,7 @@ function handleAction(act, arg, el) {
     (async () => {
       try { if ("caches" in window) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); } } catch (e) {}
       try { if ("serviceWorker" in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map((r) => r.unregister())); } } catch (e) {}
-      window.location.href = window.location.pathname + "?v=68&aggiorna=" + Date.now();
+      window.location.href = window.location.pathname + "?v=69&aggiorna=" + Date.now();
     })();
   }
   else if (act === "search-toggle") { ui.openSearch = ui.openSearch || {}; ui.openSearch[arg] = !ui.openSearch[arg]; render(); }
@@ -8206,6 +8214,7 @@ function handleAction(act, arg, el) {
     const fam = c.familiar || defaultFamiliar();
     saveFamiliar({ bonusActionUsed: !fam.bonusActionUsed });
   }
+  else if (act === "manual-phb-toggle") { ui.phbOpen = !ui.phbOpen; render(); }
   else if (act === "manual-srd-toggle") {
     ui.srdOpen = !ui.srdOpen;
     if (ui.srdOpen) ensureSrdPages();
@@ -8558,7 +8567,7 @@ window.setTimeout(checkGithubSync, 900);
   try {
     fetch("index.html?cb=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((html) => {
       const m = html.match(/app-v(\d+)\.js/);
-      if (m && Number(m[1]) > 68 && !sessionStorage.getItem("app-updated-" + m[1])) {
+      if (m && Number(m[1]) > 69 && !sessionStorage.getItem("app-updated-" + m[1])) {
         sessionStorage.setItem("app-updated-" + m[1], "1");
         window.location.href = window.location.pathname + "?v=" + m[1];
       }
@@ -8568,13 +8577,13 @@ window.setTimeout(checkGithubSync, 900);
 if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (swReloaded || sessionStorage.getItem("sw-reloaded-v68")) return;
+    if (swReloaded || sessionStorage.getItem("sw-reloaded-v69")) return;
     swReloaded = true;
-    sessionStorage.setItem("sw-reloaded-v68", "1");
+    sessionStorage.setItem("sw-reloaded-v69", "1");
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=68", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=69", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => { /* offline non disponibile */ });
   });

@@ -302,9 +302,6 @@ export function PodcastSection({
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div className="text-center">
-        <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">
-          Versione v68
-        </span>
         <p className="mt-1 text-[14.5px] leading-relaxed text-[#555]">
           Due serie audio del diario: la campagna raccontata da Irath e gli episodi pratici
           su equipaggiamento e scheda. L'unico episodio dai diari è salvato nel repository

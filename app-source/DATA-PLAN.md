@@ -962,3 +962,16 @@ Backup v58: rollback-2026-12-30-1206-v58-pre-danni-bonus.
 - Armi: solo chip proprietà/padronanza espandibili singolarmente, modifica con matita (campo `specialty` preservato); rimossa la casellina duplicata e il (?) per arma. (?) solo nelle intestazioni di sezione.
 - Icone navigazione coerenti Lucide (Feather, Shield, BookOpen, Dices, TrendingUp, ListOrdered) in entrambe le copie.
 - Web v68: asset `app-v68.js`/`styles-v68.css`, cache `diario-irath-v68`, etichetta Versione v68.
+
+## v69 (2026-12-30) — rifiniture richieste da Andrea, stessa procedura v68
+
+Backup completo v68 prima (repo + sorgente Space), hash file protetti
+prima/dopo, solo codice interfaccia, screenshot live pagina per pagina.
+Diario: intro su una sola linea; rimossa ogni etichetta «Versione v68»
+visibile (versione solo nel link ?v=69 e negli asset). Manuale: testo
+lungo introduttivo nel (?) accanto al titolo (con dati Irath), SRD 5.2.1
+rinominata senza «riferimento secondario» e posta sopra, Manuale del
+Giocatore 2024 chiudibile sotto, entrambi chiusi di default (ricerca
+apre i risultati). Dadi: rimossa la frase introduttiva, +/− grandi e
+chiari per ogni forma. Extra: rimossa intro. Indice: rimossi intro e
+riga PF/slot. Asset app-v69.js/styles-v69.css, cache diario-irath-v69.
