@@ -897,3 +897,13 @@ sorgenti copiate in `app-source/`. File da ricaricare su GitHub: `app.js`,
 - Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0143-v52-pre-ricarica-v53/`.
 - File da ricaricare TUTTI: index.html, app-v53.js, styles-v53.css, app.js, styles.css, sw.js, indice-manuale.json, assets.js, data.js, party-photos.js, storia.js, apertura.js, README.md, app-source/; mai dati/backup.json né il PDF.
 - Controllo Andrea: link ?v=53 → Manuale: in alto «Versione v53», segnalibri PHB aprono anteprima Drive senza download.
+
+## Round v54 — Manuale in 8 parti Drive, anteprima funzionante (2026-12-30)
+
+- Causa foto Andrea: Drive rifiuta anteprima file 256 MB («troppo grande») e propone Scarica; anche SRD sotto mostrava pagina legale invece della 14.
+- Parent ha diviso il manuale in 8 parti da 49 pagine sul Drive privato di Andrea (1-49, 50-98, 99-147, 148-196, 197-245, 246-294, 295-343, 344-390; fileId in `PHB_PARTS`).
+- Entrambe copie: `phbUrl(pagina)` apre la parte giusta in `/preview#page=` pagina interna (es. Paladino 134 → parte 3, pagina 36); usato da capitoli, segnalibri rapidi, risultati ricerca, Leggi a tutto schermo e pulsante Manuale su Drive. Nessun link al file intero.
+- Backup: `~/workspace/dnd-irath/rollback-2026-12-30-0155-v53-pre-parti-drive/`.
+- Etichetta «Versione v54», asset app-v54.js/styles-v54.css, cache diario-irath-v54.
+- File da ricaricare: index.html, app-v54.js, styles-v54.css, app.js, styles.css, sw.js, indice-manuale.json, assets.js, data.js, party-photos.js, storia.js, apertura.js, README.md, app-source/; mai dati/backup.json né il PDF.
+- Controllo Andrea: link ?v=54 → Manuale → Paladino pag. 134: si apre l'anteprima della parte 3 alla pagina del Paladino, senza download.

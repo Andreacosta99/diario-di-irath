@@ -8,8 +8,21 @@ import srdPdfUrl from "./assets/IT_SRD_CC_v5.2.1.pdf";
 
 /** Manuale del Giocatore 2024 di Andrea su Drive: manuale principale.
  * Il PDF resta sul suo Drive; qui c'e solo l'indice parola->pagine. */
-export const PHB_DRIVE_URL =
-  "https://drive.google.com/file/d/1NRRBVvQsblqrutjZb4b1pYpNNsPFkalF/preview";
+const PHB_PARTS = [
+  { from: 1, to: 49, id: "1lz-nEXYNX4esTjthklc6A4gqlBrkQHWT" },
+  { from: 50, to: 98, id: "1G8dWMEiUKm663ereHTpC77zXU6PBE3di" },
+  { from: 99, to: 147, id: "1B7SCDhkleD2fPQJROqPNi5kiY4u04ZZP" },
+  { from: 148, to: 196, id: "1brVYiFp5cHVhX9XmfbuW8Egtd1xOOF-j" },
+  { from: 197, to: 245, id: "119rA-TsDNHw3oAvc5t_Dad6rhWhvUFtO" },
+  { from: 246, to: 294, id: "183EWrXZr9CZbt209BeWiHBXR_Po-g_1L" },
+  { from: 295, to: 343, id: "1Kln6mLmoszuD75ZjPAjw7rK7NPqyAd5H" },
+  { from: 344, to: 390, id: "1n7S3UZY-EZSfsXgKIs1lGL2ZrpVkbJ0_" },
+];
+/** Il manuale intero (256 MB) è troppo grande per l'anteprima Drive: è diviso in 8 parti sul Drive di Andrea. */
+export function phbUrl(page: number): string {
+  const part = PHB_PARTS.find((x) => page >= x.from && page <= x.to) ?? PHB_PARTS[0]!;
+  return `https://drive.google.com/file/d/${part.id}/preview#page=${page - part.from + 1}`;
+}
 const PHB_CHAPTERS: { name: string; page: number }[] = [
   { name: "Capitolo 1 · Giocare a D&D", page: 10 },
   { name: "Capitolo 2 · Creazione del personaggio", page: 36 },
@@ -281,7 +294,7 @@ export function ManualPage({
       <div className="text-center">
         <h1 className="ddb-cond text-[21px] font-bold tracking-[0.06em] uppercase">Manuale</h1>
         <p className="mx-auto mt-1 max-w-lg text-[14.5px] text-[#444]">
-          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v53</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
+          <span className="ddb-cond block text-[12px] font-bold tracking-[0.08em] text-[#8f1d14] uppercase">Versione v54</span>Manuale principale: <strong>Manuale del Giocatore 2024</strong> dal tuo Drive, con ricerca per pagine qui sotto. Riferimento secondario: <strong>SRD 5.2.1 in italiano</strong> (405 pagine),
           da leggere qui dentro o aprire a tutto schermo, fuori dalla scheda. Irath è al livello{" "}
           {character.level}: CD incantesimi {character.spellSaveDc}, attacco con incantesimo{" "}
           {signed(character.spellAttackBonus)}, {row.prepared} incantesimi preparabili, slot{" "}
@@ -317,13 +330,13 @@ export function ManualPage({
         <p className="mt-1 text-[13.5px] text-[#555]">
           Il tuo manuale, dal tuo Drive: cerca qui sopra e tocca un risultato per aprirlo a tutto schermo già alla pagina giusta.
         </p>
-        <a href={PHB_DRIVE_URL} target="_blank" rel="noreferrer"
+        <a href={phbUrl(1)} target="_blank" rel="noreferrer"
           className="ddb-cond mt-2 inline-flex min-h-11 items-center gap-2 bg-[#b42318] px-5 py-2 text-[12.5px] font-bold tracking-[0.06em] text-white uppercase">
           <BookOpen size={17} aria-hidden /> Leggi a tutto schermo
         </a>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {PHB_CHAPTERS.map((ch) => (
-            <a key={ch.page} href={`${PHB_DRIVE_URL}#page=${ch.page}`} target="_blank" rel="noreferrer"
+            <a key={ch.page} href={phbUrl(ch.page)} target="_blank" rel="noreferrer"
               className="inline-flex min-h-9 items-center gap-1.5 border border-[#dedede] bg-white px-2.5 py-1 text-[13px] font-semibold text-[#242424] hover:border-[#b42318]">
               <Bookmark size={13} aria-hidden className="text-[#b42318]" /> {ch.name}
               <span className="text-[#8f1d14]">pag. {ch.page}</span>
@@ -333,7 +346,7 @@ export function ManualPage({
         <p className="ddb-cond mt-3 text-[12px] font-bold tracking-[0.06em] text-[#555] uppercase">Segnalibri rapidi · Manuale del Giocatore</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {PHB_BOOKMARKS.map((b) => (
-            <a key={b.name} href={`${PHB_DRIVE_URL}#page=${b.page}`} target="_blank" rel="noreferrer"
+            <a key={b.name} href={phbUrl(b.page)} target="_blank" rel="noreferrer"
               className="inline-flex min-h-9 items-center gap-1.5 border border-[#b42318] bg-[#fdf6f5] px-2.5 py-1 text-[13px] font-semibold text-[#242424]">
               {b.name} <span className="text-[#8f1d14]">pag. {b.page}</span>
             </a>
@@ -352,7 +365,7 @@ export function ManualPage({
               <ul>
                 {phbSearch.results.map((r) => (
                   <li key={r.page} className="border-b border-[#f0f0f0] last:border-b-0">
-                    <a href={`${PHB_DRIVE_URL}#page=${r.page}`} target="_blank" rel="noreferrer"
+                    <a href={phbUrl(r.page)} target="_blank" rel="noreferrer"
                       aria-label={`Apri pagina ${r.page} del Manuale del Giocatore su Drive`}
                       className="flex min-h-11 items-center gap-3 px-3 py-1.5 hover:bg-[#fdf6f5]">
                       <span className="shrink-0 text-[14px] font-bold whitespace-nowrap text-[#b42318]">Pag. {r.page}</span>
@@ -435,7 +448,7 @@ export function ManualPage({
           <ExternalLink size={15} aria-hidden />
         </a>
         <a
-          href={MANUAL_DRIVE_URL}
+          href={phbUrl(1)}
           target="_blank"
           rel="noreferrer"
           className="ddb-cond inline-flex min-h-11 items-center gap-2 border border-[#999] px-5 py-2 text-[12.5px] font-bold tracking-[0.06em] uppercase hover:border-[#b42318] hover:text-[#b42318]"
