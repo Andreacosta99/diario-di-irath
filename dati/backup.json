@@ -19,7 +19,7 @@
     "coins": {
       "copper": 45,
       "electrum": 0,
-      "gold": 3911,
+      "gold": 3912,
       "platinum": 0,
       "silver": 0
     },
@@ -1865,5 +1865,5 @@
     "slots5": 0,
     "theme": "pergamena"
   },
-  "savedAt": "2026-12-31T23:55:03.114Z"
+  "savedAt": "2026-12-31T23:55:29.885Z"
 }
